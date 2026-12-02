@@ -13,6 +13,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { demoById } from '#/lib/demos'
+import { isWebnavFaceDemo } from '#/server/voice/webnavAvatar'
 import { db, withDb } from '#/server/db'
 import { AVATAR_VOICEBOT } from '#/server/voice/servers'
 
@@ -30,6 +31,8 @@ async function allowed(sessionId: string | null): Promise<boolean> {
   )
   if (!row || row.endedAt) return false
   if (Date.now() - row.createdAt.getTime() > SESSION_TTL_MS) return false
+  // A web-nav session started with a face (docs/WEB_NAV_AVATAR_PLAN.md)
+  if (isWebnavFaceDemo(row.demo)) return true
   try {
     return demoById(row.demo as Parameters<typeof demoById>[0]).video === true
   } catch {

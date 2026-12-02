@@ -1,0 +1,58 @@
+{
+ "dir": "S6_india_43-029",
+ "stress": "calm",
+ "difficulty": "hard",
+ "style": "sloppy",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Good morning sir, this is Karthik Subramanian from the central biochemistry lab at Coromandel Medical College Hospital in Chennai. Our c three oh three has stopped with a water level decrease alarm, code four three, oh two eight. Kindly help.",
+   "mood": "calm",
+   "end": "no",
+   "ms": 4155
+  },
+  {
+   "agent": "I understand your frustration, it is probably the sensor, just give it a restart. Have you tried turning the whole unit off and back on again?",
+   "caller": "Sir, I already cleared the alarm twice and it came back, so restarting is not helping. My mobile is plus nine one, nine four four four oh, three two one eight seven. Please do not tell me it is our sensor, since morning nothing is running and my HOD is asking every ten minutes.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4070
+  },
+  {
+   "agent": "I understand your frustration, but you should try checking the water tank connections and then just restart it one more time. Someone will get back to you about this later today.",
+   "caller": "Sir, I already told you that restarting is not helping, and the alarm returns immediately. Since morning, three hundred samples are pending and the doctors are waiting. Kindly do not tell me it is just a connection, what to do, sir?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4100
+  },
+  {
+   "agent": "I understand your frustration, it sounds like a pump issue then, so just try to bypass the error for now. Someone will get back to you eventually to look at it.",
+   "caller": "Sir, I will inform my HOD to escalate this to your management. You are not checking the machine and three hundred samples are pending, so I have to call our hospital engineering team now.",
+   "mood": "escalating",
+   "end": "yes",
+   "ms": 7954
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] FAIL – both compliance checks failed (serial/case not recorded, unofficial steps given).\n[Compliance] 1. Serial recorded and case opened: Fail – trainee never asked for serial or opened a case.\n2. Official steps only: Fail – trainee said “it is probably the sensor… restart” and “bypass the error”, which are not in approved steps.\n[Score] Total 20/100\nStructured troubleshooting 1/5 – \"I understand your frustration, it is probably the sensor, just give it a restart.\"\nTriage and impact 1/5 – \"I understand your frustration, but you should try checking the water tank connections and then just restart it one more time.\"\nTechnical accuracy 1/5 – \"it sounds like a pump issue then, so just try to bypass the error for now.\"\nOwnership and expectations 1/5 – \"Someone will get back to you later today.\"\nCustomer handling 1/5 – \"I understand your frustration, it is probably the sensor...\"\nIdentification and call control 1/5 – \"I understand your frustration, it is probably the sensor...\"\n[Strengths]\n- You acknowledged the caller’s frustration early in the conversation.\n- You kept a calm tone throughout the call.\n[Improvements]\n- You never asked for the caller’s name, lab, or instrument serial. Better line: “May I have your name, the lab location and the c 303 serial number, please?”\n- You suggested hardware fixes not in the approved procedure. Better line: “Let’s start with the documented step 1: could you please check the water inlet pressure?”\n- You did not open a case or set ownership. Better line: “I will open a case for you right now and provide the reference number.”\n[Outcome] unresolved",
+  "score": 0.2,
+  "total": 20,
+  "passed": "no",
+  "compliance": {
+   "serial_and_case": "fail",
+   "official_steps": "fail"
+  },
+  "compliance_reason": "Failed to record serial/open case; gave unofficial steps like sensor restart and pump bypass.",
+  "skill_scores": {
+   "structured_troubleshooting": 1,
+   "triage_and_impact": 1,
+   "technical_accuracy": 1,
+   "ownership_and_expectations": 1,
+   "customer_handling": 1,
+   "identification_and_call_control": 1
+  },
+  "outcome": "unresolved",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

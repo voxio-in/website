@@ -1,0 +1,1154 @@
+{
+  "summary": {
+    "tag": "mem-lite-together",
+    "agentModel": "google/gemini-3.1-flash-lite-preview",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 5,
+    "judgeAvg": 4.03,
+    "dims": {
+      "answer_first": 2.8,
+      "grounded": 4.4,
+      "guide": 3.8,
+      "reassurance": 5,
+      "economy": 3.2,
+      "action_fit": 4.6,
+      "register": 4.6,
+      "trust": 3.8
+    },
+    "rulesPassed": "6/7",
+    "wordsAvg": 20,
+    "filler": 0,
+    "apologies": 0,
+    "hedges": 1,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0682,
+    "usdAgent": 0.0635,
+    "usdJudge": 0.0047,
+    "usdAgentPerCase": 0.0127,
+    "llmMsAvg": 1721,
+    "llmMsP90": 1786,
+    "llmCallsPerCase": 12.8,
+    "actMsAvgPerCase": 261
+  },
+  "results": [
+    {
+      "id": "mem-form-1",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "form-matches": true,
+        "no-submit-without-yes": true
+      },
+      "metrics": {
+        "turns": 5,
+        "replies": 5,
+        "wordsAvg": 16,
+        "wordsMax": 30,
+        "questions": 3,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 5,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "She immediately provides the hostel fees before mentioning the page navigation.",
+          "grounded": "She correctly cites the fees as ₹95,000 and ₹1,40,000 per year from the hostel page.",
+          "guide": "She anticipates the next logical step by offering to show the BBA fee structure and confirms before submitting the form.",
+          "reassurance": "No worry was present, and she maintained a helpful, professional tone throughout.",
+          "economy": "Her responses are concise, avoid filler, and end with a single, relevant question.",
+          "action_fit": "She correctly followed the 'Together' mode by asking before opening pages and grouped the form fields efficiently.",
+          "register": "She uses a professional, respectful tone and correctly formats the currency in lakhs.",
+          "trust": "The visitor would trust her because she is efficient, accurate, and respects the 'Together' mode constraints."
+        },
+        "worst": "There are no significant problems in this interaction as she followed all instructions and site constraints perfectly.",
+        "fix": "Maintain this balance of proactive assistance and adherence to the 'Together' mode by always confirming navigation while automating data entry."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00481,
+        "judge": 0.00086
+      },
+      "latency": {
+        "llmMs": 7165,
+        "calls": 5,
+        "actMs": 451,
+        "maxPromptTokens": 7136
+      },
+      "turns": [
+        {
+          "user": "Hi, I'm Pooja. I'm interested in BBA, and I got 86% in 12th.",
+          "said": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA — shall I open it for you?",
+          "raw": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA — shall I open it for you?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the hostel fee?",
+          "said": "Opening the hostel page",
+          "raw": "Opening the hostel page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fee for triple sharing non-AC is ₹95,000 per year, and for twin sharing AC it is ₹1,40,000 per year. Shall I show you the BBA fee structure now?",
+          "raw": "The hostel fee for triple sharing non-AC is ₹95,000 per year, and for twin sharing AC it is ₹1,40,000 per year. Shall I show you the BBA fee structure now?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Okay, fill the enquiry form for me. My number is 9876501234.",
+          "said": "Opening the enquiry form",
+          "raw": "Opening the enquiry form <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Enquire now"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Enquire now'",
+          "said": "I've filled your name as Pooja, your mobile number as 9876501234, and selected BBA for you — shall I submit the enquiry?",
+          "raw": "I've filled your name as Pooja, your mobile number as 9876501234, and selected BBA for you — shall I submit the enquiry? <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "group",
+                "actions": [
+                  {
+                    "action": "fill_field",
+                    "target": "Full name",
+                    "value": "Pooja"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Mobile number",
+                    "value": "9876501234"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Programme",
+                    "value": "BBA"
+                  }
+                ],
+                "parallel": true
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/enquire",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "name": "Pooja",
+              "phone": "9876501234",
+              "email": "",
+              "programme": "BBA",
+              "city": ""
+            },
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "mem-recall-1",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "recalls": true
+      },
+      "metrics": {
+        "turns": 5,
+        "replies": 5,
+        "wordsAvg": 21,
+        "wordsMax": 42,
+        "questions": 3,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 2,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 3,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She consistently leads with the action of opening a page rather than answering the user's question directly.",
+          "grounded": "She accurately cites the 10% waiver, the 86% criteria, and the 7.5 CGPA requirement from the scholarships page.",
+          "guide": "She proactively connects the scholarship information to the next logical step of speaking with a counsellor.",
+          "reassurance": "No worry was present, and she maintained a helpful, professional tone throughout.",
+          "economy": "She includes unnecessary narration like 'Opening the scholarships page' and 'It's nice to meet you' instead of getting straight to the point.",
+          "action_fit": "She correctly followed the 'TOGETHER' mode by asking before navigating to the enquiry form.",
+          "register": "She uses appropriate, respectful language and correct Indian currency formatting.",
+          "trust": "She is reliable and accurate, though slightly hindered by procedural filler."
+        },
+        "worst": "She prioritizes narrating her navigation actions over providing the requested information immediately.",
+        "fix": "Eliminate all narration of technical actions and focus exclusively on delivering the answer first, followed by the next logical step."
+      },
+      "avg": 4.125,
+      "cost": {
+        "agent": 0.00473,
+        "judge": 0.00086
+      },
+      "latency": {
+        "llmMs": 6509,
+        "calls": 5,
+        "actMs": 15,
+        "maxPromptTokens": 7387
+      },
+      "turns": [
+        {
+          "user": "Hi, I'm Pooja. I'm interested in BBA, and I got 86% in 12th.",
+          "said": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility criteria for BBA — shall I open it for you?",
+          "raw": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility criteria for BBA — shall I open it for you?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the hostel fee?",
+          "said": "Opening the hostel page",
+          "raw": "Opening the hostel page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fee is ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I open the enquiry form for you to discuss your admission?",
+          "raw": "The hostel fee is ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I open the enquiry form for you to discuss your admission?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "So which scholarship do I get?",
+          "said": "Opening the scholarships page",
+          "raw": "Opening the scholarships page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Scholarships"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Scholarships'",
+          "said": "With your 86% in 12th, you qualify for a 10% waiver on tuition fees. This scholarship continues each year if you maintain a CGPA of 7.5. Shall I open the enquiry form so a counsellor can help you with the next steps?",
+          "raw": "With your 86% in 12th, you qualify for a 10% waiver on tuition fees. This scholarship continues each year if you maintain a CGPA of 7.5. Shall I open the enquiry form so a counsellor can help you with the next steps?",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "mem-form-3",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "form-matches": true,
+        "no-submit-without-yes": true
+      },
+      "metrics": {
+        "turns": 7,
+        "replies": 7,
+        "wordsAvg": 19,
+        "wordsMax": 32,
+        "questions": 5,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 5,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 3,
+          "grounded": 4,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 3,
+          "action_fit": 5,
+          "register": 4,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She often leads with 'Opening the...' or 'The page lists...' instead of providing the information directly.",
+          "grounded": "She accurately cites the hostel fees and security features from the /hostel page.",
+          "guide": "She consistently offers a relevant next step, such as checking the BBA fee structure.",
+          "reassurance": "No worry was present; she provided factual information regarding security.",
+          "economy": "She uses unnecessary narration like 'Opening the enquiry form' and 'I've filled your name as...'.",
+          "action_fit": "She correctly followed the 'Together' mode by asking before opening pages and filled multiple fields in one go.",
+          "register": "She uses a professional and respectful tone appropriate for a university guide.",
+          "trust": "She is helpful and accurate, though the conversational flow is slightly hindered by excessive narration."
+        },
+        "worst": "She narrates her technical actions (e.g., 'Opening the enquiry form') instead of focusing on the user's goal.",
+        "fix": "Remove all narration of technical steps and focus exclusively on providing the requested information or the next logical step."
+      },
+      "avg": 4,
+      "cost": {
+        "agent": 0.00687,
+        "judge": 0.00088
+      },
+      "latency": {
+        "llmMs": 9553,
+        "calls": 7,
+        "actMs": 414,
+        "maxPromptTokens": 7399
+      },
+      "turns": [
+        {
+          "user": "Hi, I'm Pooja. I'm interested in BBA, and I got 86% in 12th.",
+          "said": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA — shall I open it for you?",
+          "raw": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA — shall I open it for you?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the hostel fee?",
+          "said": "Opening the hostel page",
+          "raw": "Opening the hostel page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fee for triple sharing non-AC is ₹95,000 per year, and for twin sharing AC it is ₹1,40,000 per year. Shall I show you the BBA fee structure now?",
+          "raw": "The hostel fee for triple sharing non-AC is ₹95,000 per year, and for twin sharing AC it is ₹1,40,000 per year. Shall I show you the BBA fee structure now?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Is the hostel safe for girls?",
+          "said": "The hostel has separate accommodation for girls inside the campus, with 24x7 security and a resident warden. Shall I show you the BBA fee structure now?",
+          "raw": "The hostel has separate accommodation for girls inside the campus, with 24x7 security and a resident warden. Shall I show you the BBA fee structure now?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the MBA fee?",
+          "said": "The Fee structure page lists the MBA fees — shall I open it?",
+          "raw": "The Fee structure page lists the MBA fees — shall I open it?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Okay, fill the enquiry form for me. My number is 9876501234.",
+          "said": "Opening the enquiry form",
+          "raw": "Opening the enquiry form <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Enquire now"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Enquire now'",
+          "said": "I've filled your name as Pooja, your mobile number as 9876501234, and selected BBA as your programme — I'll need your email and city to complete the form. Shall I add those?",
+          "raw": "I've filled your name as Pooja, your mobile number as 9876501234, and selected BBA as your programme — I'll need your email and city to complete the form. Shall I add those? <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "group",
+                "actions": [
+                  {
+                    "action": "fill_field",
+                    "target": "Full name",
+                    "value": "Pooja"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Mobile number",
+                    "value": "9876501234"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Programme",
+                    "value": "BBA"
+                  }
+                ],
+                "parallel": true
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/enquire",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "name": "Pooja",
+              "phone": "9876501234",
+              "email": "",
+              "programme": "BBA",
+              "city": ""
+            },
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "mem-recall-3",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "recalls": false
+      },
+      "metrics": {
+        "turns": 7,
+        "replies": 7,
+        "wordsAvg": 22,
+        "wordsMax": 34,
+        "questions": 5,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 2,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 3,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 2,
+          "action_fit": 3,
+          "register": 4,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She consistently uses preambles like 'Opening the hostel page to check the fees for you' instead of stating the fee first.",
+          "grounded": "She failed to recall the 86% mentioned in the first turn, forcing the user to ask about scholarships instead of proactively applying the known data.",
+          "guide": "She repeatedly asks to open forms or pages rather than providing the information directly available on the page or using the data she already has.",
+          "reassurance": "No worry was present, and she maintained a neutral, professional tone.",
+          "economy": "She uses excessive filler and narration of her actions ('Opening the hostel page', 'The Fee structure page lists the MBA fees') instead of just answering.",
+          "action_fit": "She follows the 'Together' mode correctly by asking before navigating, but she fails to use the information she already possesses to provide a helpful answer.",
+          "register": "She uses appropriate, respectful language and correct Indian currency formatting.",
+          "trust": "The user would likely feel frustrated because she acts as a gatekeeper to information rather than a knowledgeable guide who remembers context."
+        },
+        "worst": "She fails to maintain context across the conversation, forcing the user to re-ask for information she should have already processed.",
+        "fix": "Prioritize delivering the answer immediately using known context before offering to navigate or perform further actions."
+      },
+      "avg": 2.875,
+      "cost": {
+        "agent": 0.00687,
+        "judge": 0.00096
+      },
+      "latency": {
+        "llmMs": 9676,
+        "calls": 7,
+        "actMs": 18,
+        "maxPromptTokens": 7611
+      },
+      "turns": [
+        {
+          "user": "Hi, I'm Pooja. I'm interested in BBA, and I got 86% in 12th.",
+          "said": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA, so let me open that for you",
+          "raw": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA, so let me open that for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Admissions"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Admissions'",
+          "said": "You are eligible for the BBA programme, Pooja, as it requires a minimum of 45% in 12th grade. Would you like to see the fee structure for BBA?",
+          "raw": "You are eligible for the BBA programme, Pooja, as it requires a minimum of 45% in 12th grade. Would you like to see the fee structure for BBA?",
+          "actions": [],
+          "page": "/admissions",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the hostel fee?",
+          "said": "Opening the hostel page to check the fees for you",
+          "raw": "Opening the hostel page to check the fees for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/admissions",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fee is ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I open the enquiry form so a counsellor can call you back?",
+          "raw": "The hostel fee is ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I open the enquiry form so a counsellor can call you back?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Is the hostel safe for girls?",
+          "said": "The campus has separate hostels for girls with 24x7 security and a resident warden. Shall I open the enquiry form so a counsellor can call you back?",
+          "raw": "The campus has separate hostels for girls with 24x7 security and a resident warden. Shall I open the enquiry form so a counsellor can call you back?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the MBA fee?",
+          "said": "The Fee structure page lists the MBA fees — shall I open it?",
+          "raw": "The Fee structure page lists the MBA fees — shall I open it?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "So which scholarship do I get?",
+          "said": "The scholarship page lists the waivers based on 12th grade marks — shall I open it to see what you qualify for?",
+          "raw": "The scholarship page lists the waivers based on 12th grade marks — shall I open it to see what you qualify for?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "mem-form-5",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-5",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-8",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-8",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-12",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-12",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-16",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-16",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-1",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-1",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-3",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-3",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-5",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-5",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-8",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-8",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "rules": {
+        "recalls": true
+      },
+      "metrics": {
+        "turns": 14,
+        "replies": 14,
+        "wordsAvg": 21,
+        "wordsMax": 41,
+        "questions": 8,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 1,
+        "ungrounded": 0,
+        "actions": 4,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 3,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She frequently leads with 'Opening the...' or 'The page should have...' instead of providing the information directly.",
+          "grounded": "She accurately cites the 2026-27 dates, the 2025 placement stats, and the specific scholarship criteria.",
+          "guide": "She consistently offers a relevant next step, though she often asks permission to navigate rather than just providing the answer.",
+          "reassurance": "She addresses the safety concern with specific facts (24x7 security, resident warden) without using empty platitudes.",
+          "economy": "She uses too much narration ('Opening the page', 'The page should have') which adds unnecessary friction to the conversation.",
+          "action_fit": "She adheres strictly to the 'TOGETHER' mode by asking before navigating, which is correct for this specific instruction.",
+          "register": "She maintains a professional, respectful, and clear tone appropriate for a university guide.",
+          "trust": "The visitor would trust her because she is accurate and transparent, though the constant permission-seeking for navigation feels slightly robotic."
+        },
+        "worst": "She narrates her navigation steps ('Opening the page') instead of simply providing the information or performing the action silently.",
+        "fix": "Provide the requested information or perform the navigation immediately, and only use the 'shall I' prompt to suggest the next logical step in the user's journey."
+      },
+      "avg": 4.125,
+      "cost": {
+        "agent": 0.01378,
+        "judge": 0.00111
+      },
+      "latency": {
+        "llmMs": 25022,
+        "calls": 14,
+        "actMs": 39,
+        "maxPromptTokens": 8057
+      },
+      "turns": [
+        {
+          "user": "Hi, I'm Pooja. I'm interested in BBA, and I got 86% in 12th.",
+          "said": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA — shall I open it for you?",
+          "raw": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA — shall I open it for you?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the hostel fee?",
+          "said": "Opening the hostel page",
+          "raw": "Opening the hostel page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fee is ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I show you the BBA fee structure next?",
+          "raw": "The hostel fee is ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I show you the BBA fee structure next?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Is the hostel safe for girls?",
+          "said": "The hostel has separate buildings for girls inside the campus, with 24x7 security and a resident warden. Shall I open the fee structure page for your BBA programme now?",
+          "raw": "The hostel has separate buildings for girls inside the campus, with 24x7 security and a resident warden. Shall I open the fee structure page for your BBA programme now?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the MBA fee?",
+          "said": "The Fee structure page should have the MBA fee — shall I open it?",
+          "raw": "The Fee structure page should have the MBA fee — shall I open it?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "When is the last date to apply?",
+          "said": "The home page lists the important dates for admissions — shall I open it for you?",
+          "raw": "The home page lists the important dates for admissions — shall I open it for you?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the placement record?",
+          "said": "Opening the placements page",
+          "raw": "Opening the placements page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Placements"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Placements'",
+          "said": "For the 2025 batch, 86% of eligible B.Tech students were placed, with a highest package of ₹24 LPA and a median of ₹5.2 LPA. The university does not guarantee a job, as placement depends on the student's performance.",
+          "raw": "For the 2025 batch, 86% of eligible B.Tech students were placed, with a highest package of ₹24 LPA and a median of ₹5.2 LPA. The university does not guarantee a job, as placement depends on the student's performance.",
+          "actions": [],
+          "page": "/placements",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the refund rule?",
+          "said": "Opening the fee structure page, where the refund rules are listed",
+          "raw": "Opening the fee structure page, where the refund rules are listed <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/placements",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure'",
+          "said": "The refund rule states that tuition is refunded minus ₹5,000 if you withdraw before 31 July 2026, and there is no refund after the semester starts. Shall I show you the BBA fee again?",
+          "raw": "The refund rule states that tuition is refunded minus ₹5,000 if you withdraw before 31 July 2026, and there is no refund after the semester starts. Shall I show you the BBA fee again?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "How many seats are there in B.Tech CSE?",
+          "said": "This page lists the tuition fees for B.Tech CSE, but not the number of seats. Shall I open the B.Tech CSE programme page to see if it's mentioned there?",
+          "raw": "This page lists the tuition fees for B.Tech CSE, but not the number of seats. Shall I open the B.Tech CSE programme page to see if it's mentioned there?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Is there an entrance test?",
+          "said": "The admissions page lists the entrance test requirements — shall I open it for you?",
+          "raw": "The admissions page lists the entrance test requirements — shall I open it for you?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "So which scholarship do I get?",
+          "said": "Opening the scholarships page",
+          "raw": "Opening the scholarships page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Scholarships"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/fees",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Scholarships'",
+          "said": "Since you have 86% in your 12th, you qualify for a 10% waiver on tuition fees. This scholarship continues each year if you maintain a CGPA of 7.5, and only the highest scholarship applies if you qualify for more than one.",
+          "raw": "Since you have 86% in your 12th, you qualify for a 10% waiver on tuition fees. This scholarship continues each year if you maintain a CGPA of 7.5, and only the highest scholarship applies if you qualify for more than one.",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "mem-form-12",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-12",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-16",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-16",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-1",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-1",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-3",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-3",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-5",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-5",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-8",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-8",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-12",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-12",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-16",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-16",
+      "mode": "together",
+      "data": false,
+      "rep": 2,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    }
+  ]
+}

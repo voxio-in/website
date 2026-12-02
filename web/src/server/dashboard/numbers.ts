@@ -11,7 +11,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { db, withDb } from '#/server/db'
 import { currentUser } from '#/server/session.server'
 import type { Result } from '#/lib/dashboard/types'
-import { forgetAllAccounts, isAdmin } from './store.server'
+import { forgetAllAccounts, hasLabs, isAdmin } from './store.server'
 
 const wire = <T,>(r: Result<T>) => JSON.stringify(r)
 const fail = (reason: string) => wire({ ok: false, reason })
@@ -49,6 +49,12 @@ async function admin() {
 
 /** Whether the signed-in user is an admin, for showing admin-only screens. */
 export const getAmAdmin = createServerFn({ method: 'GET' }).handler(async (): Promise<boolean> => !!(await admin()))
+
+/** Whether the signed-in user may use the Web-nav lab and VAD (resellers and admins). */
+export const getHasLabs = createServerFn({ method: 'GET' }).handler(async (): Promise<boolean> => {
+  const me = await currentUser()
+  return !!me && (await hasLabs(me))
+})
 
 export const getNumberAdmin = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
   if (!(await admin())) return fail('Only the Voxio team can see this page.')

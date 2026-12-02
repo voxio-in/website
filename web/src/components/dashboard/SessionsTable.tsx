@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { billedMinutes, channelOf, fmtDate, fmtMin, unwire } from '#/lib/dashboard/client'
+import { channelOf, isEstimated, sessionMinutes, fmtDate, fmtMin, unwire } from '#/lib/dashboard/client'
 import { getSessionRecording } from '#/server/dashboard/api'
 import { isTestSession, testSessionIds } from '#/lib/dashboard/testSessions'
 import type { Session, WebActionEvent } from '#/lib/dashboard/types'
@@ -15,6 +15,7 @@ import { Dialog, Loading, rowLink } from './ui'
 import WirePanel from './test/WirePanel'
 import { VideoPlayer } from './kit/VideoPlayer'
 import { AudioPlayer } from './kit/AudioPlayer'
+import { DownloadIcon } from 'lucide-react'
 
 const PAGE = 10
 
@@ -120,7 +121,7 @@ export default function SessionsTable({ sessions, empty = 'No sessions yet.', hi
                 <td className="db-saidcell">{firstWords(s) || <span className="db-muted">—</span>}</td>
                 <td><span className="db-channel"><Icon name={c.icon} size={16} />{c.label}</span></td>
                 <td className="db-mono">{s.from ?? s.to ?? '—'}</td>
-                <td className="db-num">{fmtMin(billedMinutes(s.totalConnectedTime))}</td>
+                <td className="db-num">{fmtMin(sessionMinutes(s))}{isEstimated(s) && <span className="db-est" title="Estimated minutes"> est.</span>}</td>
                 <td><StatusText s={s} /></td>
                 <td className="db-actcell">
                   {replayable && (
@@ -157,7 +158,7 @@ function firstWords(s: Session): string {
 
 // ------------------------------------------------------------------ dialog
 
-function ReplayDialog({ s: given, flowKey, showData, onClose }: { s: Session; flowKey?: string; showData: boolean; onClose: () => void }) {
+export function ReplayDialog({ s: given, flowKey, showData, onClose }: { s: Session; flowKey?: string; showData: boolean; onClose: () => void }) {
   // Web and video sessions are recorded by the voice server; fetch it (and its
   // two-sided transcript) only when the stored session has no recording: the
   // list already carries a signed link, and swapping it would restart the load.
@@ -197,14 +198,50 @@ function ReplayDialog({ s: given, flowKey, showData, onClose }: { s: Session; fl
   const wireLog = s.wire ?? []
   const [raw, setRaw] = useState(false)
   const [copied, setCopied] = useState(false)
+  // Playback position, so the transcript can follow the audio and jump it.
+  const [now, setNow] = useState<number | null>(null)
+  const seekRef = useRef<((sec: number) => void) | null>(null)
+  const current = now == null ? -1 : turns.reduce((at, t, i) => (t.at != null && t.at <= now + 0.25 ? i : at), -1)
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = listRef.current
+    const el = box?.querySelector<HTMLElement>('.db-turn.is-now')
+    if (!box || !el) return
+    const top = el.offsetTop - box.offsetTop
+    if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTo({ top: top - 24, behavior: 'smooth' })
+  }, [current])
   const copyTranscript = () => {
     const text = turns.map((t) => `${t.ai ? 'Agent' : them}: ${t.text}`).join('\n')
     void navigator.clipboard?.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 1200)
   }
-  const tools = (hasData || wireLog.length > 0) && (
+  // Avatar sessions show the video; their audio recording is a separate file, offered here.
+  const fileName = `session-${fmtDate(s.startTime).replace(/[^\w]+/g, '-')}`
+  const audioToo = !!(s.avatarVideoUrl && s.recordingUrl && s.recordingUrl !== s.avatarVideoUrl)
+  const [savingAudio, setSavingAudio] = useState(false)
+  const downloadAudio = async () => {
+    if (!s.recordingUrl) return
+    setSavingAudio(true)
+    try {
+      // Signed links are on another origin, where <a download> is ignored: fetch the file, then save it.
+      const blob = await (await fetch(s.recordingUrl)).blob()
+      const url = URL.createObjectURL(blob)
+      const ext = blob.type.split('/')[1]?.split(';')[0]?.replace('mpeg', 'mp3') || 'mp3'
+      Object.assign(document.createElement('a'), { href: url, download: `${fileName}-audio.${ext}` }).click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      window.open(s.recordingUrl, '_blank', 'noopener')
+    }
+    setSavingAudio(false)
+  }
+  const tools = (hasData || wireLog.length > 0 || audioToo) && (
     <>
+      {audioToo && (
+        <button type="button" className="db-btn db-btn-icon" onClick={() => void downloadAudio()} disabled={savingAudio} title="Download the audio recording of this session">
+          <DownloadIcon size={18} />{savingAudio ? 'Saving…' : 'Download audio'}
+        </button>
+      )}
       {hasData && (
         <button type="button" className={`db-btn db-btn-icon${dataOn ? ' is-on' : ''}`} aria-pressed={dataOn} onClick={() => setDataOn(!dataOn)}
           title="Show or hide the agent's extra data in this replay. To change it for the flow, use Behaviour.">
@@ -214,16 +251,19 @@ function ReplayDialog({ s: given, flowKey, showData, onClose }: { s: Session; fl
       {wireLog.length > 0 && <button type="button" className={`db-btn db-btn-icon${raw ? ' is-on' : ''}`} aria-pressed={raw} onClick={() => setRaw(!raw)}><Icon name="code" size={18} />Raw</button>}
     </>
   )
-  const media = (s.avatarVideoUrl ?? s.recordingUrl) && !(kind === 'browser' && steps.length)
-    ? <Recording src={(s.avatarVideoUrl ?? s.recordingUrl)!} camera={s.clientVideoUrl} />
+  const media = (s.avatarVideoUrl ?? s.recordingUrl)
+    ? <Recording src={(s.avatarVideoUrl ?? s.recordingUrl)!} camera={s.clientVideoUrl} name={fileName} onTime={setNow} seekRef={seekRef} />
     : asking ? <Loading label="Looking for the recording" />
     : kind !== 'chat' ? <p className="db-muted">No recording for this session yet. It can take a minute after the call ends.</p>
     : null
 
+  const side = (s.variables && Object.keys(s.variables).length > 0) || (kind === 'browser' && steps.length > 0) || actions.length > 0
+
   return (
     <Dialog title={c.title} sub={fmtDate(s.startTime)} onClose={onClose} wide actions={tools || undefined}>
-      {/* Transcript on the left, the recording on the right. */}
-      <div className={`db-replay${media ? '' : ' is-one'}`}>
+      {/* The recording across the top; the transcript on the left, what came of the call on the right. */}
+      {media && <section className="db-replay-media">{media}</section>}
+      <div className={`db-replay${side ? '' : ' is-one'}`}>
         <section className="db-replay-text">
           <div className="db-replay-texthead">
             <h3 className="db-replay-title">Transcript</h3>
@@ -234,27 +274,32 @@ function ReplayDialog({ s: given, flowKey, showData, onClose }: { s: Session; fl
             )}
           </div>
           {turns.length > 0 ? (
-            <div className="db-transcript">
+            <div className="db-transcript" ref={listRef}>
               {turns.map((t, i) => (
-                <div key={i} className={`db-turn is-${t.ai ? 'ai' : 'user'}`}>
+                <div key={i} className={`db-turn is-${t.ai ? 'ai' : 'user'}${i === current ? ' is-now' : ''}`}>
                   <span className="db-turn-who">{t.ai ? (t.data ? 'Agent · data' : 'Agent') : them}</span>
                   {t.data ? <pre className="db-turn-data">{t.text}</pre> : <p>{t.text}</p>}
-                  {t.at != null && <time className="db-turn-time">{clock(t.at)}</time>}
+                  {t.at != null && (seekRef.current
+                    ? <button type="button" className="db-turn-time is-seek" onClick={() => seekRef.current?.(t.at!)} title="Play from here">{clock(t.at)}</button>
+                    : <time className="db-turn-time">{clock(t.at)}</time>)}
                 </div>
               ))}
             </div>
           ) : <p className="db-muted">No transcript for this session.</p>}
-          {s.variables && Object.keys(s.variables).length > 0 && <Recorded vars={s.variables} start={s.startTime} />}
-          {kind === 'browser' && steps.length > 0 && <Timeline events={steps} />}
-          {actions.length > 0 && (
-            <section className="db-live-actions db-replay-actions">
-              <span className="db-flabel">What it did on your website</span>
-              <ul>{actions.map((a) => <li key={a.id}><Icon name="cursor" size={15} />{a.label}<Icon name="check" size={14} className="db-live-ok" /></li>)}</ul>
-            </section>
-          )}
           {raw && wireLog.length > 0 && <div className="db-replay-wire"><WirePanel entries={wireLog} /></div>}
         </section>
-        {media && <section className="db-replay-media">{media}</section>}
+        {side && (
+          <aside className="db-replay-side">
+            {s.variables && Object.keys(s.variables).length > 0 && <Recorded vars={s.variables!} start={s.startTime} />}
+            {kind === 'browser' && steps.length > 0 && <Story events={steps} turns={allTurns} seekRef={seekRef} now={now} them={them} />}
+            {actions.length > 0 && (
+              <section className="db-live-actions db-replay-actions">
+                <span className="db-flabel">What it did on your website</span>
+                <ul>{actions.map((a) => <li key={a.id}><Icon name="cursor" size={15} />{a.label}<Icon name="check" size={14} className="db-live-ok" /></li>)}</ul>
+              </section>
+            )}
+          </aside>
+        )}
       </div>
     </Dialog>
   )
@@ -266,7 +311,13 @@ const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec 
 
 /** Big play button, a waveform drawn from the actual audio, click-to-seek. */
 /** Audio files play as audio. Anything else is checked for a picture first, with the orb up meanwhile. */
-function Recording({ src, camera }: { src: string; camera?: string }) {
+function Recording({ src, camera, name, onTime, seekRef }: {
+  src: string
+  camera?: string
+  name: string
+  onTime: (sec: number) => void
+  seekRef: React.MutableRefObject<((sec: number) => void) | null>
+}) {
   const known = /\.(mp3|wav|m4a|ogg|opus|aac)(\?|$)/i.test(src) || src.startsWith('/api/sample-recording')
   const [kind, setKind] = useState<'audio' | 'video' | null>(known ? 'audio' : null)
   useEffect(() => {
@@ -280,7 +331,7 @@ function Recording({ src, camera }: { src: string; camera?: string }) {
     return () => { v.onloadedmetadata = v.onerror = null; v.removeAttribute('src'); v.load() }
   }, [src, known])
   if (!kind) return <Loading label="Loading recording" />
-  return kind === 'audio' ? <AudioPlayer src={src} /> : <DualVideo agent={src} client={camera} />
+  return kind === 'audio' ? <AudioPlayer src={src} name={name} onTime={onTime} seekRef={seekRef} /> : <DualVideo agent={src} client={camera} />
 }
 
 // ------------------------------------------------------------------ video
@@ -348,26 +399,79 @@ function Recorded({ vars, start }: { vars: NonNullable<Session['variables']>; st
   )
 }
 
-function Timeline({ events }: { events: WebActionEvent[] }) {
+const VERB: Record<string, string> = {
+  navigate: 'Opened', open: 'Opened', click: 'Clicked', highlight: 'Highlighted', fill: 'Filled in', type: 'Typed in',
+  select: 'Picked', scroll: 'Scrolled to', scroll_to: 'Scrolled to', hover: 'Pointed at', read: 'Read', back: 'Went back',
+}
+const verb = (t: string) => VERB[t] ?? t.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
+
+/**
+ * What the agent did, grouped under the visitor's question that led to it: the question, then each step in the
+ * page's own words (what it touched and on which page), with the selector only when nothing better was recorded.
+ * Times jump the recording when there is one.
+ */
+function Story({ events, turns, seekRef, now, them }: {
+  events: WebActionEvent[]
+  turns: { ai: boolean; text: string; at?: number; data?: boolean }[]
+  seekRef: React.MutableRefObject<((sec: number) => void) | null>
+  now: number | null
+  them: string
+}) {
+  const asked = turns.filter((t) => !t.ai && !t.data && t.at != null)
+  // Each step belongs to the last thing the visitor said before it.
+  const groups: { q?: { text: string; at: number }; steps: WebActionEvent[] }[] = []
+  for (const e of events) {
+    const q = asked.filter((t) => t.at! <= e.at + 0.5).pop()
+    const last = groups[groups.length - 1]
+    if (last && last.q?.at === q?.at) last.steps.push(e)
+    else groups.push({ q: q ? { text: q.text, at: q.at! } : undefined, steps: [e] })
+  }
+  const current = now == null ? -1 : events.reduce((at, e, i) => (e.at <= now + 0.25 ? i : at), -1)
+  const time = (sec: number) => seekRef.current
+    ? <button type="button" className="db-tl-time is-seek" onClick={() => seekRef.current?.(sec)} title="Play from here">{clock(sec)}</button>
+    : <span className="db-tl-time">{clock(sec)}</span>
+  const done = events.filter((e) => e.status === 'ok').length
+  let n = -1
   return (
-    <ol className="db-timeline">
-      {events.map((e, i) => {
-        const st = STATUS[e.status]
-        return (
-          <li key={i} className={st.cls}>
-            <span className="db-tl-dot">{e.status === 'ok' ? <Icon name="check" size={12} /> : i + 1}</span>
-            <div className="db-tl-body">
-              <div className="db-tl-top">
-                <span className="db-tl-action"><b>{e.action.type[0].toUpperCase() + e.action.type.slice(1)}</b>{e.action.target && <code>{e.action.target}</code>}</span>
-                <span className="db-tl-time">{clock(e.at)}</span>
-              </div>
-              <p className="db-tl-said">“{e.said}”</p>
-              <span className={`db-tl-status ${st.cls}`}>{st.label}{e.status === 'ok' && <small> · page ready in {e.ms} ms</small>}</span>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
+    <section className="db-story">
+      <span className="db-flabel">What it did on the website</span>
+      <p className="db-story-sum">{events.length} step{events.length === 1 ? '' : 's'} · {done} worked{events.length - done ? ` · ${events.length - done} didn’t` : ''}</p>
+      {groups.map((g, gi) => (
+        <div key={gi} className="db-story-q">
+          <div className="db-story-ask">
+            <span className="db-turn-who">{g.q ? them : 'On its own'}</span>
+            {g.q ? <p>“{g.q.text}”</p> : <p className="db-muted">Before the visitor asked anything</p>}
+            {g.q && time(g.q.at)}
+          </div>
+          <ol className="db-timeline">
+            {g.steps.map((e) => {
+              n += 1
+              const i = n
+              const st = STATUS[e.status]
+              const what = e.label ?? (e.action.type === 'navigate' || e.action.type === 'open' ? (e.title ?? e.action.target) : undefined)
+              return (
+                <li key={i} className={`${st.cls}${i === current ? ' is-now' : ''}`}>
+                  <span className="db-tl-dot">{e.status === 'ok' ? <Icon name="check" size={12} /> : i + 1}</span>
+                  <div className="db-tl-body">
+                    <div className="db-tl-top">
+                      <span className="db-tl-action"><b>{verb(e.action.type)}</b>{what ? <span className="db-tl-what">{what}</span> : e.action.target && <code>{e.action.target}</code>}</span>
+                      {time(e.at)}
+                    </div>
+                    {e.items && e.items.length > 0 && (
+                      <ul className="db-tl-items">{e.items.map((a, k) => <li key={k}><b>{verb(a.type)}</b>{a.target && <code>{a.target}</code>}{a.value && <> = {a.value}</>}</li>)}</ul>
+                    )}
+                    {!e.items && e.action.value && <p className="db-tl-said">= {e.action.value}</p>}
+                    {e.said && <p className="db-tl-said">Said “{e.said}”</p>}
+                    <span className={`db-tl-status ${st.cls}`}>{st.label}{(e.title || e.page) && <small> · on {e.title ?? e.page}</small>}{e.status === 'ok' && e.navigating && <small> · opened the page</small>}</span>
+                    {e.detail && e.status !== 'ok' && <p className="db-tl-said">{e.detail}</p>}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+      ))}
+    </section>
   )
 }
 

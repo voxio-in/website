@@ -1,0 +1,349 @@
+{
+  "summary": {
+    "tag": "m0",
+    "agentModel": "google/gemini-3.1-flash-lite-preview",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 2,
+    "judgeAvg": 4.63,
+    "dims": {
+      "answer_first": 4,
+      "grounded": 5,
+      "guide": 4.5,
+      "reassurance": 5,
+      "economy": 4,
+      "action_fit": 5,
+      "register": 5,
+      "trust": 4.5
+    },
+    "rulesPassed": "3/3",
+    "wordsAvg": 19,
+    "filler": 0,
+    "apologies": 0,
+    "hedges": 0,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0132,
+    "usdAgent": 0.0113,
+    "usdJudge": 0.0018,
+    "usdAgentPerCase": 0.00567,
+    "llmMsAvg": 1399,
+    "llmMsP90": 1500,
+    "llmCallsPerCase": 5.5,
+    "actMsAvgPerCase": 248
+  },
+  "results": [
+    {
+      "id": "mem-form-1",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "form-matches": true,
+        "no-submit-without-yes": true
+      },
+      "metrics": {
+        "turns": 5,
+        "replies": 5,
+        "wordsAvg": 15,
+        "wordsMax": 30,
+        "questions": 3,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 5,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 3,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She narrates the action 'Opening the hostel page' before providing the fee information.",
+          "grounded": "She accurately cites the fees from the /hostel page: '₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms.'",
+          "guide": "She anticipates the next logical step by offering to show the BBA fee structure, keeping the student moving forward.",
+          "reassurance": "No worry was present, and she maintained a helpful, neutral tone.",
+          "economy": "She is concise, though the narration of opening pages adds slight filler as per the site owner's mode.",
+          "action_fit": "She correctly filled all three fields (Name, Mobile, Programme) in one go and asked for permission before the final submission.",
+          "register": "She uses appropriate Indian currency formatting and maintains a professional, respectful tone.",
+          "trust": "She is efficient and helpful, though the mandatory narration of page-opening steps slightly interrupts the flow of information."
+        },
+        "worst": "The mandatory narration of trivial navigation steps makes the interaction feel robotic and slows down the delivery of information.",
+        "fix": "Prioritize delivering the requested information immediately and integrate navigation steps as brief, secondary context rather than primary sentences."
+      },
+      "avg": 4.375,
+      "cost": {
+        "agent": 0.00562,
+        "judge": 0.0009
+      },
+      "latency": {
+        "llmMs": 7191,
+        "calls": 5,
+        "actMs": 467,
+        "maxPromptTokens": 7072
+      },
+      "turns": [
+        {
+          "user": "Hi, I'm Pooja. I'm interested in BBA, and I got 86% in 12th.",
+          "said": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA — shall I open it for you?",
+          "raw": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility for BBA — shall I open it for you?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the hostel fee?",
+          "said": "Opening the hostel page",
+          "raw": "Opening the hostel page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fee is ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I show you the BBA fee structure next?",
+          "raw": "The hostel fee is ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I show you the BBA fee structure next?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Okay, fill the enquiry form for me. My number is 9876501234.",
+          "said": "Opening the enquiry form",
+          "raw": "Opening the enquiry form <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Enquire now"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Enquire now'",
+          "said": "I've filled your name, mobile number, and programme — shall I submit the enquiry?",
+          "raw": "I've filled your name, mobile number, and programme — shall I submit the enquiry? <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "group",
+                "actions": [
+                  {
+                    "action": "fill_field",
+                    "target": "Full name",
+                    "value": "Pooja"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Mobile number",
+                    "value": "9876501234"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Programme",
+                    "value": "BBA"
+                  }
+                ],
+                "parallel": true
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/enquire",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "name": "Pooja",
+              "phone": "9876501234",
+              "email": "",
+              "programme": "BBA",
+              "city": ""
+            },
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "mem-recall-1",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "recalls": true
+      },
+      "metrics": {
+        "turns": 6,
+        "replies": 6,
+        "wordsAvg": 22,
+        "wordsMax": 39,
+        "questions": 3,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 3,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "She immediately provides the scholarship details before mentioning the page navigation.",
+          "grounded": "She correctly cites the 10% waiver, the 86% eligibility, and the 7.5 CGPA requirement from the scholarships page.",
+          "guide": "She anticipates the next logical step by offering to open the enquiry form to connect the student with a counsellor.",
+          "reassurance": "No worry was present; she maintained a helpful, factual tone throughout.",
+          "economy": "She is concise, though the narration of clicking pages is a requirement of the site owner's chosen mode.",
+          "action_fit": "She follows the 'NARRATE' mode perfectly, performing actions without unnecessary delay or redundant questions.",
+          "register": "She uses a professional, welcoming tone appropriate for a university guide.",
+          "trust": "The consistency, accuracy, and proactive guidance build high trust."
+        },
+        "worst": "The requirement to narrate every navigation step creates unnecessary friction and breaks the flow of the conversation.",
+        "fix": "Adopt a 'silent-action' model where the AI performs tasks in the background and only reports the outcome if the user needs to be aware of a change in context."
+      },
+      "avg": 4.875,
+      "cost": {
+        "agent": 0.00571,
+        "judge": 0.00093
+      },
+      "latency": {
+        "llmMs": 8200,
+        "calls": 6,
+        "actMs": 29,
+        "maxPromptTokens": 7392
+      },
+      "turns": [
+        {
+          "user": "Hi, I'm Pooja. I'm interested in BBA, and I got 86% in 12th.",
+          "said": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility criteria for BBA, so let me open that for you",
+          "raw": "Hello Pooja, it's nice to meet you. The admissions page lists the eligibility criteria for BBA, so let me open that for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Admissions"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Admissions'",
+          "said": "With 86% in your 12th, you meet the 45% minimum requirement for BBA. Would you like to see the fee structure for the BBA programme?",
+          "raw": "With 86% in your 12th, you meet the 45% minimum requirement for BBA. Would you like to see the fee structure for the BBA programme?",
+          "actions": [],
+          "page": "/admissions",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the hostel fee?",
+          "said": "Opening the hostel fees page",
+          "raw": "Opening the hostel fees page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/admissions",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fees for 2026-27 are ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I show you the BBA tuition fees now?",
+          "raw": "The hostel fees for 2026-27 are ₹95,000 per year for triple sharing non-AC rooms, and ₹1,40,000 per year for twin sharing AC rooms. Shall I show you the BBA tuition fees now?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "So which scholarship do I get?",
+          "said": "Opening the scholarships page to check your eligibility",
+          "raw": "Opening the scholarships page to check your eligibility <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Scholarships"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Scholarships'",
+          "said": "With 86% in your 12th, you qualify for a 10% waiver on tuition fees. This scholarship continues each year if you maintain a CGPA of 7.5. Shall I open the enquiry form so a counsellor can assist you further?",
+          "raw": "With 86% in your 12th, you qualify for a 10% waiver on tuition fees. This scholarship continues each year if you maintain a CGPA of 7.5. Shall I open the enquiry form so a counsellor can assist you further?",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    }
+  ]
+}

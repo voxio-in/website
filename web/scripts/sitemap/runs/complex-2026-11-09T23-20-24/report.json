@@ -1,0 +1,499 @@
+{
+ "model": "google/gemini-3.1-flash-lite-preview",
+ "usage": {
+  "calls": 40,
+  "input": 24085,
+  "output": 2259,
+  "usd": 0.009409750000000001,
+  "ms": 33843
+ },
+ "siteCost": {
+  "gov": {
+   "map": {
+    "calls": 16,
+    "input": 4183,
+    "output": 617,
+    "usd": 0.00197125
+   },
+   "questions": {
+    "calls": 16,
+    "input": 12909,
+    "output": 1290,
+    "usd": 0.00516225
+   },
+   "perQuestion": 0.00064528125
+  }
+ },
+ "tally": {
+  "multi-part": {
+   "n": 2,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 1,
+   "split": 2,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "ALL": {
+   "n": 8,
+   "kw1": 3,
+   "kw3": 3,
+   "one": 4,
+   "split": 6,
+   "madeKw": 1,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "hinglish": {
+   "n": 1,
+   "kw1": 0,
+   "kw3": 0,
+   "one": 0,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "navigational": {
+   "n": 2,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 1,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "not-on-site": {
+   "n": 1,
+   "kw1": 0,
+   "kw3": 0,
+   "one": 1,
+   "split": 1,
+   "madeKw": 1,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "comparison": {
+   "n": 1,
+   "kw1": 0,
+   "kw3": 0,
+   "one": 0,
+   "split": 0,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "temporal": {
+   "n": 1,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 1,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  }
+ },
+ "rows": [
+  {
+   "site": "gov",
+   "type": "multi-part",
+   "q": "Who is the district collector and what is the office phone number?",
+   "needs": [
+    "/contact-directory/i",
+    "/contact-directory/i"
+   ],
+   "kw": [
+    "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261",
+    "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12252/37/30297",
+    "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/375087/37/linkdin.com"
+   ],
+   "one": "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261",
+   "split": [
+    {
+     "need": "Identify the current District Collector of Jaipur",
+     "query": "Jaipur District Collector name",
+     "url": "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261",
+     "place": "District Administration",
+     "reason": "The District Administration contact directory page is the designated location for finding information about the District Collector."
+    },
+    {
+     "need": "Find the office phone number for the Jaipur District Collector",
+     "query": "Jaipur District Collector office contact",
+     "url": "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261",
+     "place": "District Administration",
+     "reason": "The District Administration contact directory page contains the contact list for the District Collectorate."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 2676,
+     "output": 210,
+     "usd": 0.000984
+    },
+    "one": {
+     "calls": 1,
+     "input": 1006,
+     "output": 44,
+     "usd": 0.0003175000000000001
+    }
+   }
+  },
+  {
+   "site": "gov",
+   "type": "hinglish",
+   "q": "jaipur mein ghumne ki jagah kaun si hain",
+   "needs": [
+    "/12184|tourist/i"
+   ],
+   "kw": [
+    "https://jankalyanfile.rajasthan.gov.in/Files/Content/UploadFolder/Tender/32464_Main_5dc8dbbb-7eaf-45e0-9eef-73cfb0edadf9.pdf",
+    "https://jaipur.rajasthan.gov.in/",
+    "https://jaipur.rajasthan.gov.in/pages/centralized-feedback-form"
+   ],
+   "one": "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261",
+   "split": [
+    {
+     "need": "Tourist places to visit in Jaipur",
+     "query": "tourist places in Jaipur",
+     "url": "https://jaipur.rajasthan.gov.in/pages/sm/district-info-detail/12184/37/29",
+     "place": "Tourist Places",
+     "reason": "The page titled 'Tourist Places' is the dedicated section for information regarding tourist attractions in Jaipur."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1581,
+     "output": 123,
+     "usd": 0.0005797500000000004
+    },
+    "one": {
+     "calls": 1,
+     "input": 1136,
+     "output": 41,
+     "usd": 0.0003454999999999999
+    }
+   }
+  },
+  {
+   "site": "gov",
+   "type": "navigational",
+   "q": "Aadhaar enrolment centre list",
+   "needs": [
+    "/contact-directory\\/13887|aadhar/i"
+   ],
+   "kw": [
+    "https://jaipur.rajasthan.gov.in/pages/website-policies",
+    "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261",
+    "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261"
+   ],
+   "one": null,
+   "split": [
+    {
+     "need": "Find a list of Aadhaar enrolment centres in Jaipur",
+     "query": "Aadhaar enrolment centre list Jaipur",
+     "url": "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261",
+     "place": "District Administration, section “External Links”",
+     "reason": "The State Aadhaar Portal link provided in the External Links section is the official gateway to find Aadhaar-related services, including enrolment centre locators."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": false,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1191,
+     "output": 140,
+     "usd": 0.0005077499999999995
+    },
+    "one": {
+     "calls": 1,
+     "input": 910,
+     "output": 33,
+     "usd": 0.00027700000000000034
+    }
+   }
+  },
+  {
+   "site": "gov",
+   "type": "multi-part",
+   "q": "List of tehsils and panchayat samitis in the district",
+   "needs": [
+    "/12247|tehsil/i",
+    "/12250|panchayat/i"
+   ],
+   "kw": [
+    "https://jaipur.rajasthan.gov.in/sm/jankalyan-category-and-entry-type/12250/37/48/77",
+    "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261",
+    "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/15331/37/30389"
+   ],
+   "one": "https://jaipur.rajasthan.gov.in/sm/jankalyan-category-and-entry-type/12250/37/48/77",
+   "split": [
+    {
+     "need": "List of tehsils in Jaipur district",
+     "query": "list of tehsils Jaipur",
+     "url": "https://jaipur.rajasthan.gov.in/sm/jankalyan-category-and-entry-type/12247/37/48/76",
+     "place": "Tehsil",
+     "reason": "The page titled 'Tehsil' is the designated section for listing tehsils in the district."
+    },
+    {
+     "need": "List of panchayat samitis in Jaipur district",
+     "query": "panchayat samitis Jaipur district",
+     "url": "https://jaipur.rajasthan.gov.in/sm/jankalyan-category-and-entry-type/12250/37/48/77",
+     "place": "Panchayat Samiti/Block",
+     "reason": "The page titled 'Panchayat Samiti/Block' is the designated section for listing panchayat samitis in the district."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 2026,
+     "output": 225,
+     "usd": 0.0008440000000000001
+    },
+    "one": {
+     "calls": 1,
+     "input": 901,
+     "output": 69,
+     "usd": 0.00032875000000000005
+    }
+   }
+  },
+  {
+   "site": "gov",
+   "type": "not-on-site",
+   "q": "How do I apply for a caste certificate?",
+   "needs": "none",
+   "kw": [
+    "https://jaipur.rajasthan.gov.in/pages/website-policies",
+    "https://jaipur.rajasthan.gov.in/pages/centralized-feedback-form",
+    "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/15331/37/30389"
+   ],
+   "one": null,
+   "split": [
+    {
+     "need": "Apply for a caste certificate",
+     "query": "apply for caste certificate",
+     "url": "https://jaipur.rajasthan.gov.in/pages/centralized-feedback-form",
+     "place": "Feedback Form",
+     "reason": "The Feedback Form page contains a 'Download Forms' button which is the standard location for accessing application forms for government services like caste certificates when a specific service page is not provided."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": true,
+    "split": true,
+    "madeKw": true,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 845,
+     "output": 137,
+     "usd": 0.00041675000000000045
+    },
+    "one": {
+     "calls": 1,
+     "input": 626,
+     "output": 34,
+     "usd": 0.00020750000000000022
+    }
+   }
+  },
+  {
+   "site": "gov",
+   "type": "comparison",
+   "q": "district population and total area",
+   "needs": [
+    "/12186|population/i",
+    "/12178|area/i"
+   ],
+   "kw": [
+    "https://jaipur.rajasthan.gov.in/pages/sm/contact-directory/12187/37/30261",
+    "https://jaipur.rajasthan.gov.in/",
+    "https://jaipur.rajasthan.gov.in/pages/sm/district-info-detail/12200/37/40"
+   ],
+   "one": "https://jaipur.rajasthan.gov.in/sm/jankalyan-category-and-entry-type/12186/37/1/5",
+   "split": [
+    {
+     "need": "Find the population of Jaipur district",
+     "query": "Jaipur district population statistics",
+     "url": null,
+     "place": null,
+     "reason": "None of the provided sections contain population data for Jaipur district."
+    },
+    {
+     "need": "Find the total area of Jaipur district",
+     "query": "Jaipur district total area",
+     "url": null,
+     "place": null,
+     "reason": "None of the provided sections contain the total area measurement for Jaipur district."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": false,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 2226,
+     "output": 197,
+     "usd": 0.0008519999999999995
+    },
+    "one": {
+     "calls": 1,
+     "input": 880,
+     "output": 31,
+     "usd": 0.00026650000000000024
+    }
+   }
+  },
+  {
+   "site": "gov",
+   "type": "temporal",
+   "q": "fairs and festivals of Jaipur",
+   "needs": [
+    "/36706|fair/i"
+   ],
+   "kw": [
+    "https://jaipur.rajasthan.gov.in/pages/sm/district-info-detail/36706/37/28",
+    "https://jaipur.rajasthan.gov.in/",
+    "https://jaipur.rajasthan.gov.in/"
+   ],
+   "one": "https://jaipur.rajasthan.gov.in/pages/sm/district-info-detail/36706/37/28",
+   "split": [
+    {
+     "need": "Information about fairs and festivals in Jaipur",
+     "query": "Jaipur fairs and festivals list",
+     "url": "https://jaipur.rajasthan.gov.in/pages/sm/district-info-detail/36706/37/28",
+     "place": "Fair & Festival",
+     "reason": "The page titled Fair & Festival is the dedicated section for information regarding fairs and festivals in the district."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1112,
+     "output": 126,
+     "usd": 0.0004670000000000004
+    },
+    "one": {
+     "calls": 1,
+     "input": 1034,
+     "output": 44,
+     "usd": 0.00032450000000000014
+    }
+   }
+  },
+  {
+   "site": "gov",
+   "type": "navigational",
+   "q": "current tenders",
+   "needs": [
+    "/tender/i"
+   ],
+   "kw": [
+    "https://jaipur.rajasthan.gov.in/pages/sm/tender-list/35256/37/0",
+    "https://jaipur.rajasthan.gov.in/pages/sm/tender-list/35256/37/0",
+    "https://jankalyanfile.rajasthan.gov.in/Files/Content/UploadFolder/Tender/32464_Main_5dc8dbbb-7eaf-45e0-9eef-73cfb0edadf9.pdf"
+   ],
+   "one": "https://jaipur.rajasthan.gov.in/pages/sm/tender-list/35256/37/0",
+   "split": [
+    {
+     "need": "View current tenders for Jaipur",
+     "query": "current tenders Jaipur",
+     "url": "https://jaipur.rajasthan.gov.in/pages/tender-list/37",
+     "place": "View All",
+     "reason": "The page /pages/tender-list/37 is the dedicated page for viewing all tenders, which is the most appropriate place to find current tenders."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1252,
+     "output": 132,
+     "usd": 0.0005109999999999993
+    },
+    "one": {
+     "calls": 1,
+     "input": 500,
+     "output": 56,
+     "usd": 0.00020900000000000085
+    }
+   }
+  }
+ ]
+}

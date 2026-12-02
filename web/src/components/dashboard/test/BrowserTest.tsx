@@ -123,6 +123,20 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
     else if (live && startedAt === null) setStartedAt(Date.now())
   }, [v.state, live, startedAt])
 
+  /* Push-to-talk (the flow's Hold to talk, or the test's customs): the SDK says so with `talk` events. Read
+     through a loose type, so this builds on an installed SDK from before push-to-talk (then it never shows). */
+  const [talk, setTalk] = useState<'idle' | 'open' | 'closing' | null>(null)
+  const pttOf = (s: unknown) => {
+    const p = s as { talkStart?: () => boolean; talkEnd?: () => void } | null
+    return p && typeof p.talkStart === 'function' && typeof p.talkEnd === 'function' ? (p as Required<typeof p>) : null
+  }
+  const onTalk = useCallback((down: boolean) => {
+    const p = pttOf(v.session)
+    if (!p) return
+    // talkEnd does nothing unless the key is down, so every release path can call it
+    if (down) { if (p.talkStart()) log('out', 'ptt_down') } else p.talkEnd()
+  }, [v.session, log]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const [actions, setActions] = useState<PageAction[]>([])
   // The same list for the end-of-call summary, which is read inside the session's handlers.
   const actionsNow = useRef<PageAction[]>([])
@@ -153,8 +167,15 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
       ack('ok')
       say('out', 'web_action_ack', { type: 'web_action_ack', id: msg.id, status: 'ok' })
     })
+    const offTalk = pttOf(s)
+      ? (s as unknown as { on: (e: string, fn: (t: string) => void) => () => void }).on('talk', (t) => {
+          say('in', `talk · ${t}`)
+          setTalk(t === 'off' ? null : (t as 'idle' | 'open' | 'closing'))
+        })
+      : () => {}
     const offState = s.on('state', (st) => {
       say('in', `state · ${st}`)
+      if (st === 'ended' || st === 'error') setTalk(null)
       if (st === 'connecting') { setActions([]); setLines([]); began.current = new Date().toISOString() }
     })
     const addLine = (line: Line) => setLines((prev) => {
@@ -231,7 +252,7 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
     // Closing the tab or leaving the site must drop the call and the mic.
     const onHide = () => s.destroy()
     window.addEventListener('pagehide', onHide)
-    return () => { offAction(); offState(); offAgent(); offReply(); offInput(); offUsage(); offMsg(); offErr(); offEnded(); window.removeEventListener('pagehide', onHide) }
+    return () => { offTalk(); offAction(); offState(); offAgent(); offReply(); offInput(); offUsage(); offMsg(); offErr(); offEnded(); window.removeEventListener('pagehide', onHide) }
   }, [v.session, video])
 
   /* Typed input goes to the agent on the call's own session, and the reply is
@@ -243,6 +264,23 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
     if (sent) { typed.current = text; turnNo.current += 1; setLines((prev) => [...prev, { role: 'user', text, final: true }]) }
     return sent
   }
+
+  // Space talks while held, as in the SDK's widget; never while typing in a field or with a modifier held
+  useEffect(() => {
+    if (!talk) return
+    const usable = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null
+      return e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        !(el && (el.isContentEditable || el.closest('input, textarea, select, button, [role="button"]')))
+    }
+    const down = (e: KeyboardEvent) => { if (usable(e)) { e.preventDefault(); if (!e.repeat) onTalk(true) } }
+    const up = (e: KeyboardEvent) => { if (usable(e)) { e.preventDefault(); onTalk(false) } }
+    const release = () => onTalk(false)
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', release)
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', release) }
+  }, [talk, onTalk])
 
   const state: LiveState = v.state
   const err = testErrorText(v.error)
@@ -269,6 +307,8 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
           agentStream={v.agentStream}
           selfStream={camera ? v.session?.localStream ?? null : null}
           voice
+          talk={talk ?? undefined}
+          onTalk={onTalk}
           muted={v.muted}
           onMute={() => { log('out', `mute · ${!v.muted}`); v.mute(!v.muted) }}
           agentVolume={agentVolume}

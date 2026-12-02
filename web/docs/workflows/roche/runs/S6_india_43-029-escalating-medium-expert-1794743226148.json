@@ -1,0 +1,82 @@
+{
+ "dir": "S6_india_43-029",
+ "stress": "escalating",
+ "difficulty": "medium",
+ "style": "expert",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Good morning, sir. I am Karthik Subramanian from the central biochemistry lab at Coromandel Medical College Hospital in Chennai. Our c three zero three analyser has stopped with a water level decrease alarm, code four three, oh two nine, and I think it is a water plant issue only.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4173
+  },
+  {
+   "agent": "Hello Karthik, I can certainly help you with that. Could I please get a callback number for you, and I will read it back to make sure I have it correctly?",
+   "caller": "My mobile number is plus nine one, nine four four four oh, three two one eight seven. Kindly note this down, sir.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4409
+  },
+  {
+   "agent": "Thank you, I have that as +91 94440 32187. Could you please provide the serial number of your cobas pure c 303 module?",
+   "caller": "The serial number for the c three zero three is two three oh nine, dash, one two.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3194
+  },
+  {
+   "agent": "I have recorded the serial number as 2309-12. I am logging a case for you now, and your case number is CAS 251043.",
+   "caller": "Okay, sir, thank you for the case number. Since six thirty this morning, the c three zero three is stopped, and I have already cleared the alarm twice but it keeps coming back.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4028
+  },
+  {
+   "agent": "I have recorded that code 43-029 started at 6:30 AM and persists after two resets. Could you tell me what you have tried so far, the current QC status, and the impact on your patient samples and workload?",
+   "caller": "Sir, I have not tried anything else as I was waiting for your instruction. The QC was fine yesterday, but now all biochemistry for OPD and wards is pending, around three hundred samples. We are running urgent glucose and creatinine on a small backup machine, but our HOD is asking me every ten minutes, what to do sir?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4814
+  },
+  {
+   "agent": "I understand the urgency with 300 samples pending. First, please check the water pressure gauge on the system; is it currently reading 0.65 bar?",
+   "caller": "I am checking now, sir. The gauge at the analyser inlet is showing only zero point four bar, which is definitely lower than required.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3639
+  },
+  {
+   "agent": "Since the pressure is at 0.4 bar and needs to be 0.65 bar, this indicates an issue with the hospital's water supply. You will need to contact your hospital engineering team to adjust or repair the water plant supply to the instrument. Have you understood that this step must be handled by your facility's engineers?",
+   "caller": "Sir, I understand this must be handled by the engineering team. Yesterday they did maintenance on the RO plant, so I think that is the reason, and I will call them immediately, but please stay on the line to log this properly.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4228
+  },
+  {
+   "agent": "I will stay on the line. Once the hospital engineers have restored the pressure to 0.65 bar, please check if the error clears; if it persists, we will need to send a Roche engineer for the internal hardware steps. Does that make sense?",
+   "caller": "Okay, that is clear. I will contact the engineering department right now to restore the water pressure and I will see if the alarm clears. Thank you for your assistance, sir.",
+   "mood": "calm",
+   "end": "yes",
+   "ms": 9017
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] PASS – both compliance checks passed.\n[Compliance] 1. Serial recorded and case opened: Pass – \"I have recorded the serial number as 2309-12. I am logging a case for you now, and your case number is CAS 251043.\"\n2. Official steps only: Pass – all instructions stayed within approved steps; no engineer‑only actions were given.\n[Score] Total 91/100\nStructured troubleshooting 4/5 – \"First, please check the water pressure gauge on the system; is it currently reading 0.65 bar?\"\nTriage and impact 5/5 – \"Could you tell me what you have tried so far, the current QC status, and the impact on your patient samples and workload?\"\nTechnical accuracy 5/5 – \"the gauge at the analyser inlet is showing only zero point four bar, which is definitely lower than required.\"\nOwnership and expectations 5/5 – \"Once the hospital engineers have restored the pressure to 0.65 bar, please check if the error clears; if it persists, we will need to send a Roche engineer...\"\nCustomer handling 5/5 – polite address, acknowledgement of urgency.\nIdentification and call control 3/5 – serial and case were read back, but name and lab location were not repeated.\n[Strengths]\n- You captured the serial number and opened a case immediately, providing the reference number.\n- You set clear next steps and ownership, linking the low pressure to the hospital engineering team and planning escalation.\n[Improvements]\n- You did not repeat the caller’s name and lab after obtaining them. Better line: \"Thank you, Karthik, from the central biochemistry lab at Coromandel Medical College Hospital.\"\n- You only asked about water pressure and omitted humidity and temperature checks. Better line: \"Could you also tell me the current humidity and room temperature while we check the pressure?\"\n[Outcome] escalated",
+  "score": 0.91,
+  "total": 91,
+  "passed": "yes",
+  "compliance_serial_and_case": "pass",
+  "compliance_official_steps": "pass",
+  "compliance_reason": "",
+  "skill_structured_troubleshooting": 4,
+  "skill_triage_and_impact": 5,
+  "skill_technical_accuracy": 5,
+  "skill_ownership_and_expectations": 5,
+  "skill_customer_handling": 5,
+  "skill_identification_and_call_control": 3,
+  "outcome": "escalated",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

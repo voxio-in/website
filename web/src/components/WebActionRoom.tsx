@@ -2,7 +2,7 @@
 // you while it talks.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createSession, type VoxioSession, type WebActionStatus } from 'voxioagent/client'
+import { createSession, type ParticipantsGraph, type VoxioSession, type WebActionStatus } from 'voxioagent/client'
 
 import { CareSurface } from '#/components/surfaces'
 import { ClinicSite } from '#/components/sites/ClinicSite'
@@ -14,6 +14,7 @@ import { DEFAULT_SURFACE, SURFACES, surfaceById, type SurfaceId } from '#/lib/su
 import AccentPicker from '#/components/AccentPicker'
 import { DEFAULT_ACCENT, type AccentId } from '#/lib/accents'
 import { endRoomSession, startRoomSession, type RoomStart } from '#/server/room'
+import { proxyFetch } from '#/lib/rtcProxy'
 
 const SURFACE_VIEWS: Record<SurfaceId, () => React.ReactElement> = {
   clinic: ClinicSite,
@@ -56,6 +57,10 @@ export default function WebActionRoom() {
   const [left, setLeft] = useState<number | null>(null)
   const [log, setLog] = useState<LogEntry[]>([])
   const [pinned, setPinned] = useState<string | null>(null)
+  /* With a face: the avatar voicebot renders a talking face (docs/WEB_NAV_AVATAR_PLAN.md) */
+  const [face, setFace] = useState(true)
+  const [faceOn, setFaceOn] = useState(false)
+  const faceRef = useRef<HTMLVideoElement>(null)
 
   const voxioRef = useRef<VoxioSession | null>(null)
   const sessionRef = useRef<{ id: string; startedAt: number } | null>(null)
@@ -87,6 +92,8 @@ export default function WebActionRoom() {
         },
       }).catch(() => {})
     }
+    if (faceRef.current) faceRef.current.srcObject = null
+    setFaceOn(false)
     setSpeaking(false)
     setLeft(null)
     setPhase(next)
@@ -197,6 +204,13 @@ export default function WebActionRoom() {
         customs: config.customs as Record<string, unknown>,
         webActions: false,
         maxRetries: 0,
+        // With a face: the graph asks for the agent's video (no camera: the SDK sends a blank track)
+        ...(config.proxy
+          ? {
+              participants: config.participants as unknown as ParticipantsGraph,
+              env: { fetch: proxyFetch(config.sessionId) },
+            }
+          : {}),
       })
       voxioRef.current = voxio
 
@@ -222,6 +236,16 @@ export default function WebActionRoom() {
         queueRef.current.push({ id: msg.id, turn, action, at: performance.now(), ack })
       })
       voxio.on('level', ({ agent }) => onLevel(agent))
+      voxio.on('agentVideo', (stream) => {
+        const el = faceRef.current
+        if (!el || voxioRef.current !== voxio) return
+        el.srcObject = stream
+        void el.play().catch(() => {})
+        // The cushion: shown once the SDK says the video arrives smoothly (SDK 3.3+); an older SDK never says, so 6 s
+        const show = () => { if (voxioRef.current === voxio) setFaceOn(true) }
+        ;(voxio as unknown as { on(e: string, f: () => void): void }).on('agentVideoReady', show)
+        setTimeout(show, 6000)
+      })
       voxio.on('state', (state) => {
         if (voxioRef.current !== voxio || state !== 'listening' || sessionRef.current) return
         sessionRef.current = { id: config.sessionId, startedAt: Date.now() }
@@ -252,7 +276,7 @@ export default function WebActionRoom() {
     setLog([])
     setPhase('asking')
     try {
-      const config = await startRoomSession({ data: { demo: `wa-${surfaceId}`, accent } })
+      const config = await startRoomSession({ data: { demo: `wa-${surfaceId}`, accent, avatar: face } })
       if (!config.ok) {
         setError(config.reason)
         setPhase('failed')
@@ -271,7 +295,7 @@ export default function WebActionRoom() {
       )
       setPhase('failed')
     }
-  }, [connect, surfaceId, accent])
+  }, [connect, surfaceId, accent, face])
 
   const busy = phase === 'asking' || phase === 'connecting'
 
@@ -305,6 +329,24 @@ export default function WebActionRoom() {
           </div>
 
           <AccentPicker value={accent} onChange={setAccent} />
+
+          <div className="seg" role="radiogroup" aria-label="Show a face while it talks?">
+            {[
+              { on: false, label: 'Voice only' },
+              { on: true, label: 'With a face' },
+            ].map((o) => (
+              <button
+                key={o.label}
+                type="button"
+                role="radio"
+                aria-checked={face === o.on}
+                className={`seg-o${face === o.on ? ' is-on' : ''}`}
+                onClick={() => setFace(o.on)}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
 
           {/* ---------- 2 · the specimen ----------
               The caption sits OUTSIDE the frame, in our type, saying why this
@@ -397,11 +439,19 @@ export default function WebActionRoom() {
           {/* One strip, not two. This is the narration: what it is doing to
               their page, in our voice, where it cannot be missed. */}
           <div className="wa-dock">
-            <span className={`orb${speaking ? ' is-speaking' : ''}`} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
+            {/* With a face, the face takes the orb's place once its video arrives; voice comes first */}
+            {face ? (
+              <span className={`wa-face${faceOn ? ' is-on' : ''}`} aria-hidden="true">
+                <video ref={faceRef} playsInline autoPlay muted />
+              </span>
+            ) : null}
+            {!face || !faceOn ? (
+              <span className={`orb${speaking ? ' is-speaking' : ''}`} aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            ) : null}
             <span className="wa-dock-state">
               {phase === 'connecting' ? 'Connecting' : speaking ? 'Speaking' : 'Listening'}
             </span>

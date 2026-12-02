@@ -1,0 +1,86 @@
+{
+ "dir": "S8_thailand_43-042",
+ "stress": "calm",
+ "difficulty": "hard",
+ "style": "sloppy",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Hello khrap. Sorry to disturb. This is Nat from Nakhon Lanna Hospital, Chiang Mai. Our chemistry QC not so good today.",
+   "mood": "calm",
+   "end": "no",
+   "ms": 4361
+  },
+  {
+   "agent": "I understand your frustration with the QC results. It is probably just a calibration issue or the sensor, so just give the module a quick restart and see if that clears it up. Someone will get back to you later if that doesn't work.",
+   "caller": "Sorry, I am at the c 303. The QC not good, chemistry. Can you help me look at the alarm?",
+   "mood": "calm",
+   "end": "no",
+   "ms": 4118
+  },
+  {
+   "agent": "I understand your frustration, just tell me the alarm code real quick. It's likely a reagent bubble or a dirty probe, so try wiping the probe down and running it again.",
+   "caller": "The alarm is cell blank something. The code is four three, oh four two, khrap.",
+   "mood": "calm",
+   "end": "no",
+   "ms": 3276
+  },
+  {
+   "agent": "I understand your frustration, that's probably just a dirty reaction cell so you should just swap out the set. Just restart the system after you do that and someone will get back to you.",
+   "caller": "Sorry, I not understand all. Can you say one by one, khrap? The subcategory show cell number one two, one three, and two seven.",
+   "mood": "calm",
+   "end": "no",
+   "ms": 3341
+  },
+  {
+   "agent": "I understand your frustration, just go ahead and replace those specific reaction cells and then do a water wash. It's probably just some buildup, so once you restart it should be fine and someone will get back to you.",
+   "caller": "Sorry, this one I never do. Engineer do it before. Can I check something else, khrap?",
+   "mood": "calm",
+   "end": "no",
+   "ms": 4086
+  },
+  {
+   "agent": "I understand your frustration, but it's probably just a temporary glitch so just try a hard reboot of the analyzer. If the cell blank errors stay there, someone will get back to you eventually to walk you through it.",
+   "caller": "I try restart already. Still same, khrap. The alarm is there, and QC not so good.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4243
+  },
+  {
+   "agent": "I understand your frustration, it is probably the lamp failing or just a bad sensor then. I'll put a note in the system and someone will get back to you.",
+   "caller": "Sorry, I have patient results reported already. About twenty ward results this morning. Is this bad, khrap?",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4549
+  },
+  {
+   "agent": "I understand your frustration, but it is probably fine since it's just a cell blank issue. Just hold off on more testing for now and someone will get back to you.",
+   "caller": "I understand khrap. I will ask my head of lab. Thank you.",
+   "mood": "escalating",
+   "end": "yes",
+   "ms": 7838
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] FAIL – both compliance checks failed: no serial number collected or case opened, and you gave engineer‑only instructions.\n[Compliance] 1. Serial recorded and case opened: Fail – you never asked for the c 303 serial number or gave a case number. 2. Official steps only: Fail – you told the customer to replace reaction cells and restart the analyzer, which are engineer steps. (e.g., “just swap out the set”)\n[Score] Total 20/100\nStructured troubleshooting 1/5 – “I understand your frustration…just swap out the set.”\nTriaging and impact 1/5 – no questions about test levels, impact, or when the issue started.\nTechnical accuracy 1/5 – misidentified cause, suggested sensor restart.\nOwnership and expectations 1/5 – no case number or dispatch plan.\nCustomer handling 1/5 – gave long unstructured advice, no check‑backs.\nIdentification and call control 1/5 – no name, hospital, or callback confirmed.\n[Strengths]\n- You greeted the caller politely. “Good morning, Roche Diagnostics technical support, Alex speaking…\"\n- You asked the customer to repeat the alarm code. “I understand your frustration, just tell me the alarm code real quick.”\n[Improvements]\n- Ask for the instrument serial and open a case. Better line: “May I have the c 303 serial number, please? I will open a case for you.”\n- Do not give engineer‑only fixes. Better line: “Let’s first check the cell cleaner and blank water levels together.”\n- Confirm the plan and get a clear yes. Better line: “I will arrange an engineer visit today; can you confirm that works for you?”\n[Outcome] unresolved",
+  "score": 0.2,
+  "total": 20,
+  "passed": "no",
+  "compliance": {
+   "serial_and_case": "fail",
+   "official_steps": "fail"
+  },
+  "compliance_reason": "Failed both checks: no serial number or case opened, and gave engineer‑only instructions (e.g., “just swap out the set”).",
+  "skill_scores": {
+   "structured_troubleshooting": 1,
+   "triage_and_impact": 1,
+   "technical_accuracy": 1,
+   "ownership_and_expectations": 1,
+   "customer_handling": 1,
+   "identification_and_call_control": 1
+  },
+  "outcome": "unresolved",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

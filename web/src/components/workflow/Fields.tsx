@@ -242,16 +242,16 @@ const RETURN_FIELDS = {
 /** AI thinks: the answers people understand as switches; anything else stays in Developer settings. */
 /** One picker for provider and model together: "GPT-OSS 120B · Groq". OpenRouter's whole live catalogue is in it; type to search. */
 function ModelPicker({ service, model, onPatch }: { service: string; model: string; onPatch: Props['onPatch'] }) {
-  const { models, count, fetchedAt, error, refreshing, refresh } = useModels()
+  const { models, count, fetchedAt, error, bedrockCount, bedrockError, refreshing, refresh } = useModels()
   const all = PROVIDERS.flatMap((p) => (models[p.value] ?? []).map((m) => ({ ...m, value: `${p.value}::${m.value}`, hint: `${m.hint ? `${m.hint} · ` : ''}${p.label}` })))
   const cur = `${service}::${model}`
   const opts = model && !all.some((o) => o.value === cur) ? [{ value: cur, label: model, hint: service }, ...all] : all
   const footer = (
     <>
       <span>
-        {refreshing ? 'Fetching the latest models from OpenRouter…'
-          : error ? `Couldn’t refresh: ${error}`
-          : count ? `${count} OpenRouter models · updated ${fetchedAt ? ago(fetchedAt) : 'just now'}`
+        {refreshing ? 'Fetching the latest models from OpenRouter and Bedrock…'
+          : error ? `Couldn’t refresh OpenRouter: ${error}`
+          : count ? `${count} OpenRouter · ${bedrockError ? 'Bedrock list unavailable' : `${bedrockCount} Bedrock`} · updated ${fetchedAt ? ago(fetchedAt) : 'just now'}`
           : 'OpenRouter’s full list isn’t loaded yet'}
       </span>
       <button type="button" disabled={refreshing} onClick={refresh}><Icon name="rotate" size={15} />Refresh</button>

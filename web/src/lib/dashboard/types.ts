@@ -76,10 +76,23 @@ export type WebActionEvent = {
   at: number
   /** What the agent was saying when it acted. */
   said: string
-  action: { type: string; target?: string }
+  action: { type: string; target?: string; value?: string }
   status: 'ok' | 'error' | 'timeout' | 'interrupted' | 'no_channel'
   /** How long the page took to ack. */
   ms: number
+  /** The page it was on. */
+  page?: string
+  /** What it touched, in the page's own words (SDK 3.3+). */
+  label?: string
+  /** The page's title (SDK 3.3+). */
+  title?: string
+  /** Why it failed, from the page (a group names each item). */
+  detail?: string
+  /** A group: the actions behind one marker, and whether they ran side by side. */
+  items?: { type: string; target?: string; value?: string }[]
+  parallel?: boolean
+  /** The page reloaded after it (a navigate or a link click). */
+  navigating?: boolean
 }
 
 export type NumberDoc = { phone_number: string; provider?: string; added_at?: string }

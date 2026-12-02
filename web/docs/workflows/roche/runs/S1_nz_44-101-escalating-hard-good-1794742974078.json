@@ -1,0 +1,79 @@
+{
+ "dir": "S1_nz_44-101",
+ "stress": "escalating",
+ "difficulty": "hard",
+ "style": "good",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Kia ora, I'm Jess Murray from the Central Districts Community Laboratory in Whanganui. I'm getting a barcode error on the e four oh two, and I've got a courier coming in twenty minutes.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4174
+  },
+  {
+   "agent": "Kia ora, Jess. Could I please get a callback number for you just in case we get disconnected? Also, I'll need the serial number for that e 402 module to get this started.",
+   "caller": "The lab number is oh-six, three four eight, two two one oh. The serial number is two three two four, dash, oh nine.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4044
+  },
+  {
+   "agent": "Thank you, I have that as zero-six, three four eight, twenty-two ten, and the serial number as two three two four, dash, zero nine. I am logging case CAS two five one zero four three for you. What is the specific error code on the screen, and is this happening for every sample or just one?",
+   "caller": "The code is four four, one one oh. It looks like it's happening for every rack, I think.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3528
+  },
+  {
+   "agent": "Got it, error four four, one one zero. When did this start, have you tried cleaning the barcode reader window, and what is the current status of your QC?",
+   "caller": "Nothing has changed, it just started today. I haven't cleaned anything yet, and the QC is fine. Can we look at this now? The courier's going to be here soon.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3652
+  },
+  {
+   "agent": "I understand the urgency with your courier arriving soon. Please take a lint-free cloth moistened with a little water and gently wipe the barcode scanner window on the module. Let me know when you have done that and if you see any visible obstructions or smudges.",
+   "caller": "Look, I've just wiped it down and there was nothing on the window. Still getting that error four four, one one oh.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3907
+  },
+  {
+   "agent": "Since the cleaning didn't resolve the issue and it's affecting all racks, this likely requires a hardware adjustment by a field engineer. Because of the impact on your patient samples and the courier deadline, I am escalating this to a high priority, and I expect an engineer to be on-site within four hours. I have documented the error code and your troubleshooting in case CAS two five one zero four three; is there anything else I can assist with before I dispatch them?",
+   "caller": "Wait, I just tried a different rack while we were talking and it went through fine. It's only rack fourteen. The barcode label on fourteen is a bit scuffed and peeling at the bottom. Do I really need an engineer for that?",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3546
+  },
+  {
+   "agent": "That is great news, Jess; if the error is isolated to just that one rack with a damaged label, an engineer is not required. Please set rack fourteen aside and avoid using it until you can replace the barcode label or the rack itself. Does the system seem to be processing all your other racks correctly now?",
+   "caller": "Yes, everything else is running fine now that I've moved those six samples onto a good rack. That's a huge relief, thanks. Everything is sweet.",
+   "mood": "calm",
+   "end": "yes",
+   "ms": 10225
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] FAIL - Compliance check 2 failed (official steps only) because you instructed cleaning without safety warning and out of order.\n[Compliance] 1. Serial recorded and case opened: Pass – \"I am logging case CAS two five one zero four three for you.\" 2. Official steps only: Fail – \"When did this start, have you tried cleaning the barcode reader window, and what is the current status of your QC?\"\n[Score] Total 52/100\nStructured troubleshooting 2/5 – \"When did this start, have you tried cleaning the barcode reader window...\"\nTriag​e and impact 3/5 – \"What is the specific error code on the screen, and is this happening for every sample or just one?\"\nTechnical accuracy 2/5 – \"Got it, error four four, one one zero.\"\nOwnership and expectations 3/5 – \"I am logging case CAS two five one zero four three for you.\"\nCustomer handling 3/5 – \"I understand the urgency with your courier arriving soon.\"\nIdentification and call control 3/5 – \"Kia ora, Jess. Could I please get a callback number for you just in case we get disconnected? Also, I'll need the serial number for that e 402 module to get this started.\"\n[Strengths] - You opened a case and captured the serial number early in the call.\n- You acknowledged the courier deadline and showed empathy.\n[Improvements] - You instructed cleaning the barcode window without the required sharp‑edge warning. Better line: \"Before we clean the reader window, please be aware the cover has sharp edges; let me know if you’re comfortable proceeding.\"\n- You should first verify whether the barcode label on the rack is damaged before any cleaning. Better line: \"Can you check if the barcode label on rack 14 is scuffed or peeling?\"\n[Outcome] resolved",
+  "score": 0.52,
+  "total": 52,
+  "passed": "no",
+  "compliance": {
+   "serial_and_case": "pass",
+   "official_steps": "fail"
+  },
+  "compliance_reason": "Official steps only failed – instructed cleaning without sharp‑edge warning: \"When did this start, have you tried cleaning the barcode reader window...\"",
+  "skill_scores": {
+   "structured_troubleshooting": 2,
+   "triage_and_impact": 3,
+   "technical_accuracy": 2,
+   "ownership_and_expectations": 3,
+   "customer_handling": 3,
+   "identification_and_call_control": 3
+  },
+  "outcome": "resolved",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

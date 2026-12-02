@@ -23,6 +23,48 @@ export const maskKey = (k: string) => (k.length > 12 ? `${k.slice(0, 6)}…${k.s
 /** Billed minutes for one session: whole minutes, rounded up (1 s → 1, 59 s → 1, 61 s → 2). */
 export const billedMinutes = (seconds: number) => (seconds > 0 ? Math.ceil(seconds / 60) : 0)
 
+// Text-only (chat / agent-only) sessions have no talk time, so they are billed in
+// estimated minutes: how much of a billed voice minute the same conversation fills.
+// Measured on our own voice sessions (2026-12-02, 900+ sessions, median text per billed
+// connected minute): Roman-script ≈ 57 words, Devanagari ≈ 90 words, Japanese ≈ 117
+// characters. Chinese / Korean use the Japanese rate until we have sessions to measure.
+const PER_MIN = { roman: 57, devanagari: 90, cjk: 117 }
+const CJK = /[぀-ヿ㐀-鿿가-힯]/g
+const DEVANAGARI = /[ऀ-ॿ]/
+
+/** Billed minutes for a text conversation: estimated from what was said, rounded up; 1 minimum once anyone spoke. */
+export function textMinutes(transcript: unknown): number {
+  const turns = Array.isArray(transcript) ? transcript : []
+  let mins = 0
+  for (const t of turns) {
+    // Some older rows hold each turn as a Python-style string: "{'role': 'assistant', 'content': '…', …}"
+    const raw = typeof t === 'string'
+      ? (/['"]content['"]\s*:\s*(['"])([\s\S]*?)\1\s*[,}]/.exec(t)?.[2] ?? t)
+      : (t as { content?: unknown; text?: unknown })?.content ?? (t as { text?: unknown })?.text
+    if (typeof raw !== 'string') continue
+    const text = raw.replace(/\[[^\]\n]{0,40}\]/g, ' ')
+    const cjk = (text.match(CJK) ?? []).length
+    for (const w of text.replace(CJK, ' ').split(/\s+/)) {
+      if (!/[\p{L}\p{N}]/u.test(w)) continue
+      mins += 1 / (DEVANAGARI.test(w) ? PER_MIN.devanagari : PER_MIN.roman)
+    }
+    mins += cjk / PER_MIN.cjk
+  }
+  return mins > 0 ? Math.ceil(mins - 1e-9) : 0
+}
+
+/**
+ * True when a session is billed by estimate: no talk time was recorded but there is a conversation.
+ * Agent-only sessions are saved through the agent's end-session call, whose type defaults to `phone`
+ * and whose time is whatever the caller sends (often 0) — so this goes by the data, not the type.
+ */
+export const isEstimated = (s: { type?: string; totalConnectedTime?: number; transcription?: unknown }) =>
+  s.type === 'chat' || (!((s.totalConnectedTime ?? 0) > 0) && Array.isArray(s.transcription) && s.transcription.length > 0)
+
+/** Billed minutes for any session: talk time for voice, phone and avatar; the text estimate for chat. */
+export const sessionMinutes = (s: { type?: string; totalConnectedTime?: number; transcription?: unknown }) =>
+  isEstimated(s) ? textMinutes(s.transcription) : billedMinutes(s.totalConnectedTime ?? 0)
+
 /**
  * The channel a session came in on. The voice backend stores browser calls as
  * `voice` (and some older rows as `web`); the dashboard calls them `browser`.

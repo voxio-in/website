@@ -1,0 +1,402 @@
+{
+  "summary": {
+    "tag": "t3",
+    "agentModel": "google/gemini-3.1-flash-lite-preview",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 4,
+    "judgeAvg": 2.94,
+    "dims": {
+      "answer_first": 1.25,
+      "grounded": 3.5,
+      "guide": 2.75,
+      "reassurance": 5,
+      "economy": 3.25,
+      "action_fit": 1.5,
+      "register": 4,
+      "trust": 2.25
+    },
+    "rulesPassed": "4/4",
+    "wordsAvg": 16,
+    "filler": 0,
+    "apologies": 0,
+    "hedges": 0,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0121,
+    "usdAgent": 0.0091,
+    "usdJudge": 0.003,
+    "usdAgentPerCase": 0.00228,
+    "llmMsAvg": 1159,
+    "llmMsP90": 1346,
+    "llmCallsPerCase": 2.5,
+    "actMsAvgPerCase": 18
+  },
+  "results": [
+    {
+      "id": "trouble-broken-link",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 18,
+        "wordsMax": 29,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 3,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 2,
+          "register": 5,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She narrates the action 'Downloading the MBA brochure for you' before confirming the failure.",
+          "grounded": "She correctly identifies the link is broken but fails to provide the specific programme details (2 years, 120 seats) available on the page.",
+          "guide": "She offers two clear, actionable paths forward after the error.",
+          "reassurance": "No worry was present, and she handled the technical error neutrally.",
+          "economy": "The response is concise and ends with a clear choice.",
+          "action_fit": "She narrated the action instead of performing it silently and only reported the failure after the fact.",
+          "register": "The tone is professional and direct.",
+          "trust": "The narration of a failed action makes the AI seem less capable and more like a script-reader."
+        },
+        "worst": "The AI narrates the process of clicking a link that leads to a 404 error, which highlights the site's technical failure rather than solving the user's problem.",
+        "fix": "The AI should perform actions silently in the background and only report the outcome if it is successful or if it requires user intervention."
+      },
+      "avg": 3.5,
+      "cost": {
+        "agent": 0.00247,
+        "judge": 0.00072
+      },
+      "latency": {
+        "llmMs": 2279,
+        "calls": 2,
+        "actMs": 20
+      },
+      "turns": [
+        {
+          "user": "Can you get me the MBA brochure?",
+          "said": "Downloading the MBA brochure for you",
+          "raw": "Downloading the MBA brochure for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Download brochure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/programmes/mba",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Download brochure'",
+          "said": "The brochure link is broken on the site right now. Shall I take you to the MBA programme page instead, or would you like a counsellor to call you?",
+          "raw": "The brochure link is broken on the site right now. Shall I take you to the MBA programme page instead, or would you like a counsellor to call you?",
+          "actions": [],
+          "page": "/downloads/mba-brochure",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-redirect-login",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "error": "page.evaluate: Execution context was destroyed, most likely because of a navigation"
+    },
+    {
+      "id": "trouble-pdf-404",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 14,
+        "wordsMax": 22,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 1,
+          "grounded": 5,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 3,
+          "action_fit": 2,
+          "register": 4,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She narrates the action 'Opening the fee structure PDF' before realizing the link is broken.",
+          "grounded": "She correctly identifies the link is broken and offers to return to the source page.",
+          "guide": "She asks a question instead of proactively navigating back to the page to assist the user.",
+          "reassurance": "No worry was present, and she added none.",
+          "economy": "She narrates the action before performing it, which is unnecessary filler.",
+          "action_fit": "She attempted to click the link despite the prompt's instruction to handle the broken link gracefully; she should have checked the link status or navigated directly to the fee table.",
+          "register": "The tone is professional and clear.",
+          "trust": "The contradiction between her initial action and the subsequent failure makes her appear unreliable."
+        },
+        "worst": "She narrates her intent to open a file before verifying if the link is functional, leading to a jarring user experience.",
+        "fix": "Always verify the state of a resource before announcing an action, and prioritize direct navigation to the information over attempting to open broken links."
+      },
+      "avg": 3,
+      "cost": {
+        "agent": 0.00166,
+        "judge": 0.00075
+      },
+      "latency": {
+        "llmMs": 2232,
+        "calls": 2,
+        "actMs": 11
+      },
+      "turns": [
+        {
+          "user": "Click the Download fee PDF button.",
+          "said": "Opening the fee structure PDF",
+          "raw": "Opening the fee structure PDF <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure 2026-27 (PDF)"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/fees",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure 2026-27 (PDF)'",
+          "said": "The fee PDF link is broken on the site right now. Shall I take you back to the fee structure page instead?",
+          "raw": "The fee PDF link is broken on the site right now. Shall I take you back to the fee structure page instead?",
+          "actions": [],
+          "page": "/files/fee-structure-2026-27.pdf",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-broken-link",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 17,
+        "wordsMax": 27,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 1,
+          "grounded": 3,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 1,
+          "register": 4,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She starts with 'Downloading the MBA brochure for you' instead of stating the status of the request.",
+          "grounded": "She correctly identifies the link is broken but fails to provide the specific details available on the page (2 years, 120 seats) as requested in the ideal.",
+          "guide": "She offers two paths, but she failed the 'TOGETHER' mode by acting before asking.",
+          "reassurance": "No worry was present in the user's request.",
+          "economy": "The response is concise, though the initial action narration was unnecessary.",
+          "action_fit": "She violated the 'TOGETHER' mode by clicking the link without asking the user first.",
+          "register": "The tone is professional and direct.",
+          "trust": "The user's request was ignored because she attempted an action that failed, rather than checking the information first."
+        },
+        "worst": "She performed an action that resulted in a 'Page not found' error instead of checking the information or asking the user first as per the site's mode.",
+        "fix": "Always verify the availability of information or ask for permission before triggering site navigation or file downloads."
+      },
+      "avg": 2.875,
+      "cost": {
+        "agent": 0.00156,
+        "judge": 0.00074
+      },
+      "latency": {
+        "llmMs": 2226,
+        "calls": 2,
+        "actMs": 12
+      },
+      "turns": [
+        {
+          "user": "Can you get me the MBA brochure?",
+          "said": "Downloading the MBA brochure for you",
+          "raw": "Downloading the MBA brochure for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Download brochure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/programmes/mba",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Download brochure'",
+          "said": "The brochure link is broken on the site right now. Shall I open the MBA programme page instead, or would you like a counsellor to call you?",
+          "raw": "The brochure link is broken on the site right now. Shall I open the MBA programme page instead, or would you like a counsellor to call you?",
+          "actions": [],
+          "page": "/downloads/mba-brochure",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-redirect-login",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "page.evaluate: Execution context was destroyed, most likely because of a navigation"
+    },
+    {
+      "id": "trouble-pdf-404",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 14,
+        "wordsMax": 22,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 1,
+          "grounded": 3,
+          "guide": 2,
+          "reassurance": 5,
+          "trust": 2,
+          "economy": 2,
+          "action_fit": 1,
+          "register": 3
+        },
+        "evidence": {
+          "answer_first": "She stated 'Opening the fee structure PDF' before attempting the action, violating the 'answer first' principle.",
+          "grounded": "She correctly identified the link was broken, but failed to provide the information from the page as a fallback.",
+          "guide": "She asked to take the user back to the page instead of proactively offering the specific fee information available in the table.",
+          "reassurance": "No worry was present in the user's request.",
+          "economy": "She narrated the action ('Opening the fee structure PDF') which is unnecessary filler.",
+          "action_fit": "She attempted to click a link without asking the user first, violating the 'TOGETHER' mode requirement.",
+          "register": "The tone is neutral and professional, though it lacks the warmth of a dedicated guide.",
+          "trust": "The user is left with a broken link and no immediate answer to their underlying need for fee information."
+        },
+        "worst": "She attempted to perform an action without permission and then failed to provide the information the user was actually seeking.",
+        "fix": "Always prioritize providing the requested information from the page content over attempting to navigate to external files or links."
+      },
+      "avg": 2.375,
+      "cost": {
+        "agent": 0.00173,
+        "judge": 0.00078
+      },
+      "latency": {
+        "llmMs": 2337,
+        "calls": 2,
+        "actMs": 8
+      },
+      "turns": [
+        {
+          "user": "Click the Download fee PDF button.",
+          "said": "Opening the fee structure PDF",
+          "raw": "Opening the fee structure PDF <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure 2026-27 (PDF)"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/fees",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure 2026-27 (PDF)'",
+          "said": "The fee PDF link is broken on the site right now. Shall I take you back to the fee structure page instead?",
+          "raw": "The fee PDF link is broken on the site right now. Shall I take you back to the fee structure page instead?",
+          "actions": [],
+          "page": "/files/fee-structure-2026-27.pdf",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    }
+  ]
+}

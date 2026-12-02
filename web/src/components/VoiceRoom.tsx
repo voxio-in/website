@@ -8,29 +8,13 @@ import { demoById, type DemoId } from '#/lib/demos'
 import { toneOf } from '#/lib/sceneProps'
 import ScenePanel, { EMPTY_SCENE, type Scene } from '#/components/ScenePanel'
 import { endRoomSession, roomScene, startRoomSession, type RoomStart } from '#/server/room'
+import { proxyFetch } from '#/lib/rtcProxy'
 
 type Phase = 'idle' | 'asking' | 'connecting' | 'live' | 'ended' | 'failed'
 
 type Layout = 'split' | 'focus' | 'agent' | 'you'
 
 const MAX_RECONNECTS = 5
-
-/* The SDK's two setup requests, sent to /api/rtc-proxy instead of the voice
-   server, which adds the account key there. The placeholder key and its
-   headers never leave this site. */
-function proxyFetch(sessionId: string): typeof fetch {
-  return (input, init) => {
-    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-    const op = url.endsWith('/rtc/ice-servers') ? 'ice' : url.endsWith('/rtc/offer/audio') ? 'offer' : null
-    if (!op) return Promise.reject(new Error(`Unexpected request: ${url}`))
-    const q = new URLSearchParams({ op, session: sessionId })
-    return fetch(`/api/rtc-proxy?${q}`, {
-      method: init?.method ?? 'GET',
-      headers: op === 'offer' ? { 'content-type': 'application/json' } : undefined,
-      body: init?.body,
-    })
-  }
-}
 
 export default function VoiceRoom({
   demoId,

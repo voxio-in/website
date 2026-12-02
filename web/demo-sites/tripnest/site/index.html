@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripNest | Flights, Hotels, Trains and Holidays</title>
+<meta name="description" content="TripNest, a made-up travel site for testing: search flights, hotels, trains and holiday packages.">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<main>
+  <div class="hero"><div class="wrap">
+    <h1>Where to next?</h1>
+    <p>Flights, stays and trips across India, in one place.</p>
+    <div class="tabs" role="tablist">
+      <a class="on" href="/flights" role="tab" aria-selected="true">Flights</a>
+      <a href="/hotels" role="tab">Hotels</a>
+      <a href="/trains" role="tab">Trains</a>
+      <a href="/holidays" role="tab">Holiday Packages</a>
+    </div>
+    <form class="search" id="search-form" autocomplete="off">
+      <div class="trip">
+        <label><input type="radio" name="trip" value="one" checked> One way</label>
+        <label><input type="radio" name="trip" value="round"> Round trip</label>
+      </div>
+      <div class="fields">
+        <div class="field" id="f-from"><label for="from">From</label><input id="from" type="text" placeholder="Departure city"><small>Pick a city from the list</small></div>
+        <div class="field" id="f-to"><label for="to">To</label><input id="to" type="text" placeholder="Arrival city"><small>Pick a city from the list</small></div>
+        <div class="field date" id="f-depart"><label>Departure</label><span class="shown"></span><small></small><input id="depart" aria-label="Departure date"></div>
+        <div class="field" id="f-pax"><label for="travellers">Travellers</label>
+          <select id="travellers"><option value="1">1 Adult</option><option value="2">2 Adults</option><option value="3">3 Adults</option><option value="4">2 Adults, 2 Children</option></select>
+          <span class="shown" hidden>1 Adult</span></div>
+        <div class="field"><label for="cabin">Class</label>
+          <select id="cabin"><option>Economy</option><option>Premium Economy</option><option>Business</option></select></div>
+      </div>
+      <div class="err" id="search-error" role="alert"></div>
+      <div class="go"><button type="submit">Search Flights</button></div>
+    </form>
+  </div></div>
+
+  <div class="wrap">
+    <section>
+      <h2>Offers for you</h2>
+      <div class="cards">
+        <div class="card"><h3>Flat ₹600 off on domestic flights</h3><p>On your first booking with TripNest. Valid till 31 Dec 2026.</p><span class="code">FIRSTFLY</span></div>
+        <div class="card"><h3>Students: extra 10 kg baggage</h3><p>Show a valid student ID at check-in. Ages 12 and above.</p><span class="code">STUDENTBAG</span></div>
+        <div class="card"><h3>15% off hotels in Goa</h3><p>Stay 3 nights or more, October to March.</p><span class="code">GOASTAY</span></div>
+        <div class="card"><h3>Senior citizens save ₹500</h3><p>On domestic flights for travellers aged 60 and above.</p><span class="code">SENIOR500</span></div>
+      </div>
+      <p><a href="/offers">See all offers</a></p>
+    </section>
+
+    <section>
+      <h2>Popular destinations</h2>
+      <div class="cards">
+        <div class="card dest"><h3>Jaipur</h3><p>Forts, bazaars and the Pink City.</p><a class="explore" href="/holidays/jaipur">Explore</a></div>
+        <div class="card dest"><h3>Goa</h3><p>Beaches, churches and long evenings.</p><a class="explore" href="/holidays/goa">Explore</a></div>
+        <div class="card dest"><h3>Kerala</h3><p>Backwaters, hills and houseboats.</p><a class="explore" href="/holidays/kerala">Explore</a></div>
+        <div class="card dest"><h3>Ladakh</h3><p>High passes and blue lakes.</p><a class="explore" href="/holidays/ladakh">Explore</a></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Why book with TripNest</h2>
+      <div class="why">
+        <div><b>Free cancellation</b><p>Cancel most domestic flights up to 24 hours before departure for a ₹0 fee with TripNest Flex.</p></div>
+        <div><b>Refunds in 5–7 days</b><p>Refunds go back to the card or UPI account you paid with.</p></div>
+        <div><b>Help around the clock</b><p>Call 1800-000-0000 (toll free) or chat with us any time.</p></div>
+        <div><b>GST invoices</b><p>Add your GST number while booking to get a business invoice.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="/assets/layout.js"></script>
+<script src="/assets/search.js"></script>
+</body>
+</html>

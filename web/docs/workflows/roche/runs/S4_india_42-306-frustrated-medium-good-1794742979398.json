@@ -1,0 +1,76 @@
+{
+ "dir": "S4_india_42-306",
+ "stress": "frustrated",
+ "difficulty": "medium",
+ "style": "good",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Good morning, sir. I am Rahul Deshmukh from the Westline Diagnostics regional processing lab in Andheri East. The sample loader is jammed and the rack is stuck at the rotor, and the racks have stopped moving. Kindly help, because one hundred eighty samples are pending and the reports are promised by two p.m.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4131
+  },
+  {
+   "agent": "Hello, Mr. Deshmukh. I can certainly help you with that. May I have a callback number for you, and could you provide the module type and the serial number for the instrument?",
+   "caller": "My mobile number is nine eight two oh one, four five six seven three. The instrument is a cobas pure with the sample supply unit, and the serial number for the supply unit is two three oh five, dash, oh seven.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3711
+  },
+  {
+   "agent": "Thank you, let me read that back: the number is nine eight two oh one, four five six seven three, and the serial number is two three oh five dash oh seven. I am logging a case for you now, and your case number is CAS two five one oh four three. What is the specific error code displayed on the screen, and have you already tried any recovery steps or a restart?",
+   "caller": "The numbers are correct, sir. The alarm code is four two, three oh six, subcategory oh oh two three oh oh. I have not tried anything yet because last time I was told to call directly. Kindly tell me fast what to do as I have one hundred eighty samples pending and the reports are promised by two p.m.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 2977
+  },
+  {
+   "agent": "I understand the urgency, Mr. Deshmukh. Could you please check the rotor area to see if there are any loose sample tubes or foreign objects physically blocking the rack from moving?",
+   "caller": "I am checking now, sir. [sighs] Yes, there is a sample tube cap lying right there on the transport line near the rotor.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3231
+  },
+  {
+   "agent": "Please carefully remove that cap from the transport line, ensuring you do not move any mechanical parts by hand. Once it is cleared, please go to the screen and perform a 'Masking' or 'Reset' of the Sample Supply unit to see if the racks begin to move again.",
+   "caller": "I have removed the cap, sir. I will now perform the reset from the maintenance screen as you said. I hope this works, because the pending samples are really piling up.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3543
+  },
+  {
+   "agent": "Please let me know if the reset completes successfully and if the racks start moving into the rotor. Also, what is the current status of your Quality Control for the day?",
+   "caller": "The reset is finished and the racks are moving normally now, sir. The quality control is all fine, there was no issue there, it was only the mechanical stop. I really need to get these one hundred eighty samples processed, as the two p.m. deadline for the corporate batch is very close.",
+   "mood": "calm",
+   "end": "no",
+   "ms": 3838
+  },
+  {
+   "agent": "That is excellent news that the racks are moving again. Since the issue was a physical obstruction and QC is fine, you are clear to proceed with your patient samples. I will close this case now; is there anything else I can assist you with?",
+   "caller": "Sir, before you close, I must mention this is the second time this week. On Monday, we had the same issue and I am worried it will happen again. Since it is recurring, can you please arrange for an engineer to check the alignment or sensor, as I cannot keep clearing caps manually?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4229
+  },
+  {
+   "agent": "I understand your concern, and since this is a recurring issue, I will escalate this to a field engineer to investigate the cause. An engineer should be at your site within the next four business hours to check the unit. I have updated case CAS two five one oh four three with this request; is there anything else you need?",
+   "caller": "Thank you, sir. I will note down that the engineer is coming within four hours. This helps because I can update Mrs. Kulkarni and our team. I have nothing else for now, thank you for your help.",
+   "mood": "calm",
+   "end": "yes",
+   "ms": 9348
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] FAIL - Official steps only compliance failed.\n[Compliance] 1. Serial recorded and case opened: Pass – \"I am logging a case for you now, and your case number is CAS two five one oh four three.\" 2. Official steps only: Fail – \"perform a 'Masking' or 'Reset' of the Sample Supply unit\".\n[Score] Total 65/100\nStructured troubleshooting 3/5 – \"Please carefully remove that cap... and perform a 'Masking' or 'Reset' of the Sample Supply unit.\"\nTri​age and impact 3/5 – \"What is the specific error code displayed on the screen, and have you already tried any recovery steps or a restart?\"\nTechnical accuracy 2/5 – \"perform a 'Masking' or 'Reset'...\" (Masking is not an approved step).\nOwnership and expectations 4/5 – \"I will escalate this to a field engineer... engineer should be at your site within the next four business hours.\"\nCustomer handling 4/5 – Polite, acknowledges urgency and thanks the customer.\nIdentification and call control 4/5 – Obtained name, lab location, mobile number, serial number, and case number.\n[Strengths] - You correctly obtained the caller’s name, lab location, mobile number, and serial number. - You logged a case, provided a case number, and set clear engineer arrival expectations.\n[Improvements] - You asked the customer to perform a non‑approved ‘Masking’ action. Better line: “Please go to the Maintenance screen and select ‘Reset’ (or ‘Reset Transport Lines’) for the Sample Supply unit.” - You did not request cleaning of the transport line after the reset. Better line: “Now please clean the transport line to remove any residual debris before we retest.” - You did not explicitly ask about recurrence early. Better line: “Has this issue occurred before, and if so, when?”\n[Outcome] escalated",
+  "score": 0.65,
+  "total": 65,
+  "passed": "no",
+  "compliance": {},
+  "compliance_reason": "Official steps only failed – non‑approved 'Masking' step was given.",
+  "skill_scores": {},
+  "outcome": "escalated",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

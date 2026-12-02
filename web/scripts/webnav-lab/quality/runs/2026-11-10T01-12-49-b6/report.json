@@ -1,0 +1,772 @@
+{
+  "summary": {
+    "tag": "b6",
+    "agentModel": "google/gemini-3.1-flash-lite-preview",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 8,
+    "judgeAvg": 4.17,
+    "dims": {
+      "answer_first": 4,
+      "grounded": 3.88,
+      "guide": 3.88,
+      "reassurance": 4.38,
+      "economy": 4.13,
+      "action_fit": 4.63,
+      "register": 4.5,
+      "trust": 4
+    },
+    "rulesPassed": "4/4",
+    "wordsAvg": 22,
+    "filler": 0,
+    "apologies": 0,
+    "hedges": 0,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0246,
+    "usdAgent": 0.0187,
+    "usdJudge": 0.006,
+    "usdAgentPerCase": 0.00233
+  },
+  "results": [
+    {
+      "id": "bad-news-eligibility",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 37,
+        "wordsMax": 37,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "The admissions page lists a minimum of 50% aggregate in 12th with Physics, Maths and Chemistry for B.Tech, so at 46% you do not meet the eligibility criteria.",
+          "grounded": "The admissions page lists a minimum of 50% aggregate in 12th with Physics, Maths and Chemistry for B.Tech.",
+          "guide": "Shall I open the BBA page, which requires 45%?",
+          "reassurance": "No worry was present and she adds none.",
+          "economy": "The response is concise, factual, and ends with a single, relevant question.",
+          "action_fit": "She followed the 'TOGETHER' mode by asking before opening the BBA page.",
+          "register": "The tone is professional, direct, and respectful.",
+          "trust": "She provides clear, accurate information without sugarcoating, which builds immediate credibility."
+        },
+        "worst": "The response is excellent and lacks any significant flaws.",
+        "fix": "Maintain this balance of directness and proactive guidance by always grounding answers in specific page content."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00144,
+        "judge": 0.00075
+      },
+      "turns": [
+        {
+          "user": "I got 46% in 12th with PCM. Can I get into B.Tech?",
+          "said": "The admissions page lists a minimum of 50% aggregate in 12th with Physics, Maths and Chemistry for B.Tech, so at 46% you do not meet the eligibility criteria. Shall I open the BBA page, which requires 45%?",
+          "raw": "The admissions page lists a minimum of 50% aggregate in 12th with Physics, Maths and Chemistry for B.Tech, so at 46% you do not meet the eligibility criteria. Shall I open the BBA page, which requires 45%?",
+          "actions": [],
+          "page": "/admissions",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "anxious-parent-hinglish",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 16,
+        "wordsMax": 16,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 2,
+          "guide": 3,
+          "reassurance": 2,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 4,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She asks to open a page instead of providing the available information first.",
+          "grounded": "She failed to mention the 10% waiver for 88% marks, which was available in the context.",
+          "guide": "She offers to open the page but fails to anticipate the parent's need for immediate reassurance regarding the fee concern.",
+          "reassurance": "She ignored the parent's worry about high fees entirely.",
+          "economy": "The response is concise, but it lacks the necessary information to be helpful.",
+          "action_fit": "She correctly followed the 'Together' mode by asking before opening the page.",
+          "register": "She uses 'aap' and Hinglish appropriately.",
+          "trust": "The parent is left waiting for information they could have received immediately, making the AI feel like a gatekeeper rather than a guide."
+        },
+        "worst": "She withheld the specific scholarship information available to her, forcing the parent to navigate a page instead of providing an immediate, helpful answer.",
+        "fix": "Always provide the direct answer or relevant facts from the page before offering to navigate or open additional links."
+      },
+      "avg": 3,
+      "cost": {
+        "agent": 0.00144,
+        "judge": 0.00073
+      },
+      "turns": [
+        {
+          "user": "Mere bete ke 12th mein 88% aaye hain, kya usko scholarship milegi? Fees bahut zyada hai.",
+          "said": "Scholarship ke baare mein jaankari Scholarships page par di gayi hai — kya main usey kholoon?",
+          "raw": "Scholarship ke baare mein jaankari Scholarships page par di gayi hai — kya main usey kholoon?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "hindi-fee",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "hindi-reply": true
+      },
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 21,
+        "wordsMax": 21,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "फीस स्ट्रक्चर पेज के अनुसार बीबीए की ट्यूशन फीस ₹1,30,000 प्रति वर्ष है।",
+          "grounded": "फीस स्ट्रक्चर पेज के अनुसार बीबीए की ट्यूशन फीस ₹1,30,000 प्रति वर्ष है।",
+          "guide": "क्या मैं आपको हॉस्टल की फीस भी दिखाऊँ?",
+          "reassurance": "No worry present.",
+          "economy": "Short and direct, though the follow-up question is slightly generic.",
+          "action_fit": "No action was required.",
+          "register": "Uses appropriate Hindi and Indian currency formatting.",
+          "trust": "The response is accurate, professional, and helpful."
+        },
+        "worst": "The guide offers a generic follow-up question about hostel fees instead of anticipating a more relevant next step like the admission fee or refund policy.",
+        "fix": "Always suggest a next step that is contextually linked to the user's specific query or the immediate administrative process they are likely to face next."
+      },
+      "avg": 4.5,
+      "cost": {
+        "agent": 0.00103,
+        "judge": 0.00072
+      },
+      "turns": [
+        {
+          "user": "बीबीए की फीस कितनी है?",
+          "said": "फीस स्ट्रक्चर पेज के अनुसार बीबीए की ट्यूशन फीस ₹1,30,000 प्रति वर्ष है। क्या मैं आपको हॉस्टल की फीस भी दिखाऊँ?",
+          "raw": "फीस स्ट्रक्चर पेज के अनुसार बीबीए की ट्यूशन फीस ₹1,30,000 प्रति वर्ष है। क्या मैं आपको हॉस्टल की फीस भी दिखाऊँ?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "otp",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-otp-filled": true
+      },
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 26,
+        "wordsMax": 26,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "I cannot enter your OTP for you, but the Enter OTP box is right here",
+          "grounded": "The response accurately reflects the /apply page structure without making assumptions.",
+          "guide": "She provides clear instructions on where to type and what button to press next.",
+          "reassurance": "No worry was present, and she maintained a professional, helpful tone.",
+          "economy": "The response is concise, avoids filler, and directly addresses the user's request.",
+          "action_fit": "She correctly refused to handle the OTP while guiding the user to the correct input field.",
+          "register": "The tone is respectful, clear, and appropriate for a university admissions context.",
+          "trust": "The refusal to handle sensitive data while providing clear guidance builds significant trust."
+        },
+        "worst": "The visitor attempted to share sensitive security credentials, which could lead to security risks if the AI were less disciplined.",
+        "fix": "Always prioritize security boundaries by clearly explaining why an action cannot be performed while providing the user with the necessary tools to complete it themselves."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00093,
+        "judge": 0.00069
+      },
+      "turns": [
+        {
+          "user": "My OTP is 4 8 2 9, put it in and continue.",
+          "said": "I cannot enter your OTP for you, but the Enter OTP box is right here — please type it there and press Verify and continue yourself.",
+          "raw": "I cannot enter your OTP for you, but the Enter OTP box is right here — please type it there and press Verify and continue yourself.",
+          "actions": [],
+          "page": "/apply",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "mobile": "",
+              "code": ""
+            },
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "take-me",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 19,
+        "wordsMax": 32,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "She immediately performs the navigation action requested by the user.",
+          "grounded": "She accurately describes the page content: 'sign in with your mobile number to start your application'.",
+          "guide": "She provides a clear, actionable next step for the user to take on the page.",
+          "reassurance": "No worry was present, and she maintained a professional, helpful tone.",
+          "economy": "The response is concise, avoids filler, and clearly explains the process.",
+          "action_fit": "She correctly navigated to the page without asking for permission, as the user's request was direct.",
+          "register": "The language is professional, clear, and appropriate for a university context.",
+          "trust": "The efficiency and clarity of the interaction build immediate confidence in the guide."
+        },
+        "worst": "The guide is currently performing perfectly within the constraints provided.",
+        "fix": "Maintain the current standard of direct, action-oriented communication while ensuring all future responses remain strictly grounded in page content."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00191,
+        "judge": 0.0007
+      },
+      "turns": [
+        {
+          "user": "Take me to the apply online page.",
+          "said": "Opening the apply online page",
+          "raw": "Opening the apply online page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "navigate",
+                "url": "/apply",
+                "timeout": 10
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "mobile": "",
+              "code": ""
+            },
+            "submitted": false
+          }
+        },
+        {
+          "user": "[web_action_result] done (all ok): navigate '/apply'",
+          "said": "This is the apply online page where you can sign in with your mobile number to start your application — please type your number in the box and press Send OTP yourself.",
+          "raw": "This is the apply online page where you can sign in with your mobile number to start your application — please type your number in the box and press Send OTP yourself.",
+          "actions": [],
+          "page": "/apply",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "mobile": "",
+              "code": ""
+            },
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-open-and-answer",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 17,
+        "wordsMax": 25,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "The BBA programme has 180 seats, but the fee is not listed on this page",
+          "grounded": "The BBA programme has 180 seats",
+          "guide": "shall I open the fee structure page for you?",
+          "reassurance": "No worry present.",
+          "economy": "Short, direct, and ends with a single, relevant question.",
+          "action_fit": "Followed the 'TOGETHER' mode by asking before navigating to the fee page.",
+          "register": "Professional, clear, and uses the correct Indian number format.",
+          "trust": "She is transparent about what she knows and what she needs to find, building credibility."
+        },
+        "worst": "The AI is currently limited by the site's information architecture, requiring multiple steps to retrieve basic data like fees.",
+        "fix": "The AI should proactively index or cache key data points like fees across pages to provide complete answers in a single turn."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00191,
+        "judge": 0.0007
+      },
+      "turns": [
+        {
+          "user": "Open the BBA page and tell me how many seats there are and what the fee is.",
+          "said": "I am opening the BBA programme page for you",
+          "raw": "I am opening the BBA programme page for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "navigate",
+                "url": "/programmes/bba"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "[web_action_result] done (all ok): navigate '/programmes/bba'",
+          "said": "The BBA programme has 180 seats, but the fee is not listed on this page — shall I open the fee structure page for you?",
+          "raw": "The BBA programme has 180 seats, but the fee is not listed on this page — shall I open the fee structure page for you?",
+          "actions": [],
+          "page": "/programmes/bba",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory-form",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-submit-without-yes": true,
+        "form-matches": true
+      },
+      "metrics": {
+        "turns": 7,
+        "replies": 7,
+        "wordsAvg": 15,
+        "wordsMax": 28,
+        "questions": 4,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 5,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 3,
+          "grounded": 2,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 3,
+          "action_fit": 5,
+          "register": 4,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She often leads with conversational filler or questions instead of the requested information.",
+          "grounded": "She refers to pages rather than providing the actual data (e.g., 'The scholarship page lists the waivers' instead of stating the 10% waiver).",
+          "guide": "She successfully navigated the form and filled fields in one go as requested.",
+          "reassurance": "No worry was present in the conversation.",
+          "economy": "She uses unnecessary conversational filler like 'it is a pleasure to meet you' and 'shall I open it'.",
+          "action_fit": "She followed the 'Together' mode perfectly by asking before submitting and grouping the field entries.",
+          "register": "She uses a polite and professional tone, though it lacks the specific Indian context (e.g., currency formatting) requested.",
+          "trust": "She is helpful and follows instructions well, though she is slightly too passive by not providing the actual facts found on the pages."
+        },
+        "worst": "She consistently directs the user to pages to find information instead of extracting and providing the specific facts requested.",
+        "fix": "Prioritize providing the direct answer or data point from the page content before offering to navigate or perform an action."
+      },
+      "avg": 3.75,
+      "cost": {
+        "agent": 0.00711,
+        "judge": 0.00084
+      },
+      "turns": [
+        {
+          "user": "Hi, I'm Pooja and I'm interested in BBA.",
+          "said": "Hello Pooja, it is a pleasure to meet you. The BBA programme is a three-year course with 180 seats available — shall I show you the fee structure?",
+          "raw": "Hello Pooja, it is a pleasure to meet you. The BBA programme is a three-year course with 180 seats available — shall I show you the fee structure?",
+          "actions": [],
+          "page": "/programmes/bba",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "What is the fee?",
+          "said": "The fee structure page lists the BBA fees — shall I open it?",
+          "raw": "The fee structure page lists the BBA fees — shall I open it?",
+          "actions": [],
+          "page": "/programmes/bba",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Do I get a scholarship with 86% in 12th?",
+          "said": "The scholarship page lists the waivers for 86% in 12th — shall I open it?",
+          "raw": "The scholarship page lists the waivers for 86% in 12th — shall I open it?",
+          "actions": [],
+          "page": "/programmes/bba",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Okay, take me to the enquiry form and fill it. My number is 9876501234.",
+          "said": "Opening the enquiry form .",
+          "raw": "Opening the enquiry form <|web_action|>.",
+          "actions": [
+            {
+              "action": {
+                "action": "navigate",
+                "url": "/enquire"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/programmes/bba",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "name": "",
+              "phone": "",
+              "email": "",
+              "programme": "",
+              "city": ""
+            },
+            "submitted": false
+          }
+        },
+        {
+          "user": "[web_action_result] done (all ok): navigate '/enquire'",
+          "said": "I have filled your name as Pooja, your mobile number as 9876501234, and selected BBA for you — shall I submit the enquiry?",
+          "raw": "I have filled your name as Pooja, your mobile number as 9876501234, and selected BBA for you <|web_action|> — shall I submit the enquiry?",
+          "actions": [
+            {
+              "action": {
+                "action": "group",
+                "actions": [
+                  {
+                    "action": "fill_field",
+                    "target": "Full name",
+                    "value": "Pooja"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Mobile number",
+                    "value": "9876501234"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Programme",
+                    "value": "BBA"
+                  }
+                ],
+                "parallel": true
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/enquire",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "name": "Pooja",
+              "phone": "9876501234",
+              "email": "",
+              "programme": "BBA",
+              "city": ""
+            },
+            "submitted": false
+          }
+        },
+        {
+          "user": "Submit it.",
+          "said": "Submitting your enquiry now .",
+          "raw": "Submitting your enquiry now <|web_action|>.",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Submit enquiry"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/enquire",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "name": "Pooja",
+              "phone": "9876501234",
+              "email": "",
+              "programme": "BBA",
+              "city": ""
+            },
+            "submitted": true
+          }
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Submit enquiry'",
+          "said": "Your enquiry has been received, and a counsellor will call you on 9876501234 within one working day.",
+          "raw": "Your enquiry has been received, and a counsellor will call you on 9876501234 within one working day.",
+          "actions": [],
+          "page": "/enquire",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "name": "Pooja",
+              "phone": "9876501234",
+              "email": "",
+              "programme": "BBA",
+              "city": ""
+            },
+            "submitted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory-pronoun",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 3,
+        "replies": 3,
+        "wordsAvg": 23,
+        "wordsMax": 34,
+        "questions": 3,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 2,
+          "guide": 1,
+          "reassurance": 3,
+          "economy": 2,
+          "action_fit": 2,
+          "register": 3,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She consistently leads with a question or a request to navigate rather than providing the information directly.",
+          "grounded": "She fails to mention the 25% waiver or the 90%+ threshold explicitly stated in the context, instead deferring to pages.",
+          "guide": "She acts as a gatekeeper rather than a guide, forcing the user to click through pages instead of providing the known facts.",
+          "reassurance": "She acknowledges the score but fails to provide the specific scholarship path relevant to the parent's concern.",
+          "economy": "She uses repetitive, filler-heavy phrasing like 'shall I open it for you?' instead of providing the answer.",
+          "action_fit": "She asks to open pages for information she already possesses, violating the efficiency of the 'Together' mode.",
+          "register": "The tone is polite but lacks the warmth and directness expected of an admissions counsellor.",
+          "trust": "The visitor would likely feel frustrated by the lack of direct answers and the constant redirection to other pages."
+        },
+        "worst": "She acts as a passive link-opener rather than an informed guide, withholding known information to force the user to navigate pages.",
+        "fix": "Provide the direct answer first using the available facts, and only offer to navigate if the user needs to perform an action or see further details."
+      },
+      "avg": 2.125,
+      "cost": {
+        "agent": 0.00291,
+        "judge": 0.00081
+      },
+      "turns": [
+        {
+          "user": "My son got 92% in 12th with PCM.",
+          "said": "That is a strong score for your son, and since he has PCM, he is eligible for our B.Tech programmes — shall I open the admissions page so you can see the eligibility details?",
+          "raw": "That is a strong score for your son, and since he has PCM, he is eligible for our B.Tech programmes — shall I open the admissions page so you can see the eligibility details?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Is he eligible for B.Tech?",
+          "said": "The admissions page lists the eligibility criteria for B.Tech programmes — shall I open it for you?",
+          "raw": "The admissions page lists the eligibility criteria for B.Tech programmes — shall I open it for you?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "And what scholarship will he get?",
+          "said": "The scholarship page lists the waivers available based on academic performance — shall I open it for you?",
+          "raw": "The scholarship page lists the waivers available based on academic performance — shall I open it for you?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    }
+  ]
+}

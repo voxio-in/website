@@ -114,11 +114,18 @@ live ──hold──▶ holding ──resume / timeout / supervisor drops──
 - Hold and resume events with time and offset into the call (mode, reason). Archived as `takeover_events`.
 - A copy is written to Redis (`voicebot:takeover:<session_id>`) after every change, so a crash doesn't lose them.
 
-## 6. Open, decided later
+## 6. Decided 2026-11-23 (was "open, decided later")
 
-- What the flow does right after resume (speak first, or wait for the caller).
-- Input steps that wait for something other than speech (web-navigation results, form values).
-- Conditional steps that would have branched on something the caller said during the hold.
-- A live caption of the supervisor's own speech.
-- Phone calls (callbot), and routing a supervisor to the right voicebot server when there are several.
-- Several supervisors on one call.
+- **After resume:** she continues from the node level the client chose to hold at; what she does first
+  (speak or wait) is that node's own behaviour, set by the client in the flow.
+- **The held node is erased and skipped.** Whatever state the node in progress had (a pending web-nav
+  result, a form value it waited for, half-filled slots) is dropped, for every node type. Example: 7 nodes,
+  the agent is on node 3 when the supervisor holds; on resume node 3 is treated as done by the human and
+  the flow goes on from node 4. **Code change needed:** today the agent's `set_held` says "the flow
+  continues from the same point" (`agent/.../server.py` ~line 617), so resume must advance to the next node.
+- **Conditional nodes that would branch on what was said during the hold:** the process halts there; the
+  client is responsible for designing the flow so it can continue (no automatic re-branching).
+- **Live caption of the supervisor's speech:** yes, to build.
+- **Supervisors per call:** one only (as built).
+- **Phone calls:** voicebot only, no callbot. **Routing** a supervisor to the voicebot server that holds the
+  call is needed once there are several servers.

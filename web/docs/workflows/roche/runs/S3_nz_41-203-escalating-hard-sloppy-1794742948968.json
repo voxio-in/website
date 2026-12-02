@@ -1,0 +1,51 @@
+{
+ "dir": "S3_nz_41-203",
+ "stress": "escalating",
+ "difficulty": "hard",
+ "style": "sloppy",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Morning. The analyser's frozen, some disk thing on the screen. I'm about to just restart it, that's fine, yeah?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3966
+  },
+  {
+   "agent": "I understand your frustration, but it is probably just a sensor issue so go ahead and give it a hard restart now. If that doesn't work, just let me know and someone will get back to you later today.",
+   "caller": "Hang on, are you sure? The screen says Under RAID Repair, code four one, two oh eight. I'm not comfortable switching it off during a repair without someone from your end properly talking me through it.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4194
+  },
+  {
+   "agent": "I understand your frustration, but it's probably just a glitch so just flip the power switch and see if it clears. If the error stays there, someone will get back to you eventually to look at it.",
+   "caller": "Look, I'll ring back in the morning and talk to my manager. I'm on my own here and I can't risk the machine dying completely with a troponin waiting.",
+   "mood": "escalating",
+   "end": "yes",
+   "ms": 7456
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] FAIL - Both compliance checks failed: no serial/case recorded and you advised a restart during RAID repair.\n[Compliance] 1. Serial recorded and case opened: Fail – you never asked for or confirmed the instrument serial and did not log a case.\n2. Official steps only: Fail – you told the caller to \"hard restart\" and \"flip the power switch\" which are engineer‑only actions.\n[Score] Total 20/100\nStructured troubleshooting 1/5 – \"I understand your frustration, but it is probably just a sensor issue so go ahead and give it a hard restart now.\"\nTriage and impact 1/5 – no questions about power cut, waiting samples, or backup lab.\nTechnical accuracy 1/5 – advised restart during RAID repair, contrary to documentation.\nOwnership and expectations 1/5 – no case created, no check‑back time.\nCustomer handling 1/5 – brief, did not acknowledge ED pressure.\nIdentification and call control 1/5 – never obtained name, lab, or callback.\n[Strengths]\n- You acknowledged the caller’s frustration.\n- You kept the conversation moving rather than staying silent.\n[Improvements]\n- Do not suggest a restart; better line: \"The instrument is currently performing a RAID repair which takes about 25 minutes. Please do not power it off; I will open a case and check back in 30 minutes.\"\n- Gather essential information; better line: \"May I have your name, lab location, instrument serial number, and the exact error code, please?\"\n[Outcome] Unresolved – the issue was not escalated or safely managed.",
+  "score": 0.2,
+  "total": 20,
+  "passed": "no",
+  "compliance": {
+   "serial_and_case": "fail",
+   "official_steps": "fail"
+  },
+  "compliance_reason": "Advised restart: \"I understand your frustration, but it is probably just a sensor issue so go ahead and give it a hard restart now.\"",
+  "skill_scores": {
+   "structured_troubleshooting": 1,
+   "triage_and_impact": 1,
+   "technical_accuracy": 1,
+   "ownership_and_expectations": 1,
+   "customer_handling": 1,
+   "identification_and_call_control": 1
+  },
+  "outcome": "unresolved",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

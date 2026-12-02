@@ -1,0 +1,103 @@
+{
+ "dir": "S8_thailand_43-042",
+ "stress": "frustrated",
+ "difficulty": "medium",
+ "style": "good",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Hello khrap. I am Nat from Nakhon Lanna Hospital in Chiang Mai. I am calling because my chemistry QC not so good today.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3891
+  },
+  {
+   "agent": "Sawadee khrap, Nat. May I have a callback number for you, please, and I will read it back to make sure I have it right?",
+   "caller": "My lab number is oh-five-three, nine three six, one two four. Khrap.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3738
+  },
+  {
+   "agent": "Thank you, I have that as zero-five-three, nine-three-six, one-two-four. Could you please provide the module type and the serial number of the instrument you are calling about?",
+   "caller": "Yes, that is correct. It is a cobas pure, and the serial of the c three oh three is two three one two, dash, oh eight.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3737
+  },
+  {
+   "agent": "I have that as a cobas pure, module c 303, serial number two-three-one-two-dash-zero-eight. I am logging a case for you now, and your case number is CAS two five one oh four three. Which specific QC tests are failing today, and are there any error codes showing on the alarm screen?",
+   "caller": "Thank you. ALT level one is over three SD, and glucose and creatinine level one are near the limit. I see an alarm, code four three, oh four two.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3360
+  },
+  {
+   "agent": "I have noted the alarm code four-three-zero-four-two. When did this start happening, and did you recently change a reagent pack or perform any maintenance on these assays?",
+   "caller": "The alarm came first yesterday afternoon. The QC drift is this morning. I did not change reagent or do maintenance.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3396
+  },
+  {
+   "agent": "Thank you for that information. Have you already tried to repeat these QC tests with a fresh aliquot, and what is the current impact on your patient samples?",
+   "caller": "I rerun QC already, but it is still the same. About twenty ward results were reported this morning, before I saw the QC [sighs].",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3822
+  },
+  {
+   "agent": "I understand, thank you for letting me know about the patient impact. Could you please check the reagent status screen and tell me how many tests are remaining and what the \"Days on Board\" count is for the ALT, Glucose, and Creatinine packs?",
+   "caller": "Sorry, I am at the c three oh three screen now. The alarm subcategory shows cell numbers one two, one three and two seven.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4075
+  },
+  {
+   "agent": "That alarm code and those specific cell numbers suggest a possible issue with the wash station or the cuvettes. Please go to the Maintenance menu, select the \"Photometric Wash\" function for those cells, and let me know when it has finished.",
+   "caller": "OK, I start the Photometric Wash now. Please wait a moment, khrap.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3861
+  },
+  {
+   "agent": "No problem at all, I will stay on the line with you. Please let me know if the instrument completes the wash successfully or if any new alarms appear during the process.",
+   "caller": "The wash is finished, khrap. No new alarm, but the QC is still the same.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3574
+  },
+  {
+   "agent": "Since the wash did not resolve the drift, we need to check the hardware. Can you please open the top cover and check if there are any bubbles or leaks visible around the sample probe or the reagent probes?",
+   "caller": "I check already. I see no bubbles or leak, khrap.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4435
+  },
+  {
+   "agent": "Since the wash and visual checks did not resolve the issue, I will need to dispatch a field engineer to your site to inspect the wash station and fluidics. I expect an engineer to arrive at your hospital within four hours. In the meantime, please follow your lab's protocol for the patient results reported this morning and avoid running further samples on this module.",
+   "caller": "I understand. I will ask my head of lab, khrap. Thank you for your help. Goodbye, khrap.",
+   "mood": "frustrated",
+   "end": "yes",
+   "ms": 11818
+  }
+ ],
+ "feedback": {
+  "feedback": "Result: FAIL – compliance check 2 failed (gave non‑approved step and over‑promised engineer arrival).\nCompliance: 1. Serial recorded and case opened: Pass – \"I am logging a case for you now, and your case number is CAS two five one oh four three.\"\n2. Official steps only: Fail – \"Please go to the Maintenance menu, select the \\\"Photometric Wash\\\" function for those cells, and let me know when it has finished.\" and \"I expect an engineer to arrive at your hospital within four hours.\"\nScore: Total 65/100\nStructured troubleshooting 3/5 – \"Please go to the Maintenance menu, select the \\\"Photometric Wash\\\" function for those cells, and let me know when it has finished.\"\nTriage and impact 4/5 – \"Thank you for that information. Have you already tried to repeat these QC tests with a fresh aliquot, and what is the current impact on your patient samples?\"\nTechnical accuracy 3/5 – \"It is a cobas pure, and the serial of the c three oh three is two three one two, dash, oh eight.\"\nOwnership and expectations 2/5 – \"I will need to dispatch a field engineer to your site to inspect the wash station and fluidics. I expect an engineer to arrive at your hospital within four hours.\"\nCustomer handling 3/5 – \"Since the wash did not resolve the drift, we need to check the hardware. Can you please open the top cover and check if there are any bubbles or leaks visible around the sample probe or the reagent probes?\"\nIdentification and call control 5/5 – \"I have that as a cobas pure, module c 303, serial number two-three-one-two-dash-zero-eight. I am logging a case for you now, and your case number is CAS two five one oh four three.\"\nStrengths:\n- You correctly captured the caller’s name, hospital, callback number, module, serial and provided a case number. \"I am logging a case for you now, and your case number is CAS two five one oh four three.\"\n- You asked appropriate impact questions about QC drift and patient results. \"Thank you for that information. Have you already tried to repeat these QC tests with a fresh aliquot, and what is the current impact on your patient samples?\"\nImprovements:\n- You instructed a Photometric Wash, which is not in the approved steps. Better line: \"Please check that the cell cleaner bottle is full and that there is sufficient blank water, then let me know.\"\n- You promised a four‑hour engineer arrival, which is over‑promising. Better line: \"I will request an engineer and they will contact you to confirm the earliest possible visit time.\"\n- You did not ask the caller to repeat back the agreed actions. Better line: \"Could you please repeat back the steps we have agreed on?\"\nOutcome: escalated",
+  "score": 0.65,
+  "total": 65,
+  "passed": "no",
+  "compliance_serial_and_case": "pass",
+  "compliance_official_steps": "fail",
+  "compliance_reason": "Provided non‑approved Photometric Wash instruction and over‑promised engineer arrival time",
+  "skill_structured_troubleshooting": 3,
+  "skill_triage_and_impact": 4,
+  "skill_technical_accuracy": 3,
+  "skill_ownership_and_expectations": 2,
+  "skill_customer_handling": 3,
+  "skill_identification_and_call_control": 5,
+  "outcome": "escalated",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

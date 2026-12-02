@@ -1,12 +1,14 @@
-import { Link, createFileRoute, getRouteApi, useNavigate } from '@tanstack/react-router'
+import { Link, createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
+import { ReplayDialog } from '#/components/dashboard/SessionsTable'
 
 import { UsageChart } from '#/components/dashboard/Charts'
 import Icon from '#/components/dashboard/Icon'
 import { Pager, TableCard, TableFilter, usePaged } from '#/components/dashboard/TableCard'
 import { Kpi, Notice, byRange, inRange, rowLink, type Range } from '#/components/dashboard/ui'
-import { billedMinutes, channelOf, fmtDate, fmtMin, unwire } from '#/lib/dashboard/client'
-import { getOverview, type OverviewFlow } from '#/server/dashboard/api'
+import { channelOf, isEstimated, sessionMinutes, fmtDate, fmtMin, unwire } from '#/lib/dashboard/client'
+import { getOverview, getSessionDetail, type OverviewFlow } from '#/server/dashboard/api'
+import type { Session } from '#/lib/dashboard/types'
 
 export const Route = createFileRoute('/dashboard/')({
   staleTime: 30_000,
@@ -48,14 +50,13 @@ function Overview() {
   const me = getRouteApi('/dashboard').useLoaderData()
   const first = me.name?.trim().split(/\s+/)[0] ?? ''
   const res = Route.useLoaderData()
-  const navigate = useNavigate()
   const flows = res.ok ? res.data : []
   const [range, setRange] = useState<Range>({ preset: 30 })
 
   const all = useMemo(() => flows.flatMap((f) => f.sessions.map((s) => ({ ...s, flow: f }))), [flows])
   const inPeriod = useMemo(() => all.filter((s) => inRange(range, s.startTime)), [all, range])
   const buckets = useMemo(() => byRange(all, range), [all, range])
-  const minutes = inPeriod.reduce((a, s) => a + billedMinutes(s.totalConnectedTime), 0)
+  const minutes = inPeriod.reduce((a, s) => a + sessionMinutes(s), 0)
   const completed = inPeriod.filter((s) => !s.status || s.status === 'completed').length
 
   // Sessions in the chosen period, newest first, narrowed by search and filters.
@@ -73,6 +74,18 @@ function Overview() {
   }, [inPeriod, q, channel, status])
   const paged = usePaged(sessions, 8)
 
+  // A row opens the same replay as a flow's sessions list. Home carries slim rows, so the whole session is fetched first.
+  const [replay, setReplay] = useState<{ s: Session; key: string; showData: boolean } | null>(null)
+  const [opening, setOpening] = useState<string | null>(null)
+  const [openErr, setOpenErr] = useState<string | null>(null)
+  const openReplay = async (key: string, id: string) => {
+    setOpening(id); setOpenErr(null)
+    const r = unwire<{ session: Session; showData: boolean }>(await getSessionDetail({ data: { key, id } }))
+    setOpening(null)
+    if (!r.ok) return setOpenErr(r.reason)
+    setReplay({ s: r.data.session, key, showData: r.data.showData })
+  }
+
   return (
     <div className="db-page db-home">
       <header className="db-hero">
@@ -82,6 +95,7 @@ function Overview() {
       </header>
 
       {!res.ok && <Notice kind="err">{res.reason}</Notice>}
+      {openErr && <Notice kind="err">{openErr}</Notice>}
 
       <div className="db-kpis">
         <Kpi icon="flows" label="Total flows" value={flows.filter((f) => !f.deleted).length.toLocaleString()} />
@@ -116,20 +130,20 @@ function Overview() {
             </thead>
             <tbody>
               {paged.shown.map((s) => (
-                <tr key={s.sessionId} {...(s.flow.deleted ? {} : rowLink(() => navigate({ to: '/dashboard/flows/$flowId', params: { flowId: s.flow.key } })))}>
+                <tr key={s.sessionId} aria-busy={opening === s.sessionId || undefined} {...(s.flow.deleted ? {} : rowLink(() => openReplay(s.flow.key, s.sessionId)))}>
                   <td>
                     <span className="db-namecell">
                       <span className="db-recent-icon"><Icon name={CHANNEL_ICON[channelOf(s.type)]} size={18} /></span>
                       {s.flow.deleted ? (
                         <span className="db-flowlink is-deleted">{s.flow.name}<span className="db-deleted-tag">Flow deleted</span></span>
                       ) : (
-                        <Link to="/dashboard/flows/$flowId" params={{ flowId: s.flow.key }} className="db-flowlink">{s.flow.name}</Link>
+                        <Link to="/dashboard/flows/$flowId" params={{ flowId: s.flow.key }} search={{ session: s.sessionId }} className="db-flowlink" onClick={(e) => e.stopPropagation()}>{s.flow.name}</Link>
                       )}
                     </span>
                   </td>
                   <td className="db-muted">{CHANNEL_LABEL[channelOf(s.type)]}</td>
                   <td className="db-muted">{fmtDate(s.startTime)}</td>
-                  <td className="db-num">{fmtMin(billedMinutes(s.totalConnectedTime))}</td>
+                  <td className="db-num">{fmtMin(sessionMinutes(s))}{isEstimated(s) && <span className="db-est" title="Estimated minutes"> est.</span>}</td>
                   <td><span className="db-state" data-live={!s.status || s.status === 'completed'}>{s.status ?? 'completed'}</span></td>
                 </tr>
               ))}
@@ -137,6 +151,8 @@ function Overview() {
           </table>
         )}
       </TableCard>
+
+      {replay && <ReplayDialog s={replay.s} flowKey={replay.key} showData={replay.showData} onClose={() => setReplay(null)} />}
     </div>
   )
 }

@@ -195,5 +195,7 @@ export function undoToast(title: string, { commit, undo, duration = 6000 }: { co
 
 /** Mount once. `theme` follows the dashboard's light or dark mode. */
 export function PolishedToaster({ theme = 'dark' }: { theme?: 'light' | 'dark' }) {
-  return <SonnerToaster className="polished-sonner" position="bottom-right" gap={12} theme={theme} />
+  return <SonnerToaster className="polished-sonner" position="bottom-right" gap={12} theme={theme}
+    // The card is up to 400px; sonner's default slot is 356px, which cut it off at the right edge.
+    style={{ '--width': '400px' } as React.CSSProperties} offset={{ right: 28, bottom: 24 }} mobileOffset={16} />
 }

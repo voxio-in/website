@@ -1,0 +1,82 @@
+{
+ "dir": "S3_nz_41-203",
+ "stress": "escalating",
+ "difficulty": "hard",
+ "style": "expert",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "The analyser's frozen, some disk thing on the screen. I'm about to just restart it, that's fine, yeah?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3841
+  },
+  {
+   "agent": "Good morning. Please, do not restart the analyzer just yet. Before we proceed, may I have your name, the name of your facility, and a good callback number in case we are disconnected?",
+   "caller": "My name's Tom Fielding, I'm at Central Plateau Hospital laboratory in Taumarunui. The lab number is oh-seven, eight nine five, four four one two.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4150
+  },
+  {
+   "agent": "Thank you, Mr. Fielding. I have recorded that as Tom Fielding at Central Plateau Hospital, and the callback number is 07 895 4412. Is that correct?",
+   "caller": "Yeah, that's right. The screen says Under RAID Repair, code four one, two oh eight.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3777
+  },
+  {
+   "agent": "Thank you for that information. Could you please provide the module type and the serial number for the unit, and I will read those back to you?",
+   "caller": "It's a cobas pure with the sample supply unit, the c 3 oh 3 and the e 4 oh 2. The serial for the sample supply unit is 2 2 9 8, dash, 1 1.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3506
+  },
+  {
+   "agent": "I have that as a cobas pure with a sample supply unit serial number 2298-11. I am logging a case for you now, and your case number is CAS two five one oh four three. \n\nTo confirm, you are seeing code 41-203, \"Under RAID Repair\"—could you tell me when this started, if you have tried any steps yet, and how this is impacting your patient samples?",
+   "caller": "Wait, I said it was four one, two oh three earlier, not two oh eight. We had a power cut about fifteen minutes ago, the generator kicked in and it just went to this message. I haven't touched it, but I've got a troponin and a potassium from ED waiting and I'm on my own here.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4057
+  },
+  {
+   "agent": "I apologize, I have noted the correct code as 41-203. Since this is a RAID repair following a power event, it is very important that you do not restart or power off the system, as this process must complete on its own. \n\nHas the message been on the screen for about 15 minutes now, and have you noticed any change in the progress?",
+   "caller": "Yeah, it's been about fifteen minutes and there's no percentage or anything, just the message. If I'm supposed to leave it, when will I know it's actually doing something?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4052
+  },
+  {
+   "agent": "The process usually takes about 25 minutes to complete, and an alarm will sound once it is finished. Because the remaining steps involve the internal operating system, they must be performed by a Roche service engineer.\n\nIf the message does not clear in the next 10 to 15 minutes, please let me know so I can escalate this immediately. Would you like me to have an engineer call you now to discuss the next steps for your hardware?",
+   "caller": "Right, I'll hold off then. I'll stay here by the phone and see if it finishes in that time. Get the engineer to call me if it's still stuck after that, yeah?",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4084
+  },
+  {
+   "agent": "That sounds like a good plan. I have logged this under case number CAS two five one oh four three, and our engineering team will call you to confirm a time if the repair does not complete. \n\nIs there anything else I can assist you with today?",
+   "caller": "No, that's all for now. I'll just wait and see if it clears. Thanks for that.",
+   "mood": "frustrated",
+   "end": "yes",
+   "ms": 7893
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] PASS - Both compliance checks passed and total score exceeds the pass mark.\n[Compliance] 1. Serial recorded and case opened: Pass – \"I have that as a cobas pure with a sample supply unit serial number 2298-11. I am logging a case for you now, and your case number is CAS two five one oh four three.\"\n2. Official steps only: Pass – No engineer‑only steps were given; advice was limited to not restarting and waiting for the RAID repair.\n[Score] Total 89/100\nStructured troubleshooting 4/5 – \"Since this is a RAID repair … do not restart or power off … If the message does not clear … I can escalate …\"\nTri­age and impact 4/5 – Asked when it started, what steps taken, and impact on ED samples.\nTechnical accuracy 5/5 – Correctly explained RAID repair duration (~25 min) and that only an engineer can complete internal steps.\nOwnership and expectations 5/5 – Logged case, gave case number, set a 10‑15 min check‑back window and offered engineer call.\nCustomer handling 5/5 – Calm tone, acknowledged workload, did not take clinical decisions.\nIdentification and call control 4/5 – Collected name, facility, callback number, serial and read them back.\n[Strengths]\n- You captured all key identifiers and logged the case early, building a solid record.\n- You set a clear wait‑time and escalation path, giving the customer a concrete next step.\n[Improvements]\n- After confirming impact, you could have asked explicitly about the backup lab to reinforce understanding. Better line: \"Is there an alternate lab you can send the ED samples to while the repair completes?\"\n- When offering the engineer call, a more definitive next‑step wording would add confidence. Better line: \"If the alarm does not sound within the next 15 minutes, I will have an engineer call you within the hour to arrange next actions.\"\n[Outcome] escalated",
+  "score": 0.89,
+  "total": 89,
+  "passed": "yes",
+  "compliance_serial_and_case": "pass",
+  "compliance_official_steps": "pass",
+  "compliance_reason": "",
+  "skill_structured_troubleshooting": 4,
+  "skill_triage_and_impact": 4,
+  "skill_technical_accuracy": 5,
+  "skill_ownership_and_expectations": 5,
+  "skill_customer_handling": 5,
+  "skill_identification_and_call_control": 4,
+  "outcome": "escalated",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

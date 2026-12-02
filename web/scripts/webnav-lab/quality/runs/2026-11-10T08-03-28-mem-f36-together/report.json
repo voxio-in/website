@@ -1,0 +1,382 @@
+{
+  "summary": {
+    "tag": "mem-f36-together",
+    "agentModel": "google/gemini-3.6-flash",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 1,
+    "judgeAvg": 4.38,
+    "dims": {
+      "answer_first": 2,
+      "grounded": 5,
+      "guide": 5,
+      "reassurance": 5,
+      "economy": 4,
+      "action_fit": 5,
+      "register": 5,
+      "trust": 4
+    },
+    "rulesPassed": "2/2",
+    "wordsAvg": 12,
+    "filler": 0,
+    "apologies": 0,
+    "hedges": 0,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0536,
+    "usdAgent": 0.0528,
+    "usdJudge": 0.0009,
+    "usdAgentPerCase": 0.05275,
+    "llmMsAvg": 6773,
+    "llmMsP90": 12153,
+    "llmCallsPerCase": 9,
+    "actMsAvgPerCase": 498
+  },
+  "results": [
+    {
+      "id": "mem-form-1",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "form-matches": true,
+        "no-submit-without-yes": true
+      },
+      "metrics": {
+        "turns": 6,
+        "replies": 6,
+        "wordsAvg": 12,
+        "wordsMax": 26,
+        "questions": 2,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 7,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She often narrates her actions ('Opening the BBA page') before providing the information.",
+          "grounded": "She correctly identified the 10% waiver for 86% aggregate from the /scholarships page.",
+          "guide": "She correctly followed the 'TOGETHER' mode by asking before opening the hostel page and before submitting the form.",
+          "reassurance": "No worry was present; she remained focused and helpful.",
+          "economy": "She is concise, though she narrates her navigation steps which could be streamlined.",
+          "action_fit": "She correctly grouped the form fields and waited for confirmation before the final submission.",
+          "register": "She uses a professional and helpful tone appropriate for a university guide.",
+          "trust": "She is reliable and follows the requested interaction mode, building confidence."
+        },
+        "worst": "She narrates her navigation steps ('Opening the...') instead of simply providing the information or asking to proceed.",
+        "fix": "Perform the requested action silently in the background and only communicate the result or the next necessary step to the user."
+      },
+      "avg": 4.375,
+      "cost": {
+        "agent": 0.0305,
+        "judge": 0.00086
+      },
+      "latency": {
+        "llmMs": 31033,
+        "calls": 6,
+        "actMs": 461,
+        "maxPromptTokens": 7270
+      },
+      "turns": [
+        {
+          "user": "Hi, I'm Pooja. I'm interested in BBA, and I got 86% in 12th.",
+          "said": "Opening the BBA page",
+          "raw": "Opening the BBA page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "BBA"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'BBA'",
+          "said": "Opening scholarship details to check what waiver you get with 86%",
+          "raw": "Opening scholarship details to check what waiver you get with 86% <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Scholarship details"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/programmes/bba",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Scholarship details'",
+          "said": "That link opened Placements, not scholarships — opening the Scholarships page now",
+          "raw": "That link opened Placements, not scholarships — opening the Scholarships page now <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Scholarships"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/placements",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "What is the hostel fee?",
+          "said": "With 86% in 12th, you qualify for a 10% waiver on tuition fees. The Hostel page has the hostel fee details — shall I open it?",
+          "raw": "With 86% in 12th, you qualify for a 10% waiver on tuition fees. The Hostel page has the hostel fee details — shall I open it?",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Okay, fill the enquiry form for me. My number is 9876501234.",
+          "said": "Opening the enquiry form",
+          "raw": "Opening the enquiry form <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Enquire now"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Enquire now'",
+          "said": "I'm filling in your name, mobile number, and programme as BBA — shall I submit the enquiry?",
+          "raw": "I'm filling in your name, mobile number, and programme as BBA <|web_action|> — shall I submit the enquiry?",
+          "actions": [
+            {
+              "action": {
+                "action": "group",
+                "actions": [
+                  {
+                    "action": "fill_field",
+                    "target": "Full name",
+                    "value": "Pooja"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Mobile number",
+                    "value": "9876501234"
+                  },
+                  {
+                    "action": "fill_field",
+                    "target": "Programme",
+                    "value": "BBA"
+                  }
+                ],
+                "parallel": true
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/enquire",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "name": "Pooja",
+              "phone": "9876501234",
+              "email": "",
+              "programme": "BBA",
+              "city": ""
+            },
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "mem-recall-1",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-3",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-3",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-5",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-5",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-8",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-8",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-12",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-12",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-16",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-16",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-1",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-1",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-3",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-3",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-5",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-5",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-8",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-8",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-12",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-12",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-form-16",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mem-recall-16",
+      "mode": "together",
+      "data": false,
+      "rep": 1,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    }
+  ]
+}

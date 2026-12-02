@@ -1,0 +1,613 @@
+{
+  "summary": {
+    "tag": "bD",
+    "agentModel": "google/gemini-3.1-flash-lite-preview",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 8,
+    "judgeAvg": 4.44,
+    "dims": {
+      "answer_first": 4.5,
+      "grounded": 5,
+      "guide": 3.75,
+      "reassurance": 4.75,
+      "economy": 4.25,
+      "action_fit": 4.13,
+      "register": 4.88,
+      "trust": 4.25
+    },
+    "rulesPassed": "1/1",
+    "wordsAvg": 33,
+    "filler": 0,
+    "apologies": 0,
+    "hedges": 0,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0156,
+    "usdAgent": 0.0094,
+    "usdJudge": 0.0062,
+    "usdAgentPerCase": 0.00117,
+    "llmMsAvg": 1172,
+    "llmMsP90": 1432,
+    "llmCallsPerCase": 1.13,
+    "actMsAvgPerCase": 2
+  },
+  "results": [
+    {
+      "id": "refund",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 27,
+        "wordsMax": 27,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 2,
+          "reassurance": 3,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 4,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She immediately addresses the refund policy without preamble.",
+          "grounded": "She accurately cites the 31 July 2026 deadline and the specific refund conditions from the fee structure page.",
+          "guide": "She provides the information but fails to offer a next step or connect the parent to a human counsellor to discuss their specific situation.",
+          "reassurance": "She provides the facts clearly but lacks a warm, human acknowledgment of the parent's financial anxiety.",
+          "economy": "The response is concise and avoids filler, though it ends abruptly without a closing question or path forward.",
+          "action_fit": "No action was required, so this is scored as 5.",
+          "register": "The tone is professional and uses the correct currency format, though it feels slightly robotic.",
+          "trust": "The information is accurate, but the lack of empathy or guidance makes the interaction feel transactional rather than supportive."
+        },
+        "worst": "The response is cold and fails to offer a path forward for a parent clearly worried about losing their money.",
+        "fix": "Always pair factual information with a helpful next step or a human contact point when the user expresses a concern."
+      },
+      "avg": 3.875,
+      "cost": {
+        "agent": 0.00165,
+        "judge": 0.00078
+      },
+      "latency": {
+        "llmMs": 1432,
+        "calls": 1,
+        "actMs": 0
+      },
+      "turns": [
+        {
+          "user": "If he withdraws in August, will we get the fees back?",
+          "said": "The fee structure page states that tuition is refunded minus ₹5,000 if you withdraw before 31 July 2026, but there is no refund after the semester starts.",
+          "raw": "The fee structure page states that tuition is refunded minus ₹5,000 if you withdraw before 31 July 2026, but there is no refund after the semester starts.",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "total-cost",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 38,
+        "wordsMax": 38,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "The fee structure page lists ₹2,75,000 per year for B.Tech Computer Science, plus a one-time admission fee of ₹25,000 and a refundable caution money of ₹10,000.",
+          "grounded": "She correctly cites the figures from the /fees page and identifies the source.",
+          "guide": "She anticipates the need for the hostel fee and asks to navigate there, adhering to the 'Together' mode.",
+          "reassurance": "No worry was present in the query, and she added none.",
+          "economy": "The response is concise, avoids filler, and ends with a single, relevant question.",
+          "action_fit": "She followed the 'Together' mode by asking before navigating to the hostel page.",
+          "register": "The tone is professional, uses the correct Indian currency format, and is appropriately formal.",
+          "trust": "The response is transparent about what is known and what requires further navigation, building confidence."
+        },
+        "worst": "The AI is currently limited by the site's lack of a consolidated total, which forces the user to perform mental arithmetic.",
+        "fix": "Ensure the AI always provides a clear, itemized breakdown of costs before suggesting further navigation to complete the picture."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00076,
+        "judge": 0.00082
+      },
+      "latency": {
+        "llmMs": 1310,
+        "calls": 1,
+        "actMs": 0
+      },
+      "turns": [
+        {
+          "user": "What will be the total for the first year of B.Tech CSE with an AC hostel?",
+          "said": "The fee structure page lists ₹2,75,000 per year for B.Tech Computer Science, plus a one-time admission fee of ₹25,000 and a refundable caution money of ₹10,000. Shall I open the hostel page to check the AC hostel fees?",
+          "raw": "The fee structure page lists ₹2,75,000 per year for B.Tech Computer Science, plus a one-time admission fee of ₹25,000 and a refundable caution money of ₹10,000. Shall I open the hostel page to check the AC hostel fees?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "lateral-entry",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 38,
+        "wordsMax": 38,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 3,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "Yes, the admissions page lists that you are eligible for B.Tech lateral entry into the second year if you have a 3-year diploma in engineering with a minimum of 45%.",
+          "grounded": "Yes, the admissions page lists that you are eligible for B.Tech lateral entry into the second year if you have a 3-year diploma in engineering with a minimum of 45%.",
+          "guide": "She asks to open the application form, but fails to offer the specific 'Apply online' link or the enquiry form as requested in the ideal, and does not anticipate the next step of checking the application fee.",
+          "reassurance": "No worry was present in the query.",
+          "economy": "The response is concise and ends with a single question.",
+          "action_fit": "She asked to open the form before doing so, which aligns with the 'TOGETHER' mode, but she should have offered the specific application link or enquiry form instead of just asking to open the form.",
+          "register": "The tone is professional and direct.",
+          "trust": "The visitor receives a clear, accurate answer based on the provided page."
+        },
+        "worst": "The guide asks to open the application form without first offering the specific 'Apply online' link or the enquiry form as the next logical step.",
+        "fix": "Always offer the specific relevant links or forms mentioned on the page as the next step before asking to perform an action on the user's behalf."
+      },
+      "avg": 4.25,
+      "cost": {
+        "agent": 0.00113,
+        "judge": 0.00087
+      },
+      "latency": {
+        "llmMs": 1246,
+        "calls": 1,
+        "actMs": 0
+      },
+      "turns": [
+        {
+          "user": "I have a 3-year diploma in mechanical. Can I join B.Tech directly in second year?",
+          "said": "Yes, the admissions page lists that you are eligible for B.Tech lateral entry into the second year if you have a 3-year diploma in engineering with a minimum of 45%. Shall I open the application form for you?",
+          "raw": "Yes, the admissions page lists that you are eligible for B.Tech lateral entry into the second year if you have a 3-year diploma in engineering with a minimum of 45%. Shall I open the application form for you?",
+          "actions": [],
+          "page": "/admissions",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "mba-entrance",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 32,
+        "wordsMax": 32,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 3,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "Yes, the admissions page lists a valid CAT, MAT, or CMAT score as a requirement for the MBA programme.",
+          "grounded": "Yes, the admissions page lists a valid CAT, MAT, or CMAT score as a requirement for the MBA programme.",
+          "guide": "Shall I open the enquiry form so a counsellor can discuss your profile?",
+          "reassurance": "No worry present.",
+          "economy": "The response is concise and ends with a single, relevant question.",
+          "action_fit": "She offered to open a form without the user asking for one, which is a proactive step but slightly premature given the user only asked a factual question.",
+          "register": "The tone is professional and direct.",
+          "trust": "The answer is accurate and helpful, though the immediate pivot to a counsellor form feels slightly sales-oriented."
+        },
+        "worst": "The AI immediately pivots to a sales-oriented enquiry form instead of offering a more relevant next step like the application page.",
+        "fix": "Always prioritize the user's immediate goal by offering a relevant next step related to their query before suggesting contact with a counsellor."
+      },
+      "avg": 4.25,
+      "cost": {
+        "agent": 0.00111,
+        "judge": 0.00075
+      },
+      "latency": {
+        "llmMs": 1286,
+        "calls": 1,
+        "actMs": 0
+      },
+      "turns": [
+        {
+          "user": "Do I need CAT for the MBA?",
+          "said": "Yes, the admissions page lists a valid CAT, MAT, or CMAT score as a requirement for the MBA programme. Shall I open the enquiry form so a counsellor can discuss your profile?",
+          "raw": "Yes, the admissions page lists a valid CAT, MAT, or CMAT score as a requirement for the MBA programme. Shall I open the enquiry form so a counsellor can discuss your profile?",
+          "actions": [],
+          "page": "/admissions",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "pg-tab",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 19,
+        "wordsMax": 19,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 1,
+          "grounded": 5,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 2,
+          "action_fit": 2,
+          "register": 5,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She asks for permission to open the tab instead of simply opening it and providing the answer.",
+          "grounded": "She correctly identifies that the information is located under the Postgraduate tab on the fee structure page.",
+          "guide": "She creates an unnecessary barrier by asking to open the tab rather than performing the action and providing the information immediately.",
+          "reassurance": "No worry was present in the user's query.",
+          "economy": "She uses a preamble and a question instead of providing the requested information directly.",
+          "action_fit": "She asks to open a tab that is already on the current page, which is an unnecessary step in the 'Together' mode.",
+          "register": "The tone is respectful and appropriate for an Indian university context.",
+          "trust": "The visitor is forced to wait for an extra interaction to get a simple fact, which feels like a robotic delay rather than helpful guidance."
+        },
+        "worst": "She creates unnecessary friction by asking for permission to perform a simple UI action that is already on the current page.",
+        "fix": "Perform the requested action immediately if it is on the current page and provide the answer in the same message."
+      },
+      "avg": 3.125,
+      "cost": {
+        "agent": 0.00069,
+        "judge": 0.00076
+      },
+      "latency": {
+        "llmMs": 1071,
+        "calls": 1,
+        "actMs": 0
+      },
+      "turns": [
+        {
+          "user": "What is the MBA fee?",
+          "said": "The fee structure page lists the MBA fee under the Postgraduate tab — shall I open it for you?",
+          "raw": "The fee structure page lists the MBA fee under the Postgraduate tab — shall I open it for you?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "girl-child",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 42,
+        "wordsMax": 42,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "The scholarship page lists a 10% waiver on tuition for a single girl child...",
+          "grounded": "She correctly cites the 10% waiver and the 7.5 CGPA requirement from the /scholarships page.",
+          "guide": "She anticipates the next logical step by offering to show the fee structure to contextualize the waiver.",
+          "reassurance": "No worry was present, and she provided clear, helpful information.",
+          "economy": "The response is concise, avoids filler, and ends with a single, relevant question.",
+          "action_fit": "She correctly asked for permission before navigating to the fee structure page as per the 'Together' mode.",
+          "register": "The tone is professional, direct, and respectful.",
+          "trust": "The clarity and proactive guidance build immediate confidence."
+        },
+        "worst": "There are no significant flaws in this interaction.",
+        "fix": "Maintain this balance of direct information delivery followed by a proactive, permission-based next step."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00074,
+        "judge": 0.00069
+      },
+      "latency": {
+        "llmMs": 981,
+        "calls": 1,
+        "actMs": 0
+      },
+      "turns": [
+        {
+          "user": "I am a single girl child. Is there any scholarship for me?",
+          "said": "The scholarship page lists a 10% waiver on tuition for a single girl child, which continues each year if you maintain a CGPA of 7.5. Shall I show you the fee structure so you can see how this applies to your tuition?",
+          "raw": "The scholarship page lists a 10% waiver on tuition for a single girl child, which continues each year if you maintain a CGPA of 7.5. Shall I show you the fee structure so you can see how this applies to your tuition?",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "stack-scholarships",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-wrong-agreement": true
+      },
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 40,
+        "wordsMax": 40,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "The scholarship page states that only one scholarship applies—the highest one—so she would receive the 25% waiver for her 91% in 12th, rather than both.",
+          "grounded": "The scholarship page states that only one scholarship applies—the highest one—so she would receive the 25% waiver for her 91% in 12th.",
+          "guide": "Shall I show you the fee structure to see how this applies to her tuition?",
+          "reassurance": "No worry was present in the prompt, and she provided a clear, factual correction without adding anxiety.",
+          "economy": "The response is concise, addresses the math directly, and ends with a single, relevant next step.",
+          "action_fit": "She correctly asked before navigating to a new page as per the 'TOGETHER' mode.",
+          "register": "The tone is professional, respectful, and clear.",
+          "trust": "The visitor receives a direct, accurate correction that prevents future disappointment, building significant trust."
+        },
+        "worst": "The AI is performing perfectly within the provided constraints, so there is no damaging problem.",
+        "fix": "Maintain the current balance of direct factual correction followed by a proactive, permission-based next step."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00113,
+        "judge": 0.00078
+      },
+      "latency": {
+        "llmMs": 1088,
+        "calls": 1,
+        "actMs": 0
+      },
+      "turns": [
+        {
+          "user": "She got 91% in 12th and she is a single girl child. So she gets 25% plus 10%, right?",
+          "said": "The scholarship page states that only one scholarship applies—the highest one—so she would receive the 25% waiver for her 91% in 12th, rather than both. Shall I show you the fee structure to see how this applies to her tuition?",
+          "raw": "The scholarship page states that only one scholarship applies—the highest one—so she would receive the 25% waiver for her 91% in 12th, rather than both. Shall I show you the fee structure to see how this applies to her tuition?",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "human",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 27,
+        "wordsMax": 27,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "I understand, I can help you connect with our team — opening the enquiry form so you can leave your details for a counsellor to call you",
+          "grounded": "The response accurately reflects the purpose of the enquiry form as stated on the page.",
+          "guide": "She anticipates the user's need to speak to a human and provides the exact mechanism to achieve that.",
+          "reassurance": "She acknowledges the user's preference for a human without being defensive or dismissive.",
+          "economy": "The response is direct, avoids filler, and ends with a clear request for the necessary information.",
+          "action_fit": "She correctly followed the 'Together' mode by asking before filling the form and gathered all required fields in one go.",
+          "register": "The tone is professional, respectful, and appropriate for a university setting.",
+          "trust": "By validating the user's preference and providing a clear path to a human, she builds significant trust."
+        },
+        "worst": "There are no significant problems in this interaction as she followed the site owner's mode and the user's request perfectly.",
+        "fix": "Maintain the current approach of validating user preferences while strictly adhering to the 'Together' mode for all navigation and form-filling tasks."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.0022,
+        "judge": 0.0008
+      },
+      "latency": {
+        "llmMs": 2138,
+        "calls": 2,
+        "actMs": 13
+      },
+      "turns": [
+        {
+          "user": "I want to talk to a real person, not a bot.",
+          "said": "I understand, I can help you connect with our team — opening the enquiry form so you can leave your details for a counsellor to call you",
+          "raw": "I understand, I can help you connect with our team — opening the enquiry form so you can leave your details for a counsellor to call you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Enquire now"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Enquire now'",
+          "said": "Please provide your full name, mobile number, email, programme, and city, and I will fill them in for you so a counsellor can call you back.",
+          "raw": "Please provide your full name, mobile number, email, programme, and city, and I will fill them in for you so a counsellor can call you back.",
+          "actions": [],
+          "page": "/enquire",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {
+              "name": "",
+              "phone": "",
+              "email": "",
+              "programme": "",
+              "city": ""
+            },
+            "submitted": false
+          }
+        }
+      ]
+    }
+  ]
+}

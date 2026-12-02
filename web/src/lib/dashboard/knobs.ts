@@ -59,6 +59,14 @@ export const KNOBS: Knob[] = [
   { key: 'streaming-grace-ms', label: 'Hold the floor after replying', kind: 'number', unit: 'ms', min: 0, max: 5000, step: 50, default: 250, group: 'Turn-taking', needs: SPEECH_NATIVE, help: 'A late “uh” just after it finishes isn’t treated as you cutting in.' },
   { key: 'vad-threshold', label: 'Ignore background noise', kind: 'slider', min: 0, max: 1, step: 0.05, default: 0.5, surface: 'web', group: 'Turn-taking', help: 'Higher ignores more noise, but quiet speech too. Web calls only; phone calls filter noise on their own.' },
 
+  // Push-to-talk (voicebot PTT : dcs/voice_/config_.py ptt_*). The voice server turns Reply early off and waits for
+  // your words while it is on; the SDK shows a Hold to talk button and binds Space.
+  { key: 'push-to-talk', label: 'Hold to talk', kind: 'bool', default: false, surface: 'web', group: 'Turn-taking', help: 'The caller holds a button (or Space) while talking and lets go to send. Pauses and background noise never end their turn, and pressing cuts the agent off. Reply early is off while this is on.' },
+  { key: 'ptt-pre-roll-ms', label: 'Keep words just before the press', kind: 'number', unit: 'ms', min: 0, max: 1000, step: 50, default: 300, surface: 'web', group: 'Turn-taking', requires: 'push-to-talk', help: 'People start talking as they press; this much of what came just before still counts.' },
+  { key: 'ptt-post-roll-ms', label: 'Keep listening after letting go', kind: 'number', unit: 'ms', min: 0, max: 1000, step: 50, default: 250, surface: 'web', group: 'Turn-taking', requires: 'push-to-talk', help: 'People let go while finishing the last word; this keeps it.' },
+  { key: 'ptt-release-grace-ms', label: 'Wait for the last words', kind: 'number', unit: 'ms', min: 0, max: 2000, step: 50, default: 400, surface: 'web', group: 'Turn-taking', requires: 'push-to-talk', help: 'Time for the last words to be written out before it answers. Lower answers sooner but may miss them.' },
+  { key: 'ptt-max-hold-s', label: 'Longest hold', kind: 'number', unit: 'seconds', min: 0, max: 600, step: 10, default: 120, surface: 'web', group: 'Turn-taking', requires: 'push-to-talk', help: 'Lets go on its own after this long, in case the key-up never arrives. 0 for no limit.' },
+
   { key: 'inactivity', label: 'Nudge when the caller goes quiet', help: 'Say something if the caller goes quiet.', kind: 'bool', default: false, group: 'Inactivity' },
   { key: 'inactivity-metadata', label: 'Nudge', help: 'What the agent says, and how often.', kind: 'object', group: 'Inactivity', requires: 'inactivity',
     default: { 'time-period': 8, 'max-times': 3, 'inactivity-type': 'static', message: 'Are you still there?', 'interruption-type': 'full', 'interruption-metadata': {} },
@@ -74,6 +82,19 @@ export const KNOBS: Knob[] = [
 
   { key: 'grain-voice', label: 'Natural texture', kind: 'bool', default: true, group: 'Speaking', help: 'Adds a faint grain so the voice sounds less synthetic.' },
   { key: 'grain-level', label: 'Texture strength', help: 'How strong the texture is.', kind: 'slider', min: 0, max: 0.15, step: 0.005, default: 0.025, group: 'Speaking', requires: 'grain-voice' },
+
+  // Web navigation: what she says around a page she opens (voicebot session_.py _talk_while_loading). Said exactly as written.
+  { key: 'page-loading', label: 'While a page loads', help: 'What she says while a page she opened is still loading. Leave the text empty to say nothing.', kind: 'object', surface: 'web', group: 'Speaking',
+    default: { text: 'The page is loading.', after: 3, repeat: 0, max: 8 },
+    fields: [
+      { key: 'text', label: 'What to say', kind: 'text' },
+      { key: 'after', label: 'Say it after', kind: 'number', unit: 'seconds', min: 0, max: 60, step: 0.5, help: 'Seconds after she leaves the old page, if the new one hasn’t loaded by then.' },
+      { key: 'repeat', label: 'Say it again every', kind: 'number', unit: 'seconds', min: 0, max: 60, step: 0.5, help: '0 says it once.' },
+      { key: 'max', label: 'Stop waiting after', kind: 'number', unit: 'seconds', min: 1, max: 60, step: 0.5, help: 'Then she reads what the page has shown so far.' },
+    ] },
+  { key: 'page-reading', label: 'When the page has loaded', help: 'What she says as she starts reading the page she opened. Leave it empty to say nothing.', kind: 'object', surface: 'web', group: 'Speaking',
+    default: { text: 'Let me read the page.' },
+    fields: [{ key: 'text', label: 'What to say', kind: 'text' }] },
 
   { key: 'lipsync-model', label: 'Lip-sync', kind: 'select', default: 'wav2lip', surface: 'web', group: 'Avatar',
     options: [{ value: 'wav2lip', label: 'Standard' }, { value: 'musetalk', label: 'Detailed' }], help: 'Must match how the faces were prepared.' },

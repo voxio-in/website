@@ -9,6 +9,7 @@ import { db, withDb } from '#/server/db'
 import { buildRoomCustoms } from '#/server/voice/roomCustoms'
 import { AVATAR_VOICEBOT, SERVERS } from '#/server/voice/servers'
 import type { SceneBeat } from '#/server/voice/webhookPayload'
+import { participantsFor, webnavAvatarCustoms, webnavFaceDemo } from '#/server/voice/webnavAvatar'
 
 
 const FLOW_API_KEY = process.env.VX_FLOW_API_KEY || ''
@@ -43,18 +44,9 @@ function clientIp(): string | null {
   return h.get('x-real-ip')
 }
 
-function participantsFor(video: boolean) {
-  return {
-    ai_participant: 'ai',
-    participants: [
-      { name: 'user', connections: [{ name: 'ai', video, audio: true }] },
-      { name: 'ai', connections: [{ name: 'user', video, audio: true }] },
-    ],
-  }
-}
 
 export const startRoomSession = createServerFn({ method: 'POST' })
-  .inputValidator((data: { demo: string; accent?: string }) => data)
+  .inputValidator((data: { demo: string; accent?: string; avatar?: boolean }) => data)
   .handler(async ({ data }): Promise<RoomStart> => {
     const id = data.demo || ''
     // Round-tripped through accentById so an unknown id from the wire falls
@@ -62,7 +54,8 @@ export const startRoomSession = createServerFn({ method: 'POST' })
     const accent: AccentId = accentById(data.accent ?? DEFAULT_ACCENT).id
     const isPageDriver = id.startsWith('wa-')
     const demo = isPageDriver ? null : demoById(id)
-    const video = demo?.video ?? false
+    // A web-nav demo with a face (docs/WEB_NAV_AVATAR_PLAN.md): the avatar voicebot, through the proxy
+    const video = isPageDriver ? data.avatar === true : demo?.video ?? false
     const server = video ? AVATAR_VOICEBOT : SERVERS.voicebot
 
     if (!(video ? HAS_AVATAR_KEY : FLOW_API_KEY) || !server) {
@@ -92,7 +85,8 @@ export const startRoomSession = createServerFn({ method: 'POST' })
     const row = await withDb(() =>
       db.roomSession.create({
         data: {
-          demo: isPageDriver ? id : demo!.id,
+          // `:face` marks a web-nav session the rtc proxy may sign with the avatar key
+          demo: isPageDriver ? (video ? webnavFaceDemo(id) : id) : demo!.id,
           ip,
           userAgent: getRequest().headers.get('user-agent'),
         },
@@ -108,15 +102,18 @@ export const startRoomSession = createServerFn({ method: 'POST' })
       server,
       apiKey: video ? PROXIED : FLOW_API_KEY,
       proxy: video,
-      customs: buildRoomCustoms(
-        (isPageDriver ? id : demo!.id) as DemoId,
-        webhookUrl,
-        accent,
+      customs: withFace(
+        buildRoomCustoms((isPageDriver ? id : demo!.id) as DemoId, webhookUrl, accent) as Record<string, unknown>,
+        isPageDriver && video,
       ) as Json,
       participants: participantsFor(video) as Json,
       maxSeconds: ROOM_MAX_SECONDS,
     }
   })
+
+function withFace(customs: Record<string, unknown>, face: boolean) {
+  return face ? webnavAvatarCustoms(customs) : customs
+}
 
 /** Marks a session finished, so the row says how long it actually ran. */
 export const endRoomSession = createServerFn({ method: 'POST' })

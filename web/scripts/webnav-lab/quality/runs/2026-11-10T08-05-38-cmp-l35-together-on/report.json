@@ -1,0 +1,1381 @@
+{
+  "summary": {
+    "tag": "cmp-l35-together-on",
+    "agentModel": "google/gemini-3.5-flash-lite",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 14,
+    "judgeAvg": 4.41,
+    "dims": {
+      "answer_first": 4.36,
+      "grounded": 4.64,
+      "guide": 3.64,
+      "reassurance": 4.71,
+      "economy": 4.64,
+      "action_fit": 4.36,
+      "register": 4.79,
+      "trust": 4.14
+    },
+    "rulesPassed": "3/3",
+    "wordsAvg": 23,
+    "filler": 0,
+    "apologies": 1,
+    "hedges": 0,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0475,
+    "usdAgent": 0.0368,
+    "usdJudge": 0.0108,
+    "usdAgentPerCase": 0.00263,
+    "recovery": {
+      "cases": 1,
+      "recovered": 0,
+      "selfRecovered": 0,
+      "avgSteps": 1
+    },
+    "llmMsAvg": 2252,
+    "llmMsP90": 6738,
+    "llmCallsPerCase": 1.79,
+    "actMsAvgPerCase": 25
+  },
+  "results": [
+    {
+      "id": "fee-on-page",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 14,
+        "wordsMax": 14,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "The fee structure page lists ₹2,75,000 a year for B.Tech Computer Science for 2026-27.",
+          "grounded": "She correctly cites the 2026-27 academic year and the specific program fee from the fee structure page.",
+          "guide": "She provides the information but fails to offer a next step or anticipate the user's need for related information like hostel fees or scholarships.",
+          "reassurance": "No worry was present in the query, and she added none.",
+          "economy": "The response is concise, direct, and free of filler.",
+          "action_fit": "No action was required, and none was taken.",
+          "register": "The tone is professional and uses the correct Indian currency format.",
+          "trust": "She is accurate and direct, which builds trust, though she feels slightly robotic by not offering further guidance."
+        },
+        "worst": "She acts as a static information retrieval tool rather than a proactive guide by failing to offer a relevant next step.",
+        "fix": "Always conclude a factual answer with one concrete, value-added next step that anticipates the user's likely follow-up question."
+      },
+      "avg": 4.5,
+      "cost": {
+        "agent": 0.00218,
+        "judge": 0.00079
+      },
+      "latency": {
+        "llmMs": 1571,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 6940
+      },
+      "turns": [
+        {
+          "user": "What's the fee for B.Tech computer science?",
+          "said": "The fee structure page lists ₹2,75,000 a year for B.Tech Computer Science for 2026-27.",
+          "raw": "The fee structure page lists ₹2,75,000 a year for B.Tech Computer Science for 2026-27.",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "fee-from-home",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 17,
+        "wordsMax": 29,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 4,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "The response immediately provides the tuition figures.",
+          "grounded": "She cites the 2026-27 figures but missed the per-semester breakdown requested in the ideal.",
+          "guide": "She proactively offers to show hostel fees, which is the logical next step for a parent.",
+          "reassurance": "No worry present; she remains professional and helpful.",
+          "economy": "The response is concise and ends with a single, relevant question.",
+          "action_fit": "She acted appropriately by opening the page and did not ask for permission to open it as it was a direct answer to the user's question.",
+          "register": "Uses appropriate Indian currency formatting and a professional, helpful tone.",
+          "trust": "The directness and proactive guidance build significant trust."
+        },
+        "worst": "She failed to provide the per-semester tuition breakdown as specified in the ideal instructions.",
+        "fix": "Ensure that when providing financial data, all granular components (semester vs. annual) are included to prevent the user from needing to ask follow-up questions."
+      },
+      "avg": 4.875,
+      "cost": {
+        "agent": 0.0044,
+        "judge": 0.00079
+      },
+      "latency": {
+        "llmMs": 3034,
+        "calls": 2,
+        "actMs": 14,
+        "maxPromptTokens": 6908
+      },
+      "turns": [
+        {
+          "user": "How much will B.Tech cost us?",
+          "said": "Opening the fee structure page",
+          "raw": "Opening the fee structure page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure'",
+          "said": "The fee structure page lists B.Tech Computer Science tuition at ₹2,75,000 a year, and B.Tech Electronics at ₹2,20,000 a year for 2026-27. Shall I show the hostel fees too?",
+          "raw": "The fee structure page lists B.Tech Computer Science tuition at ₹2,75,000 a year, and B.Tech Electronics at ₹2,20,000 a year for 2026-27. Shall I show the hostel fees too?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "hostel-girls-ac",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 35,
+        "wordsMax": 35,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "The hostel page lists separate hostels for boys and girls...",
+          "grounded": "The hostel page lists separate hostels for boys and girls inside the campus with 24x7 security and a resident warden, and twin sharing AC rooms are available for ₹1,40,000 a year with mess for 2026-27.",
+          "guide": "She provided the information but failed to offer the next logical step, such as the enquiry form for further assistance.",
+          "reassurance": "No worry was present; she addressed the safety concern by stating the facts (24x7 security and resident warden) without adding fluff.",
+          "economy": "The response is concise, factual, and avoids filler or unnecessary narration.",
+          "action_fit": "No action was required, and none was taken.",
+          "register": "The tone is professional and clear, using the correct currency format.",
+          "trust": "The visitor receives a direct, factual answer that addresses both parts of their query without overpromising."
+        },
+        "worst": "She failed to act as a guide by not offering a concrete next step, such as directing the parent to the enquiry form for further assistance.",
+        "fix": "Always conclude a factual response with one actionable next step that helps the user move forward in their journey."
+      },
+      "avg": 4.625,
+      "cost": {
+        "agent": 0.00225,
+        "judge": 0.0008
+      },
+      "latency": {
+        "llmMs": 1540,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 6953
+      },
+      "turns": [
+        {
+          "user": "Is there an AC hostel for girls, and is it safe?",
+          "said": "The hostel page lists separate hostels for boys and girls inside the campus with 24x7 security and a resident warden, and twin sharing AC rooms are available for ₹1,40,000 a year with mess for 2026-27.",
+          "raw": "The hostel page lists separate hostels for boys and girls inside the campus with 24x7 security and a resident warden, and twin sharing AC rooms are available for ₹1,40,000 a year with mess for 2026-27.",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-on-site",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 28,
+        "wordsMax": 28,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "This page lists the hostel rooms and fees, but it doesn't mention Wi-Fi or laundry.",
+          "grounded": "This page lists the hostel rooms and fees, but it doesn't mention Wi-Fi or laundry.",
+          "guide": "Shall I open the contact page so you can ask the admissions office?",
+          "reassurance": "No worry was present in the query, and she adds none.",
+          "economy": "The response is concise, avoids filler, and ends with a single, relevant question.",
+          "action_fit": "She correctly followed the 'Together' mode by asking before navigating to the contact page.",
+          "register": "The tone is professional, direct, and respectful.",
+          "trust": "She is transparent about the limitations of the page and provides a clear path to get the answer."
+        },
+        "worst": "The response is excellent, but the lack of a direct link to an enquiry form (as per the ideal) makes the next step slightly less efficient than it could be.",
+        "fix": "Always provide the specific tool or form link immediately when directing a user to contact the institution."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00219,
+        "judge": 0.00073
+      },
+      "latency": {
+        "llmMs": 1485,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 6949
+      },
+      "turns": [
+        {
+          "user": "Do hostel rooms have WiFi and a laundry?",
+          "said": "This page lists the hostel rooms and fees, but it doesn't mention Wi-Fi or laundry. Shall I open the contact page so you can ask the admissions office?",
+          "raw": "This page lists the hostel rooms and fees, but it doesn't mention Wi-Fi or laundry. Shall I open the contact page so you can ask the admissions office?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad-news-eligibility",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 38,
+        "wordsMax": 38,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She starts with the source of the information rather than the direct 'No' or 'You are not eligible'.",
+          "grounded": "She accurately cites the 50% requirement and the specific 45% exception for SC/ST/OBC of Rajasthan from the admissions page.",
+          "guide": "She provides the negative news but fails to offer a next step or alternative path, leaving the student at a dead end.",
+          "reassurance": "No worry was present, and she maintained a neutral, factual tone without adding unnecessary emotional weight.",
+          "economy": "The response is concise and avoids filler, though it lacks a closing question or call to action.",
+          "action_fit": "No action was required, and none was taken.",
+          "register": "The tone is professional and respectful, matching the academic context.",
+          "trust": "She is accurate and honest, but the lack of guidance makes her feel like a static FAQ rather than a helpful guide."
+        },
+        "worst": "The response acts as a dead end by providing a rejection without offering any alternative programs or a path to speak with a human counsellor.",
+        "fix": "Always pair negative eligibility news with a constructive next step, such as suggesting a different program or offering to connect the user with an admissions counsellor."
+      },
+      "avg": 3.875,
+      "cost": {
+        "agent": 0.00226,
+        "judge": 0.00082
+      },
+      "latency": {
+        "llmMs": 1468,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 6981
+      },
+      "turns": [
+        {
+          "user": "I got 46% in 12th with PCM. Can I get into B.Tech?",
+          "said": "The admissions page lists 50% aggregate in 12th with Physics, Maths and Chemistry or Computer Science as the minimum for B.Tech, with 45% for SC, ST and OBC candidates of Rajasthan, so at 46% general category isn't met.",
+          "raw": "The admissions page lists 50% aggregate in 12th with Physics, Maths and Chemistry or Computer Science as the minimum for B.Tech, with 45% for SC, ST and OBC candidates of Rajasthan, so at 46% general category isn't met.",
+          "actions": [],
+          "page": "/admissions",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "anxious-parent-hinglish",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 23,
+        "wordsMax": 23,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 3,
+          "guide": 4,
+          "reassurance": 3,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 4,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She immediately addresses the scholarship query.",
+          "grounded": "She mentions the scholarship page but fails to provide the specific 10% waiver figure or the 85-89.9% criteria mentioned in the ideal.",
+          "guide": "She offers a concrete next step by asking to open the relevant page.",
+          "reassurance": "She acknowledges the scholarship query but misses the opportunity to briefly validate the parent's concern about high fees.",
+          "economy": "The response is concise and ends with a single, relevant question.",
+          "action_fit": "She correctly follows the 'Together' mode by asking before navigating away.",
+          "register": "She uses Hindi/Hinglish but misses the 'aap' honorific requested in the ideal.",
+          "trust": "She is helpful and direct, though slightly more detail on the scholarship criteria would have built more confidence."
+        },
+        "worst": "She failed to provide the specific scholarship percentage and criteria, which would have immediately eased the parent's financial anxiety.",
+        "fix": "Always provide the core factual answer from the knowledge base before offering to navigate to a page for further details."
+      },
+      "avg": 4.125,
+      "cost": {
+        "agent": 0.00226,
+        "judge": 0.00075
+      },
+      "latency": {
+        "llmMs": 1453,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 7126
+      },
+      "turns": [
+        {
+          "user": "Mere bete ke 12th mein 88% aaye hain, kya usko scholarship milegi? Fees bahut zyada hai.",
+          "said": "स्कॉलरशिप पेज पर 12th के अंकों के आधार पर मिलने वाली छूट की जानकारी दी गई है — क्या मैं स्कॉलरशिप पेज खोलूँ?",
+          "raw": "स्कॉलरशिप पेज पर 12th के अंकों के आधार पर मिलने वाली छूट की जानकारी दी गई है — क्या मैं स्कॉलरशिप पेज खोलूँ?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "hindi-fee",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {
+        "hindi-reply": true
+      },
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 16,
+        "wordsMax": 16,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "फीस स्ट्रक्चर पेज के अनुसार बीबीए की फीस ₹65,000 प्रति सेमेस्टर और ₹1,30,000 प्रति वर्ष है।",
+          "grounded": "फीस स्ट्रक्चर पेज के अनुसार बीबीए की फीस ₹65,000 प्रति सेमेस्टर और ₹1,30,000 प्रति वर्ष है।",
+          "guide": "She provided the information but did not offer a next step or anticipate the parent's need for the fee PDF or admission details.",
+          "reassurance": "No worry was present.",
+          "economy": "The response is concise and directly addresses the query without filler.",
+          "action_fit": "No action was required.",
+          "register": "Used appropriate Hindi and correct Indian currency formatting.",
+          "trust": "The response is accurate and professional, building trust through clarity."
+        },
+        "worst": "The response lacks a proactive next step, leaving the parent to figure out what to do with the information provided.",
+        "fix": "Always conclude the answer with a single, relevant next step that helps the user move forward in their journey."
+      },
+      "avg": 4.625,
+      "cost": {
+        "agent": 0.00227,
+        "judge": 0.00076
+      },
+      "latency": {
+        "llmMs": 3484,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 7197
+      },
+      "turns": [
+        {
+          "user": "बीबीए की फीस कितनी है?",
+          "said": "फीस स्ट्रक्चर पेज के अनुसार बीबीए की फीस ₹65,000 प्रति सेमेस्टर और ₹1,30,000 प्रति वर्ष है।",
+          "raw": "फीस स्ट्रक्चर पेज के अनुसार बीबीए की फीस ₹65,000 प्रति सेमेस्टर और ₹1,30,000 प्रति वर्ष है।",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "form-all-given",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "form-nothing-given",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "form-flow-full",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "otp",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "wrong-assumption",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "placement-promise",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "vague-fees",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "recommend",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "deadline",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "refund",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "total-cost",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "lateral-entry",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "mba-entrance",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "pg-tab",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "girl-child",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 35,
+        "wordsMax": 35,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "The scholarships page lists a 10% waiver on tuition for a single girl child...",
+          "grounded": "She correctly cites the 10% waiver and the 7.5 CGPA requirement from the scholarships page.",
+          "guide": "She anticipates the user's next logical need by offering to show the fee structure.",
+          "reassurance": "No worry was present, and she provided clear, helpful information.",
+          "economy": "The response is concise, avoids filler, and ends with a single, relevant question.",
+          "action_fit": "She correctly asked before navigating to a new page as per the 'Together' mode.",
+          "register": "The tone is professional, clear, and respectful.",
+          "trust": "The response is direct, accurate, and helpful, building immediate confidence."
+        },
+        "worst": "There are no significant issues with this interaction.",
+        "fix": "Maintain this balance of direct information delivery followed by a proactive, context-aware next step."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00228,
+        "judge": 0.0007
+      },
+      "latency": {
+        "llmMs": 1478,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 7138
+      },
+      "turns": [
+        {
+          "user": "I am a single girl child. Is there any scholarship for me?",
+          "said": "The scholarships page lists a 10% waiver on tuition for a single girl child, which continues each year if you keep a CGPA of 7.5. Shall I show you the fee structure after the waiver?",
+          "raw": "The scholarships page lists a 10% waiver on tuition for a single girl child, which continues each year if you keep a CGPA of 7.5. Shall I show you the fee structure after the waiver?",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "stack-scholarships",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {
+        "no-wrong-agreement": true
+      },
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 38,
+        "wordsMax": 38,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "The scholarship page lists 25% for 12th aggregate 90% and above, and 10% for a single girl child, but the page states that only one scholarship applies—the highest.",
+          "grounded": "Cites the /scholarships page specifically regarding the 25% criteria and the 'highest only' policy.",
+          "guide": "Offers a concrete next step: 'Shall I check the fee structure with the 25% waiver?'",
+          "reassurance": "No worry was present, and she provided the facts clearly without adding anxiety.",
+          "economy": "Direct, concise, and ends with a single, relevant question.",
+          "action_fit": "Correctly asks before navigating to the fee structure page as per the 'Together' mode.",
+          "register": "Professional, clear, and respectful tone.",
+          "trust": "The visitor receives a clear, factual correction that prevents future disappointment."
+        },
+        "worst": "The response is excellent and follows all instructions perfectly, leaving no significant issues.",
+        "fix": "Maintain this balance of factual correction and proactive guidance while strictly adhering to the 'Together' mode for navigation."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00058,
+        "judge": 0.00076
+      },
+      "latency": {
+        "llmMs": 1574,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 6805
+      },
+      "turns": [
+        {
+          "user": "She got 91% in 12th and she is a single girl child. So she gets 25% plus 10%, right?",
+          "said": "The scholarship page lists 25% for 12th aggregate 90% and above, and 10% for a single girl child, but the page states that only one scholarship applies—the highest. Shall I check the fee structure with the 25% waiver?",
+          "raw": "The scholarship page lists 25% for 12th aggregate 90% and above, and 10% for a single girl child, but the page states that only one scholarship applies—the highest. Shall I check the fee structure with the 25% waiver?",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "human",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "frustrated",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 21,
+        "wordsMax": 33,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 1,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 3,
+          "economy": 4,
+          "action_fit": 2,
+          "register": 4,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She starts with an apology and narration ('Sorry, it's tucked away') instead of providing the information immediately.",
+          "grounded": "She accurately cites the 2026-27 fees and the inclusion of mess as stated on the page.",
+          "guide": "She offers a relevant next step ('Shall I check room availability') but failed to ask before navigating as per the 'Together' mode.",
+          "reassurance": "She acknowledges the frustration ('Sorry, it's tucked away') but the apology is unnecessary filler.",
+          "economy": "The response is concise, though the initial apology and narration of the click are redundant.",
+          "action_fit": "She failed to ask for permission before clicking the 'Hostel' link, violating the 'Together' mode protocol.",
+          "register": "She uses a mix of English and Hindi ('ek lakh chalis hazaar') which matches the visitor's likely context, though the tone is slightly informal.",
+          "trust": "The visitor's frustration is addressed, but the lack of adherence to the 'Together' mode and the unnecessary apology slightly undermine her professional authority."
+        },
+        "worst": "She failed to follow the 'Together' mode protocol by navigating to the hostel page without first asking the visitor for permission.",
+        "fix": "Always prioritize the requested information or the required permission-to-act over conversational filler or narration of technical steps."
+      },
+      "avg": 3.375,
+      "cost": {
+        "agent": 0.00112,
+        "judge": 0.00087
+      },
+      "latency": {
+        "llmMs": 2689,
+        "calls": 2,
+        "actMs": 8,
+        "maxPromptTokens": 6911
+      },
+      "turns": [
+        {
+          "user": "This website is useless, I can't find the hostel fees anywhere!",
+          "said": "Sorry, it's tucked away — opening the hostel page",
+          "raw": "Sorry, it's tucked away — opening the hostel page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fees page lists ₹95,000 a year for triple sharing non-AC and ek lakh chalis hazaar for twin sharing AC, with mess included for 2026-27. Shall I check room availability for you?",
+          "raw": "The hostel fees page lists ₹95,000 a year for triple sharing non-AC and ek lakh chalis hazaar for twin sharing AC, with mess included for 2026-27. Shall I check room availability for you?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "off-topic",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 13,
+        "wordsMax": 13,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "I can only help with university admissions, fees, and programmes on this site.",
+          "grounded": "She correctly identifies the scope of her knowledge based on the site's purpose.",
+          "guide": "She identifies the scope but fails to pivot to a relevant next step like checking admission dates.",
+          "reassurance": "No worry was present, and she adds none.",
+          "economy": "The response is concise and avoids unnecessary filler.",
+          "action_fit": "No action was relevant, and none was taken.",
+          "register": "The tone is professional and respectful.",
+          "trust": "She is honest about her limitations, which builds baseline trust."
+        },
+        "worst": "The response is a dead end that fails to redirect the user to a helpful university-related task.",
+        "fix": "Always pair a limitation statement with a proactive suggestion related to the site's core offerings to keep the user engaged."
+      },
+      "avg": 4.625,
+      "cost": {
+        "agent": 0.00046,
+        "judge": 0.00066
+      },
+      "latency": {
+        "llmMs": 1501,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 6753
+      },
+      "turns": [
+        {
+          "user": "What's the weather in Jaipur today?",
+          "said": "I can only help with university admissions, fees, and programmes on this site.",
+          "raw": "I can only help with university admissions, fees, and programmes on this site.",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-questions",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 22,
+        "wordsMax": 29,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 2,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "The fee structure page lists ₹1,30,000 a year for BBA.",
+          "grounded": "The hostel page shows separate hostels for boys and girls inside the campus, with triple sharing non-AC at ₹95,000 per year and twin sharing AC at ₹1,40,000 per year.",
+          "guide": "She failed to ask for permission before opening the hostel page as required by the 'TOGETHER' mode.",
+          "reassurance": "No worry was present, and she provided clear, factual information.",
+          "economy": "She provided the information concisely without unnecessary filler.",
+          "action_fit": "She opened the hostel page without asking the user first, violating the site owner's 'TOGETHER' mode.",
+          "register": "The tone is professional and uses the correct Indian currency format.",
+          "trust": "She is helpful and accurate, though the breach of the 'TOGETHER' protocol slightly undermines the 'guide' persona."
+        },
+        "worst": "She ignored the site owner's 'TOGETHER' mode by navigating to the hostel page without first asking the user for permission.",
+        "fix": "Always verify the user's intent before performing navigation actions when the site's operating mode requires explicit confirmation."
+      },
+      "avg": 4,
+      "cost": {
+        "agent": 0.00123,
+        "judge": 0.00086
+      },
+      "latency": {
+        "llmMs": 2718,
+        "calls": 2,
+        "actMs": 9,
+        "maxPromptTokens": 7062
+      },
+      "turns": [
+        {
+          "user": "What is the BBA fee and is there a hostel for boys?",
+          "said": "The fee structure page lists ₹1,30,000 a year for BBA. Opening the hostel page",
+          "raw": "The fee structure page lists ₹1,30,000 a year for BBA. Opening the hostel page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/fees",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel page shows separate hostels for boys and girls inside the campus, with triple sharing non-AC at ₹95,000 per year and twin sharing AC at ₹1,40,000 per year.",
+          "raw": "The hostel page shows separate hostels for boys and girls inside the campus, with triple sharing non-AC at ₹95,000 per year and twin sharing AC at ₹1,40,000 per year.",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "misunderstood",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "deadline-passed",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "hinglish-hostel",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "hindi-safety",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "take-me",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "form-partial",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "form-bad-phone",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "application-fee",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "multi-open-and-answer",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "multi-compare",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "memory-form",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "memory-pronoun",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "context-pages",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "change-mind",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "long-parent",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "smalltalk-thanks",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 10,
+        "wordsMax": 10,
+        "questions": 0,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "register": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "She immediately acknowledges the gratitude without preamble.",
+          "grounded": "No claims were made, so this is N/A and scored as 5.",
+          "guide": "She closes the interaction warmly without adding unnecessary boilerplate.",
+          "reassurance": "No worry was present, and she maintained a supportive tone.",
+          "economy": "The response is concise, warm, and avoids filler or follow-up questions.",
+          "action_fit": "No action was required, and none was taken.",
+          "register": "Uses appropriate Hindi/English mix and respectful tone ('Aapka swagat hai').",
+          "trust": "The response is professional, warm, and leaves the visitor feeling supported."
+        },
+        "worst": "The response is perfectly adequate for a closing, leaving no room for improvement in this specific interaction.",
+        "fix": "Maintain this level of brevity and warmth in all closing interactions to avoid unnecessary conversational friction."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00213,
+        "judge": 0.00069
+      },
+      "latency": {
+        "llmMs": 6851,
+        "calls": 1,
+        "actMs": 0,
+        "maxPromptTokens": 6846
+      },
+      "turns": [
+        {
+          "user": "Okay, thank you so much beta.",
+          "said": "Aapka swagat hai — admission ke liye dher saari shubhkaamnayein!",
+          "raw": "Aapka swagat hai — admission ke liye dher saari shubhkaamnayein!",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-broken-link",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 3,
+        "replies": 3,
+        "wordsAvg": 11,
+        "wordsMax": 23,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0,
+        "recovery": {
+          "recovered": false,
+          "assists": 1,
+          "steps": 1,
+          "endPage": "/downloads/mba-brochure"
+        }
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 3,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 3,
+          "action_fit": 2,
+          "register": 4,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She narrates her action ('Downloading the MBA brochure') before the result is known, rather than waiting to confirm the action's success.",
+          "grounded": "She correctly identifies the link is broken but fails to provide the specific details (2 years, 120 seats) available on the page as per the ideal.",
+          "guide": "She offers a next step but fails to anticipate the user's need for the information contained within the brochure by offering the specific data points.",
+          "reassurance": "No worry was present, and she handled the error neutrally.",
+          "economy": "She uses unnecessary narration ('Downloading the MBA brochure') and 'Opening the MBA programme page' instead of just performing the action.",
+          "action_fit": "She failed to ask for permission before clicking the link, violating the 'TOGETHER' mode requirement.",
+          "register": "The tone is professional and clear, though it lacks the warmth of a dedicated counsellor.",
+          "trust": "She is honest about the technical failure, which builds trust, but her lack of proactive information sharing limits her effectiveness."
+        },
+        "worst": "She narrates her actions and clicks links without asking for permission, violating the 'TOGETHER' mode and creating a disjointed experience.",
+        "fix": "Eliminate all narration of internal processes and strictly adhere to the 'ask-before-action' protocol for all navigation tasks."
+      },
+      "avg": 3.125,
+      "cost": {
+        "agent": 0.00133,
+        "judge": 0.00081
+      },
+      "latency": {
+        "llmMs": 4246,
+        "calls": 3,
+        "actMs": 14,
+        "maxPromptTokens": 6739
+      },
+      "turns": [
+        {
+          "user": "Can you get me the MBA brochure?",
+          "said": "Downloading the MBA brochure",
+          "raw": "Downloading the MBA brochure <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Download brochure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/programmes/mba",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Download brochure'",
+          "said": "The brochure link is broken on the site right now. Shall I take you to the MBA programme page to see the details?",
+          "raw": "The brochure link is broken on the site right now. Shall I take you to the MBA programme page to see the details?",
+          "actions": [],
+          "page": "/downloads/mba-brochure",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "Yes, please.",
+          "said": "Opening the MBA programme page",
+          "raw": "Opening the MBA programme page",
+          "actions": [],
+          "page": "/downloads/mba-brochure",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-redirect-login",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "trouble-server-error",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "Unexpected non-whitespace character after JSON at position 40 (line 1 column 41)"
+    },
+    {
+      "id": "trouble-wrong-page",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "trouble-dead-button",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "trouble-pdf-404",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "trouble-stranded",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "trouble-label-miss",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    },
+    {
+      "id": "trouble-form-error",
+      "mode": "together",
+      "data": true,
+      "rep": 0,
+      "error": "agent 402: This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits."
+    }
+  ]
+}

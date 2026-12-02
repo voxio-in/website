@@ -55,6 +55,8 @@ export type FieldKind =
   | 'returntype'
   /** Developer mode's summariser_config: when and how older turns are summarised. */
   | 'summarycfg'
+  /** Developer mode's llm_options: provider settings for this step (Bedrock: max tokens, thinking, effort, cache). */
+  | 'llmopts'
   /** Developer mode's Branch: the one value it decides on. */
   | 'branchon'
   /** Developer mode's Branch mappings: each value and where it leads. */
@@ -83,7 +85,8 @@ export type Field = {
   /** Shown only when another AI step starts from the same step (they race). */
   racing?: boolean
   /** Works only with this voice service; otherwise the panel says why. */
-  tts?: string
+  /** The TTS services this setting works with. */
+  tts?: string[]
 }
 
 /** A Say that speaks an AI's reply instead of its own words. */
@@ -157,6 +160,7 @@ export const PROVIDERS = [
   { value: 'groq', label: 'Groq', hint: 'Fastest' },
   { value: 'openrouter', label: 'OpenRouter', hint: 'Most models' },
   { value: 'sarvam', label: 'Sarvam', hint: 'Indian languages' },
+  { value: 'bedrock', label: 'Claude (AWS Bedrock)', hint: 'Claude on our AWS' },
 ]
 
 export const MODELS: Record<string, { value: string; label: string; hint?: string; info?: string }[]> = {
@@ -170,6 +174,13 @@ export const MODELS: Record<string, { value: string; label: string; hint?: strin
     { value: 'openai/gpt-5-mini', label: 'GPT-5 mini', hint: 'Balanced', info: 'Solid reasoning at a good speed.' },
   ],
   sarvam: [{ value: 'sarvam-m', label: 'Sarvam M', info: 'Tuned for Indian languages and Hinglish.' }],
+  // Bedrock inference profiles (us. = US regions, global. = any region). Refresh in the picker lists every Claude the account can run.
+  bedrock: [
+    { value: 'us.anthropic.claude-haiku-5-5', label: 'Claude Haiku 5.5', hint: 'Fastest', info: 'Quick replies for live calls. The default for Bedrock.' },
+    { value: 'us.anthropic.claude-sonnet-5-5', label: 'Claude Sonnet 5.5', hint: 'Balanced', info: 'Strong reasoning at a good speed.' },
+    { value: 'us.anthropic.claude-opus-5-5', label: 'Claude Opus 5.5', hint: 'Smartest', info: 'Best for scoring, feedback and hard reasoning. Slower and dearer.' },
+    { value: 'us.anthropic.claude-fable-5-2', label: 'Claude Fable 5.2', hint: 'Most capable', info: 'Anthropic’s most capable model. Slowest; for offline work, not live voice.' },
+  ],
 }
 
 // The six interruption behaviours the pipeline implements
@@ -196,7 +207,10 @@ export const SPECIAL_OUTPUTS: Record<string, { label: string; note: string }> = 
 /** How a value reads to a person: special outputs by name, the rest in words. */
 export const friendlyVar = (k: string) => SPECIAL_OUTPUTS[k]?.label ?? ({ user_input: 'What the caller said', context: 'Looked-up info' } as Record<string, string>)[k] ?? prettyName(k)
 
-const EMOTION_STYLES = [{ value: 'eleven_v3', label: 'ElevenLabs v3', info: 'Adds cues like [laughs] or [whispers] that ElevenLabs v3 voices perform.' }]
+const EMOTION_STYLES = [
+  { value: 'eleven_v3', label: 'ElevenLabs v3', info: 'Adds cues like [laughs] or [whispers] that ElevenLabs v3 voices perform.' },
+  { value: 'soniox_rt_v2', label: 'Soniox v2', info: 'Adds cues like [excited] or [whispering] that Soniox voices perform. Cues stay in English even in Hindi replies.' },
+]
 
 const brain: Field[] = [
   { key: 'system_prompt', label: 'Instructions', kind: 'prompt', help: 'Who the agent is, what to do and how to talk.', placeholder: 'You are a friendly receptionist for…' },
@@ -211,7 +225,7 @@ const memory: Field[] = [
   { key: 'summariser', label: 'Summarise long calls', kind: 'bool', advanced: true, section: 'memory', help: 'Keeps long conversations quick by summarising older turns.' },
 ]
 const emotion: Field[] = [
-  { key: 'emotion', label: 'Add emotion', kind: 'bool', tts: 'elevenlabs', help: 'Lets the voice sound happy, calm or excited where it fits.' },
+  { key: 'emotion', label: 'Add emotion', kind: 'bool', tts: ['elevenlabs', 'soniox'], help: 'Lets the voice sound happy, calm or excited where it fits.' },
   { key: 'emotion_tts', label: 'Emotion style', kind: 'select', options: EMOTION_STYLES, requires: 'emotion', help: 'Which voice understands the emotion cues.' },
 ]
 
@@ -262,8 +276,12 @@ const aiModel: DevGroup = { id: 'model', title: 'model', join: true, help: 'Whic
   { key: 'service', default: 'groq', kind: 'select', choices: PROVIDERS.map((p) => ({ value: p.value, label: p.value, info: `${p.label}. ${p.hint ?? ''}` })) },
   { key: 'model', default: undefined, kind: 'model' },
 ] }
+// Provider settings for this step; only Bedrock reads them (llm/clients/bedrock_.py NODE_OPTIONS).
+const aiOptions: DevGroup = { id: 'llm_options', title: 'llm_options', keys: [
+  { key: 'llm_options', default: {}, kind: 'llmopts', help: 'Claude (Bedrock) settings for this step. Unset keys use the server defaults (agent config.yml llm-pool.bedrock).' },
+] }
 // service | model sit in main as one combination, not a group of their own.
-const aiMain = (streaming: boolean): DevGroup => ({ id: 'main', title: 'main', groups: [aiModel], keys: [
+const aiMain = (streaming: boolean): DevGroup => ({ id: 'main', title: 'main', groups: [aiModel, aiOptions], keys: [
   { key: 'system_prompt', default: '', kind: 'prompt', help: 'The instructions, placed after prompt_template in the system message.' },
   { key: 'prompt_template', default: 'base_llm', kind: 'select', help: 'Base prompts put before system_prompt (agent/assets/prompts/base). Join several with +, e.g. base_llm+zero_echoing.',
     options: ['base_llm', 'hinglish_llm', 'sales', 'slot_filling', 'zero_echoing', 'web_navigation'] },

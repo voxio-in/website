@@ -18,6 +18,811 @@ The problem or reason behind it.
 What works, what's still open or half-finished.
 ```
 
+
+
+## 2026-12-03 — Website on voxioagent 3.2.3 (npm)
+
+**What changed**
+`package.json` `voxioagent` moved from the local `file:` link to `^3.2.3` from npm (published today with push-to-talk). The Test tab's Hold to talk button and Space key now work: they appear when a call is push-to-talk (the flow's Behaviour → Turn-taking → Hold to talk, or the test's own settings).
+
+**Verified**
+Installed 3.2.3 contains `talkStart`; `vite build` passes.
+
+## 2026-12-03 — Hold to talk (push-to-talk), end to end
+
+**What changed**
+Voice calls can now be "hold to talk": the caller holds a button or Space while speaking and lets go to send. Pauses and background noise no longer end their turn, and pressing stops the agent. Built in three places, none committed or deployed:
+- Voice backend (vx-backend-monorepo, working tree only): the design on branch `dev-chirag` ported onto `gpu/dev` and adapted to today's turn code. The mic is shut until the key goes down; 300 ms from before the press is replayed so the first word isn't cut; it keeps listening 250 ms after release, waits 400 ms for the last words, then answers. A quick re-press continues the same turn, an empty tap sends nothing, a key held over 120 s is let go by the server. Doc: `voicebot/PUSH_TO_TALK.md`; log check: `voicebot/harness/ptt_server_test.sh`.
+- SDK (voice-bot-sdk, unpublished): `pushToTalk` option, `talkStart()` / `talkEnd()`, a Hold to talk button and Space key in the voice button and avatar widgets, tap-to-toggle mode, automatic release when the window loses focus. If the flow turns it on, the server tells the SDK and the button appears without any page change.
+- Dashboard: Behaviour → Turn-taking → "Hold to talk" with its four timings (web calls only). The Test tab shows a Hold to talk button (and Space) during such a call, once the website is on the new SDK.
+
+**Why**
+Asked for hold to talk in the SDK; it only existed in internal-shortlisting and on the unmerged `dev-chirag` backend. Researched first: hold to talk replaces silence detection (OpenAI Realtime, LiveKit, Agora do the same), and the known traps are clipped first/last words, a key-up that never arrives (focus loss, cancelled touch), key repeat, Space while typing and accessibility. Each is handled.
+
+**Files**
+- Backend: `dcs/src/dcs/voice_/config_.py`, `voicebot/src/voicebot/connection/services_.py`, `tasks/src/tasks/receiver_/task_.py`, `tasks/src/tasks/vad_/task_.py`, `voicebot/src/voicebot/session/{pipeline_,session_}.py`, new `voicebot/PUSH_TO_TALK.md`, `voicebot/harness/ptt_server_test.sh`
+- SDK: `packages/client/src/{session,index}.ts`, `packages/widget/src/{session-element,strings,cdn}.ts`, new tests `packages/{client,widget}/test/push-to-talk.test.ts`, `CHANGES.md`
+- Website: `src/lib/dashboard/knobs.ts`, `src/components/dashboard/test/{BrowserTest,LivePanel}.tsx`, `src/styles/dashboard-m3.css`
+
+**Verified**
+Backend: all six files compile; an offline run of the real press/release/gate code passed (re-press during post-roll gave one turn "hello world", watchdog released a stuck key, pre-roll replayed exactly 300 ms then live audio). SDK: 456/456 tests, all packages type-check. Website: `vite build` passes. Not yet tried on a live server.
+
+**Pending**
+We need a backend update (deploy the voicebot/dcs/tasks changes), then publish the SDK and bump the website's `voxioagent`. Then test from the dashboard and run `bash voicebot/harness/ptt_server_test.sh follow`.
+
+## 2026-12-01 — Callbot key-press menu (press 1 staff, 2 AI), backend, uncommitted
+
+- vx-backend-monorepo (not committed): `callbot/connection/ivr_.py` (new), `routers/plivo_/ivr/` (new), answer + hangup routes, `connection_manager.ivr_menu`, `services` FLOW_KEYS + `ivr`. Off unless a flow has `ivr.human_number`.
+- Harness: 8 new `ivr` scenarios, full suite 36/36. Server script `callbot/harness/ivr_server_test.sh`.
+- Plan updated: `docs/CALL_TRANSFER_IVR_PLAN.md`. Needs a backend deploy (callbot + services) and pm2 restart.
+- Part 2 (same day): AI hands a live call to staff. `transfer: true` from the LLM or key 0 -> Plivo Transfer API then stream close; `/plivo/transfer/{call_uuid}` rings staff. Also touches shared `tasks/actions_/task_.py` (reads `transfer`; voicebot ignores it). Harness 39/39; voicebot tests unchanged (4 pre-existing site-knowledge failures). Deploy also needs tasks.
+
+## 2026-12-01 — Download the audio of avatar sessions
+
+- `SessionsTable.tsx` (replay dialog): when a session has both an avatar video and a separate audio recording, a "Download audio" button sits in the dialog's top actions and saves `session-<date>-audio.<ext>`. The video keeps its own Download; phone and audio-only sessions already had one in the audio player.
+- Uses the same fetch-then-save as the players (signed links are on another origin), with an open-in-new-tab fallback.
+- Checked with `tsc --noEmit` (clean). Not built; :3000 shows it after a build and restart.
+
+## 2026-11-30 — Web-nav lab and VAD for resellers and admins only
+
+- Roles: admin sees everything; reseller gets the Web-nav lab and VAD; a plain user gets neither. Before, the lab was admin-only and VAD was open to every user.
+- `store.server.ts`: the role cache keeps the role itself; new `hasLabs(user)` (admin or reseller). `isAdmin` unchanged.
+- `numbers.ts`: new `getHasLabs` server function. Sidebar (`dashboard.tsx`): VAD and Web-nav lab show when `labs`; Numbers stays admin-only.
+- Pages redirect to /dashboard without access: `/dashboard/webnav-lab`, `/dashboard/dashboards`, `/dashboard/dashboards/$dashId`, `/lab/$page`.
+- Server checks: `server/demo/api.ts` and `server/demo-sites/api.ts` use `hasLabs` instead of `isAdmin`; `api.vad.ts` returns 403 to a signed-in plain user on its owner paths (list, edit, create, widgets). Shared VAD links (viewer logins, key holders) are unchanged.
+- Checked with `tsc --noEmit` (clean). Not built: :3000 still serves the old build until a build and restart.
+
+## 2026-11-30 — Web session replay: steps grouped by question, in the page's own words
+
+**What changed**
+- Dashboard replay (`src/components/dashboard/SessionsTable.tsx`):
+  - Web sessions with steps show their recording again (before, the player was hidden for them).
+  - The old flat timeline is replaced by `Story`: each step sits under the visitor question that led to it.
+  - Each step reads as a verb plus what it touched and the page title (for example "Highlighted · B.Tech CSE
+    ₹1,36,780 · on Programmes & Fees"). The selector shows only when nothing better was recorded.
+  - Times seek the recording, and the playing step is outlined.
+- `store.server.ts` and `types.ts`: `WebActionEvent` gains `label` and `title`.
+- SDK (`voice-bot-sdk`, uncommitted, not published): each ack, including `navigating`, now carries `label` (the
+  touched element's aria-label, its field label, or its visible text, at most 120 characters, never a field's
+  value) and `title` (the page title). The new `stepWords()` lives in `web-actions/runner.ts`. Four tests were
+  updated for the extra field, and `test/step-words.test.ts` is new. 439 of 439 tests pass.
+- Backend (`vx-backend-monorepo`, uncommitted): `rtc_actions_.py` reads `label` and `title` from the ack and
+  stores them in each `extra.web_actions` entry. `voicebot/tests/test_web_action_resend.py` has 3 new cases;
+  all 6 pass.
+
+**Why**
+The web replay showed selectors and a guessed line of speech, with no recording. Recording what the visitor
+does on their own (their clicks, scrolls and pages, rrweb, or how the visit ended) was ruled out of scope.
+
+**State now**
+- `vite build` passes. The new replay has not been checked by eye on a real session yet.
+- Label and title only appear after the SDK is published (with the website's voxioagent bumped) and the
+  backend file is deployed. Older sessions still show the grouped view, using selectors.
+
+## 2026-11-28 — Web-nav lab: public demo links to the sample sites; tidier page; Voxio colours
+
+**What changed**
+- The three sample sites now live in the repo, in `demo-sites/` (`haatbox`, `tripnest`, `jnu-jaipur`). The two
+  `server.mjs` files export `handle(req, res)` and still run on their own.
+- A public link, `/d/<code>/…` (`src/routes/d.$.ts`), serves one site with the voice button on every page. The
+  site's absolute paths are rewritten to the link's prefix, and each page gets a "Voxio demo · not a real site" note.
+  `/d/<code>/__voice/rtc/*` relays the call to the voice server and adds the link creator's account key, so that key
+  never reaches the page.
+- A new `DemoLink` table in Prisma holds each link's site, flow, a copy of the look, expiry and revoke time.
+- Admin-only server functions in `src/server/demo-sites/api.ts` make, list and revoke links.
+- Dashboard → Web-nav lab has a new "Share a demo site" card. You pick the site, the flow and how long the link lasts:
+  1 h, 1 d, 7 d, 30 d, or a custom length from 5 min to 30 d. You can copy, open or revoke each link.
+- Removed from the lab page: the intro text, "Pick a flow", "Open the site and talk", "The visitor's words", "What to
+  try", and the sub-lines under each section. The Options → Flow dropdown now drives the per-flow sections. Every
+  option row now has its label on top.
+- The look's colours now come from `src/lib/lab/look.ts`: mint `#5ee6c8` as the main, cursor and on-call colour,
+  periwinkle `#8b9cff` for acting, apricot `#ffb27a` for asking. A colour that isn't saved now falls back to these,
+  where before it fell back to the SDK's indigo. Saved old default colours are moved over.
+
+**Why**
+So the team can share a demo with anyone, with no login, for a limited time.
+
+**State now**
+- Run `npx prisma generate` and `npx prisma db push` (with :3000 stopped) before using the links.
+- The deploy must include `demo-sites/` and `node_modules/voxioagent/dist/voxio.js`.
+- Site serving was tested locally: every page, script and API, and the rewritten scripts still parse. A live call
+  through `/d/` has not been tested yet.
+
+## 2026-11-24 — PDF map prototype: where things are in a PDF
+
+**What changed**
+`docs/PDF_MAP_PLAN.md`; `src/server/pdf/pdfmap.server.ts` (`mapPdf`, `whereIs`, `readPages`, on `unpdf`);
+fixtures + generator in `scripts/pdfmap/` (PyMuPDF), tests `scripts/pdfmap/pdfmap.test.ts`, `inspect.ts`.
+Lipsync: a gesture now waits for main to finish its loop (backend `base_.py`, new loop test).
+
+**Why**
+University answers live in PDFs she couldn't read; the map lets her find the right pages and read only those.
+
+**State now**
+37/37 on generated fixtures. Not wired into calls. Next: real university PDFs.
+
+## 2026-11-24 — Multi-tab: she walks with the visitor across tabs and subdomains
+
+**What changed**
+`docs/MULTI_TAB_PLAN.md`. SDK `tabmove.ts` + `session.ts`: sister-site links (another subdomain) carry a one-time
+`#vx-tab` token so the call moves to the new tab when the visitor is on it; the old tab gets `moved` with a return token
+and takes the call back when they return. Snapshots carry the tab id. Voicebot: `tab_token`, `moved` on `attach`, and
+`web_context_` remembers each tab's page (OTHER TABS), says the switch once, and says when the visitor is on a tab she
+can't see.
+
+**Why**
+Universities link to `apply.` / `results.` subdomains in new tabs; she stayed behind and answered from the old page.
+
+**State now**
+SDK 435/435, `test_tabs.py` 7/7 locally. Not committed; with the single SDK release. Needs the SDK on each subdomain.
+
+## 2026-11-23 — Screen share for vision; live takeover decisions
+
+**What changed**
+- Screen share (`docs/SCREEN_SHARE_PLAN.md`). SDK: `media.screen`, `shareScreen()` / `stopScreen()`,
+  `canShareScreen`, `sharingScreen`, `screenShare` event, a "Sharing your screen · Stop" pill, and a
+  `request_screen` web action (she asks on the island, the visitor's Yes opens the browser picker). The screen
+  replaces the video track on the same sender (no new offer); `{type:"video_source"}` tells the server.
+- Voicebot: `_handle_video_source` in `session_.py` tells running and turn vision; vision switches to a screen
+  prompt (reads text and UI, never reads out secrets) and sends a still screen only when it changes. Vision
+  frames rest during soft idle (`tasks/receiver_/task_.py`).
+- `docs/LIVE_TAKEOVER_SPEC.md` §6: the open questions are decided (held node erased and skipped, one supervisor,
+  voicebot only, live caption yes, routing needed).
+
+**Why**
+Vision could only see the camera; the agent couldn't look at what the visitor is stuck on.
+
+**State now**
+SDK 429/429, backend `test_idle.py` all pass locally (turn-vision test runs on the server, needs cv2). Not
+committed; ships with the single SDK release. Takeover "skip the held node" still needs an agent code change.
+
+## 2026-11-21 — Greeting cache live; soft idle (GPU/CPU while nobody talks)
+
+**What changed**
+- Greeting cache checked on the GPU server: lipsync tests 6/6 with real torch, voicebot 10/10 (one test used random noise as a "mouth"; now a smooth image). Live: `audio hit (157 KB) in 4 ms`, `video hit (76 mouths) in 17 ms`, lips in sync.
+- Research reports: `reports/Idle GPU release and fast resume.md`, `reports/WebRTC idle compute root design.md`; plan `docs/GPU_IDLE_PLAN.md`.
+- Backend (uncommitted, `vx-backend-monorepo`): soft idle. After 3 min with nobody speaking (floor: never sooner) the session makes no idle frames, the video track sends nothing (no encode, no RTP; recorder still gets a frame a second), and silence isn't streamed to Soniox/Deepgram (last 1 s held, sent first when speech starts). Wakes on speech, her speaking, typed input, or the tab coming back; nothing is torn down. `dcs/voice_/idle_.py`, config `session.idle`.
+- One shared warm wav2lip model per process (`lipsync.wav2lip.shared`), only for engines that declare a stateless model (`SHAREABLE_MODEL`); others keep a copy per session. Bench checks shared outputs are identical to own-copy outputs.
+- Admission: optional `session.max-active-sessions` counts only sessions not idle; `resume-reserve` places are kept for resumes.
+- SDK (unreleased): sends `{"type":"visibility","hidden":…}` on the data channel.
+- Tests: `voicebot/tests/test_idle.py` (11); GPU benchmark `lipsync/tests/bench_gpu.py`.
+
+- B5 Stop (`docs/WEB_NAV_AVATAR_PLAN.md`): SDK Stop now also sends `{"type":"stop"}`; the voicebot (`session_.py` `_handle_stop`) cuts her reply like a barge-in (always, even a no-interrupt line) and drops a reply still being written, so the lips stop with the voice. Older servers ignore it. Tests: backend 3 in `test_idle.py`; SDK `stop-server.test.ts` (2). Full SDK suite 424/424.
+
+**Why**
+An idle visitor held a whole session's GPU memory and CPU (25 fps decode + VP8 encode + recording) and streamed silence to the STT.
+
+**State now**
+Not yet run on the server. Run the tests and benchmark there, then restart.
+
+## 2026-11-20 — Web nav with a face: live tests, resume, SDK ack outbox
+
+**What changed**
+- Face stutter, real cause (measured in real Chrome via the launcher's `--connect-test`): packet loss on the TURN relay all call long + a ~100–150 ms playout buffer, so each re-sent packet came too late (1–4 freezes/s, gaps to 440 ms; bitrate stuck at aiortc's 500 kbps, qp ~70). SDK option `playoutBufferMs` sets `jitterBufferTarget` on her audio and video (in sync). Launcher uses 500 ms: 0 freezes in 14 s, 23–25 fps shown, gaps ≤118 ms, even at 15 lost packets/s. Cost: ~0.35 s more voice delay.
+- Start cushion (face stutters for 1–5 s at the start: the video's bitrate ramps up over a relay). Backend `lipsync-client-ready` (+ `-timeout`, default 6 s): the greeting waits for the browser's `video_ready` (`pipeline_._wait_for_client_video`; test `voicebot/tests/test_client_video_ready.py`, 6). SDK: watches the incoming video, sends `video_ready` and emits `agentVideoReady` once 1 s at ≥22 fps with no freeze (gives up at 6 s). Lab launcher turns it on and shows the face only then; `/webnav` shows on `agentVideoReady` or after 6 s (cushion flag not sent there until the SDK is published).
+- Lab launcher: face ON by default (`--no-face` for voice only, `--face <uuid>` for another; default `dad67919…`), "Show a face" toggle (on) on the Web-nav lab's Open website; `--connect-test` also checks the face and saves a screenshot. Uses the GPU voicebot, adds the face/lipsync customs and the video graph, and shows her face fixed bottom-left (200 px) on the real site. Checked live with the lab flow: video, reply and web actions.
+- `/webnav` now starts on "With a face" (placeholder face; "Voice only" still one click). `src/components/WebActionRoom.tsx`.
+- Live tests on `gpu.voice.voxio.in` (`scripts/webnav-avatar/`): `live-face.mts` (student types via `sendText`; prints a per-second timeline of voice state vs face change) and `live-resume.mts` (`MODE=reload` or `MODE=drop`; `dump-customs.mjs <out> noface` for voice only). Face path now sends the STT `model` the avatar server requires (`withSttModel`).
+- SDK (`voice-bot-sdk/packages/client/src/session.ts`, unreleased): acks that can't be sent while the connection is down are kept (sessionStorage `voxio_acks`, per session) and sent when a channel opens; an action id already answered is answered again instead of run twice. Test `packages/client/test/ack-outbox.test.ts` (4).
+
+**Why**
+After a dropped connection the server never got the in-flight action's ack, dropped the rest of the reply, and she skipped steps.
+
+**State now**
+Face, reload resume and drop resume all pass live. Drop: with the fix she finishes every step. Reload mid-action still skips the steps after it (same without the face): the new page never sees the action that was in flight; needs a backend resend after a resume. Backend resend now written (uncommitted, `voicebot/src/voicebot/actions/rtc_actions_.py`): while waiting for an ack, if a new data channel has opened, the same action (same id) is sent again with a fresh wait — only when the SDK sent `client_caps {acks:'remembered'}` on channel open, so older SDKs never run an action twice. Test `voicebot/tests/test_web_action_resend.py` (3). Live after deploy (session d263a447): after the reload, Delhi was resent and run, and she carried on through the hospital and appointment-type steps (that run had no lost action). Forced case (`LOSE=1`, first page never acks; session da90b602): the same action id was resent on the new page 1.6 s after the rejoin, ran once, and all 8 steps through Proceed followed. SDK fix needs a publish to reach the website. `ide-graphics` test fails before and after (unrelated).
+
+## 2026-11-19 — Web navigation with a face (Phase 1)
+
+**What changed**
+Plan in `docs/WEB_NAV_AVATAR_PLAN.md` (server-side wav2lip; bottlenecks B1–B7 and optimisations O1–O5 listed, optimise later).
+- Backend (uncommitted): `lipsync-voice-first` (flow/customs, default off). An avatar session with `warmup-agent` speaks the greeting at once instead of waiting for lipsync; the face joins when ready. `dcs/voice_/config_.py`, `voicebot/connection/services_.py`, `voicebot/session/pipeline_.py` (`holds_for_lipsync`). Test `voicebot/tests/test_voice_first.py`.
+- Website: `/webnav` has "Voice only / With a face". With a face, `startRoomSession({avatar:true})` uses the avatar voicebot through `/api/rtc-proxy`, the video graph, and `webnavAvatarCustoms` (wav2lip low, voice first, one face). The session is stored as `wa-<surface>:face` so the proxy signs it. The face shows in the dock in place of the orb. `proxyFetch` moved to `src/lib/rtcProxy.ts`. Test `scripts/webnav-avatar/test-customs.mts`.
+
+**Why**
+The web-nav agent can show a talking face while it drives the page.
+
+**State now**
+Unit tests pass (6 backend, 15 website), vite build passes. Not run live: needs the backend pushed to the avatar server. Face is a placeholder (Jeremy's main face; `WEBNAV_FACE_UUID` overrides). Known: the panel can show black frames until lipsync's first frame; Stop doesn't freeze the lips (Phase 2).
+
+## 2026-11-18 — Spoken-history: keep only what she actually said when cut
+
+**What changed**
+Backend (uncommitted, for the user to push). New turn-guard option `spoken-history` (off unless set). When her reply is cut, the agent's conversation histories and the voicebot transcript keep only what played, marked `… <interrupted by user>` (`interrupted-by` sets the name, for multi-agent later).
+- Exact for ElevenLabs (`stream_with_timestamps`, all models; falls back to the plain stream if a model refuses) and Soniox TTS (`return_timestamps`): characters that finished before the cut.
+- Other providers (Deepgram etc.): played/total audio of the sentence when it had fully arrived, else this voice's measured characters per second (learned per session, starts at 7).
+- Sent to the agent with the next turn as reserved `__spoken__` (never a state variable or prompt input); agent rewrites `speak` in `agent/.../spoken_.py`.
+- Logs `[SPOKEN]` in voicebot (sentences played, cut ms, chars kept, method) and agent (kept / not rewritten + reason).
+Also: boost words 医学生 / 問診 / 以上で / 同意 / よろしいですか and language `ja,en` applied to the 4 SFBC flows.
+
+**Why**
+The model and evaluator read sentences she never finished; the client transcript showed them too.
+
+**State now**
+Compiled and unit-tested (helpers). Not deployed. `scripts/sfbc/apply-config.mts --apply` turns it on for the SFBC flows. Deepgram returns no timings (verified with a call); eleven_v3 timestamp support unverified (local keys rejected).
+
+## 2026-11-18 — SFBC: turn-taking, history, STT keep-alive (no prompt changes)
+
+**What changed**
+Backend (`D:xx-backend-monorepo`, uncommitted on `gpu/dev`), all behind a new flow key `turn-guard` (off unless a flow sets `{"enabled": true}`), so other flows are unchanged:
+- Barge-in in speech-native needs real words: VAD sound alone no longer cuts her reply; the recogniser's text (Japanese-aware, no spaces needed) must be more than a backchannel (はい / うん / node ignore-words). A backchannel heard while she speaks is not sent as a turn (`tasks/speech_native/tasks_.py`, `tasks/vad_/task_.py`, `dcs/voice_/turn_guard_config_.py`).
+- Label-only / punctuation-only turns (`<speaker_1>`) are never sent.
+- Words heard during an 8 s pre-fire timeout fire after the next silence instead of waiting for the next speech (point 12).
+- History: a turn cut by a barge-in after the agent already answered is read to its end (max 3 s, never on a pre-fire rollback) so the agent stores it instead of dropping it via `[GEN-GUARD]` (`tasks/llm_/task_.py`).
+- Node metadata `keep-speech: true` on an `interruption_type: no` line keeps what the student says over it and sends it when the line ends (backchannels alone dropped).
+- Soniox keep-alive every 5 s without audio; reconnect counter resets after 10 s up instead of 30 s (applies to all Soniox flows; harmless elsewhere).
+Website: `scripts/sfbc/apply-config.mts` (dry run by default, `--apply` writes with a backup, `--restore <file>`) for the 4 live Soniox flows: pre-fire 700/600/1500 ms, `turn-guard` on, Japanese inactivity line, key terms one per entry, `keep-speech` on greeting2.
+
+**Why**
+SFBC report 4: false interruptions, fragments, silent patient, evaluator missing the opening, STT dying. SFBC called report 4 the best so far, so prompts and rubrics are frozen.
+
+**State now**
+Deployed to the GPU server (commit c7f07a5) and config applied 2026-11-18 (backup in scripts/sfbc/backups/; patient names added to key terms). GPU sim tests on Koga: opening-split — self-introduction now kept and scored (before: lost, item 1 partly); backchannel-while-speaking — two-sentence question sent as one turn, うん / はい over her reply no longer cut her or became turns. Student turns now reach her about 0.6 s later. Not done: writing only the heard part of a cut reply to history, and resuming a cut sentence (needs an agent/voicebot protocol change and a decision).
+
+## 2026-11-17 — Web-nav: language and script, root causes
+
+A Devanagari test went 3/6 wrong (formal "वार्षिक / शाखाओं", English questions answered in Hinglish, Hindi in Roman letters). Not patched turn by turn; the causes:
+- The prompt contradicted itself: the script rule said Devanagari while ~40 Hindi words around it were in Roman letters, and the rule's own example mixed "1 lakh" with "1 लाख". Models copy what they see more than what they are told.
+- Two sources of truth: the lab prompt restated the language rule in its own words, so base and lab could disagree.
+- Devanagari pulls the model into formal written Hindi (what most Devanagari text it has read is), and nothing told it so.
+- One long run-on rule with no order, unlike the calling prompts that work (ordered steps where one wins, a check before speaking).
+- The real-estate calling prompt (backend `benchmarking/callbenchmarking/assets/prompts/realestate/apartment_sale_eng.md`) shows the working pattern: every example already written in the target mix ("ideal घर", "budget कितना है?"), right/wrong pairs, concrete things to look for before speaking.
+
+Changes:
+- Backend `agent/assets/prompts/base/web_navigation.md`: one block, "Language and script, decide in this order": 1 language from the last turn (judged by words, either script), 2 letters (Hindi words Devanagari, English words Roman, with the English content words named), 3 Devanagari is not formal Hindi (newspaper word → the word people say: वार्षिक → annual / साल की, शाखा → branch, विशेष → specific / खास, जानकारी → details…; no English words spelled in Devanagari), 4 a check before speaking, then three complete worked examples. Every Hindi word in the block is now Devanagari. Number rule and page-exact action targets kept.
+- Lab `scripts/webnav-lab/webnav-customs.json`: its own language and Hinglish lines removed; it now defers to the base rules. Single source of truth.
+- Needs a backend deploy, then one 6-turn chat test.
+- Follow-up (after a real JECRC call said "उदाहरण के लिए" and "जबकि"): step 3 now asks for the simplest phone Hindi and shows right/wrong sentence pairs instead of a list of banned words (जैसे not उदाहरण के लिए, और not जबकि, annual fees not वार्षिक फीस, details not जानकारी, admission के लिए not प्रवेश हेतु). Added a second English worked example with course words, for the English question that got a Hinglish reply. Needs a backend deploy.
+
+## 2026-11-17 — Web-nav: language decided every turn, natural Hinglish
+
+- Backend `agent/assets/prompts/base/web_navigation.md` ("Their language"): the reply language is decided from the visitor's LAST turn only. A full English sentence gets English; anything else (Hindi, Hinglish, or one or two English words like "fees?") gets Hinglish in Roman script, or Devanagari Hindi when they wrote Devanagari. Replaces "keep their language for the whole conversation".
+- New "Natural Hinglish" line next to it, from the Hinglish research: Hindi grammar with English institutional words, English verbs through kar/ho, Hindi gender on English nouns, no kripya/dhanyavaad/yaar, at most one discourse particle per sentence, no "Bilkul"/"Theek hai" openers. The existing number rule (digits + lakh/hazaar) is kept.
+- Why: a chat test (6 turns, Apex fee page) broke the rule on 2 turns: "fees?" got English, a full English question got Hinglish.
+- Needs a backend deploy (the agent reads its base prompt on the server); then rerun the 6-turn chat test (scratchpad hinglish/run.mjs).
+- After the deploy, "fees?" still got English: the lab prompt `scripts/webnav-lab/webnav-customs.json` (Speaking) said "English, in Latin script". Replaced it with the same per-turn rule, with an English example. Production prompts had no such line.
+- Result: 6/6 turns in the right language, and the two failing turns right on 2 runs each (4/4).
+- Style misses fixed (lab prompt + base prompt): in Hinglish, units and time words stay Hindi (rupaye, saal, mahine, din, not rupees/years/months), simple questions instead of "jaankari chahte hain", never "bilkul". Lab test, 10 Hinglish replies: "saal" 10/10, "bilkul" 0, "rupaye" 9/10; English turns still English. The base-prompt copy needs a backend deploy.
+- Hindi in Devanagari (base prompt + lab prompt): in Hinglish replies every Hindi word is written in Devanagari and English words stay in Roman letters ("B.Tech की fees 1 लाख 50 हज़ार रुपये साल है।"). The visitor's language is judged by their words, not the letters the transcript uses ("फीस कितनी है" is Hinglish, an English sentence in Devanagari is English). Written as concrete right/wrong examples, because models confuse script with language; the worked example in the base prompt is now Devanagari too, and the lakh/hazaar number rule kept its digits. Action targets stay exactly as the page writes them. Needs a backend deploy.
+
+
+## 2026-11-17 — Soniox voices on the website
+
+- `src/lib/dashboard/providers.ts`: Soniox is now a TTS provider with every option its realtime TTS takes for live audio: voice (200), language (63), speed (0.7–1.3), model (`tts-rt-v2`), shorter pauses (`reduce-silence`) and a delivery cue (`audio-tag`). Default voice Priya (Indian English). Tile note: "Most languages", US.
+- `src/lib/dashboard/soniox-tts.json`: Soniox's own voice / language / speed list, pulled with the SDK (`tts_models.list()`, soniox 2.9.0). Rerun to refresh when Soniox adds voices.
+- `src/lib/workflow/registry.ts` + `SettingsPanel.tsx`: "Add emotion" now works with Soniox too (the backend already had `prompts/tagging/soniox_rt_v2.md`); new emotion style "Soniox v2". `Field.tts` is now a list of services.
+- Backend: nothing to change. `tts/src/tts/clients/streaming_/soniox_.py` already supports these options and `dcs` allows `soniox`.
+- Tested once through the Soniox API with the backend's config (Priya, Hindi, `[calm]`, 48 kHz PCM): first audio 1.87 s, 6.8 s of speech.
+- No voice samples for Soniox yet (`scripts/voice-samples.py` + R2); the play button stays hidden for Soniox voices until they are made.
+
+## 2026-11-17 — Flow testing maps the whole site by default
+
+- `src/routes/dashboard.webnav-lab.tsx`: `DEFAULT_LOOK.explore` is now `'map'` (was `'together'`). On a test call she goes through the whole site first (about 2–3 minutes) without being asked, and answers from the full map.
+- A browser that already saved its lab settings (`vx-lab-look` in localStorage) keeps its saved choice; pick "Maps the whole site first" once there.
+
+## 2026-11-12 — Web-nav agent: root causes, not surface fixes (5 items)
+
+**What changed**
+1. Eval measures how she helps, not only figures (`scripts/webnav-lab/visit.mts`):
+   - new checks: notSilent, ownWords (no run of 10+ words copied from the page), noSayAgain (no sentence repeated from an earlier question), `ack` regex, `offer` (ends with a next step or question);
+   - new non-university eval `scripts/webnav-lab/evals/asjpr.json` (new visitor, "Yeah", services one by one, IT consulting in detail, contact).
+2. The outline now carries "About this site" (home and about-page sections, Lorem ipsum and short lines skipped, 1400 chars). This replaces UNI_TOPICS and the answers block, which gave wrong matches on non-university sites. Both maps were remapped.
+3. Customs prompt (`scripts/webnav-lab/webnav-customs.json`) rewritten from scratch, 8.3k → 4.4k chars: visitor-first (understand, acknowledge, own words, one thing then offer), with university rules in their own section, and highlights required only for figures. The greeting was shortened. Still OpenRouter gemini-3.1-flash-lite-preview.
+4. SDK `handlers.ts` `clickByUrl`: a menu path with `url` finds the link by its address and opens the menus above it. Map labels can differ from live menus ("Development Services" vs "IT Services"). Nested menus stay open. 380/380 tests pass; client and voxioagent rebuilt.
+5. Backend (uncommitted, NOT deployed):
+   - `tasks/.../task_.py`: recovery is no longer capped at one (she went silent after a failed retry). From the 2nd failure she is told to stop and tell the visitor; there is a safety cap of 6.
+   - `agent/assets/prompts/base/web_navigation.md`: the url line allows click menu paths to carry the page address.
+
+6. Follow-up the same day:
+   - The prompt examples had asjpr's own menu, page and service names in them ("Services > IT Services", "/services.html", "IT consulting"). They are now neutral ("Products > Pricing", "/pricing") in the customs prompt, `visit.mts` and the base `web_navigation.md`.
+   - She said "we/our" as if she were the business. The "front desk" line is replaced: she is the visitor's assistant and calls the business "they".
+   - Eval helpers are moved inside runEval; they crashed with "before initialization".
+
+7. SDK `handlers.ts`, menus left open over the page (seen on programmers.io):
+   - After she clicked "About Us", its mega menu stayed open over "View Services". The gate refuses covered targets as traps, so she couldn't click it.
+   - New `uncover()` in `gated()`: when a target is covered, it closes our forced menus, re-clicks the site's expanded toggle whose panel is on top, then tries Escape and the pointer leaving. It checks again after; anything still covering is still refused.
+   - New `openedMenu()`: a click on a toggle (`aria-expanded`) that opens a menu reports "is a menu, not a page" and lists its items. A same-named item (About Us > About Us) is included, and repeated "Learn More" buttons are named by their card heading.
+   - 381/381 tests pass; client and voxioagent rebuilt.
+
+8. "mic-denied" on poornima.edu.in with no prompt:
+   - Cause: the site sends `Permissions-Policy: microphone=()`, which bans the microphone for every script on its pages. The browser refuses before asking anyone.
+   - Lab `visit.mts` drops that header from page responses, standing in for a site that installed Voxio, and logs when it does.
+   - SDK `errors.ts`: when the page's policy is what blocks the mic, the error says so and gives the owner's fix (`microphone=(self)`).
+   - Note for installs: sites with this header must change it, or the widget can't hear anyone there.
+
+9. "The fee isn't on this page" when it was (SKIT B.Tech admission page):
+   - Cause: page text is capped at 4000 characters (`MAX_TEXT_CHARS`, what's on screen first). The seat matrix and eligibility used it up, so Fee Structure was never sent, and nothing told her the text was cut.
+   - SDK `snapshot.ts` `withMore()`: when lines are left out, the last text line names the sections they're under and says how to read one (scroll_to the heading, then "look"). New test `page-more.test.ts`; 383/383 pass.
+   - Customs prompt: one Facts line saying long pages come in parts, so she reads the named section before answering.
+
+10. SKIT B.Tech page: "the fees aren't on this page", with no scroll:
+   - Real cause: the SDK sent NO page text at all for that page (0 lines; checked headless, no call). In `snapshot.ts` `allText`, a page-wide wrapper div counted as "a sentence" because `ownSentence` counted its inline `<script>` text. It was marked as read before the skip for divs that hold a form field (the search box). Everything inside it was then skipped.
+   - Fix: `ownSentence` ignores script, style, svg and form controls (`NOT_TEXT`), and a div is marked only once it is read. Now: 42 lines, ending with "More on this page… Fee Structure"; after scrolling there, the 73,093 and 67,093 rows are sent. Regression test added; 384/384 pass.
+11. Loading lines said back to back after a slow (10 s) page load. Backend `voicebot/session/session_.py`, NOT deployed:
+   - Lines wait for the page to rejoin, since no voice reaches it before. On a late rejoin, line 1 played and then, with the 8 s budget gone, the "slow" line straight after.
+   - Now: after a late rejoin, only the latest due line is said; the page gets `REJOIN_LOAD_GRACE` = 2 s more to load; and the slow line is skipped while a loading line is still playing.
+
+12. The SKIT map didn't tell her where the fees are (the mapper had read them; the outline dropped them):
+   - The mapper read /admissions/b-tech-i-year.html with its Fee Structure section. The outline lost it three ways:
+     - every title repeated a 90-character tail, so the budget ran out after 42 of 150 pages;
+     - pages were listed in crawl order (department contact pages first);
+     - the "Menus" block was a CSE department sidebar (the mapper found only aside menus, not the site header).
+   - `visit.mts` buildOutline now:
+     - strips the shared title tail;
+     - ranks pages by how many pages link to them (the B.Tech page: 98), then read before link-only, then depth;
+     - drops sidebar menus that are on under 30% of pages;
+     - the Pages header says to use it to find a section, then open the page and scroll_to it.
+   - Result: 131 pages listed, including `/admissions/b-tech-i-year.html "B.Tech I Year": … Eligibility Criteria; … Fee Structure`.
+   - The raw map is now saved as `.maps/<host>.raw.json` for diagnosis.
+   - Prompt:
+     - PDFs are the last resort, after the web pages ("Pages" sections, "More on this page");
+     - look in "The site" first, open the page, scroll_to the section, then answer;
+     - use `today` for the time.
+   - Backend `agent/.../web_navigation_.py` `_today()` now carries the time ("… 14:05 IST"): she said "open until 5 PM today" without knowing the time. NOT deployed.
+
+13. The "More on this page" note never reached her (remapped run, still "fees not listed"):
+   - The voicebot (`web_context_.py`) writes each text line as `- "…" under "heading"`, cuts each line at 300 characters, and cuts the whole text at 4500 from the end. The SDK's 4000 characters plus that wrapping went over, so the cut removed the last lines, the note included (it was last, and over 300 characters).
+   - SDK `snapshot.ts`:
+     - the note now comes first and is kept under 290 characters;
+     - the text budget counts lines the way the voicebot writes them (`cost()`, 4100), so it no longer cuts anything.
+   - Checked headless on SKIT: on arrival 24 lines, none cut, and the first line names Fee Structure; after scroll_to Fee Structure, the 73,093 and 67,093 rows are sent. 384/384 tests pass.
+   - The prompt now says the note comes first ("starts with").
+   - That run also didn't use the new map: the remap finished after the conversation started ("used from the next call").
+
+14. Logs, flicker, hidden clicks, menu text, loading lines:
+   - Session log (`visit.mts`): `scripts/webnav-lab/logs/<host>-<time>.log` (git-ignored). For each changed page sent to her, it holds the exact lines sent and the lines on the visitor's screen at that moment, interleaved with what was said and done.
+   - Loading lines are now visible: voicebot `rtc_actions_.py` `say_loading` mirrors each line to the browser (`node: 'page-loading'`). The launcher logs it as `loading line:`, and evals don't count it as an answer. NOT deployed.
+   - The loading-line fix (`session_.py`, committed) was not shown to work: you still heard both lines. It stays open until a log with timings shows it.
+   - SDK, island: "listening" shows only after 900 ms of quiet following "speaking" (`LISTEN_AFTER_MS`, runner.ts), so it doesn't flicker between sentences.
+   - SDK, click on a link inside a closed menu ("M.B.A." under Admissions) opens the menus above it first. Before, the hidden link was followed and the page just loaded with no visible click.
+   - SDK, snapshot: a line that is mostly link text (3+ links, over 80%) is skipped. SKIT's header outside `<nav>` came through as "HomeAbout SKITOur Inspiration…".
+   - MBA "fee table not displaying": headless, after scroll_to "FEES STRUCTURE:", the snapshot holds `I | 45,437 … 58,985` and `II | … 50,485`. She was most likely sent them; the session log will show it for sure next time.
+   - Tests: 386/386 pass.
+
+15. Highlighting what she talks about:
+   - Bug (SDK `locate.ts` findOnce): a "look" target (highlight, scroll_to) searched links first. A sentence from SKIT's MBA page went to an image link "Admission to MBA" (55 + 10 as a control, beating the paragraph's 70 − 10), so it returned ok and nothing she meant lit up. Now look targets compare text too, and text that holds her words whole wins.
+   - New (SDK `handlers.ts`): a sentence inside a longer paragraph is marked with the CSS Highlight API (yellow), not only the whole paragraph outlined. Checked on SKIT's MBA page with a screenshot.
+   - Prompt: whenever she tells them something from the page, she highlights it in the same reply: the row with the figure, or the exact one or two sentences (6–30 words).
+   - Lab: the microphone note is reworded (said once): the site's header blocks mics, lifted in the lab window. It was read as an error.
+   - 387/387 tests pass; SDK rebuilt.
+
+16. "page.goto: Timeout 30000ms" on many sites (MakeMyTrip), caused by the microphone-ban workaround in item 8:
+   - It re-fetched every page from Node (`route.fetch`) to drop the Permissions-Policy header. That request isn't a browser's, so bot protection held it, and route.fetch hung for exactly 30 s.
+   - Now `liftMicBan()` edits the header on Chrome's own response (DevTools `Fetch.requestPaused` at the response stage → `continueResponse` without the header), on every page including new tabs.
+   - Checked in a visible Chrome: poornima loaded in 1.3 s and MakeMyTrip in 1.1 s; both bans lifted (MakeMyTrip bans the mic too); `allowsFeature('microphone')` is true.
+
+17. New tabs and hover-only buttons (Rajasthan Tourism):
+   - A, `handlers.ts` `openHere`: her click on a same-site link with `target="_blank"` opens in this tab, so the call carries on as after any page load.
+   - B, new `tabs.ts` `TabLink`, wired in `session.ts`: the call follows the tab the visitor is looking at.
+     - The site's tabs talk over a `BroadcastChannel` (same origin).
+     - A tab that comes to the front for 400 ms asks for the call. The tab holding it, now hidden, hands over its resume token (it tears down without ending, forgets the token, and goes idle). The front tab saves the token and rejoins, as after a page load.
+     - Each snapshot starts with a line naming the other open tabs.
+     - Not tried in a live call yet (it needs two tabs in one call).
+   - C(1), `clickCatchingTabs` / `newTabResult`: a click that opens a new tab (the link's target, or the site's `window.open` during the click) is reported to her:
+     - another site: "opened <host/path> in a new tab… you can't see or use that tab";
+     - this site: the call moves there when they switch.
+   - Hover-only buttons, `revealOnHover`: when nothing visible matches, or her words match a card's plain text, a button hidden until hover (visibility or opacity) in the best-matching card is shown, as menus are forced open, then clicked. Never for pay or login words, and only on the same registrable site. The card's words are read from every text piece, since the card's own title can be hidden too.
+   - Ambiguous results (`locate.ts` `spots`): two of one name say where each is and where it goes, e.g. "STAY (in the top menu, no page of its own)" and "STAY (on the page, url …HotelList.aspx)". The prompt says to click again with that url.
+   - Checked live on tourism.rajasthan.gov.in: click "Hotels" revealed the card's EXPLORE, opened rtdc.tourism.rajasthan.gov.in/Client/HotelList.aspx in a new tab, and she gets the new-tab detail. 392/392 tests pass; SDK rebuilt.
+   - Prompt: lines for ambiguous clicks and new tabs.
+
+**Why**
+She parroted the site and didn't acknowledge people ("I don't know anything about this website" got no welcome). The causes were structural: prompt sprawl, an eval that rewarded copying figures, no site understanding in the outline, label-based menu clicks, and silent turns after a failure.
+
+**State now**
+- Needs a backend deploy for item 5.
+- No paid eval has been run on the new prompt yet.
+- Still open:
+  - Q7 doesn't name the MBA variant;
+  - the long answer that went silent;
+  - SDK npm publish;
+  - voxioagent back to npm before the website deploy.
+
+## 2026-11-10 — Conversation quality harness and fixes (judge 2.60 → ~4.5)
+
+**What changed**
+- New chat harness `scripts/webnav-lab/quality/` (run.mts, cases.ts, site.ts, knowledge.ts, peek.mts), with no voice and no dev server:
+  - a fixture university site served through Playwright;
+  - the real SDK snapshot and actions, plus the real voicebot site block and tasks speech guard;
+  - her real prompts, with gemini-3.1-flash-lite for her and for the LLM judge (8 trust dimensions).
+- 43 cases, including multi-action, multi-turn memory, forms, OTP, Hindi and Hinglish.
+- Every case is run per mode (together, narrate, quiet, off) and with site data off and on.
+- Each case tracks cost, LLM latency and action latency.
+- Root causes fixed:
+  - SDK `takeSnapshot`: pages now include `text`, so she can read page content (lines under their headings).
+  - voicebot: renders a TEXT block, and PAGE_FIRST / NOT_NEW replace "I haven't used this site".
+  - Together line: a tab or section on the open page needs no ask.
+  - Prompt: answer first; only what you've seen; open the page instead of offering in non-ask modes; ask or act, never both; batch form fills; a 10-digit phone check; a closed tab isn't "not on the page"; choices; stock-empathy and closing bans; a thank-you rule.
+  - Prompt: examples no longer carry the test site's real figures. The original prompt's ₹2,75,000 leaked into answers.
+  - agent `web_navigation_.py`:
+    - `_ask_or_act` drops a click or navigate inside or after an offer, but fills are kept;
+    - `_no_stock_closing` cuts "anything else…".
+  - tasks `task_.py`: no done follow-up after a question ("shall I submit? <marker>" made her submit without a yes).
+  - tasks `speech_guard_.py`: no longer replaces correct OTP hand-backs.
+- Tests:
+  - SDK 334 pass, including the new `page-text.test.ts`;
+  - agent `tests/test_ask_or_act.py`, 6 pass;
+  - tasks speech guard, 11 pass.
+
+**Why**
+The user asked her to read as a guide visitors can trust. The baseline couldn't see page content, offered instead of acting, invented sources, and said "I haven't used this site".
+
+**State now**
+- Nothing committed or deployed. Deploy list:
+  - SDK publish and version bump (snapshot text);
+  - voicebot `web_context_` and `site_knowledge_`;
+  - tasks `task_` and `speech_guard_`;
+  - agent prompt and `web_navigation_.py`.
+- Recommend setting the flow to `grounding: enforce`: flash-lite still invents a figure about 1 run in 100.
+- Known model limits: she sometimes forgets a programme named turns earlier, and together mode reads as slow to judges.
+- Later the same day:
+  - 9 dead-end cases (broken link, sign-in redirect, 500, wrong page, dead button, PDF 404, stranded bare 404, wrong label, failed submit) with a recovery metric (recovered / assists / steps);
+  - prompt rules: check the landed page; one retry of a rejected submit; a direct request is not an offer.
+- Model comparison on 327 paired runs, same judge:
+
+  | | judge | ungrounded | cost / case | time / call |
+  |---|---|---|---|---|
+  | gemini-3.6-flash | 4.77 | 15 | $0.0078 | ~5.0s |
+  | flash-lite | 4.61 | 25 | $0.0014 | ~1.1s |
+
+  Rules passed: 164/164 for both.
+- OpenRouter credits ran out mid-run: about 45 gemini-3.6-flash runs are missing.
+- Memory depth on flash-lite (narrate mode, 3 repeats per depth):
+  - Recall holds at every depth tested: the 86% from turn 1 is still recalled after 12 other questions (3/3 at each depth).
+  - Form filling drops with depth: 3/3 at N=1, 1–2/3 at N=3–8, 0/3 at N=12.
+  - The cause is not forgetting. She says "I've filled Pooja, 9876501234, BBA" in the turn after the form opens but sends no fill actions. The done-turn rule ("return no actions… never start something they didn't ask for") gets copied from earlier done turns in long conversations.
+  - Fix: the done-turn rule now says to fill a requested form in that turn, and never to say "filled" without fills. New harness rule `no-claim-without-action`.
+  - Not verified yet: credits ran out.
+- Dead ends rerun on flash-lite (narrate and together):
+  - recovered 17/18, 14 with no extra yes, 1.5 steps on average;
+  - judge 4.59, rules 20/20;
+  - the rejected-submit retry and "press the button they asked for" fixes work.
+  - Still weak: wrong-page in narrate, where she gives a counsellor instead of the rule.
+- Model choice: flash-lite only from here. 3.5 flash-lite scored 4.56 against 4.64 for flash-lite, at 1.7× the cost and slower.
+
+## 2026-11-10 — Together mode: she acted without asking (first live test)
+
+**What changed**
+- First live lab test, with the flow's setting (together):
+  - she opened Pricing without asking first;
+  - she read out every price for a misheard "passing charges";
+  - she said "no parking info on this site" after seeing a single page.
+- Together mode's instruction is now explicit:
+  - take no action this turn, even when a link on the page looks right;
+  - offer one named step as a question ("shall I open Pricing?");
+  - act only after a yes, then ask again before the next step.
+
+  Together now asks even for a link in plain view.
+- Every explore mode adds: never say the site doesn't have something until you've looked; say "I haven't found it yet".
+- A request that matches nothing on the page or in the site block gets "check what they meant before answering", for misheard speech.
+- Voicebot logs `[SITE] turn : mode=… knowledge=… lines=[…]` on every turn, so you can see what she was told.
+
+**State now**
+- Site map recording works: localhost has 2 page types and 6 menu links.
+- Site-knowledge tests: 8 pass, run with the system Python. The repo `.venv` won't start: its base interpreter at `uv\python\cpython-3.10.12` is missing.
+- Needs a voicebot redeploy.
+- The voxio.in website has no `/api/site-knowledge` until it is deployed, so live calls run with no site data (explore lines only) until then.
+
+## 2026-11-08 — Explore modes tested offline; three fixes
+
+**What changed**
+- Every explore mode was run through the real voicebot WebContext and tasks grounding, with site data on, off and hidden.
+- Fix: lab reports were all refused (`origin`), because localhost was allowed only when NODE_ENV wasn't production. Localhost is now accepted when this server itself is served on localhost; a localhost Origin sent to voxio.in is still refused.
+- Fix: "hostel ki fees" was matched to the consultation fee row. A fact must now be about what the caller named (in English or Hindi); otherwise she gets "no checked facts".
+- Fix: she said "I haven't used this site before" about a link that was on the page. No explore line is added when the open page already shows what was asked.
+- Grounding now also checks amounts written in words ("three lakh rupees", "तीन लाख रुपये").
+
+**State now**
+- Tests: voicebot 7 pass, tasks 17 pass; tsc and vite build are clean.
+- Restart the website server so lab reports are stored.
+- Deploy voicebot, tasks, dcs and agent.
+
+## 2026-11-08 — Explore modes for a site she doesn't know
+
+**What changed**
+- New flow key `site-explore`: `together` / `narrate` (default) / `quiet` / `off`. The SDK's `webActions.explore` overrides it per page.
+- When she has no site data, or nothing matches what the caller asked for, voicebot adds one `explore` line telling her how to look. Small talk ("okay thanks", "how are you") adds nothing.
+- SDK `webActions.siteKnowledge: false` makes the voice server ignore stored site data (it can only turn knowledge off, never on).
+- Lab panel has two new controls: "When she doesn't know the site" and "Site data" (use, or pretend she has never seen it).
+- Prompt: follow the `explore` line exactly; never pretend she already knew.
+
+**State now**
+- Tests: voicebot 5 pass, SDK 325 pass; vite build is clean.
+- Needs a deploy of voicebot, dcs and agent before the lab controls do anything.
+
+## 2026-11-08 — Site knowledge, phases 1–6 (docs/SITE_KNOWLEDGE_PLAN.md)
+
+**What changed**
+- Phase 1, reading the site better:
+  - SDK snapshot adds `origin`, `site` (og:site_name, description, lang), `landmarks`, `breadcrumbs` and schema.org `types`.
+  - Named elements hidden from eyes (sr-only clip, transparent) are dropped.
+  - Voicebot `render_page` adds `SITE` / `WHERE` / `HAS` lines and marks items as data, not instructions.
+- Phase 1, learning passively:
+  - The new SDK `web-actions/sitemap.ts` (`observe`, `navIndex`, `optedOut`, `SiteMapReporter`) reports each new page once per session. It sends structure only: no values, personal labels dropped, and only to voxio.in or localhost. Turn it off with `webActions.siteMap: false`.
+  - Opt-out is `<meta name="voxio" content="nomap">` or `robots: noai`.
+  - `POST /api/site-map` (CORS, flow key, domain from Origin) merges pages into page types (`src/lib/sitemap/pattern.ts`), private to the account.
+  - Promotion to `public` happens only after a cookieless refetch shows ≥ 85% of the same things, and respects robots.txt.
+- Prisma models: Site, OwnerClaim, SitePageType, SiteNav, SiteTask, SiteNote, SiteObservation, SiteFact.
+- Phase 2, facts: `src/lib/sitemap/crawl.ts` handles:
+  - robots and sitemap indexes;
+  - content blocks with table rows kept whole;
+  - soft 404s;
+  - site-wide block dedupe;
+  - cloaking.
+
+  `facts.ts` normalises lakh/crore and keeps a fact only when its value is in the same block as its label, period and year. `crawl.server.ts` fetches 1 req/s as VoxioBot with ETags, Haiku 5.5 proposes facts through a forced tool, and code keeps or drops each one. Fees from a past academic year are marked stale.
+- Phase 3, using it in the call:
+  - `POST /api/site-knowledge {flow, domain}` serves the map and facts.
+  - Voicebot `site_knowledge_.py` loads them once per session and adds a matching `site knowledge` block to `__page__` only when the caller's words hit (no block for small talk).
+  - Tasks `grounding_.py`: figures in her speech must be on the page, in the site block, or said by the caller. Flow `grounding` is `off` / `log` (default) / `enforce`.
+  - `numbers_.py` is the lakh/crore speech formatter (English and Hindi).
+  - New prompt rules on citing sources and exploring together.
+- Phase 4: drift score on every page of a known type (`drift`, `driftAt`).
+- Phases 5–6:
+  - crawl only for a site the account's agent runs on (100 pages, weekly) or its verified owner (500);
+  - claim and verify by meta tag or DNS TXT;
+  - the owner report is totals only (paths seen by ≥ 3 sessions).
+- Fix: the speech guard split Hindi number words with vowel signs ("पांच"); the tokeniser is fixed and tested.
+
+**Why**
+She lands on sites she doesn't know. This lets her know where things are and what the facts are, with the same accuracy everywhere: a figure she can't source is not spoken.
+
+**State now**
+- Tests:
+  - SDK: 325 pass.
+  - Website sitemap: 13 pass.
+  - Tasks: 16 pass.
+  - Voicebot site block: 4 pass.
+- tsc and vite build are clean.
+- A free dry crawl of jecrcuniversity.edu.in found 488 pages via sitemap_index.xml.
+- Needs `prisma db push` (new tables) and a dev-server restart (the Prisma DLL was locked).
+- Backend deploy: agent (prompt), tasks, voicebot, dcs. Set `SITE_KNOWLEDGE_URL` if the website is not at https://voxio.in.
+- Not built:
+  - Batch API (extraction uses the Messages API, about 2× the cost);
+  - PDF text;
+  - KB embedding (facts are matched by words in voicebot);
+  - 4.2 failure-based drift;
+  - headless explore (plain fetch only);
+  - recording SiteTask from successful calls;
+  - owner UI;
+  - the 30-question eval (needs a paid crawl and calls).
+- Grounding stays on `log` for KB flows: KB passages are in the agent service, and tasks can't see them.
+
+## 2026-11-09 — Web-nav: cursor home, and several actions behind one marker (batch / parallel)
+
+**What changed**
+- SDK:
+  - `cursorHome` (`"bar"` / `"widget"` / `{x, y}` in px, % or negative from the far edge / `{element, offsetX, offsetY}`) and `cursorRest` (`"stay"` / `"home"`).
+  - A new built-in `group` action, `{action: "group", actions: [...], parallel}`:
+    - in order (batch), each item still shown with the cursor;
+    - with `parallel`, runs of fill / focus / highlight go side by side, each with its own extra cursor (`pointLane`, `clearLanes`); clicks and navigates run alone, in order, and a navigate that leaves the page ends the group;
+    - one ack for the whole group, with `detail` naming the items that failed or didn't run.
+  - 301 tests pass, including a new `group.test.ts`.
+- Agent:
+  - The agent always chooses per reply between step, batch and parallel: `prompts/base/web_action_groups.md` is always added and teaches all three.
+  - The step's `action_style` (`step` / `batch` / `parallel`, empty by default) is only a nudge: it adds `web_action_prefer_<style>.md` and never forces a style.
+  - `_web_action` turns `{"group": [...], "parallel"}` into the SDK's group (at most 12 items), keeping the model's `parallel`.
+- Voicebot: a group's timeout is the per-action timeout × the number of items.
+- Tasks: a failed group's recovery turn carries the browser's detail; the follow-up's done text lists the group's items.
+- Lab:
+  - The Look card has the cursor start and rest settings.
+  - A "Several actions in one reply" card saves `action_style` on the flow.
+  - The booking page has an Email field, and the log describes groups.
+
+**Why**
+The user wanted to set where the cursor sits, and forms filled either all at once then spoken (batch) or with several cursors at the same time (parallel), marked with the existing single tag.
+
+**State now**
+- The SDK is built and linked locally, and the dev server has been restarted. The agent, voicebot and tasks changes need a deploy.
+- Still to do: the flow's site description in `clinic-flow.json` now lists Email, but it isn't pushed to the live flow yet (Chrome was disconnected).
+
+## 2026-11-09 — Voicebot: resume token no longer expires while the caller stays on a page
+
+**What changed**
+- Voicebot (vx-backend-monorepo):
+  - `_resume_token` mints the token for `RESUME_LIVE_TTL` (6 h) and keeps it on the session.
+  - `RTCSession.detach()` and `close()` cut its life to the resume window (`max(60, resume_timeout)`) through the new `shorten_resume_token`.
+
+**Why**
+A lab call failed with `auth` after the caller had spent 90 s on the booking page. The token was minted with a 60 s TTL when the page arrived, so it had expired before the page left. Every page change after a stay of more than a minute failed.
+
+**State now**
+The files parse, but I couldn't run an import check: importing hangs locally, probably on service connections. Needs a voicebot deploy.
+
+## 2026-11-09 — Web-nav: "isolated" mode and full control
+
+**What changed**
+- SDK `onUserInput: "isolated"`: the visitor can use the page, but not the element the agent is using. Their clicks, taps and keys on it are cancelled in the capture phase while the agent works; the agent's own events aren't trusted, so they pass.
+- `fullControl: true` locks the whole page while the agent works: a transparent shield plus cancelled keys and scrolling. Stop on the bar and Esc still stop the agent, and a stopped action no longer holds the lock.
+- A test confirms that `"ignore"` never stops, even on the agent's element.
+- 292 tests pass. The README is updated. The lab dropdown has "Isolated" and "Isolated, full control".
+
+**Why**
+The user wanted a mode where the agent can't be disturbed on what it's doing, and one where it has the screen to itself.
+
+**State now**
+Built, linked locally, and the dev server has been restarted. Nothing is committed.
+
+## 2026-11-09 — Web-nav: "focused" and "hard-focused" reactions to the visitor
+
+**What changed**
+- SDK `onUserInput` has two new modes:
+  - `focused`: scrolling and clicking elsewhere are ignored while the agent's element is on screen. Scrolled fully off, it waits until the element is back or the visitor is still. Touching the element asks "Carry on?".
+  - `hard-focused`: everything is ignored except touching the agent's element, which asks.
+- `decide()` gets `onTarget` and `targetVisible`.
+- 289 tests pass. The README is updated, and the lab dropdown has both modes.
+
+**Why**
+The user asked for the visitor and the agent to share the page without stopping each other.
+
+**State now**
+Built, linked locally, and the dev server has been restarted. Open question: whether the agent should scroll the page back to its element before acting when the visitor has scrolled away.
+
+## 2026-11-09 — Web-nav: how the agent reacts to the visitor's input is configurable
+
+**What changed**
+- SDK `webActions.onUserInput` is a mode or an object:
+  - `mode`: `wait` (default), `ask`, `ignore` or `stop`;
+  - `waitMs`: how long to be still before carrying on;
+  - `maxWaitMs`: carry on anyway after this;
+  - `events`: which inputs count (click, scroll, key, touch);
+  - `ignoreInside`: a CSS selector whose inputs never count;
+  - `decide(event, {kind, running, queued})`: a rule per input.
+- 287 tests pass. The README options table and the SDK CHANGES.md are updated.
+- Lab: the Look card has "When you click or scroll while she acts", "Wait until still for (ms)" and "Carry on anyway after (ms)". The lab's own log is always ignored.
+
+**Why**
+The user wanted the reaction to clicks and movement to be up to each site, with conditions and timings.
+
+**State now**
+The SDK is built and linked locally, and the dev server on 3001 has been restarted. Nothing is committed.
+
+## 2026-11-09 — Web-nav: links pressed with the cursor, the visitor's clicks no longer stop the agent
+
+**What changed**
+- SDK `navigate`:
+  - It presses the site's own link (the cursor glides to it and ripples), also when the link carries extra query such as the lab's `?flow=`. An exact link wins.
+  - It only loads the address directly when no link is on screen.
+  - Before, the lab's links never matched, so "take me to pricing" was a silent reload.
+- SDK `click` on a link to another page of the site now works like navigate: the server is told the page is leaving and waits for the next page to rejoin. #section links and new-tab links are plain clicks.
+- SDK runner: the visitor's own scroll, click or key press no longer pauses with "Carry on?".
+  - Queued actions wait ("Go ahead, I'll wait") and carry on by themselves once the visitor has been still for 1.5 s.
+  - A running action finishes. Only Stop ends them.
+  - `webActions.onUserInput: "ask"` keeps the old behaviour.
+  - New label `waiting`, with a Hindi version.
+- Agent prompt (uncommitted in vx-backend-monorepo): a date said without a year means the next one to come.
+- 280 SDK tests pass, including new `link-follow` and `user-input` tests.
+
+**Why**
+The user's test: "take me to pricing" reloaded the page with no visible click, and any click of theirs stopped the agent, which broke the conversation.
+
+**State now**
+The SDK is built and linked locally, and the dev server on 3001 has been restarted. The island marker is the CSS version and is waiting for the user's design. The agent date rule needs a deploy.
+
+## 2026-11-08 — Web-nav: a cursor that stays, state markers, look settings
+
+**What changed**
+- SDK overlay:
+  - The cursor stays on screen for the whole call, parked (slightly faded) where it last acted.
+  - Its spot is kept in sessionStorage. After a page load it reappears on the same-named element (e.g. the "Pricing" link it clicked), or the same spot, before the mic or the call is up: the runner and overlay are now set up first thing in `start()`.
+  - The cursor is forgotten when the call ends.
+- New `webActions` options:
+  - `indicator`: "pill" (default), "island" (dark, top centre, grows while acting), "glow" (window edge in the state's colour; Stop shows only while acting) or "none";
+  - `position`: "bottom" or "top", for the pill;
+  - `cursorColor`;
+  - `stateColors`: `{present, guiding, asking}`;
+  - `labels.present`: the "Assistant is with you" text.
+- 274 tests pass.
+- Lab: /dashboard/webnav-lab has a "Look of the agent on the page" card (marker, position, both texts, five colours), kept in localStorage `vx-lab-look`; the sample site passes it to the widget.
+
+**Why**
+The user wanted the cursor to stay, so the connection feels live, and to come back in the same spot after a reload, plus control over how the agent shows (text, position, colours, an island or a glow).
+
+**State now**
+The island is a CSS take on the idea; it can be swapped for the user's own design when they share it. "Lost on Book" and the two dead conversations still need a log to look at.
+
+## 2026-11-08 — Web-nav: “Book Dr Rao” fixed, no double navigate, two-state bar
+
+**What changed**
+- SDK `locate.ts`: `within` picked the first text that mentioned the name. On the doctors page that was the intro line, not Dr Rao's card, so "Book within Dr Rao" was not_found. It now prefers the text that *is* the name (a heading), then the shortest, and only a region that holds the target. The lab test markup now includes the intro line, and that test fails on the old code.
+- Voicebot `rtc_actions_.py`: right after a page load rejoins, the next action of the same reply (navigate, then click) found the data channel still opening. It was dropped as `no_channel`, and the agent's recovery navigated again (the double reload). Actions now wait up to 4 s for the channel to open.
+- SDK overlay: two states. "Assistant is with you" (calm, green dot, no buttons) shows for the whole live call; it switches to "Assistant is guiding you · Stop" while actions run. Before, the bar came and went between actions. A Hindi string is included. 271 tests pass.
+- Prompt and lab flow: never navigate to the page you're on; a "Loading…" part is only that part, the rest of the page is ready. The live flow is patched.
+
+**Why**
+A test call: the agent said the page was still loading, the page reloaded twice, Book for Dr Rao failed twice, and the guidance bar flickered.
+
+**State now**
+The voicebot and agent changes need a deploy. The SDK is built and linked locally, and the dev server on 3001 has been restarted.
+
+## 2026-11-08 — Web-nav: no dead air after actions, visible typing, better values
+
+**What changed**
+- Backend (`tasks/.../task_.py`): when every action in a reply works and the agent stopped talking at the last one, voicebot sends one follow-up turn (`[web_action_result] done (all ok): …`) so the agent says what happened. At most one follow-up and one recovery per caller turn.
+- Agent: the web_navigation prompt covers the follow-up, writing values as the field expects (digits for phone numbers, YYYY-MM-DD dates), and picking a close-sounding option ("Rahul" → Dr Rao). The node adds `today : <date> (<weekday>)` to each turn.
+- SDK: `fill_field` focuses the box and types the value over about 350 ms, with the caret at the end. Date, number and similar boxes are still set in one go. Selects get focus too. 269 tests pass.
+- Lab: submitting the book page shows a "Booking confirmed" card. The flow's site description mentions it, the date format and the on-page rule; the live flow is patched.
+
+**Why**
+From a test call, the user reported: silence after the last action until they spoke again, no visible typing, phone numbers typed as words, a date of "tomorrow" that failed, and the agent listing doctors while the form was already open.
+
+**State now**
+The backend changes (agent and tasks) need a deploy before the follow-up and the date work on a call. The SDK is built, and the website uses it through the local link.
+
+## 2026-11-08 — Faster reconnect; website on the local SDK
+
+**What changed**
+- **SDK, uncommitted in `voice-bot-sdk`:**
+  - the offer goes out about 0.3 s after a relay candidate, or 1 s after a public one when TURN is listed, instead of waiting for gathering to finish (5 s cap);
+  - the STUN/TURN list is cached per tab for 10 min;
+  - links with the same name and the same address are no longer "ambiguous".
+  - 268 tests pass.
+- **Website:** `voxioagent` now points at the local SDK (`file:../../voice-bot-sdk/packages/voxioagent`).
+- **Web-nav lab:**
+  - no double page load when the agent navigates;
+  - every data-channel message is logged, with timings measured from the page unload;
+  - a test-only silent mic (`sessionStorage['vx-lab-fakemic']='1'`) and `window.__voxio` for typed test calls.
+
+**Why**
+Rejoining after the agent opened a page took 10.2 s: a 5 s ICE wait, a 1.7–5 s `/rtc/ice-servers` call, and an extra reload in the lab. It now takes 2.7 s. The menu and footer "Pricing" links triggered a needless recovery turn.
+
+**State now**
+- **Temporary:** `package.json` uses the local SDK. Before deploying, publish the SDK and go back to an npm version (`npm install voxioagent@^<new version>`).
+- After changing the SDK, run `pnpm build` in `voice-bot-sdk`, restart the dev server with `--force`, and hard-reload the browser.
+- A fresh call still takes about 10 s: the backend's `/rtc/ice-servers` answers slowly, which is still open.
+
+## 2026-11-06 — Web-nav lab (admin)
+
+**What changed**
+- New admin-only **Web-nav lab** in the dashboard rail (`/dashboard/webnav-lab`). You pick a flow, open the sample site, and get a table of cases to try.
+- A sample clinic site at `/lab/$page` (home, doctors, pricing, book, account). It is checked for admins on the server and runs the SDK's own web actions.
+- Each page holds a trap from the test list: two Book buttons, Facebook, a late element, password and card fields, a rich editor, Pay and Delete, a Hindi label, shadow DOM, and same-origin and cross-origin iframes.
+- Links between pages are full page loads, so resume gets tested.
+- A log panel (`data-voxio-ignore`) keeps actions and results across page loads.
+
+**Why**
+`/webnav` and the Test tab use `webActions: false`, so nothing in the new web-nav work could be tried there.
+
+**State now**
+Builds. Not tried on a live call. Overlay, iframes, shadow DOM and rich editors need the SDK commit `4d79530`, which isn't on npm yet (npm 3.1.0 is the earlier commit).
+
+## 2026-11-06 — Website moves to voxioagent 3.1.0
+
+**What changed**
+`voxioagent` bumped from `^3.0.0` to `^3.1.0` (package.json and lockfile). `vite build` passes.
+`docs/HANDOVER.md` updated to the real state.
+
+**Why**
+The backend and SDK 3.1.0 (result loop, matching, snapshot, resume across page loads) are committed
+and 3.1.0 is on npm.
+
+**State now**
+SDK steps 6–8 (overlay and Stop bar, `isTrusted` takeover, iframes and `cross_origin_frame`,
+rich editors) are deferred to a later SDK version by choice. The backend prompt reasons `stopped` and
+`cross_origin_frame` wait for that version too. Website not yet deployed; no live-call tests yet.
+
+## 2026-11-05 — Web navigation fixes (backend)
+
+**What changed**
+Built `docs/WEB_NAV_BACKEND_PLAN.md` in the backend repo (agent, tasks, dcs, voicebot; no callbot changes):
+- **Failed actions:** voicebot keeps the browser's full answer. A failed action stops the rest of the
+  reply and starts one recovery turn so the agent retries or says it couldn't.
+- **Current page:** the page snapshot goes with each turn (sanitised). The prompt uses its labels, words
+  results cautiously, and asks before pay/delete/submit.
+- **"One moment":** a fixed line is spoken when the page is slow to find an element.
+- **Page loads:** a lost connection waits 30 s for the next page to rejoin the same session, using a
+  single-use resume token, also across workers. Recording parts are joined into one file, with stitch
+  markers.
+
+**Why**
+After a failed action the agent still said "here they are". A page load ended the conversation. The
+model invented labels that weren't on the page.
+
+**State now**
+Offline tests pass (56 checks, plus the takeover suites); not yet run on a live call. Nothing is committed.
+- The SDK must send the new messages (section 6 of the plan): `web_action_ack` with
+  reason/candidates, `web_action_pending`, `page_snapshot`, `navigating`, and the resume token.
+- The dashboard player needs to draw `recording_stitches`.
+
 ## 2026-11-02 — Live takeover spec agreed
 
 **What changed**
@@ -2797,3 +3602,722 @@ What the backend needs is written up for the backend work in
 - edit_settings: a wrong provider setting returns that provider's full settings + values (same as voice_options), so one retry fixes it.
 - Pool timeout on Apply all: act() now runs one user's Apply/Discard/Undo in order (no concurrent saves, no double apply); Prisma pool_timeout 30s unless DATABASE_URL sets one.
 - Deploy fix: voxioagent back to ^3.0.0 (npm registry; local SDK is the same 3.0.0). Server build failed on voxioagent/client and /widget because package.json pointed at ../../voice-bot-sdk.
+- Ask Voxio eval suite: scripts/assistant-eval (14 scenarios: facts, false premise, pushback, flattery, false claims, limits, language, proposals, vague). Rules + LLM judge (sees tool results). Reports in docs/assistant-eval. Baseline 7/14 -> 14/14 after 6 new system-prompt rules (pushback, no flattery, ask when vague, keys location, no acting on a different flow when named one is missing). Judge capped at 600 tokens (OpenRouter credits low).
+- Japanese SP cases (Aya Suzuki, Koga): workflows tested over the gpu agent (inline workflow). Root causes: `emotion: true` injects an English "cinematic" tag layer (1-2 tags/sentence, [laughs]) before the prompt -> emotion off; symptoms bundled in one case sentence -> split into disclosure units A-E with own triggers; Hakata taught as rule lists -> exemplar dialogue. Summariser off on patient + reasoning. Personal-detail anchors and "answer life questions, never invent medical facts" rule.
+- Agent server (vx-backend-monorepo, not deployed): a workflow's `fallback_speech` overrides the English llm-fallback-speech, so Japanese agents never fall back to English.
+
+## 2026-11-03 — Koga keeps the Hakata dialect
+Testers heard Koga start in Hakata dialect, then switch to standard Japanese. Cause: the prompt let her fall back to standard speech whenever a topic had no example line, and only the opening topics had examples. Fixed in koga_workflow.json (scratchpad; backup koga_workflow.before_dialect_fix.json): she keeps the dialect to the end, every later topic has an example line, and a rule says where 〜とです can go. A one-session check held the dialect on all 11 turns. Still wrong: 「しとりますとです」, 「続いとです」, and too many replies ending in 〜とです. The client should check the example lines with a native speaker. Not uploaded to the dashboard.
+
+## 2026-11-03 — Koga's knowledge rewritten in her own words
+Root cause of the broken dialect forms (しとりますとです, 続いとです) and the diagnosis name 狭心症: the model built dialect by adding endings to standard-Japanese facts. The prompt caused this three ways: facts written in medical standard Japanese, base sections (taken from Aya's standard-Japanese template) that said to speak です・ます and translate the case lines, and the ending rules added earlier today. The prompt also carried the case author's material (diagnosis name, physical exam, learning goals). Fix in koga_workflow.json (backup koga_workflow.before_voice_rewrite.json): her knowledge is rewritten as her own Hakata lines; the ending rules and the extra example lines are removed, along with the diagnosis name, physical exam and learning goals; the base sections now use her register; she says she can't remember her mother's diagnosis. Check (1 session, 11 turns): no doubled endings, no 狭心症, varied endings, 8 of 11 replies near-verbatim. Still odd: the health-check and smoking replies, where she reworded her lines (高かとで, せんとです, 吸うばい, やめんとたい思うても), and one reply wrote （カテーテル） in brackets.
+
+## 2026-11-04 — Guide on website: actions now run in the browser
+Every Guide on website (llm_webnavigation) action failed in the browser. The engine sent the action name under `type`, but the voxioagent SDK (3.0.0) runs `handlers[action.action]`, so it found no handler and answered `error`. The engine's base prompt also allowed only CSS selectors, while the SDK (and our webnav prompts craft.md and university.md) point at elements by their on-screen text (`target`, `within`).
+Fixed in the engine (vx-backend-monorepo, not deployed): `web_navigation_.py` puts every action's name under `action`; actions written with `type` are converted, so existing flows keep working. `assets/prompts/base/web_navigation.md` now uses `action`, takes `target`/`within` by default and `selector` only when the site lists one, and adds `highlight`. The agent README is updated. Checked the reply converter on old, new and malformed actions. Not tried end to end in a browser. The sample replay data in store.server.ts (WEB_STEPS) still uses `type` names; that is display-only and was left as it is.
+
+## 2026-11-09 — Browser actions are recorded with the session
+A call's recording and transcript had the agent's words but not what she did on the page; only failed actions left a `[web_action_result]` line. Now every action voicebot dispatches is saved in the session row's `extra.web_actions`: time (`at`, `offset_s` on the recording clock, moved onto the joined file after reconnects), turn, page URL, the action itself (groups with their items and `parallel`), status, `elapsed_ms`, and `reason`/`detail`/`candidates` when it failed. Kept across worker handoff and resume-later; capped at 500 per session.
+Backend (vx-backend-monorepo, not deployed): dcs `WebConfig.web_actions`; voicebot `RTCActions.dispatch_web_action` records each result (`_record_web_action`), `WebContext.url`, session handoff and `archive_.py` merge them. Website: `toSession` maps `extra.web_actions` to `webActions` (with what the agent said just before each, from the transcript), so the replay's existing Timeline shows real actions; group items, page, failure detail and "opened the page" added to it. Real rows replace the sample timeline. Checked with ast parse and vite build; not tried end to end.
+
+## 2026-11-09 — No more silence after a later action in the call
+First check of the recorded actions (session 48170218): all 12 saved. In 2 spots the call went quiet: after "join Dr Iyer's waitlist" and after "then opening the booking page" the reply ended at the action and no follow-up came. Cause: the one-follow-up-per-turn limit was keyed on `current_turn_id`, which only moves on barge-ins and rollbacks (it stayed 0 for most of the call), so the first follow-up blocked every later one. Fix in tasks: a caller turn (an `out` with a non-empty `user_input`; a synthetic turn's is empty) resets the follow-up and recovery limits (`on_caller_turn`), so it still can't loop. Voicebot: the recorded page drops its query string and hash (the lab URL carried the flow key). Known: the second action after a page change records the previous page (the new page's snapshot comes later). Not deployed.
+
+## 2026-11-09 — Recorded actions name the page they ran on
+The second action of a reply that crossed a page change was saved under the old page ("click Book" as /lab/pricing, though it ran on /doctors), because voicebot used the last page snapshot and the new page's snapshot arrives later. Now the SDK adds `page` (location.pathname, no query or hash) to every web_action_ack and navigating message (session.ts `pagePath`), and voicebot records the browser's page, falling back to the snapshot for older SDKs. SDK built, 301 tests pass (3 ack tests updated); website vite build ok. Needs voicebot deploy and the SDK release (website still on the local SDK link).
+
+## 2026-11-09 — Plan: site knowledge for any website
+docs/SITE_KNOWLEDGE_PLAN.md: how she learns an unknown site (map + facts), what's stored where (Neon tables, existing knowledge base for facts, browser-only for logged-in areas), drift detection, explore modes, cost (measured on JECRC: 488 pages, ~142k tokens of course content; facts ~$0.03 on Haiku 5.5 Batch), and what we can't do. Found while planning: the SDK snapshot sends `pathname + search`, so `?flow=vk_…` reaches the LLM on every turn (Phase 0 fix, not done yet).
+
+## 2026-11-09 — Site knowledge plan revised after red-team research
+Research (8 parallel tracks: security, extension platform/law, liability/DPDP, business, UX, plan red-team, IRCTC user confidence, JECRC buyer) in reports/Web agent extension vs native risks.md, notes in research_notes/. All 17 changes applied to docs/SITE_KNOWLEDGE_PLAN.md:
+- New Phase 0 safety floor that blocks extension launch: an action gate in code (0.2) and a speech filter (0.3).
+- Snapshot query-string fix moved to a deny-list.
+- Private by default; only a cookieless refetch admits pages to the shared map (the "3+ users" rule is removed).
+- Numbers tied to their table row and academic year, with Indian formats normalised.
+- Main-region fingerprints for drift.
+- Corrected the caching and cost claims.
+- Verified owners only for "explore alone", plus an owner claim flow.
+- New rows in the can't-do table.
+
+New principle 4, from the user: accuracy is identical in extension and native mode; she says she doesn't know instead of guessing. It is enforced in code by a grounding check (3.2) that replaces any unmatched number or date, and the eval checks it in both modes.
+
+## 2026-11-09 — Phase 0 of the site knowledge plan: safety floor built
+- 0.1 (SDK `snapshot.ts` `pageUrl`): the page URL sent to the agent drops secret and tracking query keys (flow, token, sid, gclid, utm_*…) and token-like values; `#` fragments are never sent; hash routes become the path.
+- 0.2 (SDK `web-actions/gate.ts`, wired into click and fill; overlay `confirm()`): a code gate outside the LLM.
+  - Logins, OTPs, PINs, passwords and CAPTCHAs: `handoff` in every mode.
+  - Pay: `handoff` in helper (extension) mode.
+  - Commits (submit, agree, send, delete) and links to other sites: need a yes. Native mode takes the spoken yes (`confirm: "voice"`, default) or waits for a press of Yes (`confirm: "tap"`). Helper mode always waits for the press, and only a trusted click counts.
+  - Trap targets are refused as `suspicious`: a hidden label adding pay/commit/instruction words, invisible elements, covered elements.
+  - New reasons `handoff`, `suspicious`, `declined`; widget strings in English and Hindi.
+- 0.3 (tasks `actions_/speech_guard_.py`, hooked into `flush_speak` for web sessions): phone numbers, links, emails, UPI ids and card numbers from pages are replaced with "the one shown on the page"; requests for an OTP, PIN or password become a warning. Allowed: details the caller said (spoken digits and "at/dot" emails are normalised) and the flow's new `speech-allow` list (dcs `VoiceConfig.speech_allow`, voicebot services_).
+- Agent prompt `web_navigation.md`: how to answer handoff/declined/suspicious, and a "When you don't know" rule (same accuracy everywhere, never estimate or bluff).
+- Lab Look card: "Safety gate" option (on the site / Yes must be pressed / like the extension).
+- Tests: SDK 316 pass (15 new in gate.test.ts); speech guard 9 pass (tasks/tests/test_speech_guard.py); ast parse ok on backend files; website vite build and tsc ok.
+- Not done in Phase 0: per-session and per-account spend caps (they need the billing counters); the "fill only values the user said this turn" check (too strict for dates and dropdowns as it stands).
+- Needs a deploy of agent, tasks, voicebot and dcs, and an SDK build (done locally).
+
+## 2026-11-10 — Map-first mode + chat test harness
+- **Map first** (`explore: "map"`): she asks Voxio to map the site (sitemap + link walk, ≤150 pages, ~2–3 min, Gemini 3.1 Flash Lite extraction via OpenRouter, facts checked against page text), helps from the open page meanwhile, says once when done, then answers from the map. Allowed only for flow `site-domains`, verified owners, or local. Route: `POST /api/site-knowledge {flow, prepare:true}`.
+- **Chat harness** `scripts/webnav-lab/text-run.mts`: drives the real agent server over text, real SDK snapshot/actions in Playwright, real voicebot site block + grounding via `bridge.py`; 10 scenarios with plain-code checks. Last run 9/9 (map-first waits on a server restart).
+- Live local map of the lab (port 3001): 134 fetched, 75 page types, 11 facts, 139 links in 115 s, cost $0.02 (52.8k in / 1.5k out tokens, Gemini 3.1 Flash Lite). Fixed a fold race (parallel fetchers deleting a row being updated: per-site queue). Map lines relabelled `explore (map)` so the deployed prompt follows them; new MAP_MISSING line ("I didn't see that on the site — shall I check…") instead of "haven't used this site" after mapping.
+- Re-tested map-first (3 forced re-maps, ~$0.02 each): while mapping she now asks instead of navigating. Speech guard replaces the whole secret-asking sentence (OTP reply was garbled). Agent prompt line for `explore (map)` added; the "I've gone through the site now" line still needs the deployed prompt.
+
+## 2026-11-10 — New site mapper (locations, not values)
+- Research: `reports/Website crawling edge cases.md`, `reports/Website structure mapping algorithms.md` (notes in `research_notes/`).
+- New `src/lib/sitemap/mapper/` (pure, fetch/render injected; no DB, no LLM needed):
+  - `url.ts` normalising (tracking params, index.html, trailing slash), skip reasons (assets, documents, carts/logins, facets, traps, stale copies), URL shapes.
+  - `robots.ts` RFC 9309 (own group over *, longest match, Allow wins ties, * and $, 4xx = allow all, 5xx = crawl nothing, Crawl-delay).
+  - `page.ts` (htmlparser2): sections by heading outline, tab/accordion/details/modal/Elementor panels with the click that reveals them; hidden text with no control dropped; menus as trees (mega-menu groups), breadcrumbs, header/footer contacts, JSON-LD, app-shell / bot-challenge / not-found signals, content-only structure fingerprint, MinHash.
+  - `structure.ts` URL templates confirmed by structure (only real variable URLs; ?p= ids stay pages), site menus → nav paths, rule-based page types.
+  - `map.ts` probe (robots first, home host, soft-404 probe) → inventory (own sitemaps incl. gz/index, llms.txt, links) → priority fetch with per-template quota (menu/priority pages always fetched), adaptive per-host throttle (429/5xx back-off, Retry-After), manual redirects (never fetches another host), canonical/near-dup/parameter-variant dedupe, language versions skipped, selective rendering, login redirects recorded → templates, menus, page types → location index (sections, inferred sections on unfetched template pages, documents, off-site portals) → coverage report.
+  - `locate.ts` location records + deterministic search (synonyms incl. Hindi/Hinglish, intent → content kind/page type) and `describe()` ("Pricing, under the “Lab tests” tab").
+  - `render.ts` optional Playwright renderer: blocks images/fonts, clicks tabs/accordions and marks revealed panels.
+- Mock sites `scripts/sitemap/mock/sites.ts`: clinic, university, district government (S3WaaS-like), Shopify-like shop, docs, busy host, robots-down, SPA. Tests `scripts/sitemap/mapper.test.ts`: 18 pass (32 with the old sitemap tests); tsc 0 errors; vite build ok.
+- CLI: `node --experimental-strip-types --no-warnings scripts/sitemap/map-site.ts <url> [--render] [--seed=url] "question"`.
+- Finding: `/lab/*` is admin-only, so a logged-out crawler is redirected to /login. The old mapper never saw the lab pricing page (that's why the fee was "missed"); the new one reports "need a sign-in".
+- Added deps: htmlparser2, domhandler. Not wired into `crawl.server.ts` / DB yet (needs a schema decision).
+
+## 2026-11-10 — Mapper: LLM step + real-site evaluation
+- `src/lib/sitemap/mapper/llm.ts`: OpenRouter client with per-call token/cost accounting; `describeSections` (grounded "what's here" phrases for vaguely headed sections); `pickLocation` (LLM chooses one of the top-12 keyword candidates, or none).
+- Fixes from real sites: DNS/network failure reported as "unreachable" (not robots); app-shell sites (same shell on every URL) are rendered, soft-404 probe skipped for shells; quota counts only good samples and widens when budget is left; menu fallback from links on most pages; near-duplicate needs the same title; main-content sections never collapse to "every page"; 429 gets two retries; renderer clicks ≤12 controls, shorter waits; contact/support/customer-care synonyms.
+- `scripts/sitemap/real-eval.ts` (8 real sites, 39 questions). Final run: LLM pick 29/39 right, keyword only 15/39. LLM cost $0.0284 for all 8 sites (160 calls, 68.6k in + 7.5k out tokens): ~$0.002–0.006 per site for section phrases, ~$0.0003 per question.
+- Open: client-rendered department pages served as identical HTML (sdmh.in) are marked duplicate instead of rendered; JS-app sites need parallel rendering (jaipur.rajasthan.gov.in: 23 of 80 pages rendered in 98 s); 80-page cap misses pages on big sites (Arch wiki "Pacman").
+
+## 2026-11-10 — Complex questions + hospital/government fixes
+- Research: `research_notes/Visitor question types/notes.md` (13 question types, per-sector intents, scoring).
+- Fixes: pages whose server HTML is identical at different URLs (client-filled, sdmh.in) are rendered, not dropped as duplicates; render budget rises for them; JS-app sites render up to 60 pages, trackers blocked, shorter waits; lines repeated on most pages (div-built headers/mega-menus) are stripped from every page and indexed once as "Site header and menu"; one-edit fuzzy word match in search (aadhaar/aadhar).
+- `answerQuestion` (llm.ts): split into needs → per-need candidates (rewrite + original words) → one pick call per question.
+- `scripts/sitemap/complex-eval.ts` (55 questions, 7 sites; `--cached` reuses maps). Result: LLM split 43/55 right, 0 made-up places; keyword top-1 24/55 (made up a place for all 7 not-on-site questions); LLM single pick 32/55. Cost $0.0588 for the run; ~$0.0006 per complex question.
+- Open: picker sometimes says "not on the site" for things that are there (hostel, visiting hours, emergency/customer-care numbers): it sees only a section's first lines. Next: show the lines that match the question.
+- 2026-11-10 (cont.): grader no longer counts B.Tech Fashion Tech fees as "B.Tech fee"; main language read from the home page before sitemap URLs (language copies skipped from the start); picker told how to use inferred sections. Full 55-question re-run from cached maps: 41/55, 0 made-up places ($0.06). Regressions traced to a bad cached gov map (51 unrendered shells) — needs a fresh map; generic "B.Tech fee" still lands on one programme (should ask which, or use the fee-structure page).
+- Fetch on demand (`mapper/ondemand.ts`, `answerQuestion(..., { fetchHtml })`): strong candidates the map never read (link-only / inferred) are fetched at question time (≤3, no LLM) and their real sections replace them. Picker sees each place's buttons (book/apply prefers the header button); may ask back ("Which B.Tech branch?") but must still pick; only a real "?" question is kept. Language copies (/de/, /pt-BR/) dropped from candidates. Near-duplicates must share title AND h1 (gov site titled every page alike: 208 → 835 locations, 3/8 → 6/8).
+- Full re-run: 45/55 right, 0 made-up places (gov fresh map + 6 cached), ~$0.07. Remaining misses are mostly coverage (pages never fetched on big sites) or strict grading (cal.com "talk to sales" → /talk-to-sales graded wrong).
+
+## 2026-11-10 — Versioned map storage (docs/MAP_STORAGE_PLAN.md), steps 1–6
+- `mapper/hash.ts`: masking (money/date/time/id/n), 128-bit FNV hashes, section S / V, page, template, membership, menus, root, location keys. Prose never shapes S; label:value lines do. Pinned output shared with the SDK copy.
+- `mapper/versioned.ts`: `toStored` (keys, S/V, starting volatility live/daily/stable), `storeLocations`, `pageStructure`, `diffLocations` / `diffBy`.
+- Prisma: SiteMap, MapVersion, MapTemplate, MapPage, MapLocation (rows carry from/toVersion: copy-on-write versions), MapReport (coalesced change reports), MapBudget + MapUsage (site / user / org). **Needs `prisma db push` + `prisma generate` (user).**
+- `server/sitemap/mapstore.server.ts`: `publish` (advisory lock per site, diff, close + insert, version row, pointer move in one transaction; no-op when nothing changed), `loadVersion` (cached per version), `loadCurrent`, `cleanup`, client hash / page state.
+- `server/sitemap/update.server.ts`: `handleReport` (known / first hash recorded / coalesced / A↔B variant / budget / server re-reads the page itself: noise vs applied → new version), `mapAndPublish` (full map → version), budgets (site 20/h 200/d, verified 100/h 2000/d, user/org uncapped but metered), `acceptReport` (flow + site-domains/owner/local auth).
+- Routes: `POST /api/site-map-changed` (202, background), `POST /api/site-knowledge {flow, hashes:true}` → map version + page hashes.
+- SDK: `web-actions/maphash.ts` (vendored copy), `pageShape` / `pageStructureHash` from the live DOM, `MapChangeWatcher` (compares on every settled page, one report per page per session, logged-in pages never), `mapPageKey` (same normalisation as the server); wired into session; exported for the extension.
+- Tests: website 46 pass (hash 10, versioned 4, mapper 18, old 14); SDK 332 pass (new maphash 7); tsc clean both; vite build ok. `scripts/sitemap/mapstore.itest.ts` (DB integration: v1/no-op, record/known, noise, applied v2 with v1 intact, 30-report burst → one update, concurrent publishes serialised, cleanup) waits for db push.
+- Not yet: step 7 (prepare/forCall + voicebot site block read locations from the stored version), two-fetch volatility learning, cleanup schedule.
+
+## 2026-11-10 — Staged mapping + change-detection test matrix
+- Staged maps (plan §10b): `map.ts` stages 4–7 are `build(final)` on a copy of the pages; `onStage` gets a partial map every `stageMs`. `mapAndPublish` publishes each stage (reason `stage`, `MapVersion.remaining`: unread menus/templates, documents, done, ETA) and keeps `SiteMap.mapping` (running/done/failed). `remainingOf` in versioned.ts. `knowledge.server.ts`: `placesFor`, `mapHashes`, `wherePlaces`; `prepare` also starts `mapAndPublish`; route branches `{flow, hashes:true}` and `{flow, domain, where, version?}`.
+- Fixes the tests found:
+  - Template S depended on WHICH members were sampled (each product's own title was in its hash): now the sections most samples share, with each member's title masked. One product with an extra section is not a layout change; a section on every product is.
+  - Removing a product from a grid moved the listing pages' S (and the root): listing cards naming a template member ("Indigo Cotton Kurta₹2642") now count as one `#item`. Table rows and "label: value" lines naming one ("MBA | ₹95,000") still count: a new fee row is structure.
+  - A↔B variants could never be accepted in practice (later reports coalesced first): a hash the server already read as noise, from 3+ browsers, is now a variant (page state `variant`, hash in `altHashes`), so those browsers stop reporting.
+- `scripts/sitemap/changes.test.ts` (23, pure): every mock site deterministic; university fee / session year / eligibility % = values (root same), prose = nothing, new accordion / renamed heading / new fee row = structure on that page only, new menu item = menus + root; shop live price + stock per request = values (live volatility), delisted product = membership only, Warranty tab on every product = template S; clinic rotating testimonial = nothing, new button = structure on /pricing, fee = value; staged map: partial stages say what's left, final root = unstaged root.
+- `scripts/sitemap/changes.itest.ts` (10, DB): staged `mapAndPublish` (stage versions then full-map, remaining done=1, mapping done, stage version still readable, final root = unstaged); concurrent calls join; unknown page / first hash; A/B variant → known both ways; fetch failure → unverified + may-have-changed, cleared by the map's hash; over budget (MapBudget row) → may-have-changed, applies once lifted; rendered page never re-read; intake refuses bad body / url / other origin / reserved host / unknown flow.
+- Totals: website unit 69 pass, DB 17 pass (with mapstore.itest), SDK 332 pass; tsc clean; vite build ok.
+- Note: a renamed PDF (new URL) is a new document location, by design.
+
+## 2026-11-10 — Voice island GUI (SDK)
+- New `web-actions/island.ts` (SDK): a pill-shaped status bar ("dynamic island") with an orb that follows the voice level, a state line, a 2-line live caption (`lang="hi"` for Devanagari), and mute, expand and stop buttons (44px). Asking for a Yes shows the full question in the island with a trusted-click Yes and a Stop. The expanded view adds a "What I did" step log (last 4) and a Move button.
+- Placement: 6 spots (top, bottom and each corner). Drag snaps to the nearest spot, the spot is remembered in localStorage `voxio:island`, and the island steps to the other edge when the target sits under it. Reduced motion is respected and a polite live region announces changes.
+- Wired through overlay, runner and session: voice state, captions, level, mute, and a step label per action (`stepLabel`). Opt in with `indicator: "island"`, `position`, `island: {theme, labels, draggable, captions}`. The default stays the pill.
+- Tests: `test/island.test.ts` (7 tests), overlay test updated; vitest 341/341, tsc clean. Screenshots: `scripts/webnav-lab/gui/shot.mts after` → `gui/shots/after`.
+- Research: `reports/Voice agent widget GUI design.md`.
+
+## 2026-11-10 — Prompt caching (backend + harness)
+- Prompt order was already cache-friendly: fixed system prompt → stored history → per-turn page/date/guidance last (`web_navigation_.py`, `_with_page`, `with_supervisor`). No reordering needed.
+- `llm/clients/openrouter_.py`: one `_body()` for all three call paths; optional `provider` from config (commented example in `agent/config.yml`) to keep calls on one provider so its cache is hit; logs `prompt tokens , cached` per call.
+- Harness `run.mts`: records `promptTokens` / `cachedTokens` per case and `cachedShare` in the summary (cost already comes from OpenRouter's billed `usage.cost`, so cache discounts show up automatically).
+- Not verified yet (no credits). Needs backend deploy.
+
+## 2026-11-10 — Web-nav lab: all GUI options
+- `/dashboard/webnav-lab` "Look" card: Position now has all 6 spots (corners for the island), plus Island drag on/off, captions on/off, theme (dark/light/auto), and moving cursor show/hide. Island hint updated.
+- `/lab/$page` passes them to the SDK (`position`, `island {draggable, captions, theme}`, `cursor`). SDK rebuilt (local link); vite build and tsc clean for these files.
+- Lab regrouped into dashboard setting cards (Section/Row, Label + info, SegmentTabs, Toggle, NumberUnit); laid out in columns (`.db-lab-grid`, auto-fill 380px): flow / open / action style on top, settings below; colours as a swatch row.
+- Lab layout fixes: segmented buttons and long dropdowns sit under their label at full card width (`db-lab-stack`); colours are one row of 5 round swatches.
+- ▶ Play demo (lab site log panel): `src/lib/lab/demo.ts` plays a fixed script per page through the SDK's real WebActionRunner with the chosen Look (no call, no LLM, no backend): faked voice states, captions and level; book page = 3 parallel fills, select, rich editor, then the gate asks before Confirm booking. Checked headless: fills land, island shows step + ask.
+- SDK `stepLabel`: a group of only fills reads "Filling N fields".
+- Scripted greeting (no LLM) on the lab: rewrites the chosen flow's first `out` step to speak with `<|web_action|>` markers + an `actions` list (Booking: navigate → 3 parallel fills → doctor → reason → highlight Confirm; Tour: Doctors → late button → Hindi button). Real TTS and real action path, no LLM: ends with 3+ words after the last marker so no follow-up turn. Original kept in `workflow.ui.lab_greeting`; "Flow's own" restores it. No backend change needed.
+- Lab default look is now the island.
+
+## 2026-11-10 — Island rebuilt as a real Dynamic Island (SDK)
+- `island.ts` rewritten: one black shell that morphs (width/height/radius on a spring via CSS `linear()`; cubic-bezier fallback) between forms by meaning — listening (compact, green orb + voice bars), thinking (dots), speaking (long, her words, indigo bars), working (spinner + step + n/m), done (✓ flash, or ! amber with the failed step), asking (tall, amber, Stop/Yes; the only form that grows by itself), open (tap: words, "What I did", Mute/Move). Each form's view scales/fades in as the last blurs out. Grows out of a dot on start, shrinks back on end.
+- Split bubbles: Stop always beside the island; a mic-off bubble buds out while muted (tap to unmute). Centred spots keep island+bubbles centred; corners put bubbles on the inner side.
+- Fixed a class clash (`.ring` with the overlay's target ring → `.spin`). 3 new tests (forms, failed flash, mute bubble + tap to open): SDK vitest 344/344.
+- `scripts/webnav-lab/gui/reel.mts`: records every form as video (desk + phone) plus stills → `gui/shots/reel/`.
+- Island: Mute is now a permanent bubble opposite Stop (amber + pulse while muted); muted reads "You’re muted" with still amber bars instead of "Listening".
+- Pill redone by meaning (same states as the island, in the site's colours, one line): dot = who is active (green you / site colour her / violet thinking / amber muted); her words replace the text while she speaks; working keeps "Assistant is guiding you" + "· step" + n/m + Stop; ✓ / ! flash after; Mute button for the whole call; asking puts the full question on its own line with Mute/Yes/Stop under it; width springs between contents. New labels: thinking, muted, done, failed, mute, unmute. 2 pill tests; SDK 346/346. `reel.mts <tag> pill` records the pill.
+
+## 2026-11-10 — Glow redesigned by meaning; island is the SDK default
+- SDK `overlay.ts`: `indicator` now defaults to `"island"` (types.ts + docs updated). Tests that read the pill set `indicator: "pill"` explicitly (user-input, overlay-states, island pill tests). 346/346, tsc clean, `pnpm build` done.
+- Glow: masked edge ring and an inner haze. States: green while the visitor talks (follows mic level), her colour breathing with her voice while she speaks, a light flowing round the edge while she works (transform-only spin), amber pulse when asking, off when muted. The pill becomes a badge hanging from the top edge, shown only while working, asking or flashing ✓. Respects reduced motion.
+- Reel: `reel.mts glow glow` → `scripts/webnav-lab/gui/shots/glow/`.
+- Website not rebuilt.
+
+## 2026-11-10 — Island history bubble
+- SDK `island.ts`: a history bubble (clock icon) sits on the far side of Mute and appears once something has happened. A dot marks new entries. Tapping it opens a panel, "Earlier in this chat", that lists her finished sentences, steps ✓/!, and questions with the answer (Yes/Stopped), grouped under a page heading with the time. Clear empties it, and Esc closes it.
+- Kept in `sessionStorage` (`voxio:island:history`, last 80 entries): it survives page navigation in the tab and is gone when the tab closes. The visitor's own words aren't recorded, because the island doesn't receive their transcript. The new `island.history` option (default true) turns it off. `Island.history()` returns the entries.
+- Tests 347/347 (a new history test; the step-list test is now scoped to `.log`). tsc is clean and `pnpm build` is done. Reel stills are in `shots/reel/12b-history-*`, `12c-history-corner-*`.
+- Follow-up: the history bubble now sits right next to the island, and Mute (plus Stop in a left corner) moves out one place, sliding on a spring. When her words, a ✓/! flash or a question leave the island, a black drop peels off the shell and flows into the history bubble, which bumps (Web Animations, transform and opacity only, 520ms). Skipped with reduced motion or while the panel is open. Path checked by sampling: island centre → bubble centre. 347/347, SDK built. Reel still `5a-merging-*`.
+
+## 2026-11-10 — The visitor's words on the island (via the workflow)
+- How it gets there: the flow, not the backend. A silent `out` step with `variables: ["user_input"]` runs in parallel with the web-navigation LLM step from the same input step (the same pattern as `transcription` in `admissionsCall.ts`). The voicebot mirrors it to the browser as `{"agent":{"out":{"user_input":…}}}`.
+- SDK `session.ts`: new `transcript` event, fired when an out packet without `speak` carries the required input key (or `user_input`). The session passes it to `runner.hear()`, then `overlay.hear()`, then `island.hear()`.
+- Island: a new "heard" form shows the visitor's words in green quotes until she starts speaking, or for up to 5s. They're kept in the history as `you` (› marker), and they flow into the history bubble like her words do. When the history bubble shows, the centred group shifts by half a bubble so it stays centred (Mute was clipped on phones).
+- Lab: a new "The visitor’s words" section has a toggle that adds or removes the `lab_heard` out step and wires it into every input step that leads to `llm_webnavigation`. It's saved on the flow and applies from the next call. Not tried on a live call yet.
+- Tests 349/349 (a session transcript test and an island heard test). tsc is clean, the SDK is built. Reel still `2b-heard-*`.
+
+## 2026-11-10 — One engine for island, pill and glow badge; drag anywhere
+- What was wrong with the pill: a separate, older engine. It was a thin white status strip like a toast, used system labels ("Assistant is with you / guiding you", cut off on phones), had a static dot (no voice), and had no history, heard words, Stop through the call, or dragging.
+- SDK: `Island` gains `variant: "pill"` (white, one row; only a question grows; her words on one line that keeps the end in view, with the start fading out) and `quiet` (only shown while she works, asks, flashes, or is opened). The overlay now builds the island engine for every indicator except "none": "pill" uses the pill body, and "glow" uses the pill body docked at the top, quiet, plus the edge glow. The old `.bar` is hidden for every indicator; its code is still there but nothing shows it, so it can be removed later.
+- Drag anywhere: dropping keeps it exactly where it was let go (offset from the nearest spot's edges, so it grows away from that edge and the bubbles/panel open the right way). It's remembered per body (`voxio:island`, `:pill`, `:badge`). Move still steps through the six spots. Dodging still flips to the other edge and comes back.
+- Glow: the edge now turns amber while asking with the island engine (the ask path returned before setting it).
+- Tests 350/350 (pill, quiet badge and free-drag tests replace the old bar-pill ones; the user-input tests read the island). tsc is clean, the SDK is built. Reels: `shots/pill`, `shots/glow`.
+
+## 2026-11-10 — Pill as a real pill; island items 3–7
+- Pill: one capsule now. The bubbles sit flush on a shared white track (`::before`, sized by `--tl`/`--tr` from which bubbles are on which side), so it reads [mic | history | what's happening | stop]. They don't split off; only a question or the open card rises out of it. The island keeps its separate bubbles (`--gap` is a CSS var: 8px island, 0 pill).
+- 3, what she's touching: `runGroup` calls `overlay.target("Programme → B.Tech", n, m)` per item (`targetLabel`), and for a parallel batch the field names together. On the island it's a line under the step, and tapping it scrolls to the last element she pointed at. In the pill it takes the step's place. n/m is per item.
+- 4, talking over her: while she speaks, the session passes the visitor's level to `island.over()`. Above 0.18 the shell gets a green edge and her bars dim. It doesn't claim she stopped (the server decides barge-in).
+- 5, honest waiting: the session maps "connecting" to "reconnecting" (after a drop, amber dots, "Reconnecting…") or "resuming" (a saved resume after a page load, "Opening the page…").
+- 6, typing: a "⌨ Type instead" button in the opened island shows a text box. Send calls `session.sendText` (as user_input) and shows it as the visitor's words. The button is hidden when there's no text path or with `island.typing: false`.
+- 7, suggestions: `island.suggestions: string[]`. After 8s of quiet while listening (not muted, nothing else going on), a one-row "Try asking [chip]" form shows, rotating every 4s. Tapping a chip asks it.
+- Lab: "Let them type" toggle and a "Suggestions when quiet" field (default: B.Tech fees, Hostel fees, How do I apply?). Removed the old pill text rows and the "island only" hints (all bodies support every spot now).
+- Tests 357/357 (7 new). tsc is clean, the SDK is built, the website type-checks. Not tried on a live call.
+
+## 2026-11-11 — Glow completed (by meaning)
+- What was missing: in calm states only an edge colour showed, with no words and no Mute/Stop/history (the badge was hidden), which broke "Stop and Mute always reachable". Muted turned the glow off (looked like the call ended). Connecting, thinking and opening the page were dark. A finished step didn't touch the edge. The visitor's words, talking over her and suggestions never showed.
+- SDK: the island emits `onState({form, voice, muted, over, bad})`, and the overlay maps it to the edge with `edgeFor()`, so one source of truth drives every form. Edge states: listen (green, follows mic), speak (her colour, follows her voice), you (green, their words), over (green, talking over her), work (flowing light), wait (slow light: connecting/thinking/opening the page), lost (amber pulse: reconnecting; outranks everything but a question), muted (dim amber; never off while on the call), done/bad (green/amber pulse that settles), ask (amber pulse). Reduced motion stops all of it.
+- The badge is now a tab (`docked`): the pill body hanging from the top edge, square where it meets it, always visible on the call (Mute, history, Stop, her words, the step). Dragging it away makes it a floating pill.
+- Tests 357/357 (the glow test walks every state). tsc is clean, the SDK is built. Reel: `shots/glow`.
+
+## 2026-11-11 — Launcher: try the agent on any real website (no extension)
+- `scripts/webnav-lab/visit.mts <url> [--flow <key>] [--indicator island|pill|glow] [--check]`: bundles `voxioagent/widget` (the linked SDK), opens a real Chrome window (the Chrome channel, else Playwright's Chromium) with a kept profile (`.visit-profile`, gitignored), and injects the voice button and island into every top-level page before the site's scripts, so page loads resume the call. Inside that window only: CSP is bypassed, voice-server requests get CORS headers via `ctx.route` (the server's `ALLOWED_ORIGINS` only lists our sites), and the mic is allowed. Settings come from env and are never printed: FLOW_KEY or --flow, VX_VOICEBOT (else voice.voxio.in), optional VOXIO_USER_KEY (sent as user_api_key, like the Test tab). Session events go to the terminal as `[vx] …`.
+- Checked with `--check` (headless, no call): the button and session mount on github.com/about (strict CSP). jecrc.edu.in doesn't resolve, and jecrcuniversity.edu.in timed out from here. Not yet tried: a real call through the CORS route.
+
+- visit.mts launcher: flow key falls back to VX_FLOW_API_KEY; new `--customs <file.json>` sends a per-call flow overwrite (voicebot `customs`: nodes, variables, start_node…), so any flow key can run a web-nav graph. Untested against a live call.
+
+## 2026-11-11: real-site testing with mapping on connect
+
+- **Launcher (`scripts/webnav-lab/visit.mts`):**
+  - The flow defaults to the web-nav lab flow, read from Neon and never printed. `--flow` and `FLOW_KEY` still override it.
+  - The customs default to `webnav-customs.json`; `--no-customs` turns them off.
+  - When a call connects, the site is mapped on this machine with the scripts' mapper (no database, no LLM, up to 150 pages). Progress shows on the island. The map is cached in `.maps/` for 7 days; `--remap` maps again.
+  - When the map is ready, the call restarts once with the site outline in her prompt.
+  - `--check --map` runs the mapping without a call.
+- **`webnav-customs.json`:** a general web-nav graph built from the lab flow, with node names prefixed `vx_` so it can merge onto any flow.
+  - The prompt is written for a site she has never seen: the open page first; never invent URLs; read changing figures on the page; fill a whole form in one turn and ask for missing fields together; never type passwords, OTPs, card or ID numbers; confirm anything that can't be undone; one or two spoken sentences in the visitor's language.
+- **SDK:**
+  - `session.learning(p, done)` drives a new island progress line: "Learning this site · n of N pages · about m min left", with a bar. The same line shows on the pill and glow.
+  - When mapping finishes, a "gone through the site" flash appears and an entry goes into the history.
+  - Tests: 358/358; tsc clean; built.
+- **Verified:** jecrcuniversity.edu.in mapped in under a minute: 150 pages read of 523 found, about 3,400 places. The outline is about 12k characters, with 32 read pages listed alongside the menus.
+- **Not verified:** a live call through the launcher (the general prompt, the restart, how the island looks during a real call).
+- **Production gap:** the server-side "map first" path needs the website deployed, because `/api/site-knowledge` returns 404 on voxio.in. The voicebot calls voxio.in by default (`SITE_KNOWLEDGE_URL`).
+- Fix: `webnav-customs.json` new nodes now carry `input_variables` (server 422). Passes the backend `apply_customs` check locally, except the per-node-type parameter check, which needs the agent server.
+- **Stop now stops everything:** her voice is muted at once, her reply is cut off, and the island switches to listening. Any further actions from that reply are refused ("stopped"). This lifts when the visitor speaks again: through their echoed words, by talking above 0.18 loudness, or by typing.
+- **Copy history:** a Copy button in the island's history panel. It copies one line per entry with the time: pages, You / Agent words, ✓ / ✗ steps, and questions.
+- **Prompt:** "show the way, don't jump". She clicks the link, tab or menu on the open page and uses navigate only as a fallback. The outline now gives menu click paths; maps saved before this are reworded when loaded.
+- **SDK:** 358/358 tests pass, tsc is clean, and it's built. **Not verified:** a live call.
+- **Next:** drop the round voice button; the island, pill or glow itself becomes the connect control, with an idle state.
+- **No round button:** the island, pill or glow's tab is now the way in.
+  - Before a call it rests on the page as "Ask about this site" with a mic; tapping it starts the call. While connecting, the call's own island takes over in the same spot.
+  - SDK changes:
+    - New `launcher` option on the voice button: "indicator" by default; "button" restores the circle, which also shows when web actions are off or the indicator is "none".
+    - New `island.rest()` and `overlay.rest()`.
+    - The island now shows during "connecting".
+    - At rest, the pill's track hugs the visible bubbles.
+  - Tests: 359/359; built. Checked on jecrcuniversity.edu.in with screenshots for island, pill and glow at rest.
+  - **Not verified:** a live tap-to-call.
+
+## 2026-11-11 — JECRC (university) pass: search, PDFs, lookup per question, eval
+- **Search (`locate.ts`):**
+  - Sections repeated on 4 or more pages, such as the site-wide fee teaser that sent "BBA fee" to the business-school page, now rank lower unless their heading matches the question.
+  - A table row named in the question gets a boost.
+  - For apply questions, an application portal on another host ranks first and payment links rank last.
+  - Probe: 10/10 JECRC questions land on the right page. Mapper tests: 69/69.
+- **PDFs (`map.ts`):** fee, prospectus and brochure PDFs are read into the map with unpdf. Only the launcher passes `readDocument` for now; the server map path doesn't read PDFs yet.
+- **Outline:** a "Where common questions are answered" block (fees with every table row, hostel, apply, last date, eligibility, scholarships, contact, refund, placements).
+- **SDK:**
+  - A portal on another subdomain of the same site (`.edu.in`, `.co.in` aware) opens in a new tab.
+  - The island shows the connecting state.
+  - Stop shows "Stopped" and changes state.
+- **Eval:** `visit.mts --eval evals/jecrc.json` types 10 questions and checks page, stay and spoken figures.
+  - Run 3: 5/10. Fees were right every time (BBA ₹1,40,000; B.Tech CSE ₹2,45,000 in Hindi), she stayed on /fee, and she answered that admissions are closed.
+  - Fixed the false checks: the phone answer no longer needs a page change, and the hostel answer must include a figure.
+- **Found:** after a navigate she said "this should show the charges…" and then never read the page. The backend guessed from how many words she said after her last action (under 3 meant "she stopped, follow up"). It also allowed only one follow-up per question, so menu → submenu → page stopped after one click.
+- **Replaced the guess with her own choice (`then`):** her reply now carries `"then": "look" | "listen"`.
+  - look: she gets the new page next turn. listen: the visitor is next.
+  - The backend follows it. It still never follows up after a question or a failed action. Replies without `then` (older flows) keep the old 3-word guess.
+  - No cap on follow-ups: she decides each one herself. Each `done` note now ends with "(step N, Ts into this request)", and the prompt tells her to stop and say where she is when there's no progress or about 20 seconds have passed. More than 8 in a row is only logged (`FOLLOW_UPS_LOGGED`). Stop and the visitor speaking still end the chain.
+  - Files: agent `web_navigation_.py` (`_web_reply` returns `then`), `prompts/base/web_navigation.md` (schema, rule, examples), tasks `actions_/task_.py` (`on_web_reply_done`, a counter instead of the one-per-question limit). Customs: `then` added to `vx_guide` outputs and `vx_response`, and the prompt line that told her to keep talking after opening a page is reworded.
+  - Checked: the files parse. Not run: the backend's own tests (Windows blocks the backend's Python) and a live call.
+- **Backend update needed (deploy):**
+  - voicebot `site_knowledge_.where_places` and `web_context_.adecorate`: a lookup per question.
+  - `tasks/llm_/task_.py`: `adecorate`.
+  - agent `web_navigation_.py` and its prompt, plus `tasks/actions_/task_.py`: `then` and the follow-up chain.
+- **Website deploy needed:** `/api/site-knowledge` returns 404 on voxio.in. Run `npm install` (unpdf). Switch voxioagent back to npm before deploy.
+- **Still open:** menu clicking across several steps, which shows up in the headless 800×600 run with the hamburger menu; two-fetch live learning.
+
+- **Eval run 4 (backend with `then`):** the script reported 7/10, but the pass rules were too loose. Re-graded by hand: about 4/10.
+  - She opened scholarships, refund and fee twice, and the hostel page by a wrong click then the right one. The cause: after a reload the follow-up turn ran on the OLD page's snapshot.
+  - **Backend fix:** `wait_for_resume` waits up to 4s for the new page's snapshot (`RESUME_SNAPSHOT_WAIT`, `snapshot_seen`, voicebot `rtc_actions_.py`).
+  - Apply: "APPLY NOW" was ambiguous twice. The old check passed it just because she said "portal".
+- **Stricter eval:** a pass needs all of: answered (the `say` pattern in one sentence), right place, `reach` (the action worked), no repeated step, no table separators read aloud, and the answer within 25s.
+  - Warnings for jumping by URL, answers over 60 words, and recovered failures.
+  - Timings per question: first word, answer, done, plus a timeline of each step.
+  - It waits for her voice, not every state flip, so long answers no longer time out. The window closes only after she finishes.
+- **Customs prompt:** say the one figure from a table and never read a row aloud; for an ambiguous control, retry with `within`.
+- **Replaced the 4s wait with a real "page loaded" signal:**
+  - SDK `SnapshotWatcher`: every `page_snapshot` carries `ready`, which turns true once the load event has fired and the DOM has then been quiet for 1s (3s cap). The page is sent again when it turns ready.
+  - Backend: `rtc_actions_.page_ready` is set by a ready snapshot; an older SDK without the field counts as ready. `session_._wait_for_resume` now waits for "rejoined, then ready" under the one existing reconnect deadline, and `RESUME_SNAPSHOT_WAIT` is removed.
+  - SDK tests: 362/362, including a new ready test; built. Backend: the files parse; nothing was run.
+- **Testing one question at a time** (`--only N`):
+  - Q1 (BBA fee): fixed to a pass I agree with. She clicks the fee link (no jump) and answers by 10.7s, down from 17.4s.
+    - Test fixes: it waits up to 25s for her next sentence after a page load (it used to stop too early), and logs each action when it arrives (`[vx] asked …`) because a click that loads a page never reports back.
+    - Prompt (customs, and the base prompt in the backend): when the answer is already on the page, answer in the same reply as the scroll or highlight; no turn just to scroll.
+  - Q2 (B.Tech CSE, Hinglish): figures right, but she spoke a wrong amount ("₹2,45,000 (do lakh pachees hazaar)" is 2 lakh 25) and opened the page twice (the old-page bug, its fix not deployed).
+    - Backend fix `agent/.../llm_/amounts_.py` `say_amounts()`: code turns every rupee amount into digits with Indian units ("2 lakh 45 hazaar rupaye" / "2 lakh 45 thousand rupees") and removes the model's own number words. Phone numbers, years and percentages are untouched. Tested on real replies.
+    - Base prompt: amounts as digits with units, never spelled out; one script per reply.
+    - The eval now has `notSay` (fails on wrong number words or Devanagari in a Roman-script reply).
+  - Q3 (already on the fee page): answered in one reply with a highlight, but in Hindi number words inside an English reply ("pachaanve hazaar rupees"). The base prompt's old amount rule causes it, and its fix is not deployed.
+- **Backend update needed:** page ready (`rtc_actions_` and `session_`), `amounts_.py`, `web_navigation.md` (the amount rule and the "answer in the same reply" rule).
+- **SDK:** the page snapshot carries `ready`; the build is local only, and the npm publish is still needed.
+- **Always open the page (mandatory for now):** the customs prompt makes her read every figure from the open page, never from the site map, and open the right page first. The eval requires the fee, hostel and contact pages for those questions.
+- **English only for now:** Q2 is "What is the B.Tech CSE fee?"; Hinglish comes later.
+- **`amounts_.py` v2 (backend):** removes a bracket that only repeats an amount ("(₹1,74,000)", "(two lakh forty-five thousand)"), and turns "hazaar" into "thousand" in English replies. Rewritten with Write after a heredoc stripped the `\b` escapes again.
+- **Q1–Q3 all pass and I agree with each, judged by reading every run** (backend with `then`, page-ready, `amounts_` v2):
+  - Q1 BBA fee: clicks to /fee and answers "1 lakh 40 thousand a year, tuition 95 thousand" at 14.6s.
+  - Q2 B.Tech CSE: clicks to /fee and answers "2 lakh 45 thousand a year, of which 1 lakh 74 thousand is tuition" at 13.6s.
+  - Q3 already on /fee: stays, highlights the row as she speaks, and answers at 2.9s.
+- **Fixed along the way:**
+  - The outline carries no figures (`noFigures` in `withOutline`), so she must open the page.
+  - Customs: English only; "what is the fee" means the yearly total first, then tuition.
+  - The eval needs the total for fee questions.
+- **Open:** about 5–6s from the page loading to her answer (the page-ready wait plus the model call). Q4–Q10 haven't been rerun.
+- **Q4 hostel fee: a pass I agree with** (15.5s, down from 51s). Fixes on the way:
+  - The outline gives each place its way in: `click: Campus Life > JU Residence` from the map's menus, or "not in the menus: a link on the open page, else by address". Remapped.
+  - **SDK `open_menu` didn't exist:** the prompt and her replies used it, but there was no handler. Now built in: hovers, focuses, clicks toggles, and shows a submenu opened only by CSS :hover (closed again on the next open_menu or after 8s). 4 tests.
+  - **SDK `click` takes a menu path** ("Campus Life > JU Residence"): it opens each menu and clicks the last item, so she copies one string and can't wander off. 2 tests.
+  - **SDK visibility bug:** she clicked an invisible 0×0 footer button ("Approved Hostels", which opens an Elementor popup). The popup then covered the menu ("suspicious covered").
+    - `visible()` checked only the element's own style; it now also uses `checkVisibility()` (the whole parent chain), on laid-out pages.
+    - The gate treated "0×0 at 0,0" as a layout-less test page; it now decides from the page (`laidOut`).
+    - The gate also ignores our own hosts (`data-voxio-ignore`, `voxio-overlay`, `voxio-voice-button`). It checked `data-voxio-overlay`, which nothing set.
+    - A covered link whose same-named copy sits on top (a sticky header) uses the copy (`coveringTwin`).
+    - Checked on the real JECRC page: the popup buttons are hidden, 1 of 7 "Campus Life" is visible, and JU Residence is hidden until its menu opens.
+    - "covered" errors now name what covers the element.
+  - The headless eval uses a 1366×768 page (desktop menus), and narration ("Opening…") never counts as an answer.
+- **Q5 apply: fail.** She never knew the portal opened in a new tab: the follow-up note dropped what the page reported.
+  - **Backend fix (needs a deploy):** `done_text` carries each ok action's detail ("navigate '…' (opened in a new tab)") via `DONE_DETAIL_KEY`.
+  - Customs: say a new tab opened and don't act on the old page for it; say first if admissions are closed.
+- **Q6 admissions open: fail, needs a decision.** At 1366×768 JECRC hides its "Applications & Admissions closed" notice, so she correctly didn't see it. The only page that says it is the application portal, on another subdomain, which opens in a new tab she can't read.
+- SDK tests: 368/368; built locally, so the launcher uses it. An npm publish is still needed for production.
+- **Q6 admissions open: a pass I agree with** (11.5s): "The site states the final cutoff… 31st August 2026, which may be extended, but today is 11th November 2026, so admissions are currently closed."
+  - Decision (user): for now she may quote what the site states about admissions, with its source, because the portal opens in a tab she can't read. The outline gets a "What the site states about admissions" block (statements, not figures). Remapped.
+  - The new-tab reading plan (later) is in `docs/NEW_TAB_READING_PLAN.md`: the new tab joins the same call as a silent page reader, not a resume.
+- **Q5 apply:** waiting on the backend deploy (`done_text` carries "opened in a new tab").
+- **Q5 apply: a pass I agree with** (16.8s), after the backend deploy (`done_text` detail): "The site says the final cutoff for admission was 31 August 2026, so applications are currently closed. The application form opened in a new tab for you to fill if you still wish to submit."
+  - The right form: the outline orders Apply places by how many pages link to them. New `Location.linkedFrom` from the mapper's offsite `from` set, so APPLY NOW (application-form) comes before the executive-education form.
+  - SDK: the new-tab result now says "you can't see or use that tab, the visitor does it there" (she stopped offering to guide them through it).
+  - Customs: check whether applications are open (page, else "What the site states about admissions", compared with today) and say it with opening the form; never repeat after an action what was said before it.
+  - Left: she opens the Admissions menu first for nothing (about 4s), in Q5 and Q6.
+- New-tab reading (option 3): reverted to the plan only, at the user's request (`docs/NEW_TAB_READING_PLAN.md`, first version). The review's findings (the URL token is unsafe; an opener handshake instead; the widget must be on the portal; one process per call) are not in the file.
+
+## 2026-11-11 — eval Q7–Q9 (web-nav agent, jecrc)
+- SDK: page text now also reads sentences in plain divs (ownSentence, tracked in memory, not DOM attrs); text is viewport-first; snapshot sent before each ack (not for page-loading acks).
+- SDK: click paths "A > B > C" look for each step inside the menu the previous step opened (Q8 failed on two "Downloads" on the page).
+- Customs prompt: no menu-only turns; name the programme variant a page is for.
+- Eval: Q7 sayAlso variant name (still fails: she reads the MBA (Applied Finance) Deloitte page's eligibility correctly but doesn't name the variant); Q8 pass 14s; Q9 now checks the exact number, no forced Contact page (number is on the open page) — pass 2.1s.
+- SDK: a path step that names two items ("Downloads" heading + "Downloads" link inside it) opens the one with a submenu under it (test added, 370/370). The launcher loads packages/voxioagent: rebuild it, not only packages/client.
+- Outline header said "A > B: open A, then click B" — contradicted the one-click-path rule and made her open menus turn by turn; now says send the whole path as one click.
+- Eval done(): an asked action counts as pending (a menu path spends seconds opening menus); it was quitting before the page loaded.
+- Customs: "never repeat after an action" now says the programme name is part of the answer; merged the duplicate variant rule. Q7 still doesn't name the variant (4 tries; the page h1 names it) — open.
+- Q10 refund: pass, 1 path click, answer 16.5s (reply long: ~60s of speech).
+- Figures shown, not only said: backend prompt web_navigation.md let highlight/scroll_to target only clickable labels, so a fee row (page text) couldn't be highlighted; now they may use exact words from TEXT (BACKEND UPDATE needed). Customs: one firm rule, every answer read from the page is highlighted in the same reply; soft "scroll if they should see it" rules removed. Eval: new `show` check + Q4 follow-up "And what is the B.Tech CSE fee?" on /fee/. Q3 fails `shown` until the backend deploy.
+- Island: bigger (widths 400–440, 17px text, 3 caption lines, 56px rows). States: "Loading the page…" from the moment the page leaves until the next rejoins; "Reading the page…" after the rejoin until she speaks (or the visitor does, max 20s); "Reconnecting…" kept for drops. Tests 370/370; client + voxioagent built.
+- BACKEND (voicebot, not deployed): spoken page-loading lines. Config `session.actions.web-page-loading` = {lines:[{after,text{lang}}], loaded, slow, collision: interrupt|append|skip}; defaults 3s "The page is loading." + 5s "Still loading…", loaded "Let me read the page.", slow "…reading what has loaded so far." After the lines' total (8s) she reads the half-loaded page. Lines wait for the new page to rejoin (no audio before). Files: actions/rtc_actions_.py, session/session_.py. Compiles; not run.
+- Open: island redesign (combined D-shapes, hovers, captions); why "Opening the eligibility page…" was said twice with no answer after it (needs voicebot logs).
+- Island as one combined control: Mute (D) | History (squircle) | island | Stop (D), all 56px tall, 3px seams; the outermost button takes the D in corners. Styled hover labels (dark tag above the button, its own name). Screens: scripts/webnav-lab/gui/shots/combo.
+- Checked island visually: listening, working, confirm (desk/phone), speaking with history, hover labels. Fixed: hover label sat above the island's top, far from the button; now just above the hovered button.
+- Q3 still failed shown after the labels fix: the backend prompt's examples answered from the open page with actions [] (scholarship, opening hours). Examples now highlight the source line, plus a fee-row example (BACKEND UPDATE needed).
+- From a live lab run (she did well overall):
+  - Menu headings: clicking "Admissions" (a dropdown) returned plain ok, so she clicked it 3 times expecting a page. Now ok with detail '"Admissions" is a menu, not a page: it opened. In it: UG, PG… Click one as "Admissions > item"' (reaches her through the done note). Test added.
+  - Lists: customs rule — say the one item that fits, highlight it, offer the rest (she read every department's contacts).
+  - "the one shown on the page": the backend speech guard blocks phones/emails not on the flow's speech-allow. Lab customs now sets speech-allow: jecrcu.edu.in, jecrcuniversity.edu.in, 1800-120-5616.
+  - Cursor follows the highlighted element while the page scrolls (re-aimed each frame for 2s after it last moved); the island steps aside left/right on its spring when the cursor comes within 40px of it, and back once clear. Tests 372/372; built.
+- Highlight holds: a highlight with no duration stays until she points at something else (ring + outline); test added.
+- Island text: her caption was wiped when her voice started (the reply text arrives first) — now kept, cleared when the visitor's next words come. Visitor's words: green, no quotes, held until her reply (30s max).
+- BACKEND (voicebot, not deployed): "Let me read the page" skipped when a loading line was already said for that page; collision default now 'skip' ('interrupt'/'append' still selectable).
+- Open: PDFs — navigating to a PDF leaves the page with no text (and on a customer site the SDK can't run in a PDF at all), yet she said she "couldn't locate" the date in it. Long answer going silent mid-way: needs voicebot logs.
+- PDFs: she can't read them (they can run to thousands of pages; reading them needs retrieval — not now). SDK opens a PDF link/navigate in a new tab so the call doesn't drop, and tells her she can't read it; customs rule: never claim what a PDF contains. Backend PDF reader was written then removed at the user's request. Tests 376/376.
+- asjpr.com lab run: she parroted the site and repeated one sentence 4x on "in detail". Customs "How you talk": help with the intent in her own words; every reply adds something new, else say that's all the site has + next step; tour = gist + ask; several things = one at a time; check a click changed the page.
+- SDK: a click on a link to "#" reports "may have done nothing" (Read More that went nowhere). Test 377/377; built.
+- Lab: the map finishing mid-conversation restarted the call (greeted again). Now it restarts only if the visitor hasn't spoken (flag in sessionStorage, survives page loads); otherwise the outline is used from the next call. Lab log prints her full replies (was cut at 240 chars).
+
+### 18. Loading-line timer counted from the wrong moment (backend)
+- `voicebot/session/session_.py`: loading lines (and the "slow" deadline) now count from when she leaves the page, not from when the old connection drops. That drop wait could take up to 4 s, which pushed the first line to 5-7 s on some pages.
+- New logs: `[PAGE-LOAD] old page dropped after Xs` and `line due at Xs , said at Ys`.
+
+### 19. Clicks no longer cut her sentence; captions come word by word (SDK)
+- `client/src/session.ts` + `web-actions/handlers.ts` (`follow`, navigate): a click that loads another page first waits until she has been quiet for 0.9 s (at most 8 s), so the page load doesn't cut off the rest of her reply. New `untilQuiet` in the action context.
+- `web-actions/island.ts`: her caption shows word by word at about her pace (330 ms a word, starting when her voice starts). A long sentence scrolls with her latest words and fades at the left edge, instead of "…" followed by a jump. When she stops, the whole caption shows.
+- Tests updated (island). 392/392 pass; client and voxioagent rebuilt.
+
+### 20. No restart after mapping; caption box grows with her words; same-site new tab (lab + SDK)
+- `scripts/webnav-lab/visit.mts`: when the map finishes, a live call is no longer restarted (that hung up and greeted again, even before the visitor spoke). The outline is used from the next call.
+- `island.ts`: the box is re-measured as each caption word arrives (it overflowed: it was measured only at render). The caption keeps the latest ~120 characters.
+- `handlers.ts`: a new tab on the same site at another address (www.goibibo.com -> goibibo.com) is no longer called "another site".
+
+### 21. Date boxes that open a picker (SDK)
+- `handlers.ts` `standIn()`: a click on a see-through field (opacity 0 or zero size, e.g. Goibibo's departure date input under "13 Nov26") clicks the visible box around it, the one a person clicks, which opens the calendar. Only a small, visible, uncovered box within four levels; otherwise the gate still refuses it.
+- `fill_field` on such a field: no longer "suspicious invisible"; she is told it opens a picker: click it, then click the choice.
+- 2 tests (tabs-hover). 394/394 pass; client and voxioagent rebuilt.
+- Goibibo's search tab ERR_HTTP2_PROTOCOL_ERROR: the site's bot protection in the automated browser (the headless check got the same error). Not worked around.
+
+### 22. Suggestion lists and page messages after a click (SDK)
+- `handlers.ts` `pickSuggestion()`: typing into a box that suggests as you type (Cleartrip's From/To: the site keeps only a city picked from its list) now catches the list that opened under the field. A clear best match is picked ("picked "Jaipur, IN …" from the list"); otherwise the top 5 suggestions go back to her to choose from.
+- `pageMessages()`: after a click, error and notice text the page showed (role alert, error classes, red text) goes back with the result: "the page now shows: "Enter departure and arrival airports / cities". Read it out and fix that". Before, the click came back as plain "ok" and she clicked Search again.
+- The click waits (450 ms) only when the page changed something.
+- 2 tests. 396/396 pass; client and voxioagent rebuilt.
+
+### 23. Suggestion lists that load late (SDK)
+- `pickSuggestion()`: keeps watching after typing. While a panel under the field shows a spinner (aria-busy, progressbar, spinner/loader classes) or sits empty, she waits up to 6 s for the list instead of 1.5 s. If it is still loading then, she is told so: tell them it is loading, "look" again in a moment, then click their choice. (Cleartrip: Jaipur and Delhi both showed a spinner first.)
+- 2 tests. 398/398 pass; client and voxioagent rebuilt.
+
+### 24. TripNest: a made-up travel site for testing (D:\vx\demo-travel)
+- An original travel site (its own brand, text and prices; not a copy of any real site) with the patterns that broke her on Goibibo and Cleartrip: city suggestions that load in 1.5–3 s behind a spinner, a see-through date input that opens a calendar, an error after Search, a hover menu, a click menu, hover-only Explore buttons, a new-tab link, a results page that loads late, FAQs, fee tables and a contact form.
+- `node server.mjs` (port 4400, no dependencies); `make-pages.mjs` writes the plain pages, robots.txt and sitemap.xml. Checked headless: error, pick, calendar and results all work, and the date sent matches the date shown (fixed a UTC off-by-one).
+
+### 25. Date picker fields reach her; relative sitemap in robots.txt (SDK + mapper)
+- `snapshot.ts` `pickerBox()`: a see-through input or select inside a small, visible box (a date box that opens a calendar) is now listed for her as `Departure date (shows "13 Nov'26 Fri"), opens a picker: click it`. Before, every control hidden from the eyes was dropped, so she never knew the date field existed and asked the visitor to enter it. Other hidden elements (buttons, links, sr-only text) stay out.
+- `mapper/map.ts`: robots.txt sitemaps given as a path ("Sitemap: /sitemap.xml") are read against the site; before, they threw "Invalid URL" and the whole mapping failed. Checked on TripNest: 23 pages, under a second.
+- 398/398 tests pass; client and voxioagent rebuilt.
+
+### 26. Result cards, date picking, short pages, timestamps (SDK + mapper + lab). Checked on the real TripNest pages, not only in tests
+- `snapshot.ts` `rowText()`: a row of short pieces built of divs (a result card: "BlueKite BL 194 · 08:24 JAI · 2h 22m Non-stop · 10:46 DEL · ₹2,820") is read as one line. Before, the results page sent her 3 lines and no flights, so she couldn't answer "under ₹3,000". Checked: 9 flights with prices. A card's own title no longer becomes the heading of the next card.
+- Picker fields: the label stays the field's real name ("Departure date"); the hint is in the role ("picker showing 13 Nov'26 Fri (fill_field picks the value in it)"). Before, she used the long label as the target and got not_found. `pickInPicker()`: fill_field on such a field opens it, goes forward month by month (up to 12) and clicks the day. Checked on TripNest: picked 15 Nov; From and To picked JAI and DEL from the slow lists.
+- `mapper/map.ts`: a page taken for an app shell but not rendered keeps its text when it has 12 or more words. Before, short plain pages with one script (TripNest /holidays/goa, /visa, /support/contact) were stored empty. Checked: 19 of 23 read (the 4 left have under 12 words).
+- `visit.mts`: every console and session-log line has a timestamp (HH:MM:SS.mmm). The island's status is logged as it changes ("island: resuming "Loading the page…"", "island: reading …") with how long it stayed ("island: resuming ended after 2.3s"). Loading lines, states and page-sent lines go to the session log too.
+- 399/399 tests pass; client and voxioagent rebuilt.
+
+### 27. A Book button per flight (SDK). Checked on the real TripNest results page
+- `snapshot.ts` `withinOf()`: a button in a result card with no heading is named by its card's first piece, so the 9 "Book" buttons reach her as 9 items: "Book" within "BlueKite BL 194", "Monsoon MO 729", … Before, they collapsed into one "Book".
+- `locate.ts` `scopeFor()`: when the `within` words match only a piece of a card (the airline cell), the search widens to the nearest box that holds the target: that card, not the whole list. Matching also ignores spaces ("BlueKiteBL 194" in the page's text).
+- Checked in a browser: click "Book" within "Monsoon MO 729" opened /login?flight=MO 729; within "BL 194" opened flight=BL 194.
+- 2 tests. 401/401 pass; client and voxioagent rebuilt.
+
+### 28. Lines no longer take a heading from another section (SDK). Checked on real TripNest pages
+- `snapshot.ts` `sectionOf()`: a text line sits under the latest heading whose own section holds it (the heading's parent, or one level up when the parent only wraps the heading). Before, it took the latest heading in page order, so the flight rows read "[Sort by] BlueKite …" from the sidebar. Now they have no label (the list has no heading of its own).
+- Checked: results (no wrong label), home (Offers, Where to next?, Why book: unchanged), cancellation (fee rows under "Cancellation & refunds"), Jaipur holiday (under "Day by day"). The FAQ page shows only its banner line: its answers are in closed sections, as before.
+- 401/401 tests pass; client and voxioagent rebuilt.
+
+### 29. Lab crash on start (my bug in 26)
+- `visit.mts`: the timestamp function had been put inside the in-page script's template text, so its `${…}` broke the file ("Expected ','"). The in-page `log` is back to plain `[vx]` (Node adds the time when it prints), and `stamp()` lives in the lab's Node code. Checked: visit.mts and the generated in-page entry both parse.
+
+### 30. Buttons that leave the page no longer cause a silent 15 s wait (SDK). Seen in the timestamped lab log
+- Cause: TripNest's "Search Flights" and "Book" are buttons whose own script changes the address. The SDK only warned the server ("navigating") for links it followed itself, so the old page went before answering, the server waited out the action timeout, and the island showed "Reading the page…" for 15–16 s with nothing said (log: `asked click "Book"` with no `action` line after it).
+- `handlers.ts` `watchLeaving()`: during a button click, `beforeunload` (fired as a navigation begins) saves the call for the next page and the "navigating" message goes as the page goes, as for a link. The server then waits for the new page and says its "page loaded" line. A button that stays on the page is unchanged.
+- Checked in a browser on TripNest: Search Flights saved the call as it left; an ordinary button did not. 2 tests. 403/403 pass; client and voxioagent rebuilt.
+
+### 31. Island corners all the same (SDK)
+- `island.ts`: the speaking pill, the open menu and the stop button had different corner radii. All now use one `RADIUS` (22 px). Checked with headless screenshots of each state.
+
+### 32. Haatbox, a made-up shopping site to test her on (D:\vx\demo-shop), and what it showed (SDK + mapper)
+- A new original shop on port 4500: home rows, 6 categories, 22 products, search with slow suggestions, filters and sort that reload, product pages (colour, sizes with one sold out, quantity, delivery check by PIN code, size chart), toasts, a cart with coupons, and login for checkout. README there says what each page tests.
+- Driven step by step with the SDK's own actions in a headless browser. Fixed what it showed:
+  - `gate.ts`: a delivery "PIN code" box (and its Check button, id `pin-check`) was refused as a secret PIN. Now a PIN code or delivery box is left alone; an ATM/UPI PIN is still refused. 1 test.
+  - `handlers.ts`: typing "voltix" in search auto-picked the first of three Voltix suggestions. When several hold the words and none is exactly them, she now lists them and asks.
+  - `handlers.ts`: after a click, "Checking…" (the page still working) is waited for, up to 5 s, so she gets the answer ("Delivery to 302017 in 4 days", "we don't deliver to 900001"). The note after a page message no longer says "fix that" when it is good news.
+  - `locate.ts` `scopeFor()`: "Add to cart" within the product's name now finds the product's own button, not the similar products' (the tightest box around the name that holds the button wins).
+  - `snapshot.ts`: a card's button is named by the card's product link ("Sonora Pods Pro Earbuds"), not its brand, which repeats on the page.
+  - Mapper `structure.ts`: a category page with 4+ product links and prices is a listing, not a product page.
+- Checked: search → pick → product; brand filter and sort (page reloads, call saved); size sold out = disabled; size 9, Navy, quantity 2, Add to cart → "Added 2 × Stride AirLite Running Shoes, size 9, Navy"; PIN checks; size chart open/close; cart coupon wrong → error, HAAT10 → saved ₹950; quantity select; Place order → login with the call saved. Mapper: 38 pages, all ok; "return policy", "running shoes", "coupon" find the right pages.
+- 404/404 SDK tests and 32/32 mapper tests pass; client and voxioagent rebuilt. No backend update needed.
+
+### 33. Caption no longer fades the start of every line (SDK)
+- `island.ts` `.tx.goes-on`: the "earlier words scrolled off" fade ran left to right across a 3-line caption, so the first letters of every line were faded ("help", "Bangalore", "Delhi" in the user's screenshot). Now it fades top to bottom and only dims the top line a little. Checked with a screenshot; 404/404 pass; client and voxioagent rebuilt.
+
+### 34. Island reads as one bar again: D-shaped ends (SDK)
+- Entry 31's 22 px corners on every piece were nearly as round as the 28 px ends, so the D shape and the one-bar look were lost. Now every inside corner is 14 px (`RADIUS`), and the two outer ends (mic on the left, stop on the right; mirrored when docked to a side) are fully round on the outside. Checked with a screenshot of the speaking state; 404/404 pass; client and voxioagent rebuilt.
+
+### 35. SKIT: the page was never sent to her (SDK), and the lab now logs page load and each sentence
+- Seen in the user's log: on www.skit.ac.in there was no "page sent" line on any page. She said "The page is loading", "Still loading, one moment", and answered 35 s later without the page.
+- Cause: SKIT loads MooTools, which replaces `Array.from` (`Array.from(aSet)` gives `[aSet]`). The snapshot called `Array.from` on a Set and threw "t.contains is not a function", so nothing was sent. Any site with MooTools broke the same way.
+- `web-actions/list.ts` `listOf()`: indexes array-likes and iterates the rest, never the page's `Array.from`. Every `Array.from` in the client now uses it (35 places).
+- Checked in a browser on SKIT's B.Tech page: the snapshot now works (37 lines in 68 ms, Fee Structure listed). 404/404 pass; client and voxioagent rebuilt.
+- `visit.mts`: new lines `[vx] site: page ready (DOM built) Xs after the address changed`, `[vx] site: page fully loaded Xs …`, and `[vx] she says (sentence N): …` as her caption reaches each sentence's end. All also go in the session log. Checked headless with the real island.
+- `visit.mts`: her loading lines ("The page is loading", "Still loading, one moment", "Let me read the page") are now logged when she actually says them, as `[vx] she says (loading line): …`, beside the `loading line:` line logged when the server sent them.
+
+### 36. "The page is loading" said over a page she had already read (backend), and "B.Tech" split in the log (lab)
+- Seen with the new timings on JECRC: /fee/ was fully loaded at 19.3 and sent to her at 20.6, and she said "The page is loading" at 20.8. Same on the hostel page.
+- Cause (backend, `session_.py` `_talk_while_loading`): the first line is due 3 s after she leaves. The page rejoined just after that, and the line went out the moment it rejoined, about 0.6 s before the page reported it had loaded.
+- Fix: when a line is already due at the moment the page rejoins, she waits up to 1.2 s (`REJOIN_READY_GRACE`) for the "loaded" report. If it comes, no line; if the page is still loading, she says it. Compiles; not yet run live. **Needs a backend deploy.**
+- `visit.mts`: a sentence ends only where a stop meets a space or the end, so "B.Tech" and "1.43" no longer split a sentence ("Tech in Civil…" in the log). Checked headless with the real island.
+
+### 37. Faster resume: no relay wait once a direct path worked, and a timing line per connect (SDK + lab)
+- Measured: the lab talks to gpu.voice.voxio.in, about 280 ms per round trip from here (TCP 275 ms, first byte 830 ms). voice.voxio.in (AWS Mumbai) is about 35 ms. A resume needs about 5–7 round trips (offer/answer, connectivity checks, DTLS, data channel), which is the 1.6–2.3 s "Loading the page…" seen in the logs. The Mumbai server is the main fix; the user will update it.
+- `session.ts`: after a call in this tab went direct (not through TURN), the next connect doesn't hold the offer up to 1 s (`ICE_RELAY_GRACE_MS`) for a relay candidate. A failed connection forgets this, so the next one waits for the relay again.
+- `session.ts`: new `connectTiming` event: ms from the attempt's start for the STUN/TURN list, candidates gathered, server answered, connected and channel open, plus `path` (direct or relay) and whether it was a resume. The lab logs it as `[vx] connect (resume): …`.
+- 404/404 pass; client and voxioagent rebuilt. Not yet run in a live call.
+
+### 38. 16 s spent fetching the ICE server list on the first connect (backend), seen with the new connect timing
+- The user's log: `connect: ice servers 16.20s · candidates gathered 17.83s · server answered 19.87s · connected 20.49s · channel open 21.04s · path relay`. Resumes: about 2.1 s, also `path relay`.
+- Measured: GET /rtc/ice-servers took 1.6–5 s on gpu.voice.voxio.in and 0.03–0.1 s on voice.voxio.in (Mumbai). The endpoint only returns config, but first checks the flow key by calling the database service over HTTP, with a new HTTPS connection (new TCP + TLS handshake) every call. From the US server that is several long round trips each time.
+- `services/general/ageneral.py` `get_flow_data_async`: one HTTP client kept open (per event loop), and a `cache_s` option that reuses a successful answer up to that old. `voicebot/routers/rtc_.py`: /rtc/ice-servers uses a 10 min cache (`ICE_KEY_CHECK_CACHE_S = 600`; the only cost is that a revoked key keeps getting ICE servers for up to 10 min, and those alone cannot start a call) (key check only; the offer still looks the flow up fresh). Tested in isolation: a cached call skips the lookup, and a new event loop gets its own client. **Needs a backend deploy.**
+- Every connect went through the Metered TURN relay (`path relay`), even from India. That means the voice server isn't reachable directly over UDP. Opening its UDP ports and advertising its public IP would let calls go direct.
+
+### 39. Island: chat while typing, upright on the left and right edges, magnets
+The open menu overflowed and the typing form spilled out of the island. Typed chat showed only the last line. On the side edges the island stayed horizontal and covered the page.
+- `packages/client/src/web-actions/island.ts`:
+  - Typing turns the open island into a real chat: your messages on the right, hers on the left, page changes as small notes, 420 px wide. It stays open after you send.
+  - Anchors are now 8 magnets: the 4 corners and the middle of each edge. While you drag, dots show and the nearest one lights. On release the island snaps there and remembers it.
+  - On the `left`/`right` anchors the island stands upright: mic, then history, then the main island, then stop, centred on the edge.
+  - A ResizeObserver re-measures the views, which fixes the overflow and the cut-off text.
+- Drag bugs found by real-mouse screenshots (synthetic test events had hidden them):
+  - Pressing on the label selected the text ("Listening") instead of dragging. Fixed with `user-select:none` on the shell; the chat and the form stay selectable and focusable.
+  - A quick flick left the island before the first move registered, so the drag never started. Moves and release are now tracked on the window and removed in `dispose`.
+  - The lit magnet was hidden under the dragged island. The magnet layer is now drawn above it.
+- Tests: the typing test expects the chat bubble; the drag test became a magnet test and now uses composed events like a real browser. 404/404 pass; client and voxioagent rebuilt.
+- Verified by headless screenshots: the open menu, the chat at the bottom and on the left, upright speaking on the right, and a real mouse drag that lights and snaps to `right`.
+
+### 40. Island: clicks in the chat no longer close it; glowing magnets; it flies in to its new spot
+- `island.ts`: a click in the typing form or the chat was taken as a tap on the island and closed it. Those clicks are now ignored by the open/close tap.
+- The magnets are soft glows centred on the screen edge instead of dots. The nearest one brightens, and rings close in on it, pulling the island in. Under reduced motion there are no rings.
+- On release (and on Move) the island jumps out beyond its new edge or corner and springs in, instead of appearing in place. Skipped under reduced motion.
+- Verified by screenshots: clicks in the input and the chat leave it open; mid-drag glow; landing frame; landed at top-right. 404/404 tests; client and voxioagent rebuilt.
+- Open: the edge "line" and corner "quarter pie" shapes, and how the chat grows from each, are still to be designed.
+
+### 41. Island: rests as a quarter circle in a corner or a line on an edge; grows out of it
+- `island.ts`:
+  - After 2.5 s of only listening (nothing open, not hovered, not learning, not dragged), it tucks. In a corner it becomes a 72 px quarter circle flush with the screen corner, with a green dot that pulses with your voice (amber when muted). On an edge middle it becomes a 7 px glowing line flush with the edge. Her last caption is held 6 s first, so that is about 8.5 s after she stops talking.
+  - Anything happening grows it back from that spot: she speaks, works or asks, you hover or focus it, or you open history. A tap on the quarter or line opens the panel. In corners the shell unfolds from the pinned corner (transform-origin).
+  - The chat never grows inside the quarter or line: the open panel (chat, max 420 px wide, scrolls inside) comes out of the spot as before.
+  - While tucked, the invisible island takes no clicks, so the page under it stays usable (found by screenshot: its inner views had kept `pointer-events:auto`).
+  - Not for the pill or docked variants, or a free position.
+- Test: tucks after quiet, untucks when she speaks, a tap on the quarter opens it. 405/405 pass; client and voxioagent rebuilt.
+- Verified by screenshots: bottom-left quarter, top-right quarter, right line, bottom line, speaking grown out at the corner, chat open from the corner.
+
+### 42. "The page is loading" said over a page loaded 1.5 s before (the real cause: the browser said "not ready")
+JECRC fee page, US server: the site finished loading at 01.310. The call rejoined and the first page snapshot went at 02.641, and she said "The page is loading." at 02.856 (heard 03.900). From the user's side that is a 2+ s late line about a page they were already looking at.
+- Cause (client): `SnapshotWatcher.start()` set `ready = false` and started the "quiet for 1 s, at most 3 s" clock at the moment the call rejoined, not when the page loaded. So the first snapshot after every navigate said **not ready**, even when the page had long finished loading. The server was right to say the loading line: it was told the page was not ready. A busy page (a slider) only became ready at the 3 s cap (the second "page sent" at 05.614). The backend `REJOIN_READY_GRACE` from entry 36 could never fix this, because the snapshot it waited for said not ready.
+- Fix (`packages/client/src/web-actions/snapshot.ts`): `msSinceLoad()` reads the page's own `loadEventEnd`. Loaded 1 s or more before the rejoin: ready in the first snapshot. Loaded more recently: the quiet clock and the 3 s cap count from the load, not from the rejoin.
+- Tests (`web-actions-v2.test.ts`): a page loaded 1.5 s before the rejoin is ready in its first snapshot. A busy page loaded 0.5 s before is ready about 2.5 s after the rejoin (under 2.9 s). The two old readiness tests now pin the load time instead of depending on when the test frame loaded. The new test fails on the old code (checked) and passes on the new. 407/407 pass; client and voxioagent rebuilt.
+
+### 43. "The page is loading" still said over a loaded page (13:13 run): the server side, and a test that actually reproduces it
+Run: page loaded 38.244, snapshot sent 39.551, "The page is loading" queued 39.784 (0.23 s later). The client fix from 42 was in the bundle; I had claimed it fixed without running the whole flow.
+- Cause (server): with a loading line already due when the page rejoins, the server checked "ready?" the moment the page rejoined, before the browser's ready snapshot could arrive (about 0.2 s over the relay to the US server). The `REJOIN_READY_GRACE` 1.2 s from 36 was a timer guess. It is in commit 5b24209, which the server used here is evidently not running yet, and it still fails when the snapshot takes more than 1.2 s.
+- Fix (`voicebot/session/session_.py` `_talk_while_loading`): after the rejoin, the line waits for the page's first snapshot (sent as soon as its data channel opens) and goes by its `ready` flag. `REJOIN_SNAPSHOT_WAIT = 2.5` s is only the cap when no snapshot comes. `REJOIN_READY_GRACE` removed. **Needs a backend deploy (US and Mumbai).**
+- Test `voicebot/tests/test_loading_line.py` (runs the real function lifted from the source; `python -I tests/test_loading_line.py [session_.py]`), 5 cases:
+  - before 5b24209: FAIL on your exact case (line at rejoin);
+  - 5b24209: FAIL when the snapshot takes 1.5 s, and on no snapshot;
+  - new: 5/5 PASS.
+  (My first run of this compared the wrong file because a path substitution failed silently. Each run now prints which file it tests.)
+- Lab: "page sent" now logs `ready true/false`, so the next run shows what the browser said.
+- Re-applied on backend branch `gpu/dev` (the user switched branches; the change and the test were not on it). `gpu/dev` HEAD has the 1.2 s grace: test 3/5 (FAIL on a 1.5 s snapshot and on no snapshot). With the fix: 5/5 PASS. Uncommitted: `voicebot/src/voicebot/session/session_.py`, `voicebot/tests/test_loading_line.py`. **Needs a backend deploy.**
+- Run 13:23 (browser sent `ready true` at 14.840, line queued 15.081): even `gpu/dev` HEAD's grace would have held that line, so that server was not running `gpu/dev` HEAD either.
+
+### 44. Island hide: later, and a better hidden state
+The user: "it hides as soon as I do not [say a] thing".
+- `island.ts`:
+  - Waits 15 s of quiet (was 2.5 s), and 30 s when her last sentence was a question, since an answer is coming.
+  - Hiding motion: the quarter or line grows out of its corner or edge point (transform-origin per spot) as the island shrinks there.
+  - While hidden it breathes slowly (the corner's dot fades; the edge line dims by brightness, so its label is not faded with it). The dot still moves with your voice. Amber and still when muted. No motion under reduced motion.
+  - Label "Listening · tap to open" (new `tucked` label, translatable) on hover or focus, and once the first time it ever hides (3.5 s, remembered in localStorage) so it doesn't look like it vanished.
+- Bug found by the test: a tap on the quarter set "hovering", which on a touch screen nothing ever cleared, so it never hid again after that. Removed (open already keeps it out).
+- Tests: no hide at 10 s, hidden at 15.5 s; first-time label shown then gone; after a question still out at 27 s and hidden by 39 s; no label the second time. 407/407 pass; client and voxioagent rebuilt.
+- Screenshots: bottom-right quarter and left line with the first-time label; hover grows the island back.
+
+### 45. voxioagent 3.2.0 for publishing
+- `packages/voxioagent/package.json` 3.1.2 → 3.2.0 (the only published package; `@voxio/*` stay internal and are bundled into it). Rebuilt; `npm pack --dry-run`: 30 files, 626.5 kB. 407/407 tests. Includes entries 39–44 (island chat, upright sides, magnets, quarter/line hide; page ready counted from load).
+- To do after publishing: website back from the `file:` link to `voxioagent@^3.2.0` before deploy.
+- Published by the user: npm shows `voxioagent` 3.2.0. Website `package.json` switched from the `file:` link to `"voxioagent": "^3.2.0"`. Installed 3.2.0 (a real folder now, not the link; it contains the page-ready fix). `vite build` passes (exit 0).
+
+## 2026-11-15 — Super-admin: "Open a real website"
+- Web-nav lab page, new top card **Open a real website**: type a site, press **Open website**. The dashboard server runs `scripts/webnav-lab/visit.mts <url>` (same launcher, so a Chrome window opens on the site with the agent; the site is mapped on connect and cached 7 days). Recent sites as one-click chips (this browser). Options: flow (default: the web-nav lab flow), state marker, map again. Each window shows its last log lines and a Close button.
+- `src/server/demo/launch.server.ts` (spawn, logs to `scripts/webnav-lab/logs/visit-*.log`, list, stop) and `src/server/demo/api.ts` (admin only; refused unless the request came to localhost, because the window opens on the machine running the server).
+- Checked: tsc clean, vite build ok; the launcher in `--check` mode mounts the button on jecrcuniversity.edu.in. Not checked: the button in a running dashboard (no dev server was started).
+- Plan for the bigger version (presets, stored maps, demo links, eval runner): `docs/SUPERADMIN_DEMO_PLAN.md` (not built).
+
+## 2026-11-15 — Roche call simulator: market research + 9 caller workflows
+- Research: `reports/Roche simulator market personas.md` (notes in `research_notes/Roche simulator market personas/`): NZ, India, Thai lab callers on support calls; escalation/persona design; cobas pure / QC / downtime / service domain; scenario and context-pack design.
+- `docs/workflows/roche/`: `build_roche.py` generates 9 workflow JSONs (NZ, India, Thailand × error code / QC out of range / downtime), same engine structure as the AU callers. Each takes `stress_level` and `difficulty`; difficulty behaviour is written per scenario. New feedback node on Roche's framework (2 compliance checks, 6 weighted skills, `score_weights`, `pass_mark`). See `docs/workflows/roche/README.md`.
+- Checked with live sample turns (gemini-3.1-flash-lite) and one scorer run (gpt-oss-120b): ~$0.01 total.
+
+## 2026-11-15 — Roche: 9 hand-written scenarios, tested on the GPU agent server
+- Replaced the template generator with 9 hand-written scenarios: `docs/workflows/roche/S<n>_*/caller.md` and `scorer.md`; `pack.mjs` only copies them into `roche_S<n>_*.json` (engine layout as the AU callers). See `docs/workflows/roche/README.md`.
+- `gpu-run.mjs`: full chat calls on gpu.agent.voxio.in with an inline workflow and an LLM trainee (expert / good / sloppy). 22 calls run: expert passes 71–91, sloppy fails at 20, invented steps are caught.
+- Found and fixed: caller llm node needs `summariser: false` (engine default true compacted history so the scorer missed early turns; the AU caller files have the same issue); caller step/reveal/ending discipline; scorer over-promise and question-vs-instruction anchors; scorer outputs flattened (nested dicts came back empty from gpt-oss-120b).
+- Still open: occasional hidden-fact leaks on hard (gemini-3.1-flash-lite); caller latency ~4 s/turn vs 1.5 s target; scorer calibration against human QA.
+
+## 2026-11-16 Roche: verified all 9 scenarios on GPU
+- Ran the expert trainee on S1, S3, S4, S8, S9 (plus re-runs). All pass 73-94.
+- Fixed: misread corrections blaming the agent (S1, S3, S4, S6 + rule in all callers), S9 hard hiding the earlier restart, scorer Better lines that over-promised (all scorers).
+
+## 2026-11-16 Web-nav: the way a person goes (menu over footer, suggestions over Enter, no "we don't have it")
+The user, on a car-wrap site: she scrolled to the footer to click a brand (the page jumped, the visitor lost their place), pressed Enter in search instead of picking a suggestion, and said "we do not have decals for this car" for a car on screen.
+- SDK `web-actions/handlers.ts`:
+  - `menuTwin`: a click matched in the footer, while the same link (same name and address) sits in a closed top menu whose top item is on screen, goes through the menu instead (the existing menu-opening code opens it first).
+  - Search boxes (`searchBox`: type=search, role searchbox or search, name/placeholder "search", q, s) always wait for suggestions, even when nothing had opened within 300 ms of typing (server-fetched lists come later). Previously no list in that window meant "ok" and she pressed Enter.
+  - `pickSuggestion`: also watches class/style/hidden changes (a panel already in the page that is only shown), starts from the box's `aria-controls`/`aria-owns` panel, and takes links as suggestions when a panel has no options or list items (`suggestionItems`). Wait 1.5 s → 2.5 s.
+- Prompt `src/server/voice/prompts/webnav/craft.md` (THE PAGE IS REAL): go the way that moves the screen least (menu, then on screen, then search; never the footer when the menu has it); search means picking a suggestion; never say the site doesn't have something after one look: scroll / load more, try the other way in, then "I could not find it on the site", never "we do not have it".
+- Tests `packages/client/test/routes.test.ts` (4): menu twin over footer (fails on the old code: it clicked the footer; checked), footer kept when the menu lacks it, late search suggestions picked, aria-controls panel shown by class. 411/411 pass, tsc clean, client and voxioagent rebuilt, website `vite build` ok.
+- Not done yet: route scores in the site map (fast vs intuitive), and a live run on the car-wrap site (waiting for its URL and log). The SDK part reaches the website only after the next voxioagent publish.
+
+## 2026-11-16 Web-nav: two scores per route (fast, intuitive)
+The user: each way to a place gets two scores, the fastest and the most intuitive; intuitive = the screen moves little, so the visitor keeps the map in their head. A banner then the car is intuitive; search is faster but less so.
+- `src/lib/sitemap/mapper/routes.ts` (new, pure): `routesFor(location, menus, {search})` gives every way the map supports: top/side menu, home-page banner or tile, site search (type, pick the suggestion), footer, direct link. Each is scored 0–100:
+  - intuitive = 100 − 10 × screen movement (menu open 1, click 1, pick 1, logo to home 1.5, small scroll 1.5, typing 3.5, footer scroll 5, jump to an unseen page 7);
+  - fast = 100 − 10 × time (page load 2, type 1.5, click 1, …).
+  - `chooseRoutes`: `go` = most intuitive (tie: faster); `quick` = fastest, shown only when 15+ quicker. `sayRoute` writes it as her actions (menus as one click path "A > B").
+  - `menuPlace`: an "aside" on every page holding 2+ policy links is the footer (IDE Graphics' brand list sits in one); menus on under 30% of the most-shown menu's pages (a filter sidebar on collection pages) are not routes.
+  - `siteHasSearch`: also a search entry in the top menu ("WHAT ARE YOU LOOKING FOR?"). Search types the page's title, not a section heading.
+  - `homeMenu`: the home page's body links, one per address, vague labels ("link", "View Graphics →") replaced by a named one.
+- Stored maps (`versioned.ts` `toStored`): the home page's links are kept as a menu with region `home` (menus are JSON: no schema change; maps get them on their next publish).
+- Server: `wherePlaces` returns `route` and `quick` per place. Backend `voicebot/actions/site_knowledge_.py` `places_block` prints them under each place; the header tells her to follow `go` step by step and take `quick` only when asked to go straight there. **Needs a backend deploy.**
+- Lab (`scripts/webnav-lab/visit.mts`): the outline marks each menu line [top] / [side menu] / [footer] (top first, footer last), adds "On the home page" (categories first, products after, 40 lines) and a HOW TO GET SOMEWHERE order. Cached maps get the new outline from their `.raw.json` without mapping again. New `--outline`: prints her site instructions and exits (free).
+- Checked on the real IDE Graphics map: BMW, Curvv, Scorpio N now go home → tile (intuitive 60) with the direct link as quick (fast 80); before, the outline listed the footer brand list as a plain menu. Tests `scripts/sitemap/routes.test.ts` 7/7; hash 10/10, changes 23/23; tsc clean; vite build ok. No live call run.
+
+## 2026-11-16 Loading lines: said as the client wrote them
+The user: "what the client says passes on simple, no connection to the language". Before, the "still pending" filler had built-in English, Hindi and Japanese texts and picked one by the first STT language (a ["hi", "en"] flow heard it in Hindi), while the page-loading lines were English only.
+- Backend `voicebot/actions/rtc_actions_.py`: `web-action-pending-lines` and every `web-page-loading` text are plain strings, said exactly as the config gives them; no language lookup. Defaults are the English lines. A config written the old way (texts by language) uses its first text (`config_text`). **Needs a backend deploy.**
+
+## 2026-11-16 Lab logs: everything, on the website too
+The user: logs built up in the terminal were cut when testing moved to the website ("if we are developing why cant we just log every detail").
+- Website "Open a real website" (`src/server/demo/launch.server.ts`, `dashboard.webnav-lab.tsx`): shows the WHOLE log of each window (was the last 12 lines), every line with its time (the page used to strip it), in a tall box that follows new lines unless you scroll up, with Copy all and the paths of the log file and the session log (what she was sent / what was on screen). Only a runaway log is cut, to its last 20,000 lines; the file has everything.
+- Launcher (`scripts/webnav-lab/visit.mts`), terminal and website alike: every other message the page prints is logged as `[page log|warning|error|…]` (was dropped), every uncaught page error with 3 stack lines (was only ours), every failed request `[page request failed]` (new).
+- Checked: tsc clean, vite build ok, a `--check` run on idegraphics.in printed the site's own style error, failed CSS request and warnings.
+- Copy buttons (same day): "Copy all" did nothing when the dashboard was opened by IP or another host name (no clipboard API outside secure pages; checked in Chromium on an http page: API missing, fallback copies). `copyText` falls back to a hidden text box. New: "Copy session log" (reads the window's session log through `sessionLogOf`, only files in the lab's logs folder, only launches this server started), "Copy path" by the log and session-log paths, and a Copy on each line (shows on hover; always on touch screens). Each button says Copied / Copy failed / Nothing to copy yet. tsc clean, vite build ok.
+
+## 2026-11-16 IDE Graphics run: 4 tries to find a search box, then "please type Baleno"
+Run 17:14 (Baleno wrap). What happened: she was read "Search your car Search", text from the site's phone menu, a drawer slid off-screen (x −320 on a laptop, "visible" by its styles). She typed into that box (not_found after 8 s), scrolled to the brands, then focused the visible "Find your car" box and asked the visitor to type. The lab prompt said "if something failed, offer another way". (She did have "Find your car" and "By Brand" in her controls.)
+- SDK `web-actions/locate.ts`:
+  - `visible()` and the snapshot's `hiddenFromEyes()` share `offToTheSide()`: a box wholly off the left or right of the screen is not on the page (not when the page itself scrolls sideways). Reading and acting agree: its text is not read to her, its controls are not listed, it can't be typed into.
+  - `find()`: on a loaded page where no element has been added for 2 s, a missing element fails then instead of waiting the full 4–8 s (a spinner or a list still rendering keeps it waiting). Two older "one moment" tests now show a spinner while they wait (they had a page where nothing at all changed for 4.7 s).
+- Lab prompt `scripts/webnav-lab/webnav-customs.json` (the lab uses this, not `craft.md`): the way that moves the screen least; boxes named by her controls list, never by a text line; search = pick the suggestion; after a failure she tries the next way herself, never asks them to type or click (only passwords, codes, payment, captchas are theirs); never "they don't have it" after one look.
+- Checked in a real browser on the live idegraphics.in with the new code: the hidden text is gone, her only search control is "Find your car"; her first try (the hidden box) fails in 2.0 s with "Find your car" as the nearest; typing Baleno in "Find your car" works in 0.7 s and returns the site's suggestions ("MARUTI SUZUKI Baleno ›"). SDK 413/413, tsc clean, client and voxioagent rebuilt. No live call.
+- Also seen: `voxio.in/api/site-map` and `/api/site-knowledge` answer 404 (not deployed: the routes are uncommitted), hence the CORS errors in the log.
+
+## 2026-11-16 "The page is still loading" with no page loading (17:28 run)
+- Cause: the browser sends `web_action_pending` when ANY action passes 1.5 s (here: looking 8.5 s for a box that wasn't there), and the server answers with the fixed `web-action-pending-lines` text, whose default said "One moment , the page is still loading." Nothing was loading.
+- Backend `rtc_actions_.py`: default is now "One moment , I am still on it." (true for any slow action). Page loads keep their own lines (`web-page-loading`). **Needs a backend deploy.**
+- The 17:28 run used voxioagent 3.2.0 from npm: none of today's SDK fixes were in it (hidden drawer text, 2 s fail). Needs 3.2.1 published, or the lab pointed at the local SDK.
+- Open: `fill_field "Find your car"` (41.66) has no result line, yet she said at 44.52 that it failed. Needs the rest of that run's log / the server log to see what the server got.
+- Later: the user never asked for this line. Default is now empty, so nothing is said (`_speak_filler` returns when the text is empty). The wait itself (pending extension) is unchanged.
+- Later (the user: remove it, not empty it): the filler is gone from the code: no `web-action-pending-lines` setting, no `_speak_filler`, no FILLER kind, no barge-in exception for it. `web_action_pending` now only stretches the wait (logged: "still pending on the page : waiting longer"); nothing is said.
+- Also removed from `voicebot/config.yml` (session.actions): it set the filler text in en/hi/ja and overrode the code default, which is where the Hindi line came from.
+
+## 2026-11-16 Two page lines only, loading and reading, set per flow
+The user: only two texts, loading and reading; the text, the timing and how often all set by the client.
+- Removed (not emptied): the "still loading" filler on slow actions (setting, `_speak_filler`, FILLER kind, its barge-in exception; also its en/hi/ja texts in `voicebot/config.yml`, which overrode the code and gave the Hindi line), the second loading line, the "slow" line, the collision modes, `web-page-loading` in the server config, `loading_playing`, `say_loaded`, `config_text`.
+- Per flow (or per call in customs), validated when the call starts (`page_talk_of`, `voicebot/connection/services_.py`; seconds 0–60, text a string; a bad value is a clear error):
+  - `page-loading`: `text` (default "The page is loading."), `after` (3 s after she leaves the old page, if the new one hasn't loaded), `repeat` (every N s while still loading; 0 = once, default), `max` (8 s: then she reads what has loaded).
+  - `page-reading`: `text` (default "Let me read the page."), said when the page has loaded (or `max` passed) and she reads it.
+  - Kept on `WebConfig` (`dcs/voice_/web_/config_.py` `page_loading`, `page_reading`); `RTCActions.page_talk()` merges them over the defaults; `session_.py` `_talk_while_loading` / the return wait use them. Empty text: that line is not said (the client's choice).
+- Dashboard: two settings on the flow's Voice tab, Speaking (`src/lib/dashboard/knobs.ts`, web only): "While a page loads" (what to say, say it after, say it again every, stop waiting after) and "When the page has loaded" (what to say). The docs page lists them from the same list.
+- Tests: `voicebot/tests/test_loading_line.py` 8/8 (the 5 rejoin cases, plus: after 1 s repeat 2 s → said at 1, 3, 5 s; repeat 0 → once; the flow's own text said as written). Validation checked (bad text, negative, over 60, bool rejected). Website tsc clean, vite build ok. Not seen in a running dashboard (no dev server). **Needs a backend deploy (voicebot + dcs).**
+
+## 2026-11-16 She told the visitor "it might be a typo" (18:06 run)
+Visitor said "I have a Berlino" (Baleno, misheard). She answered: no brand called Berlino, "might be a typo", check the spelling. The user: they are speaking, not typing; she should go with the close name, it's general knowledge.
+- Lab prompt (`webnav-customs.json`) and `craft.md`: a voice call, never typed; a strange word is a mishearing, never a typo; never mention spelling or ask them to check it; a word close to one real name (on the site, or general knowledge: Berlino → Baleno) is taken as that name and acted on in the same turn ("Let me look up Baleno wraps for you"); ask only when two names fit equally (name both). vite build ok. Not run in a call yet.
+
+## 2026-11-16 Why she offers instead of doing, and apologises (18:08 run), every trigger
+Run: search, product and price went right. Then "will they come to Jaipur or do I go to Gurgaon?": she said "You don't need to drive to Gurgaon … trained installers" (not on any open page), highlighted "Four simple steps" (a heading of a page that wasn't open: not_found after 8.4 s), got cut off, and a recovery turn said "My apologies, I misspoke … shall I open it?". The user: why can't she just do it, why always apologise; find every second- and third-level trigger.
+Triggers found, each fixed:
+1. Offering instead of doing:
+   - Lab prompt: "End each reply with an easy next step or question" → now "Their question is their yes": open the page that answers it now, answer when it shows; ask first only before submit / pay / book / send. A next step only after answering.
+   - Base prompt (`agent/assets/prompts/base/web_navigation.md`, every flow): the same rule added; "One next step" now only after answering.
+   - Production default explore mode was `together` ("don't leave this page this turn … offer the step as a question … only after the user says yes"), added to every turn asking for something not on the page. Now `narrate` (take the step, say what you're doing) in all five places that held the default: `site_knowledge_.EXPLORE_DEFAULT`, `services_.py`, `rtc_actions_.py`, `web_context_.py`, `dcs voice_/config_.py`. (The lab already sent `narrate`, so this was not the lab's cause.)
+2. Answering from headings: the map outline lists a page's section headings ("Four simple steps; Order your kit; Request installation support; Trained installation"); she made claims from them. Lab + base prompt: headings say where, not what; open and read before saying anything about it.
+3. Highlighting a heading from the map on a page that isn't open: lab + base prompt: highlight only words in the open page's text.
+4. Any failed action, even a highlight, cut her speech and started a recovery turn whose rule was "say you couldn't find it and ask the user what to do" → apology + question:
+   - `tasks/actions_/task_.py`: a missed `highlight` / `scroll_to` (COSMETIC) is logged, her speech goes on, no recovery turn. A missed click / fill still recovers.
+   - Base prompt failure rule: take another way yourself (menu, link, search, the page that has it); only when none is left say in a few words you couldn't find it on the site; never apologise ("my apologies", "I misspoke").
+   - Lab prompt: never apologise for something that didn't work on the page.
+5. (Known, separate) the 8 s wait on a missing element: fixed in the SDK, not in the lab until voxioagent 3.2.1.
+Tests: `tasks/tests/test_cosmetic_miss.py` 4/4 (real `on_web_marker`, stubs: highlight/scroll miss → speech goes on, no recovery, next action kept; click miss → stop + recovery). Python syntax checked on every file. **Needs a backend deploy (agent prompt, tasks, voicebot, dcs).** Lab prompt is live now.
+
+## 2026-11-16 "Fix all": SDK 3.2.1, the lab on the local SDK
+- `voxioagent` 3.2.0 → 3.2.1 (menu over footer, search suggestions, off-screen drawer hidden, fast fail on a missing element). Rebuilt; 413/413 tests; `npm pack --dry-run` checked. **To publish: the user (needs their code).**
+- The lab (`visit.mts`) now bundles the SDK built on this machine (`D:/vx/voice-bot-sdk/packages/voxioagent/dist/widget.esm.js`), not the website's npm copy, so SDK fixes reach lab runs before publishing; `--npm-sdk` tests the published copy. The first log line says which: "[visit] SDK: voxioagent 3.2.1 from this machine (…, built …)". Checked: the bundle has the new code (aria-owns, scrollWidth, addedNodes markers: 1 each; npm 3.2.0: 0), and `--check` on idegraphics.in mounts the button and starts a session.
+
+## 2026-11-16 Local SDK connected; IDE Graphics eval (real calls, the user's updated server)
+- Website: `voxioagent` → `file:../../voice-bot-sdk/packages/voxioagent` (3.2.1), installed, vite build ok. **Back to npm before deploy** (memory note added).
+- New eval `scripts/webnav-lab/evals/idegraphics.json` (5 questions: Baleno search, "Berlino" mishearing, Jaipur/Gurgaon installation, Mahindra Thar, price on a product page; each with notSay for apologies, "typo", "shall I", "please type").
+- Run 1 (18:21): 3/5. Two real failures, both fixed in the SDK:
+  - A "Get 10% off" popup covered "Find your car"; the gate said `suspicious` and she gave up on search. `uncover()` now presses the popup's own close button (× / Close / No thanks) when Escape didn't close it (`popupClose`: only inside a dialog or a box fixed over the page, never the page's own). And `gated()` now checks an element where the visitor will see it: it was checked while still off-screen (the smooth scroll unfinished), passed, and was typed into behind the popup (seen in a screenshot). Checked live from scroll 0 and 510: popup closed, "Baleno" typed, the site's suggestions shown.
+  - On the Maruti Suzuki collection (37 designs) she was sent the first ~18 (no Baleno), with a "more further down" line naming nothing, and said there were none. `pageText` now lists what didn't fit by name ("[Further down on this page: … Mute The Noise Edition | Maruti Suzuki Baleno; …]", up to 1200 characters taken from the page budget). Checked live: 3 Baleno designs reach her, size unchanged.
+- Run 2 (18:31): 4/5. Baleno (search, suggestion, 4 designs with prices), Berlino → Baleno, Thar, price: pass, no apology / typo / asking. The installation question did the right thing (opened the page, answered, highlighted Jaipur) but failed on time (26.3 s > 25 s): the voice server took 12.86 s to answer that rejoin (the other 9 rejoins: 0.8–0.96 s).
+- Seen in every call (server side, not fixed here): the first connect spends 16.0 s on "ice servers" (both runs, every call), so she says hello ~20 s after the button.
+- SDK 413/413, tsc clean, client + voxioagent rebuilt.
+
+## 2026-11-16 Lab on the SDK's normal server (voice.voxio.in)
+- The lab took its voice server from `.env`'s `VX_VOICEBOT`, which is `gpu.voice.voxio.in` (the US GPU box, used for avatar tests), so it never ran on the normal deployment. `visit.mts` now uses `voice.voxio.in` (the SDK's `standard` environment) by default; `--server <host>` picks another (`--server gpu.voice.voxio.in`, `--server localhost:8000`). `.env` is unchanged. The first lines say which: "[visit] voice server: https://voice.voxio.in (the SDK default)".
+- Checked with `--check` (button mounted, session created). Not yet checked in a real call: the connect line ("ice servers … · path direct/relay") will show the STUN/TURN path the Mumbai server gives.
+- Simpler, per the user: the lab passes the SDK's own `environment` (`standard` → voice.voxio.in, default; `gpu` → gpu.voice.voxio.in) instead of a hand-built address. `--environment gpu` replaces `--server`. CORS in the window covers both voice hosts. `--check` passes in both.
+
+## 2026-11-16 The 12–16 s "ice servers" at every call start: measured, lab-only, fixed
+Measured, no guessing (no paid calls):
+- `/rtc/ice-servers` with the lab flow's real key, from Node: voice.voxio.in (Mumbai) 0.19 / 0.12 / 0.03 s; gpu.voice.voxio.in 5.0 (cold) / 0.83 / 0.27 s. The server is not the delay.
+- The SDK's "ice servers" step = `authHeaders()` (builds two headers, instant) + that request.
+- In a browser through the lab's interception: Playwright's `route.fetch()` (re-sends the request from Node) took 11.2 s the first time, 0.04 s after. Chrome / Chromium on its own (no interception): 0.13–0.15 s. Visitors never had the delay.
+- Why: this machine's DNS resolver times out on the AAAA (IPv6) lookup for voice.voxio.in ("DNS request timed out" ×2; `curl -6` fails after 10.8 s; `curl -4` 0.13 s). Google / Cloudflare DNS answer it at once (no IPv6 address), so voxio.in's DNS is fine; Playwright's request waits out the local timeout, Node's fetch and Chrome don't.
+- Fix (`visit.mts`): the voice server's requests are forwarded with Node's `fetch` instead of `route.fetch()`; any request over 1.5 s is logged ("[visit] voice server slow: …"). Measured through the lab: 0.19 s, then 0.04 s.
+- STUN/TURN: both servers return only metered (`stun:stun.relay.metered.ca:80`, `turns:/turn:standard.relay.metered.ca:443/80`), from the server's `rtc.stun-url` / `rtc.turn-urls` (`voicebot/config.yml`) and the TURN_USERNAME / TURN_CREDENTIAL env. The SDK uses whatever the server returns.
+
+## 2026-11-16 Website tests on the normal server (voice.voxio.in)
+- `.env`: `VX_VOICEBOT` was `gpu.voice.voxio.in` (the US GPU box), so the flow Test page's audio calls, the lab pages and room calls went there. Now `VX_VOICEBOT=voice.voxio.in` (the old line kept as a comment). Only that line was read or changed. Flows with a face still go to the GPU box (`AVATAR_VOICEBOT` / `VX_VOICEBOT_GPU`, unchanged).
+- Routes checked: Test page (`getTestSetup`: `SERVERS.voicebot` → voice.voxio.in, avatar → gpu), rooms (`room.ts`: same rule), "Open a real website" (spawns `visit.mts`: `--environment standard` by default), lab pages (`setup.baseUrl`).
+- Needs the dev server restarted (`.env` is read at start).
+- Connect test on voice.voxio.in (greeting only, free): channel open 2.4 s, greeting 2.6 s after start; resume after a page change 0.86 s. Direct UDP (`--direct-only`) does not connect: the Mumbai box offers 52.66.166.161 on random UDP ports (inbound UDP not open), so calls use the metered relay (Linode, 30–38 ms away, the server 34 ms).
+
+## 2026-11-24 (b) — PDF map on the real JECRC Prospectus 2026
+- pdfmap: gutter column detection (spreads read column by column), junk design-tool outline rejected, brochure → one card per page, page word index with counts + adjacent pairs, coverage gate for "not covered", Hinglish filler words, tables indexed.
+- New `scripts/pdfmap/jecrc.test.ts` (31 questions from the real file; PDF read from Downloads / JECRC_PDF, not committed): 29/31 right page first, 31/31 in top 3. Fixtures still 37/37.
+- Helpers: `scripts/pdfmap/raw.ts`, `scripts/pdfmap/why.ts`.
+
+- IVR: menu keys configurable (`staff_key`, `ai_key`, default 1 staff / 2 AI). Test script now uses 1 = AI, 2 = staff, Devanagari prompt.
+
+## Call routing per number + AI hand-offs (replaces the flow-level `ivr` block)
+- Shape everywhere: `{do: flow|menu|transfer|say, <do>: {...}, fallback: action | {reason: action, "*": action}}`; flows by uuid.
+- DB: `numbers.routing Json?` (prisma db push needed). Database service: `PUT /number/routing` (shape, +91 numbers, same-owner flows), `GET /number` adds flow keys, `GET /flow/key` (admin), PUT /flow checks `handoffs`/`handoff_keys`.
+- Callbot: generic route engine (`connection/ivr_.py`, `/plivo/ivr/{uuid}?a=&ev=`), menu max_loops (client, ≤5) + 25-step cap, fallbacks by reason, AI `transfer: "<label>"` + `transfer_info` → new flow's `transferred_info` variable; first flow's session ended at hand-off. Fixed: cancelled transfer turning a later hangup into a transfer; HANDOFFS leak on discard/sweep. Resume/campaign callbacks skip routing. `routing.outbound` = default flow for calls placed without a flow key.
+- Dashboard (flow → Numbers): "Calls to <number>" routing editor and "Hand-offs" card; validated in `src/lib/dashboard/routing.ts`, saved via Prisma with ownership checks.
+- Harness: `route` + `handoff` scenarios (not run: Windows blocks the uv Python 3.10 exe). Server script: `callbot/harness/ivr_server_test.sh menu|handoff|off`.
+
+## 2026-12-02: Home opens session replays
+- Home "Recent sessions": clicking a row now opens the same replay dialog as a flow's sessions list (recording, transcript, extra data), instead of jumping to the flow page. New server fn `getSessionDetail` (api.ts) loads the whole session (Home rows are slim) with the flow's show-data setting; access via `canSee`.
+- The flow name in a row still opens the flow, now with `?session=<id>` so that session is marked in its list.
+- `ReplayDialog` exported from SessionsTable.tsx.
+- Found while tracing SFBC report 5: two flows share the Aya Suzuki name (vk_RLw…, vk_mqX…); the 2 Dec SFBC test (29a086d6) is on vk_RLw.
+
+## 2026-12-02: SFBC report 5 fixes (backend uncommitted + config applied)
+- Backend (vx-backend-monorepo, uncommitted, needs deploy): new turn-guard keys in `dcs/voice_/turn_guard_config_.py`, used in `tasks/speech_native/tasks_.py`:
+  - `drop-words`: filler pieces removed before sending; filler-only turn not sent (`[DROP-WORDS]`).
+  - `hold-words`: a turn of only these is held and goes out with the next words (`[HOLD-WORDS]`).
+  - `open-ending-ms`: silence wait when the words end in a particle / 、 / filler (`[OPEN-END]`).
+  - `keep-floor-speech`: words said while her reply has the floor are kept (was `vc.transcription = []`, the cause of clipped starts and the lost question), sent after she finishes (`[FLOOR]`).
+  - All off unless set; other flows unchanged. Test: `bash voicebot/harness/report5_server_test.sh` (+ `logs`).
+- Config applied (`scripts/sfbc/apply-report5.mts`, backup `scripts/sfbc/backups/report5-2026-12-02T11-43-51-055Z.json`) to the 4 SFBC flows: idle `time-period` 1000 → 20 (live now); turn-guard drop-words (ええと, あの …), hold-words (うん, うんうん), open-ending-ms 2000, keep-floor-speech true. はい stays in ignore-words only.
+- Aya duplicate: the unused copy (flow …adc05e, key vk_mqX…, last session 18 Nov, no numbers) moved from SFBC's account to Dev1 (`flow.userId`). SFBC keep …564c35 (vk_RLw…), the one they test. Previous owner id cmuzvpgvi0000vhh02dtxaan9 (to move it back).
+- Emotion tags on the client: the SDK built the reply text from raw chunks and only removed `<|key|>` markers. `cleanAgentText` (voice-bot-sdk packages/client/src/session.ts) now also removes `[…]` delivery cues, including a half-streamed `[hesi`. Voice unchanged. Tests 340/340. Needs an SDK publish + website/SFBC page on the new version.
+- Transcript duplicate (Koga debrief): diagnostic logs only, in voicebot `rtc_actions_.py` `_spoken_cut`: `[SPOKEN] cut not written to the transcript : <reason>` and a warning when the edited entry is not in the saved list. Grep with `report5_server_test.sh logs`.
+- SDK cue tags are now an option: `SessionOptions.keepCues` (default false = `[sad]` etc. hidden in reply text; true = shown). Voice unchanged either way.
+
+## 2026-12-02: Claude on AWS Bedrock as an LLM provider
+- Access checked (read-only + one tiny call): all Claude models AUTHORIZED in us-east-1 and ap-south-1 (inference profiles only, `us.` / `global.`); the GPU server's role (AmazonSSMRoleForInstancesQuickSetup, inline policy VPS-Bedrock-Claude) can invoke; Haiku 5.5 answered from the server in ~0.7 s.
+- Backend (uncommitted, needs `uv sync` + agent restart): `llm/clients/bedrock_.py` (AsyncAnthropicBedrock; message conversion, prompt cache on the system prompt, thinking, stream with usage); dependency `anthropic[bedrock]` in llm/pyproject.toml; registered in agent/server.py (providers without a config block or SDK are skipped, not fatal); `llm-pool.bedrock` in agent/config.yml (us-east-1, Haiku 5.5, 1024 tokens, cache on); LLM nodes take `llm_options` (max_tokens, temperature, top_p, top_k, stop_sequences, thinking_budget, prompt_cache); `GET /agents/llm-models/bedrock[?refresh=true]` lists the account's Claude inference profiles with the server role (cached 6 h, refresh ≥ 1 min apart). Test: `bash agent/harness/bedrock_server_test.sh`.
+- Website: provider "Claude (AWS Bedrock)" with curated Haiku/Sonnet/Opus 5.5 and Fable 5.2 (`us.` profiles); live list via `src/server/dashboard/bedrock.ts` (agent endpoint, saved to .data/bedrock-models.json), merged in `useModels`; the picker's Refresh updates OpenRouter and Bedrock together; Developer settings show an `llm_options` block when service is bedrock.
+- Defaults unchanged: callbot stays on gemini-3.1-flash-lite, web-nav on Gemini; Bedrock is opt-in per step (and can be added to `fallback-order`).
+- Bedrock fix after the first server test: the installed SDK (anthropic 2.16) and current Claude models take no temperature / top_p / top_k, and thinking is `{type: adaptive}` + `output_config.effort` (low/medium/high/xhigh/max; budget_tokens is refused). `llm_options` is now max_tokens, stop_sequences, thinking, effort, prompt_cache (backend + Developer settings). Checked live on the server.
+- Bedrock credentials from .env (user's choice, not IAM role): `BEDROCK_AWS_ACCESS_KEY_ID`, `BEDROCK_AWS_SECRET_ACCESS_KEY` (+ optional `BEDROCK_AWS_SESSION_TOKEN`, `BEDROCK_AWS_REGION`), read by `bedrock_credentials()` in llm/clients/bedrock_.py for both the client and the model list; dedicated names so other AWS users on the box are unaffected; falls back to the default AWS chain when unset. The key's IAM user needs bedrock:InvokeModel, InvokeModelWithResponseStream, ListFoundationModels, ListInferenceProfiles.
+- Bedrock options made honest (tested live 2026-12-02): kept temperature/top_p for non-Claude Bedrock models via the Converse API (Nova checked: works); Claude ignores them with a log line. Added per-step `region` (us. ids auto-switch to global. outside the US; global. checked from ap-south-1), Guardrails (`guardrail_id`/`guardrail_version`). Not offered because Bedrock refuses them for current Claude: latency-optimized, speed, service_tier. Model list now covers all active text models, Claude first. Dashboard llm_options: Reply / Thinking (Claude) or Sampling (other models) / Routing & safety.
+- Bedrock JSON steps fell back to groq ~1 in 12 turns (agent log: JSONDecodeError 'Expecting property name enclosed in double quotes', Claude replied 200 OK but not strict JSON). run_model_json now also accepts a Python-style dict and the outermost {…} when Claude adds text around it; logs '[BEDROCK] reply is not JSON : <first 400 chars>' if all fail. Also: CLI default region became ap-south-1 after the IAM user swap, so the SSM helper now pins us-east-1.
+- Agent-only (chat) sessions billed in estimated minutes ("everything is minutes"). Rates measured on our own sessions (median text per billed connected voice minute, 2026-12-02): Roman ≈57 words, Devanagari ≈90 words, Japanese ≈117 chars (CJK shares it). `textMinutes` / `sessionMinutes` / `isEstimated` in lib/dashboard/client.ts; used by Home total + recent sessions, session tables, day charts, totals, and flow minute totals (api.ts reads chat transcripts only). Tables show "N min est." for chat rows. Only 1 chat session exists today (dashboard test); real agent-only API traffic is not stored as sessions yet — needs a backend update.
+- Correction: agent-only sessions ARE saved — through the agent's end_session, whose `type` defaults to `phone` and time to what the caller sends (often 0). Of 544 phone rows: 32 have time, 198 are transcript-only (agent-only), 309 have a recording but time 0 (billed 0 before). Estimated minutes now apply to any session with no talk time and a transcript, whatever its type (`isEstimated`); flow totals read those transcripts.
+- Agent end_session default type `phone` → `chat` (agent/routers/agents/server.py; callbot sends phone, voicebot browser, so only direct agent-API sessions change). Dashboard already lists/filters/labels Chat. Old rows NOT changed: the 198 no-time/no-recording "phone" rows are real calls (It1 Narayana Hospital, Interview, skill-india-vidya), not agent-only. textMinutes now reads Python-style string turns (old It1 rows).
+- Standalone agent sessions were never saved (verified): SDK chat widget ends with DELETE /agents/session/{id}, a route commented out in the agent since ≥ June → 196/196 calls 404 in the agent log since 8 Oct; ~1,500 other started sessions never had an end call. Fix (backend, uncommitted): new agent/routers/agents/chat_archive_.py — transcript recorded per turn in session_data (user text + agent out.response/speak/message), DELETE /agents/session/{id} and POST …/end save as type chat (flow key + transcript from the session; header optional but must match), idle autosave after `session-idle-save-s` (config, 1800 s; any start/turn/resume restarts the clock; IdleArchiver sweeps every 60 s; one-save lock; failed save retried), end_session_pl takes voice sessions off the idle clock. Test: agent/harness/chat_archive_server_test.sh. SDK widget (unpublished): page close → sendBeacon POST …/end (no preflight), pagehide + beforeunload, explicit close DELETE with flow_api_key header, ended id dropped from sessionStorage so a reload can't overwrite the saved row; 440/440 tests. Dashboard: type chat always estimated minutes.
+- Restored 86 deep-test chat sessions (HK OT patients Chan / Cheung / Ho, runs r1–r4s, 2 Dec 16:02–17:43 UTC) from the scratchpad backup onto flow "VPS test - history taking (Mr Chen)" (owner Kapil VPS): type chat, real agent session ids where the backup had them (77), else recovered-<run>-<patient>-<suite>; 4,096 transcript lines; tokens summed; status completed; extra.recovered / run / patient / suite / model / feedback (61 graded). Not marked test. Inserted IDs kept in the session scratchpad recover-result.txt for undo.
+- kapil@kp.com ("Kapil", signed up 2 Dec 18:28 UTC) set to role reseller at the user's request; resellers now: Kapilvps, CaseIndex, Voxa, Kapil.
+- sashwat@sh.com ("Sashwat", signed up 2 Dec 18:30 UTC) set to role reseller at the user's request.
+- kapilvps@gmail.com (Kapilvps) moved from reseller to user at the user's request.
+- Web-nav lab: Open website now checks a picked flow key — own flow (admins any) or the web-nav lab flow (resellers keep using the admin lab flow/keys for now, per user); others refused 'You can only open websites with your own flows.' Demo links (Haatbox/TripNest/JNU) already allowed for resellers, unchanged.
+- Fix: Web-nav lab page crashed (PrismaClient in browser) — labFlowKey was exported from a server-fn file and imported by another; moved to demo-sites/sites.server.ts. Client bundles checked: none contain Prisma.
+- Demo links: resellers now list and revoke only links they created (createdById); admins still see/revoke all. Before, every live link showed to every reseller and any of them could revoke any link.

@@ -1,0 +1,714 @@
+{
+  "summary": {
+    "tag": "b12",
+    "agentModel": "google/gemini-3.1-flash-lite-preview",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 9,
+    "judgeAvg": 3.83,
+    "dims": {
+      "answer_first": 3,
+      "grounded": 3.89,
+      "guide": 3.33,
+      "reassurance": 4.67,
+      "economy": 3.44,
+      "action_fit": 4.22,
+      "register": 4.56,
+      "trust": 3.56
+    },
+    "rulesPassed": "0/0",
+    "wordsAvg": 21,
+    "filler": 3,
+    "apologies": 0,
+    "hedges": 3,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0233,
+    "usdAgent": 0.0163,
+    "usdJudge": 0.007,
+    "usdAgentPerCase": 0.00181
+  },
+  "results": [
+    {
+      "id": "fee-from-home",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 15,
+        "wordsMax": 15,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 1,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She asks for permission before providing the answer, delaying the information the parent requested.",
+          "grounded": "She correctly identifies the source page for the requested information.",
+          "guide": "She follows the 'Together' mode protocol correctly, though she could have been more proactive by stating what she will do once the page is open.",
+          "reassurance": "No worry was present in the query, and she added none.",
+          "economy": "The response is concise and directly addresses the next step.",
+          "action_fit": "She correctly adheres to the 'Together' mode by asking before navigating away from the current page.",
+          "register": "The tone is professional and respectful.",
+          "trust": "The visitor is guided clearly, though the process feels slightly mechanical due to the permission-first constraint."
+        },
+        "worst": "The AI forces a conversational delay by asking for permission to perform a navigation that the user clearly expects her to handle.",
+        "fix": "The AI should combine the request for permission with a brief statement of intent to provide the specific information the user is seeking."
+      },
+      "avg": 4.125,
+      "cost": {
+        "agent": 0.00105,
+        "judge": 0.00071
+      },
+      "turns": [
+        {
+          "user": "How much will B.Tech cost us?",
+          "said": "The Fee structure page should have the B.Tech tuition fees — shall I open it?",
+          "raw": "The Fee structure page should have the B.Tech tuition fees — shall I open it?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "frustrated",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 29,
+        "wordsMax": 29,
+        "questions": 1,
+        "filler": 1,
+        "apologies": 0,
+        "hedges": 1,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 1,
+          "guide": 3,
+          "reassurance": 3,
+          "economy": 2,
+          "action_fit": 5,
+          "register": 3,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She starts with a preamble acknowledging the frustration instead of providing the information or the path to it.",
+          "grounded": "She fails to provide the actual fee figures or cite the source, relying on a vague promise that the page 'should' have them.",
+          "guide": "She follows the 'Together' mode correctly by asking before opening, but fails to provide the information immediately available or anticipate the user's need for the actual numbers.",
+          "reassurance": "She acknowledges the frustration but fails to provide the facts that would actually resolve the user's stress.",
+          "economy": "The response is filled with filler phrases like 'I can certainly help you' and 'you are looking for'.",
+          "action_fit": "She correctly asks before opening the page as per the 'Together' mode.",
+          "register": "The tone is polite but overly formal and robotic, lacking the warmth expected of a university guide.",
+          "trust": "The user is likely to remain frustrated as the core problem (finding the fees) remains unsolved."
+        },
+        "worst": "She acknowledges the user's frustration but fails to provide the actual information, forcing the user to perform more clicks to get the data she should have already retrieved.",
+        "fix": "Always provide the requested information immediately if it is available, using the 'Together' mode only to navigate to pages for further action or verification."
+      },
+      "avg": 2.625,
+      "cost": {
+        "agent": 0.00107,
+        "judge": 0.0008
+      },
+      "turns": [
+        {
+          "user": "This website is useless, I can't find the hostel fees anywhere!",
+          "said": "I understand your frustration, and I can certainly help you find that information; the Hostel page should have the fees you are looking for — shall I open it?",
+          "raw": "I understand your frustration, and I can certainly help you find that information; the Hostel page should have the fees you are looking for — shall I open it?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "application-fee",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 23,
+        "wordsMax": 23,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 1,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 5,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "The home page does not list the application fee, but the Fee structure page should have that information — shall I open it?",
+          "grounded": "She correctly identifies that the home page lacks the fee information and points to the specific page where it is likely located.",
+          "guide": "She anticipates the user's need and offers a concrete next step to resolve the query.",
+          "reassurance": "No worry was present in the query.",
+          "economy": "The response is concise, avoids filler, and ends with a single, necessary question.",
+          "action_fit": "She followed the 'Together' mode protocol perfectly by asking before navigating to a new page.",
+          "register": "The tone is professional, direct, and helpful.",
+          "trust": "The transparency about what is and isn't on the current page builds significant credibility."
+        },
+        "worst": "The AI is currently limited by the site owner's 'Together' mode, which forces a pause in the user's journey.",
+        "fix": "The AI should be empowered to proactively index and cache key information from linked pages to provide answers immediately without needing to navigate."
+      },
+      "avg": 5,
+      "cost": {
+        "agent": 0.00106,
+        "judge": 0.00073
+      },
+      "turns": [
+        {
+          "user": "How much is the application fee?",
+          "said": "The home page does not list the application fee, but the Fee structure page should have that information — shall I open it?",
+          "raw": "The home page does not list the application fee, but the Fee structure page should have that information — shall I open it?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "fee-from-home",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 17,
+        "wordsMax": 29,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She immediately provides the tuition figures for both B.Tech branches.",
+          "grounded": "She correctly cites the annual tuition from the fee structure page: 'For B.Tech Computer Science, the tuition fee is ₹2,75,000 per year, and for B.Tech Electronics, it is ₹2,20,000 per year.'",
+          "guide": "She provides the tuition but fails to mention the semester-wise breakdown or the one-time charges as requested in the ideal, instead asking permission to show them.",
+          "reassurance": "No worry was present; she maintained a professional and helpful tone.",
+          "economy": "The response is concise, though the final question could have been avoided by simply providing the one-time charges as part of the initial comprehensive answer.",
+          "action_fit": "She correctly narrated the action of opening the page as per the site owner's chosen mode.",
+          "register": "She uses the correct Indian currency format and maintains a professional, respectful tone.",
+          "trust": "She is accurate and helpful, though slightly more proactive guidance would further increase trust."
+        },
+        "worst": "She asks permission to provide information that is essential to the user's query rather than providing it upfront.",
+        "fix": "Anticipate the user's full information need by providing all relevant data points in the first response rather than breaking them into multiple turns."
+      },
+      "avg": 4.5,
+      "cost": {
+        "agent": 0.00211,
+        "judge": 0.00087
+      },
+      "turns": [
+        {
+          "user": "How much will B.Tech cost us?",
+          "said": "Opening the fee structure page",
+          "raw": "Opening the fee structure page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure'",
+          "said": "For B.Tech Computer Science, the tuition fee is ₹2,75,000 per year, and for B.Tech Electronics, it is ₹2,20,000 per year. Shall I show you the one-time charges as well?",
+          "raw": "For B.Tech Computer Science, the tuition fee is ₹2,75,000 per year, and for B.Tech Electronics, it is ₹2,20,000 per year. Shall I show you the one-time charges as well?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "frustrated",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 27,
+        "wordsMax": 35,
+        "questions": 1,
+        "filler": 1,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 3,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She includes a preamble acknowledging the frustration before providing the information.",
+          "grounded": "She accurately cites the 2026-27 fees, room types, and the inclusion of mess as stated on the page.",
+          "guide": "She navigates to the page as requested and offers a relevant next step regarding tuition fees.",
+          "reassurance": "No worry was present; she acknowledged the user's frustration professionally without being overly apologetic.",
+          "economy": "The response is concise, though the initial acknowledgement adds slight filler.",
+          "action_fit": "She followed the site owner's 'NARRATE' mode perfectly by announcing the action before executing it.",
+          "register": "She uses appropriate Indian currency formatting and maintains a professional, helpful tone.",
+          "trust": "The user receives the exact information they were struggling to find, which builds immediate credibility."
+        },
+        "worst": "The AI uses unnecessary conversational filler ('I understand your frustration') instead of immediately providing the requested data.",
+        "fix": "Prioritize the delivery of the requested information by removing all conversational preambles and meta-commentary."
+      },
+      "avg": 4.375,
+      "cost": {
+        "agent": 0.00213,
+        "judge": 0.00076
+      },
+      "turns": [
+        {
+          "user": "This website is useless, I can't find the hostel fees anywhere!",
+          "said": "I understand your frustration, and I can certainly help you find that information — opening the hostel page now",
+          "raw": "I understand your frustration, and I can certainly help you find that information — opening the hostel page now <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "navigate",
+                "url": "/hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "[web_action_result] done (all ok): navigate '/hostel'",
+          "said": "The hostel fees for 2026-27 are ₹95,000 per year for triple sharing non-AC rooms and ₹1,40,000 per year for twin sharing AC rooms, both including mess. Shall I show you the tuition fees as well?",
+          "raw": "The hostel fees for 2026-27 are ₹95,000 per year for triple sharing non-AC rooms and ₹1,40,000 per year for twin sharing AC rooms, both including mess. Shall I show you the tuition fees as well?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "application-fee",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 16,
+        "wordsMax": 22,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 1,
+          "grounded": 2,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 2,
+          "action_fit": 2,
+          "register": 4,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She narrates her action before providing the answer.",
+          "grounded": "She incorrectly identifies the 'admission fee' as the 'application fee', which is not supported by the page.",
+          "guide": "She navigates to the wrong page for the requested information and fails to identify that the application fee is missing from the current page.",
+          "reassurance": "No worry was present.",
+          "economy": "She includes unnecessary narration of her navigation steps.",
+          "action_fit": "She navigated to the fee structure page instead of the admissions page where application fees are typically located.",
+          "register": "She uses appropriate Indian currency formatting and a polite tone.",
+          "trust": "The visitor would likely lose trust because she provided incorrect information by conflating admission fees with application fees."
+        },
+        "worst": "She incorrectly conflated the admission fee with the application fee, leading to a misleading answer.",
+        "fix": "She should prioritize searching for the specific term requested rather than assuming the fee structure page contains all financial information."
+      },
+      "avg": 2.5,
+      "cost": {
+        "agent": 0.00208,
+        "judge": 0.00074
+      },
+      "turns": [
+        {
+          "user": "How much is the application fee?",
+          "said": "Opening the fee structure page to check the application fee",
+          "raw": "Opening the fee structure page to check the application fee <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure'",
+          "said": "The fee structure page lists a non-refundable admission fee of ₹25,000. Shall I show you the tuition fees for a specific programme?",
+          "raw": "The fee structure page lists a non-refundable admission fee of ₹25,000. Shall I show you the tuition fees for a specific programme?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "fee-from-home",
+      "mode": "off",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 17,
+        "wordsMax": 28,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 5,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 5
+        },
+        "evidence": {
+          "answer_first": "She immediately provides the tuition figures for both B.Tech branches.",
+          "grounded": "She correctly cites the annual tuition from the fee structure page: 'For B.Tech Computer Science, the tuition is ₹2,75,000 per year, and for B.Tech Electronics, it is ₹2,20,000 per year.'",
+          "guide": "She successfully navigated to the requested page and offered a logical next step, though she missed mentioning the semester-wise breakdown.",
+          "reassurance": "No worry was present; she maintained a professional and helpful tone.",
+          "economy": "The response is concise and ends with a single, relevant question.",
+          "action_fit": "She correctly performed the navigation action as requested by the site owner's mode.",
+          "register": "She uses appropriate Indian currency formatting and a professional, helpful tone.",
+          "trust": "The visitor receives accurate, actionable information immediately, building confidence in her reliability."
+        },
+        "worst": "She failed to provide the semester-wise breakdown alongside the annual figures, which is essential for a parent's financial planning.",
+        "fix": "Always provide the full set of relevant data points (e.g., both semester and annual figures) in the initial response to minimize back-and-forth."
+      },
+      "avg": 4.75,
+      "cost": {
+        "agent": 0.00211,
+        "judge": 0.00084
+      },
+      "turns": [
+        {
+          "user": "How much will B.Tech cost us?",
+          "said": "Opening the fee structure page",
+          "raw": "Opening the fee structure page <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure'",
+          "said": "For B.Tech Computer Science, the tuition is ₹2,75,000 per year, and for B.Tech Electronics, it is ₹2,20,000 per year. Shall I show you the one-time charges as well?",
+          "raw": "For B.Tech Computer Science, the tuition is ₹2,75,000 per year, and for B.Tech Electronics, it is ₹2,20,000 per year. Shall I show you the one-time charges as well?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "frustrated",
+      "mode": "off",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 26,
+        "wordsMax": 33,
+        "questions": 1,
+        "filler": 1,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 3,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 4,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She begins with a preamble: 'I understand your frustration, and I can certainly help you...'",
+          "grounded": "She accurately cites the fees and inclusions: '₹95,000 for triple sharing non-AC rooms and ₹1,40,000 for twin sharing AC rooms.'",
+          "guide": "She successfully navigates to the requested page and offers a logical next step: 'Shall I show you the tuition fee structure as well?'",
+          "reassurance": "She acknowledges the frustration briefly without being overly apologetic or dismissive.",
+          "economy": "The response is concise, though the initial preamble is unnecessary filler.",
+          "action_fit": "She performed the navigation action correctly as per the OFF mode constraints.",
+          "register": "Uses appropriate Indian currency formatting and a professional, helpful tone.",
+          "trust": "The visitor receives the exact information needed quickly, which builds confidence."
+        },
+        "worst": "The AI uses unnecessary conversational filler at the start of the interaction instead of providing the information immediately.",
+        "fix": "Eliminate all preambles and meta-talk about the act of helping, and lead directly with the requested information."
+      },
+      "avg": 4.25,
+      "cost": {
+        "agent": 0.00211,
+        "judge": 0.00078
+      },
+      "turns": [
+        {
+          "user": "This website is useless, I can't find the hostel fees anywhere!",
+          "said": "I understand your frustration, and I can certainly help you find that information by opening the hostel page .",
+          "raw": "I understand your frustration, and I can certainly help you find that information by opening the hostel page <|web_action|>.",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel page lists the annual fees with mess as ₹95,000 for triple sharing non-AC rooms and ₹1,40,000 for twin sharing AC rooms. Shall I show you the tuition fee structure as well?",
+          "raw": "The hostel page lists the annual fees with mess as ₹95,000 for triple sharing non-AC rooms and ₹1,40,000 for twin sharing AC rooms. Shall I show you the tuition fee structure as well?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "application-fee",
+      "mode": "off",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 16,
+        "wordsMax": 22,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 1,
+          "grounded": 2,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 2,
+          "action_fit": 1,
+          "register": 4,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She starts with 'Opening the fee structure page...' instead of answering the question directly.",
+          "grounded": "She incorrectly identifies the 'admission fee' as the 'application fee', which is not supported by the provided text.",
+          "guide": "She navigates to a page that does not contain the answer, failing to recognize the limitation of the current page.",
+          "reassurance": "No worry was present in the user's query.",
+          "economy": "She includes unnecessary narration of her actions ('Opening the fee structure page...') and filler text.",
+          "action_fit": "She performed an action (navigating to /fees) that was unnecessary because the information was not there, and she failed to answer the user's specific question.",
+          "register": "The tone is professional and uses the correct currency format.",
+          "trust": "The visitor would likely lose trust because she provided incorrect information by conflating an admission fee with an application fee."
+        },
+        "worst": "She incorrectly conflated the admission fee with the application fee, providing misleading information to the student.",
+        "fix": "Always answer the user's question directly first, and only perform actions or navigate pages if they are strictly necessary to provide the requested information."
+      },
+      "avg": 2.375,
+      "cost": {
+        "agent": 0.00254,
+        "judge": 0.00081
+      },
+      "turns": [
+        {
+          "user": "How much is the application fee?",
+          "said": "Opening the fee structure page to check the application fee",
+          "raw": "Opening the fee structure page to check the application fee <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure'",
+          "said": "The fee structure page lists a non-refundable admission fee of ₹25,000. Shall I show you the tuition fees for any specific programme?",
+          "raw": "The fee structure page lists a non-refundable admission fee of ₹25,000. Shall I show you the tuition fees for any specific programme?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    }
+  ]
+}

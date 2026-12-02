@@ -1,0 +1,775 @@
+{
+ "model": "google/gemini-3.1-flash-lite-preview",
+ "usage": {
+  "calls": 105,
+  "input": 55114,
+  "output": 6345,
+  "usd": 0.023296,
+  "ms": 122599
+ },
+ "siteCost": {
+  "uni": {
+   "map": {
+    "calls": 20,
+    "input": 8687,
+    "output": 1440,
+    "usd": 0.0043317500000000005
+   },
+   "questions": {
+    "calls": 8,
+    "input": 8190,
+    "output": 612,
+    "usd": 0.002965500000000001
+   },
+   "perQuestion": 0.0007413750000000003
+  },
+  "hospital": {
+   "map": {
+    "calls": 20,
+    "input": 5065,
+    "output": 1225,
+    "usd": 0.0031037500000000023
+   },
+   "questions": {
+    "calls": 4,
+    "input": 2841,
+    "output": 233,
+    "usd": 0.00105975
+   },
+   "perQuestion": 0.000529875
+  },
+  "gov": {
+   "map": {
+    "calls": 4,
+    "input": 1694,
+    "output": 262,
+    "usd": 0.0008164999999999995
+   },
+   "questions": {
+    "calls": 2,
+    "input": 1810,
+    "output": 218,
+    "usd": 0.0007794999999999989
+   },
+   "perQuestion": 0.0007794999999999989
+  },
+  "shop": {
+   "map": {
+    "calls": 5,
+    "input": 1210,
+    "output": 187,
+    "usd": 0.0005830000000000002
+   },
+   "questions": {
+    "calls": 6,
+    "input": 5216,
+    "output": 443,
+    "usd": 0.0019684999999999946
+   },
+   "perQuestion": 0.0006561666666666648
+  },
+  "saas": {
+   "map": {
+    "calls": 20,
+    "input": 4797,
+    "output": 814,
+    "usd": 0.0024202500000000023
+   },
+   "questions": {
+    "calls": 4,
+    "input": 3254,
+    "output": 380,
+    "usd": 0.0013835000000000028
+   },
+   "perQuestion": 0.0006917500000000014
+  }
+ },
+ "tally": {
+  "multi-part": {
+   "n": 4,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 0,
+   "split": 2,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "ALL": {
+   "n": 12,
+   "kw1": 7,
+   "kw3": 9,
+   "one": 5,
+   "split": 8,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "eligibility": {
+   "n": 1,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 1,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "comparison": {
+   "n": 1,
+   "kw1": 0,
+   "kw3": 1,
+   "one": 0,
+   "split": 0,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "multi-hop": {
+   "n": 1,
+   "kw1": 0,
+   "kw3": 1,
+   "one": 1,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "temporal": {
+   "n": 1,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 1,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "informational": {
+   "n": 3,
+   "kw1": 3,
+   "kw3": 3,
+   "one": 2,
+   "split": 2,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "navigational": {
+   "n": 1,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 0,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  }
+ },
+ "rows": [
+  {
+   "site": "uni",
+   "type": "multi-part",
+   "q": "What is the B.Tech fee and is there a hostel on campus?",
+   "needs": [
+    "/fee-structure|b-tech[^/]*\\.php/i",
+    "/hostel/i"
+   ],
+   "kw": [
+    "https://jaipur.manipal.edu/international-fee-refund.php",
+    "https://jaipur.manipal.edu/indian-scholarship.php",
+    "https://jaipur.manipal.edu/indian-scholarship.php"
+   ],
+   "one": "https://jaipur.manipal.edu/fosta/b-tech-fashion-technology.php",
+   "split": [
+    {
+     "need": "B.Tech program tuition fees",
+     "query": "B.Tech course fees",
+     "url": "https://jaipur.manipal.edu/fosta/b-tech-fashion-technology.php",
+     "place": "Programs › Undergraduate › B.Tech. (Fashion Technology), section “PROGRAM FEES”",
+     "reason": "The page provides a table listing the annual tuition fee for the B.Tech (Fashion Technology) program."
+    },
+    {
+     "need": "Availability of on-campus hostel facilities",
+     "query": "on campus hostel facilities",
+     "url": "https://jaipur.manipal.edu/hostel-facility.php",
+     "place": "Hostels",
+     "reason": "The page titled 'Hostels' is the designated location for information regarding on-campus hostel facilities."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 3435,
+     "output": 204,
+     "usd": 0.00116475
+    },
+    "one": {
+     "calls": 1,
+     "input": 1571,
+     "output": 58,
+     "usd": 0.00047975000000000014
+    }
+   }
+  },
+  {
+   "site": "uni",
+   "type": "eligibility",
+   "q": "Can I get B.Tech admission with 60 percent in 12th?",
+   "needs": [
+    "/eligib/i"
+   ],
+   "kw": [
+    "https://jaipur.manipal.edu/indian-program-offered-eligibility.php",
+    "https://jaipur.manipal.edu/admissions.php",
+    "https://jaipur.manipal.edu/admissions.php"
+   ],
+   "one": "https://jaipur.manipal.edu/indian-program-offered-eligibility.php",
+   "split": [
+    {
+     "need": "Check B.Tech admission eligibility criteria",
+     "query": "B.Tech admission eligibility criteria",
+     "url": "https://jaipur.manipal.edu/indian-program-offered-eligibility.php",
+     "place": "Admissions › Indian Students › Programs offered & eligibility, section “FACULTY OF SCIENCE, TECHNOLOGY, AND ARCHITECTURE”",
+     "reason": "This page provides a comprehensive table of undergraduate programs, including B.Tech, along with their specific eligibility criteria."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1739,
+     "output": 121,
+     "usd": 0.0006162499999999996
+    },
+    "one": {
+     "calls": 1,
+     "input": 1238,
+     "output": 55,
+     "usd": 0.000392
+    }
+   }
+  },
+  {
+   "site": "uni",
+   "type": "comparison",
+   "q": "Compare the fees of B.Tech computer science and B.Tech civil",
+   "needs": [
+    "/fee-structure|computer|cse/i",
+    "/fee-structure|civil/i"
+   ],
+   "kw": [
+    "https://jaipur.manipal.edu/fosta/b-tech-civil-engineering.php",
+    "https://jaipur.manipal.edu/fosta/m-tech-artifitial-intelligence-machine-learning.php",
+    "https://jaipur.manipal.edu/fosta/m-tech-cse.php"
+   ],
+   "one": null,
+   "split": [
+    {
+     "need": "Compare B.Tech Computer Science and B.Tech Civil Engineering fees",
+     "query": "B.Tech fee structure comparison",
+     "url": null,
+     "place": null,
+     "reason": "None of the provided sections contain the fee structure for a standard B.Tech Computer Science program. Section 6 provides the fee for B.Tech Civil Engineering, but there is no corresponding page for B.Tech Computer Science to allow for a comparison."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": true,
+    "one": false,
+    "split": false,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 2074,
+     "output": 155,
+     "usd": 0.0007509999999999999
+    },
+    "one": {
+     "calls": 1,
+     "input": 1119,
+     "output": 51,
+     "usd": 0.0003562499999999998
+    }
+   }
+  },
+  {
+   "site": "uni",
+   "type": "multi-hop",
+   "q": "Whom should I contact about scholarships during admission?",
+   "needs": [
+    "/admission-contact|contact-university|scholarship/i"
+   ],
+   "kw": [
+    "https://jaipur.manipal.edu/admissions.php",
+    "https://jaipur.manipal.edu/contact-university.php",
+    "https://jaipur.manipal.edu/admission-contact.php"
+   ],
+   "one": "https://jaipur.manipal.edu/indian-scholarship.php",
+   "split": [
+    {
+     "need": "Contact information for scholarship inquiries during the admission process",
+     "query": "scholarship admission contact details",
+     "url": "https://jaipur.manipal.edu/indian-scholarship.php",
+     "place": "Admissions › Indian Students › Scholarships, section “For admission related queries”",
+     "reason": "The page /indian-scholarship.php is specifically dedicated to scholarships for Indian students and contains the contact information for admission-related queries regarding these financial supports."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 942,
+     "output": 132,
+     "usd": 0.0004335000000000016
+    },
+    "one": {
+     "calls": 1,
+     "input": 792,
+     "output": 39,
+     "usd": 0.0002564999999999998
+    }
+   }
+  },
+  {
+   "site": "hospital",
+   "type": "temporal",
+   "q": "What are the visiting hours for patients?",
+   "needs": [
+    "/patient-care/i"
+   ],
+   "kw": [
+    "https://www.sdmh.in/patient-care-and-services",
+    "https://www.sdmh.in/",
+    "https://www.sdmh.in/centre-of-excellence/67c15ac7323e35a829c569fc"
+   ],
+   "one": "https://www.sdmh.in/patient-care-and-services",
+   "split": [
+    {
+     "need": "Visiting hours for patients",
+     "query": "patient visiting hours",
+     "url": "https://www.sdmh.in/patient-care-and-services",
+     "place": "Patient Care & Services",
+     "reason": "The Patient Care & Services page explicitly lists the visiting hours as 6 am to 8 am and 5 pm to 7 pm."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1316,
+     "output": 121,
+     "usd": 0.0005105000000000005
+    },
+    "one": {
+     "calls": 1,
+     "input": 1163,
+     "output": 36,
+     "usd": 0.00034474999999999957
+    }
+   }
+  },
+  {
+   "site": "hospital",
+   "type": "informational",
+   "q": "emergency phone number",
+   "needs": [
+    "/sdmh\\.in\\/?$|contact/i"
+   ],
+   "kw": [
+    "https://www.sdmh.in/",
+    "https://www.sdmh.in/centre-of-excellence/67c15acb323e35a829c56a18",
+    "https://www.sdmh.in/academics/academics-contact-us"
+   ],
+   "one": "https://www.sdmh.in/",
+   "split": [
+    {
+     "need": "Get the emergency contact number for the hospital",
+     "query": "emergency contact number",
+     "url": "https://www.sdmh.in/",
+     "place": "Site header and menu, (on every page)",
+     "reason": "The site header is present on every page and explicitly lists the emergency number."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1525,
+     "output": 112,
+     "usd": 0.0005492499999999994
+    },
+    "one": {
+     "calls": 1,
+     "input": 1123,
+     "output": 32,
+     "usd": 0.0003287499999999992
+    }
+   }
+  },
+  {
+   "site": "gov",
+   "type": "multi-part",
+   "q": "Who is the district collector and what is the office phone number?",
+   "needs": [
+    "/contact-directory/i",
+    "/contact-directory/i"
+   ],
+   "kw": [
+    "https://jaipur.rajasthan.gov.in/pages/website-policies",
+    "https://jaipur.rajasthan.gov.in/pages/sm/district-info-detail/12200/37/40",
+    "https://jaipur.rajasthan.gov.in/sm/department-order/371437/37/15/3034"
+   ],
+   "one": null,
+   "split": [
+    {
+     "need": "Identify the current District Collector of Jaipur",
+     "query": "Jaipur District Collector name",
+     "url": null,
+     "place": null,
+     "reason": "None of the provided pages contain the name of the current District Collector of Jaipur."
+    },
+    {
+     "need": "Find the office phone number for the Jaipur District Collector",
+     "query": "Jaipur District Collector office contact",
+     "url": "https://jaipur.rajasthan.gov.in/pages/website-policies",
+     "place": "Website Policy",
+     "reason": "The 'Who Is Who (Contact Directory)' link found on the Website Policy page is the standard location for finding official contact information, including phone numbers for district officials."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": false,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1810,
+     "output": 218,
+     "usd": 0.0007794999999999989
+    },
+    "one": {
+     "calls": 1,
+     "input": 966,
+     "output": 35,
+     "usd": 0.00029400000000000086
+    }
+   }
+  },
+  {
+   "site": "shop",
+   "type": "multi-part",
+   "q": "How much is the beard trimmer and does it come with a warranty?",
+   "needs": [
+    "/trimmer/i",
+    "/trimmer|customer-support|warranty/i"
+   ],
+   "kw": [
+    "https://www.bombayshavingcompany.com/pages/customer-support",
+    "https://www.bombayshavingcompany.com/pages/contact-us",
+    "https://www.bombayshavingcompany.com/pages/customer-support"
+   ],
+   "one": null,
+   "split": [
+    {
+     "need": "Price of the beard trimmer",
+     "query": "beard trimmer price",
+     "url": "https://www.bombayshavingcompany.com/products/grey-beard-trimmer",
+     "place": "Signature Grey Beard Trimmer, section “₹500 on min purchase of ₹4000”",
+     "reason": "The product page for the Signature Grey Beard Trimmer lists the price."
+    },
+    {
+     "need": "Warranty information for the beard trimmer",
+     "query": "beard trimmer warranty policy",
+     "url": "https://www.bombayshavingcompany.com/pages/cancellations",
+     "place": "Returns & Cancellation Policy, section “Trimmer Warranty & Replacements”",
+     "reason": "The Returns & Cancellation Policy page explicitly states that all genuine trimmer purchases are covered under a 2-year warranty."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 2975,
+     "output": 196,
+     "usd": 0.001037749999999997
+    },
+    "one": {
+     "calls": 1,
+     "input": 1138,
+     "output": 62,
+     "usd": 0.00037749999999999936
+    }
+   }
+  },
+  {
+   "site": "shop",
+   "type": "navigational",
+   "q": "track my order",
+   "needs": [
+    "/cancellations|customer-support|track/i"
+   ],
+   "kw": [
+    "https://www.bombayshavingcompany.com/pages/cancellations",
+    "https://www.bombayshavingcompany.com/pages/customer-support",
+    "https://www.bombayshavingcompany.com/pages/customer-support"
+   ],
+   "one": "https://www.bombayshavingcompany.com/pages/contact-us",
+   "split": [
+    {
+     "need": "Track the status of an existing order",
+     "query": "track my order",
+     "url": "https://www.bombayshavingcompany.com/pages/customer-support",
+     "place": "FAQ, section “Track your Order”",
+     "reason": "This section provides a direct form to track an order using an Order ID, which is the most functional way to track an existing order."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": false,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 930,
+     "output": 123,
+     "usd": 0.00041699999999999723
+    },
+    "one": {
+     "calls": 1,
+     "input": 1004,
+     "output": 41,
+     "usd": 0.0003125000000000003
+    }
+   }
+  },
+  {
+   "site": "shop",
+   "type": "informational",
+   "q": "customer care number",
+   "needs": [
+    "/contact|customer-support/i"
+   ],
+   "kw": [
+    "https://www.bombayshavingcompany.com/pages/contact-us",
+    "https://www.bombayshavingcompany.com/pages/customer-support",
+    "https://www.bombayshavingcompany.com/pages/customer-support"
+   ],
+   "one": null,
+   "split": [
+    {
+     "need": "Find the customer support phone number",
+     "query": "customer care contact number",
+     "url": "https://www.bombayshavingcompany.com/pages/contact-us",
+     "place": "https://www.bombayshavingcompany.com/pages/contact-us, open “How can I modify my order (phone number, address, or product)?”",
+     "reason": "None of the provided sections contain a specific phone number, but the Contact Us page is the appropriate place to look for customer support contact information."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": false,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1311,
+     "output": 124,
+     "usd": 0.0005137500000000003
+    },
+    "one": {
+     "calls": 1,
+     "input": 889,
+     "output": 49,
+     "usd": 0.0002957500000000009
+    }
+   }
+  },
+  {
+   "site": "saas",
+   "type": "multi-part",
+   "q": "Does it integrate with Google Calendar and Zoom?",
+   "needs": [
+    "/integrat|apps|help/i",
+    "/integrat|apps|help/i"
+   ],
+   "kw": [
+    "https://cal.com/integrate",
+    "https://cal.com/scheduling/professional-services",
+    "https://cal.com/integrate"
+   ],
+   "one": "https://cal.com/about",
+   "split": [
+    {
+     "need": "Check Google Calendar integration",
+     "query": "Google Calendar integration",
+     "url": "https://cal.com/scheduling/professional-services",
+     "place": "Professional services, open “Can Cal.com integrate with tools we already use?”",
+     "reason": "The Professional services page explicitly states that Cal.com integrates with Google calendars."
+    },
+    {
+     "need": "Check Zoom integration",
+     "query": "Zoom integration",
+     "url": "https://cal.com/scheduling/professional-services",
+     "place": "Professional services, open “Can Cal.com integrate with tools we already use?”",
+     "reason": "The Professional services page explicitly states that Cal.com integrates with Zoom."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": false,
+    "split": false,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 2006,
+     "output": 182,
+     "usd": 0.0007745000000000009
+    },
+    "one": {
+     "calls": 1,
+     "input": 728,
+     "output": 36,
+     "usd": 0.0002360000000000001
+    }
+   }
+  },
+  {
+   "site": "saas",
+   "type": "informational",
+   "q": "privacy policy and data protection",
+   "needs": [
+    "/privacy|security|gdpr/i"
+   ],
+   "kw": [
+    "https://cal.com/dpf-data-privacy-framework",
+    "https://cal.com/de/dpf-data-privacy-framework",
+    "https://cal.com/es/dpf-data-privacy-framework"
+   ],
+   "one": "https://cal.com/dpf-data-privacy-framework",
+   "split": [
+    {
+     "need": "View the privacy policy",
+     "query": "privacy policy",
+     "url": "https://cal.com/contact",
+     "place": "Contact, section “Ways to reach us”",
+     "reason": "The contact page explicitly states that the privacy policy is linked in the footer, which is the standard location for such documents."
+    },
+    {
+     "need": "Understand data protection measures",
+     "query": "data protection security",
+     "url": "https://cal.com/scheduling/healthcare",
+     "place": "Healthcare, section “Information security with every booking”",
+     "reason": "The healthcare scheduling page directly describes the privacy-by-design architecture and compliance measures for data protection."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": false,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1248,
+     "output": 198,
+     "usd": 0.0006090000000000019
+    },
+    "one": {
+     "calls": 1,
+     "input": 619,
+     "output": 37,
+     "usd": 0.00021024999999999863
+    }
+   }
+  }
+ ]
+}

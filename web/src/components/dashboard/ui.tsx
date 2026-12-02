@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ThinkingOrb } from 'thinking-orbs'
 
-import { billedMinutes } from '#/lib/dashboard/client'
+import { sessionMinutes } from '#/lib/dashboard/client'
 import type { FlowDoc, Session } from '#/lib/dashboard/types'
 import { toast } from '#/components/ui/halo-toast'
 import Icon, { type IconName } from './Icon'
@@ -98,7 +98,7 @@ export function SaveBar({ dirty, status, onSave, onReset }: {
       <span className="db-btngroup db-savegroup" role="group" aria-label="Save changes">
         <button className="db-gbtn" onClick={onReset} disabled={!dirty || saving}>Discard</button>
         <button className="db-gbtn is-lead" onClick={onSave} disabled={!dirty || saving} aria-busy={saving}>
-          {saving && <ThinkingOrb state="working" size={20} />}{saving ? 'Saving' : 'Save'}
+          {saving && <span className="db-spin" aria-hidden />}{saving ? 'Saving…' : 'Save'}
         </button>
       </span>
     </div>
@@ -350,7 +350,7 @@ export function byRange(sessions: Session[], r: Range): DayBucket[] {
     const b = idx.get(dayStr(new Date(s.startTime)))
     if (!b || !inRange(r, s.startTime)) continue
     b.sessions++
-    b.minutes += billedMinutes(s.totalConnectedTime)
+    b.minutes += sessionMinutes(s)
     b.ai += (s.totalAiTime || 0) / 60
   }
   return out
@@ -373,7 +373,7 @@ export function byDay(sessions: Session[], days = 30): DayBucket[] {
     const b = idx.get(d.toISOString().slice(0, 10))
     if (!b) continue
     b.sessions++
-    b.minutes += billedMinutes(s.totalConnectedTime)
+    b.minutes += sessionMinutes(s)
     b.ai += (s.totalAiTime || 0) / 60
   }
   return out
@@ -385,7 +385,7 @@ export function totals(sessions: Session[]) {
   const ok = sessions.filter((s) => !s.status || s.status === 'completed').length
   return {
     sessions: n,
-    minutes: sessions.reduce((a, s) => a + billedMinutes(s.totalConnectedTime), 0),
+    minutes: sessions.reduce((a, s) => a + sessionMinutes(s), 0),
     avg: n ? secs / n : 0,
     success: n ? ok / n : 0,
     tokens: sessions.reduce((a, s) => a + (s.aiTokens || 0) + (s.humanTokens || 0), 0),

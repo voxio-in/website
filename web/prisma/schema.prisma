@@ -258,6 +258,7 @@ model PhoneNumber {
   flow        Flow?     @relation(fields: [flowApiKey], references: [apiKey], onDelete: SetNull, onUpdate: Cascade)
   provider    String?
   label       String?
+  routing     Json? // inbound / outbound call routing : menu , flow , transfer (database routers/number_/routing_.py)
   attachedAt  DateTime? @map("attached_at") // dashboard
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @default(now()) @updatedAt
@@ -466,4 +467,349 @@ model AssistantMessage {
 
   @@unique([chatId, seq])
   @@map("assistant_messages")
+}
+
+// ── Site knowledge (docs/SITE_KNOWLEDGE_PLAN.md) ─────────────────────────────
+// What the web agent learns about a website. Scope "public" is the shared map (only from cookieless
+// refetches or a verified owner); "account:<userId>" is private to the account that saw it.
+
+model Site {
+  id              String    @id @default(cuid())
+  domain          String    @unique // host without www.
+  tier            String    @default("helper") // helper | native (a verified owner embeds the agent)
+  ownerUserId     String?   @map("owner_user_id")
+  ownerVerifiedAt DateTime? @map("owner_verified_at")
+  optOut          Boolean   @default(false) @map("opt_out")
+  // { fetchedAt, urls: n, from: "sitemap" | "links" }
+  crawl           Json      @default("{}")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  pageTypes    SitePageType[]
+  nav          SiteNav[]
+  tasks        SiteTask[]
+  notes        SiteNote[]
+  observations SiteObservation[]
+  facts        SiteFact[]
+  claims       OwnerClaim[]
+  siteMap      SiteMap?
+
+  @@map("sites")
+}
+
+model OwnerClaim {
+  id         String    @id @default(cuid())
+  siteId     String    @map("site_id")
+  site       Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  userId     String    @map("user_id")
+  method     String // meta | dns | file
+  token      String
+  verifiedAt DateTime? @map("verified_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@unique([siteId, userId])
+  @@map("site_owner_claims")
+}
+
+/// One kind of page (a URL pattern such as /courses/:x) and what it holds.
+model SitePageType {
+  id          String   @id @default(cuid())
+  siteId      String   @map("site_id")
+  site        Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  scope       String // public | account:<userId>
+  pattern     String // /courses/:x
+  examples    String[] // up to 5 real paths
+  title       String   @default("")
+  fingerprint String[] // role|label of the main region, numbers stripped
+  elements    Json     @default("[]") // [{ role, label, within? }]
+  forms       Json     @default("[]") // [{ name, fields: [{ label, kind, required }] }]
+  links       Json     @default("[]") // [{ label, to }]
+  loggedIn    Boolean  @default(false) @map("logged_in")
+  seen        Int      @default(1)
+  // Drift (4.x): last time the fingerprint changed, and how much
+  driftAt     DateTime? @map("drift_at")
+  drift       Float?
+  checkedAt   DateTime? @map("checked_at") // last cookieless refetch
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([siteId, scope, pattern])
+  @@map("site_page_types")
+}
+
+/// The site's menu and footer links: where every section lives.
+model SiteNav {
+  id      String   @id @default(cuid())
+  siteId  String   @map("site_id")
+  site    Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  scope   String
+  label   String
+  path    String
+  section String   @default("") // nav | footer | header
+  seenAt  DateTime @default(now()) @map("seen_at")
+
+  @@unique([siteId, scope, path, label])
+  @@map("site_nav")
+}
+
+/// How to get something done on the site (a path of steps that worked).
+model SiteTask {
+  id              String   @id @default(cuid())
+  siteId          String   @map("site_id")
+  site            Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  scope           String
+  goal            String
+  steps           Json     @default("[]") // [{ page, action, target }]
+  successAccounts String[] @map("success_accounts")
+  failures        Int      @default(0)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([siteId, scope, goal])
+  @@map("site_tasks")
+}
+
+/// A short note about the site (owner-written, or learned: "fees are on the PDF under Admissions").
+model SiteNote {
+  id              String   @id @default(cuid())
+  siteId          String   @map("site_id")
+  site            Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  scope           String
+  text            String
+  source          String   @default("learned") // owner | learned
+  successAccounts String[] @map("success_accounts")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("site_notes")
+}
+
+/// One page as one session saw it (raw, private, short-lived: merged into page types, then pruned).
+model SiteObservation {
+  id           String   @id @default(cuid())
+  siteId       String   @map("site_id")
+  site         Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  accountId    String   @map("account_id")
+  consentScope String   @default("private") @map("consent_scope") // private | shared
+  path         String
+  hash         String
+  data         Json
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([siteId, accountId, hash])
+  @@index([siteId, createdAt])
+  @@map("site_observations")
+}
+
+/// A fact read from the site (fees, dates, eligibility), with where it came from.
+model SiteFact {
+  id          String    @id @default(cuid())
+  siteId      String    @map("site_id")
+  site        Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  scope       String
+  topic       String // fees | dates | eligibility | contact | other
+  subject     String // "B.Tech CSE"
+  key         String // "annual tuition"
+  value       String // normalised: "₹3,00,000 per year"
+  validFor    String?   @map("valid_for") // "2027-28"
+  sourceUrl   String    @map("source_url")
+  sourceRank  Int       @default(2) @map("source_rank") // 1 owner, 2 html page, 3 pdf text, 4 pdf ocr
+  trust       String    @default("page") // owner | page | pdf | pdf_ocr
+  quote       String // the exact words on the source
+  derivedFrom String?   @map("derived_from")
+  stale       Boolean   @default(false)
+  checkedAt   DateTime  @default(now()) @map("checked_at")
+
+  @@index([siteId, scope, topic])
+  @@map("site_facts")
+}
+
+// ── Versioned site map (docs/MAP_STORAGE_PLAN.md §6–7) ──
+// Rows carry [fromVersion, toVersion): version v is every row with fromVersion <= v and (toVersion null
+// or > v). A publish closes changed rows and inserts new ones, then moves currentVersion in one
+// transaction, so calls pinned to an older version keep reading it.
+
+model SiteMap {
+  id             String   @id @default(cuid())
+  siteId         String   @unique @map("site_id")
+  currentVersion Int      @default(0) @map("current_version") // 0 = nothing published yet
+  rootHash       String   @default("") @map("root_hash")
+  lang           String   @default("")
+  coverage       Json     @default("{}")
+  /// Mapping in progress (§10b): { state: running | done | failed, startedAt, stage, eta, pages, of }
+  mapping        Json     @default("{}")
+  mappedAt       DateTime @default(now()) @map("mapped_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  site      Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  versions  MapVersion[]
+  pages     MapPage[]
+  templates MapTemplate[]
+  locations MapLocation[]
+  reports   MapReport[]
+
+  @@map("site_maps")
+}
+
+/// One row per published version: what changed and why.
+model MapVersion {
+  id        String   @id @default(cuid())
+  mapId     String   @map("map_id")
+  version   Int
+  rootHash  String   @map("root_hash")
+  menusHash String   @map("menus_hash")
+  menus     Json
+  reason    String // stage | full-map | page | template | menus | redesign
+  changed   Json   @default("{}")
+  /// Staged maps (§10b): what is known but not read yet, as an outline:
+  /// { menus: ["Admissions › Scholarships"], templates: [{ key, pageType, unread }], documents: n, done: 0.6, etaS: 120 }
+  remaining Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  map SiteMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+
+  @@unique([mapId, version])
+  @@map("map_versions")
+}
+
+model MapTemplate {
+  id          String  @id @default(cuid())
+  mapId       String  @map("map_id")
+  fromVersion Int     @map("from_version")
+  toVersion   Int?    @map("to_version")
+  key         String
+  pageType    String  @map("page_type")
+  structHash  String  @map("struct_hash")
+  memberHash  String  @map("member_hash")
+  members     Int
+
+  map SiteMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+
+  @@index([mapId, toVersion])
+  @@index([mapId, key])
+  @@map("map_templates")
+}
+
+model MapPage {
+  id          String   @id @default(cuid())
+  mapId       String   @map("map_id")
+  fromVersion Int      @map("from_version")
+  toVersion   Int?     @map("to_version")
+  url         String
+  templateKey String?  @map("template_key")
+  outcome     String
+  rendered    Boolean  @default(false)
+  serverHash  String?  @map("server_hash") // S from the server's own read
+  clientHash  String?  @map("client_hash") // S a real browser produced
+  altHashes   String[] @map("alt_hashes") // accepted variant hashes (A/B tests)
+  state       String   @default("ok") // ok | variant | may-have-changed
+
+  map SiteMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+
+  @@index([mapId, toVersion])
+  @@index([mapId, url])
+  @@map("map_pages")
+}
+
+model MapLocation {
+  id           String   @id @default(cuid())
+  mapId        String   @map("map_id")
+  fromVersion  Int      @map("from_version")
+  toVersion    Int?     @map("to_version")
+  key          String
+  kind         String
+  url          String
+  title        String
+  pageType     String   @map("page_type")
+  templateKey  String?  @map("template_key")
+  navPath      String[] @map("nav_path")
+  headingPath  String[] @map("heading_path")
+  heading      String
+  state        Json
+  anchors      Json
+  contains     String[]
+  actions      Json
+  docs         Json
+  summary      String
+  about        String?
+  terms        String
+  flags        String[] // everyPage, inferred, rendered
+  lang         String?
+  structHash   String   @map("struct_hash")
+  valueHash    String?  @map("value_hash")
+  volatility   String   @default("stable") // live | daily | stable
+  valueChanges Int      @default(0) @map("value_changes")
+
+  map SiteMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+
+  @@index([mapId, toVersion])
+  @@index([mapId, key])
+  @@map("map_locations")
+}
+
+/// Change reports from SDKs / the extension, coalesced per (url, new hash).
+model MapReport {
+  id        String   @id @default(cuid())
+  mapId     String   @map("map_id")
+  url       String
+  oldHash   String   @map("old_hash")
+  newHash   String   @map("new_hash")
+  version   Int // the map version the reporter had
+  reporters Int      @default(1)
+  status    String   @default("queued") // queued | running | applied | noise | unverified | over-budget
+  appliedIn Int?     @map("applied_in")
+  firstAt   DateTime @default(now()) @map("first_at")
+  lastAt    DateTime @default(now()) @map("last_at")
+
+  map SiteMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+
+  @@unique([mapId, url, newHash])
+  @@index([mapId, status])
+  @@map("map_reports")
+}
+
+/// Caps on map work per scope (site | user | org). Null = no cap; defaults live in code.
+model MapBudget {
+  id              String   @id @default(cuid())
+  scope           String
+  scopeId         String   @map("scope_id")
+  pageUpdatesHour Int?     @map("page_updates_hour")
+  pageUpdatesDay  Int?     @map("page_updates_day")
+  fullMapsDay     Int?     @map("full_maps_day")
+  usdMonth        Decimal? @map("usd_month") @db.Decimal(10, 4)
+  note            String?
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([scope, scopeId])
+  @@map("map_budgets")
+}
+
+/// Map work done, per scope and hour, for budget checks and reporting.
+model MapUsage {
+  id          String   @id @default(cuid())
+  scope       String
+  scopeId     String   @map("scope_id")
+  window      DateTime // start of the hour (UTC)
+  pageUpdates Int      @default(0) @map("page_updates")
+  fullMaps    Int      @default(0) @map("full_maps")
+  fetches     Int      @default(0)
+  llmCalls    Int      @default(0) @map("llm_calls")
+  usd         Decimal  @default(0) @db.Decimal(10, 6)
+
+  @@unique([scope, scopeId, window])
+  @@map("map_usage")
+}
+
+// A public demo link (/d/<code>) to one of the sample sites in demo-sites/, with the web-nav agent on it.
+// Made by an admin on Dashboard → Web-nav lab; it stops working at expiresAt or when revoked.
+// The voice relay signs the call with the creator's account key, so the key never reaches the page.
+model DemoLink {
+  code        String    @id
+  site        String
+  flowKey     String
+  look        Json?
+  createdById String
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([expiresAt])
 }

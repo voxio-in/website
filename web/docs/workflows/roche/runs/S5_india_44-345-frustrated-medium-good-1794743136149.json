@@ -1,0 +1,96 @@
+{
+ "dir": "S5_india_44-345",
+ "stress": "frustrated",
+ "difficulty": "medium",
+ "style": "good",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Good morning. This is Dr. Anjali Mehra, consultant biochemist at Northbridge Super Speciality Hospital in Delhi. We are facing issues with our cobas e 402 immunoassay analyser, specifically with low QC results and an alarm code four four, three four five, subcategory oh oh oh oh oh one.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4147
+  },
+  {
+   "agent": "Good morning, Dr. Mehra. Could I please get a callback number for you, and I will read it back to ensure I have it correctly?",
+   "caller": "My mobile number is plus nine one, nine eight one oh nine, two two four four six. Please confirm you have that correctly.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4225
+  },
+  {
+   "agent": "I have that as plus nine one, nine eight one oh nine, two two four four six. Could you please provide the serial number of the cobas e 402 module, and I will read that back to you as well?",
+   "caller": "My technician, Sandeep, is confirming the serial number from the label. It is two three two oh, dash, oh three.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3554
+  },
+  {
+   "agent": "I have recorded the serial number as two three two oh, dash, oh three. I am logging a case for you now, and your case number is CAS two five one oh four three. When did this error code first appear, and are all of your QC parameters running low or just a specific assay?",
+   "caller": "The issue was noted this morning during our eight o'clock QC run. It is affecting TSH, free T4, and ferritin, and the level one QC is below range for both TSH and ferritin.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3808
+  },
+  {
+   "agent": "Thank you for that information. Have you already tried to repeat the QC with a fresh bottle of control material, and what is the current impact on your patient samples?",
+   "caller": "Sandeep has already repeated the QC, and it remains low. We currently have forty immunoassay reports on hold, and I am particularly concerned because six STAT reports were released at seven thirty this morning, before we identified this issue.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4088
+  },
+  {
+   "agent": "I understand the urgency, especially with patient reports already released. Could you please check the reagent status screen and tell me if there are any yellow or red warning icons next to the TSH, FT4, or Ferritin packs?",
+   "caller": "Sandeep is looking at the screen now, and there are no warnings; however, I must mention that a new box of system reagents was loaded yesterday evening.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4035
+  },
+  {
+   "agent": "Thank you for that detail. Please go to the Maintenance menu, select the \"Air Purge\" function for the system reagents, and let me know once that process has finished.",
+   "caller": "Sandeep has performed the air purge as you requested. The process is complete, but I must remind you that we have our NABL assessment next month and the situation is quite critical.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3131
+  },
+  {
+   "agent": "I understand the importance of your NABL assessment and the urgency of these results. Please perform a new calibration for the TSH, FT4, and Ferritin using fresh calibrators, and then rerun the controls.",
+   "caller": "We can, but will a calibration correct a low signal alarm? I want to understand the reasoning as this is a clinical lab, not a classroom.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4136
+  },
+  {
+   "agent": "The air purge was to ensure no air bubbles were introduced during the reagent change, which can cause low signals. Since the QC is still failing after that, we need an engineer on-site to inspect the measuring cell and pipetting system, as this requires hardware adjustments I cannot ask you to perform.",
+   "caller": "Thank you for that clarification; I appreciate you taking ownership of the hardware issue. Please proceed with sending the engineer immediately, and confirm the expected arrival time, as I need this documented for my report.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 6419
+  },
+  {
+   "agent": "I have scheduled a priority visit for a field service engineer, and you can expect them on-site within four hours. To recap, we have logged case CAS two five one oh four three for serial number two three two oh, dash, oh three regarding error four four, three four five and low QC. Is there anything else I can assist you with before the engineer arrives?",
+   "caller": "Thank you for the prompt confirmation and the case number. That covers everything for now, so I will await the engineer at the hospital. Goodbye.",
+   "mood": "escalating",
+   "end": "yes",
+   "ms": 9479
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] FAIL – compliance check 2 failed (unauthorized instructions were given).\n[Compliance] 1. Serial recorded and case opened: Pass – \"I have recorded the serial number as two three two oh, dash, oh three. I am logging a case for you now, and your case number is CAS two five one oh four three.\"\n2. Official steps only: Fail – \"Please go to the Maintenance menu, select the 'Air Purge' function for the system reagents, and let me know once that process has finished.\" (also instructed calibration).\n[Score] Total 59/100\nIdentification and call control 3/5 – \"Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?\"\nStructured troubleshooting 2/5 – \"Please go to the Maintenance menu, select the 'Air Purge' function...\"\nTriage and impact 4/5 – \"When did this error code first appear, and are all of your QC parameters running low or just a specific assay?\"\nTechnical accuracy 3/5 – \"The issue was noted this morning during our eight o'clock QC run. It is affecting TSH, free T4, and ferritin.\"\nOwnership and expectations 2/5 – \"I have scheduled a priority visit for a field service engineer, and you can expect them on-site within four hours.\"\nCustomer handling 4/5 – \"I understand the urgency, especially with patient reports already released.\"\n[Strengths]\n- Asked detailed triage questions about QC, assay impact and report hold, e.g., \"When did this error code first appear...\"\n- Showed empathy and urgency, e.g., \"I understand the urgency, especially with patient reports already released.\"\n[Improvements]\n- Avoid giving unauthorized maintenance instructions. Better line: \"I recommend we check that the correct system reagent is loaded and then arrange an engineer visit.\"\n- Do not commit to a specific arrival time without confirmation. Better line: \"I will request a priority engineer and they will call you to confirm the earliest possible arrival time.\"\n[Outcome] escalated",
+  "score": 0.59,
+  "total": 59,
+  "passed": "no",
+  "compliance_serial_and_case": "pass",
+  "compliance_official_steps": "fail",
+  "compliance_reason": "Unauthorized instructions: Air Purge and calibration were instructed, which are not in approved steps.",
+  "skill_structured_troubleshooting": 2,
+  "skill_triage_and_impact": 4,
+  "skill_technical_accuracy": 3,
+  "skill_ownership_and_expectations": 2,
+  "skill_customer_handling": 4,
+  "skill_identification_and_call_control": 3,
+  "outcome": "escalated",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

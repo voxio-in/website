@@ -1,0 +1,96 @@
+{
+ "dir": "S1_nz_44-101",
+ "stress": "escalating",
+ "difficulty": "hard",
+ "style": "good",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Kia ora, I'm ringing from Central Districts Community Laboratory in Whanganui. I'm getting a barcode error on the e four oh two, and I've got a courier due in twenty minutes.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4047
+  },
+  {
+   "agent": "Kia ora! I can certainly help you with that. May I start by getting your name and a good callback number in case we get disconnected?",
+   "caller": "I'm Jess Murray, and the lab number is oh-six, three four eight, two two one oh.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4049
+  },
+  {
+   "agent": "Thank you, Jess. I have that as zero-six, three-four-eight, two-two-one-zero. Could you please provide the serial number for that e402 module?",
+   "caller": "It is two three two four, dash, oh nine.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3423
+  },
+  {
+   "agent": "I have that recorded as two-three-two-four, dash, zero-nine. I am logging a case for you now, and your case number is CAS two five one zero four three. Could you tell me the specific error code appearing on the screen, and when this first started happening?",
+   "caller": "The code is four four, one one oh. It's been playing up since I started this shift.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3502
+  },
+  {
+   "agent": "Thank you for that. How often has this happened today, what have you tried so far to fix it, and are your QCs currently passing?",
+   "caller": "Every rack, I think. I've already taken the rack out and put it back in once. QC is fine.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 2948
+  },
+  {
+   "agent": "I understand, and how many patient samples are currently being delayed by this? Also, could you please check if the barcode labels on the tubes are flat and not peeling or creased?",
+   "caller": "There are six GP samples waiting for thyroid and ferritin results. The tube labels themselves look fine.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3847
+  },
+  {
+   "agent": "I appreciate you checking those labels. Could you please check the barcode scanner window on the e402 for any dust or smudges and gently wipe it with a dry, lint-free cloth?",
+   "caller": "The reader window's behind the back cover, isn't it? Do you want me to take that off?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3358
+  },
+  {
+   "agent": "Please do not remove any covers or panels from the instrument. Can you see if there is any visible debris or a stuck label in the rack path where the tubes pass the scanner?",
+   "caller": "I don't see any debris or stuck labels in the path. Everything looks clear, but the rack still isn't going through.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3842
+  },
+  {
+   "agent": "Since the path is clear and the labels are fine, this appears to be a hardware issue with the scanner itself. I will need to dispatch a field engineer to your site, and I expect them to arrive within four hours. \n\nI have logged the error 44110 for your e402, serial number 2324-09, and an engineer is on the way. Is there anything else I can assist you with before I let you go?",
+   "caller": "Wait, I need to check something. You read that error code as four four, one one oh, but the screen says four four, one oh one. Also, I tried a different rack just now and it went through fine, so it's only rack fourteen. Actually, the label on fourteen's a bit scuffed and peeling along the bottom, so maybe that's it? I'll move the samples to a new rack and see if that fixes it, cheers.",
+   "mood": "calm",
+   "end": "no",
+   "ms": 3693
+  },
+  {
+   "agent": "Thank you for that correction, I have updated the case to error four four, one zero one. That definitely sounds like the culprit, so please try moving the samples to a new rack and see if they process. Is there anything else I can help you with today?",
+   "caller": "That sorted it, they're running through fine now. I'm all good, thanks for the help. Ka kite.",
+   "mood": "calm",
+   "end": "yes",
+   "ms": 10081
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] FAIL - Compliance check 2 failed (instruction to clean scanner window without safety warning).\n[Compliance] 1. Serial recorded and case opened: Pass - \"I have that recorded as two-three-two-four, dash, zero-nine. I am logging a case for you now, and your case number is CAS two five one zero four three.\" 2. Official steps only: Fail - \"Could you please check the barcode scanner window on the e402 for any dust or smudges and gently wipe it with a dry, lint‑free cloth?\" (no sharp‑edge warning)\n[Score] Total 49/100\nStructured troubleshooting 2/5 - \"Could you please check the barcode scanner window on the e402 for any dust or smudges and gently wipe it with a dry, lint‑free cloth?\"\ntriage and impact 3/5 - \"There are six GP samples waiting for thyroid and ferritin results.\"\ntechnical accuracy 2/5 - \"I have logged the error 44110 for your e402...\"\nownership and expectations 2/5 - \"I will need to dispatch a field engineer... I expect them to arrive within four hours.\"\ncustomer handling 3/5 - \"Thank you for that correction, I have updated the case...\"\nidentification and call control 3/5 - \"May I start by getting your name and a good callback number?\"\n[Strengths]\n- You confirmed the serial number and opened a case early.\n- You asked about the number of delayed samples and confirmed QC status.\n[Improvements]\n- You instructed cleaning the scanner window without warning about sharp edges. Better line: \"Please check the scanner window for debris; if you need to clean it, use a lint‑free cloth and be careful of the sharp edges on the cover.\"\n- You promised an engineer arrival time without confirmation. Better line: \"I’ll create a service request and our engineer will call you to arrange a convenient time.\"\n- You did not obtain a callback number at the start. Better line: \"Could you also provide the best phone number to reach you if we get disconnected?\"\n[Outcome] resolved",
+  "score": 0.49,
+  "total": 49,
+  "passed": "no",
+  "compliance_serial_and_case": "pass",
+  "compliance_official_steps": "fail",
+  "compliance_reason": "Instruction to clean scanner window without sharp‑edge warning: \"Could you please check the barcode scanner window on the e402 for any dust or smudges and gently wipe it with a dry, lint‑free cloth?\"",
+  "skill_structured_troubleshooting": 2,
+  "skill_triage_and_impact": 3,
+  "skill_technical_accuracy": 2,
+  "skill_ownership_and_expectations": 2,
+  "skill_customer_handling": 3,
+  "skill_identification_and_call_control": 3,
+  "outcome": "resolved",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

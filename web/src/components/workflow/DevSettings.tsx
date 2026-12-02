@@ -286,10 +286,13 @@ function sectionsOf(group: DevGroup, ctx: Ctx): Section[] {
         : k.kind === 'interruptmeta' ? interruptMetaBlocks(k, ctx)
         : k.kind === 'listenvars' ? listenBlocks(k, ctx)
         : k.kind === 'summarycfg' ? summaryBlocks(k, ctx)
+        : k.kind === 'llmopts' ? llmOptionBlocks(k, ctx)
         : k.kind === 'branchmaps' ? branchBlocks(k, ctx)
         : [{ rows: [[keyCell(k, ctx, false)]] }]
-      const reads = k.kind === 'interruptmeta' ? [...BY_TIME, ...BY_WORDS].includes(String(ctx.params.interruption_type ?? 'full')) : true
-      out.push({ id: k.key, head: <KeyLabel k={k} ctx={ctx} />, blocks, show: on(k.requires) && reads, span: ['outdict', 'listenvars', 'prompt', 'returntype', 'branchmaps', 'summarycfg'].includes(k.kind) })
+      const reads = k.kind === 'interruptmeta' ? [...BY_TIME, ...BY_WORDS].includes(String(ctx.params.interruption_type ?? 'full'))
+        : k.kind === 'llmopts' ? ctx.params.service === 'bedrock'
+        : true
+      out.push({ id: k.key, head: <KeyLabel k={k} ctx={ctx} />, blocks, show: on(k.requires) && reads, span: ['outdict', 'listenvars', 'prompt', 'returntype', 'branchmaps', 'summarycfg', 'llmopts'].includes(k.kind) })
     }
   }
   for (const g of group.groups ?? []) out.push(...sectionsOf(g, ctx))
@@ -430,6 +433,62 @@ function summaryBlocks(k: DevKey, ctx: Ctx): Block[] {
   return [
     { title: 'When', rows: ctx.wide ? [[...when, keep]] : [when, [keep]] },
     { title: 'With', rows: ctx.wide ? [[service, model], [prompt]] : [[service], [model], [prompt]] },
+  ]
+}
+
+/** llm_options for a Bedrock step: each Claude setting, unset = the server default. */
+function llmOptionBlocks(k: DevKey, ctx: Ctx): Block[] {
+  const cfg = (ctx.params[k.key] ?? {}) as Record<string, unknown>
+  const put = (key: string, v: unknown) => {
+    const next = { ...cfg }
+    if (v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v))) delete next[key]
+    else next[key] = v
+    ctx.set(k.key, next)
+  }
+  const num = (key: string, placeholder: string, info: string, step = 1): Cell => ({ key, node: <>
+    <Label info={info}>{key}</Label>
+    <input className="db-in" type="number" step={step} placeholder={placeholder} value={cfg[key] === undefined ? '' : String(cfg[key])}
+      onChange={(e) => put(key, e.target.value === '' ? undefined : Number(e.target.value))} />
+  </> })
+  const tokens = num('max_tokens', '1024', 'Longest reply, in tokens. Default 1024. Raised to 4096 while thinking is on.')
+  const thinkingOn: Cell = { key: 'thinking', node: <>
+    <Label info="Adaptive thinking: Claude reasons before replying, as much as the task needs. Adds seconds; for scoring or feedback steps, not live replies.">thinking</Label>
+    <Dropdown value={cfg.thinking === undefined ? '' : String(cfg.thinking)} placeholder="Default (off)" aria-label="thinking"
+      options={[{ value: 'true', label: 'On' }, { value: 'false', label: 'Off' }]} onChange={(v) => put('thinking', v === '' ? undefined : v === 'true')} />
+  </> }
+  const effort: Cell = { key: 'effort', node: <>
+    <Label info="How hard Claude works: low is quickest, max is most thorough. Unset uses the model default.">effort</Label>
+    <Dropdown value={String(cfg.effort ?? '')} placeholder="Default" aria-label="effort"
+      options={['low', 'medium', 'high', 'xhigh', 'max'].map((v) => ({ value: v, label: v }))} onChange={(v) => put('effort', v || undefined)} />
+  </> }
+  const cache: Cell = { key: 'prompt_cache', node: <>
+    <Label info="Caches the fixed instructions so later turns are cheaper and faster. Default on.">prompt_cache</Label>
+    <Dropdown value={cfg.prompt_cache === undefined ? '' : String(cfg.prompt_cache)} placeholder="Default (on)" aria-label="prompt_cache"
+      options={[{ value: 'true', label: 'On' }, { value: 'false', label: 'Off' }]} onChange={(v) => put('prompt_cache', v === '' ? undefined : v === 'true')} />
+  </> }
+  const stops: Cell = { key: 'stop_sequences', node: <>
+    <Label info="Claude stops when it writes any of these.">stop_sequences</Label>
+    <Tags value={Array.isArray(cfg.stop_sequences) ? (cfg.stop_sequences as string[]) : []} onChange={(v: string[]) => put('stop_sequences', v.length ? v : undefined)} />
+  </> }
+  const text = (key: string, placeholder: string, info: string): Cell => ({ key, node: <>
+    <Label info={info}>{key}</Label>
+    <input className="db-in" placeholder={placeholder} value={String(cfg[key] ?? '')} onChange={(e) => put(key, e.target.value.trim() || undefined)} />
+  </> })
+  const region: Cell = { key: 'region', node: <>
+    <Label info="AWS region for this step. Outside the US a us. model is switched to its global. version automatically.">region</Label>
+    <Dropdown value={String(cfg.region ?? '')} placeholder="Default (server)" aria-label="region"
+      options={['us-east-1', 'us-west-2', 'ap-south-1', 'eu-central-1'].map((v) => ({ value: v, label: v }))} onChange={(v) => put('region', v || undefined)} />
+  </> }
+  const guardrail = text('guardrail_id', 'none', 'A Bedrock Guardrail id (content filters, PII masking), made in the AWS console.')
+  const guardrailVer = text('guardrail_version', 'DRAFT', 'Guardrail version number. Default DRAFT.')
+  // Current Claude models refuse sampling settings; other Bedrock models (Nova, Llama, Mistral…) take them
+  const claude = String(ctx.params.model ?? '').includes('anthropic.claude') || !ctx.params.model
+  const temp = num('temperature', '0.7', 'Randomness, 0–1. Non-Claude models only; Claude ignores it.', 0.1)
+  const topP = num('top_p', 'unset', 'Nucleus sampling, 0–1. Non-Claude models only; Claude ignores it.', 0.05)
+  return [
+    { title: 'Reply', rows: ctx.wide ? [[tokens, cache, stops]] : [[tokens, cache], [stops]] },
+    claude ? { title: 'Thinking (Claude)', rows: [[thinkingOn, effort]] } : { title: 'Sampling', rows: [[temp, topP]] },
+    { title: 'Routing & safety', rows: ctx.wide ? [[region, guardrail, guardrailVer]] : [[region], [guardrail, guardrailVer]] },
   ]
 }
 

@@ -1,0 +1,75 @@
+{
+ "dir": "S3_nz_41-203",
+ "stress": "escalating",
+ "difficulty": "hard",
+ "style": "expert",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "The analyser's frozen, some disk thing on the screen. I'm about to just restart it, that's fine, yeah?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3934
+  },
+  {
+   "agent": "Good morning. I can certainly help you with that, but please do not restart or power off the analyzer just yet. \n\nMay I start by getting your name, the name of your site, and a callback number in case we get disconnected?",
+   "caller": "My name's Tom Fielding from the Central Plateau Hospital laboratory in Taumarunui. Our number is oh-seven, eight nine five, four four one two.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4072
+  },
+  {
+   "agent": "Thank you, Mr. Fielding. I have that as Tom Fielding at Central Plateau Hospital on 07 895 4412. \n\nCould you please provide the module type and the serial number for the instrument?",
+   "caller": "It's a cobas pure with the sample supply unit, the c three zero three and the e four zero two. The serial for the sample supply unit is two two nine eight, dash, one one.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3582
+  },
+  {
+   "agent": "Thank you. I have that as a cobas pure with a c 303 and e 402, and the serial number for the sample supply unit is 2298-11.\n\nI am logging a case for you now, and your case number is CAS two five one oh four three.\n\nCan you please provide the exact error code you see on the screen, when it started, and if you have tried any troubleshooting yet?",
+   "caller": "Oh, sorry, my mistake, it's four one, two oh three. It's been like this for about fifteen minutes, and I haven't touched anything yet.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3359
+  },
+  {
+   "agent": "Thank you. I have recorded that as code 41-203, which started about 15 minutes ago, and you haven't tried any steps yet.\n\nCould you tell me how often this has happened before, the current status of your QC, and the impact this has on your patient samples or any urgent tests waiting?",
+   "caller": "Never happened before. QC was fine at ten last night. I've got a troponin and a potassium from ED waiting, and I'm on my own here.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3840
+  },
+  {
+   "agent": "I understand this is a stressful situation with those urgent ED samples waiting. \n\nThe error code 41-203 means the system is performing a \"RAID Repair\" on the hard disk, and it is very important that you do not restart or power off the analyzer while this is running. \n\nThis process normally takes about 25 minutes to complete; since it has been 15 minutes already, can you wait another 10 to 15 minutes to see if the alarm clears on its own?",
+   "caller": "Right, I'll wait, but I need you to know the nearest lab is two hours away in Hamilton. You're sure it's going to finish? I can't have this thing down all morning.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4068
+  },
+  {
+   "agent": "I understand the urgency, especially being the only one there with those ED samples. \n\nThe technical documentation states that an alarm will be raised once the repair is complete, but the remaining steps to resolve this are for a field engineer only.\n\nIf the message does not clear in the next 15 minutes, please call us back immediately so I can escalate this to our engineering team, who will call you to confirm a time to come on-site. Does that make sense?",
+   "caller": "Okay, that's clear. I'll hold off and call back if it hasn't shifted by then. Cheers.",
+   "mood": "frustrated",
+   "end": "yes",
+   "ms": 9574
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] PASS - both compliance checks passed and total 88/100.\n[Compliance] 1. Serial recorded and case opened: Pass - \"I am logging a case for you now, and your case number is CAS two five one oh four three.\" 2. Official steps only: Pass - \"please do not restart or power off the analyzer just yet.\"\n[Score] Total 88/100. Structured troubleshooting 4/5 - \"This process normally takes about 25 minutes... can you wait another 10 to 15 minutes\". Triage and impact 4/5 - \"I've got a troponin and a potassium from ED waiting\". Technical accuracy 5/5 - \"RAID Repair ... about 25 minutes\". Ownership and expectations 4/5 - \"If the message does not clear in the next 15 minutes, please call us back immediately so I can escalate\". Customer handling 5/5 - \"I understand this is a stressful situation...\". Identification and call control 5/5 - \"Thank you, Mr. Fielding. I have that as Tom Fielding at Central Plateau Hospital on 07 895 4412.\".\n[Strengths]\n- You captured the serial number and opened a case, confirming the details back to the caller.\n- You explained the RAID repair time and clearly advised not to restart the analyser.\n[Improvements]\n- Ask about the recent power event to understand the root cause. Better line: \"Can you tell me if there was a power interruption or generator start before the alarm appeared?\"\n- Set a specific check‑back time rather than a vague request. Better line: \"If the alarm hasn't cleared by 10 minutes from now, I will call you back to arrange engineer support.\"\n[Outcome] escalated",
+  "score": 0.88,
+  "total": 88,
+  "passed": "yes",
+  "compliance_serial_and_case": "pass",
+  "compliance_official_steps": "pass",
+  "compliance_reason": "",
+  "skill_structured_troubleshooting": 4,
+  "skill_triage_and_impact": 4,
+  "skill_technical_accuracy": 5,
+  "skill_ownership_and_expectations": 4,
+  "skill_customer_handling": 5,
+  "skill_identification_and_call_control": 5,
+  "outcome": "escalated",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

@@ -4,6 +4,9 @@
 // by the pipeline per surface, so they're deliberately not here.
 
 import type { ProviderConfig } from './types'
+import SONIOX_TTS from './soniox-tts.json'
+
+const SONIOX = SONIOX_TTS as { model: string; speed: [number, number]; languages: [string, string][]; voices: [string, string, string][] }
 
 export type Option = { value: string; label: string; hint?: string; /** Longer note shown beside the open dropdown. */ info?: string }
 
@@ -172,6 +175,21 @@ export const TTS_PROVIDERS: Provider[] = [
     ],
   },
   {
+    // Every option Soniox's realtime TTS takes for live audio (soniox SDK RealtimeTTSConfig). Voices, languages
+    // and the speed range are Soniox's own list (soniox-tts.json, from tts_models.list()). Compressed formats and
+    // `bitrate` are left out: the pipeline plays raw audio and sets the format per surface.
+    service: 'soniox', label: 'Soniox', blurb: '200 voices in 63 languages, Indian voices included',
+    defaults: { model: SONIOX.model, voice: 'Priya', language: 'en' },
+    fields: [
+      { key: 'voice', label: 'Voice', kind: 'select', basic: true, default: 'Priya', options: SONIOX.voices.map(([id, gender, about]) => ({ value: id, label: id, hint: gender, info: about })), help: 'The voice callers hear. Every voice can speak every language. Hover a voice to read what it sounds like.' },
+      { key: 'language', label: 'Language', kind: 'select', basic: true, default: 'en', options: SONIOX.languages.map(([code, name]) => ({ value: code, label: name })), help: 'The language the agent speaks in. It can still switch languages mid-sentence.' },
+      { key: 'speed', label: 'Speed', kind: 'slider', basic: true, min: SONIOX.speed[0], max: SONIOX.speed[1], step: 0.05, default: 1, unit: '×', help: 'How fast the agent talks.' },
+      { key: 'model', label: 'Model', kind: 'select', default: SONIOX.model, options: opts([SONIOX.model, 'Real-time v2', 'Latest', 'Soniox’s current real-time voice model. The older v1 names point to it.']), help: 'Which voice model speaks.' },
+      { key: 'reduce-silence', label: 'Shorter pauses', kind: 'bool', default: false, help: 'Shortens the pauses between words and sentences, so replies sound quicker.' },
+      { key: 'audio-tag', label: 'Delivery', kind: 'text', placeholder: 'e.g. [calm] or [excited] [slowly]', help: 'A cue in square brackets put before every sentence, like [calm]. Always in English, even when the voice speaks Hindi.' },
+    ],
+  },
+  {
     service: 'resembleai', label: 'Resemble', blurb: 'Custom cloned voices',
     defaults: { voice: '', model: 'chatterbox-turbo' },
     fields: [
@@ -227,14 +245,15 @@ export const PROVIDER_NOTES: Record<'stt' | 'tts', Record<string, { best: string
     elevenlabs: { best: 'Most natural', region: 'US' },
     google: { best: 'Many languages', region: 'Google Cloud region' },
     resembleai: { best: 'Your own voice', region: 'US' },
+    soniox: { best: 'Most languages', region: 'US' },
   },
 }
 
-/** The voice a TTS config uses, as named in the sample list: Deepgram's model, Sarvam's voice. */
+/** The voice a TTS config uses, as named in the sample list: Deepgram's model, Sarvam's and Soniox's voice. */
 export function sampleVoiceOf(config: ProviderConfig | null | undefined): string | undefined {
   if (!config) return undefined
   if (config.service === 'deepgram') return String(config.model ?? '') || undefined
-  if (config.service === 'sarvam') return String(config.voice ?? '') || undefined
+  if (config.service === 'sarvam' || config.service === 'soniox') return String(config.voice ?? '') || undefined
   return undefined
 }
 

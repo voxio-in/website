@@ -49,7 +49,7 @@ import { LISTEN, LISTEN_STEPS, MOVES, SILENT_AI, moveById, type Move } from '#/l
 import { ChevronDownIcon, ChevronsLeftIcon, ChevronsRightIcon } from 'lucide-react'
 import Icon, { type IconName } from '#/components/dashboard/Icon'
 import { toast } from '#/components/ui/halo-toast'
-import { Dialog, Loading, Notice, ThemeCtx } from '#/components/dashboard/ui'
+import { Dialog, Notice, ThemeCtx } from '#/components/dashboard/ui'
 import { ScriptView } from './ScriptView'
 import { FieldOptions } from './Fields'
 import VxEdge, { EdgeLook } from './Edge'
@@ -699,8 +699,8 @@ function Editor(props: Props) {
                 <Icon name="play" size={17} />{dirty ? 'Save and test' : 'Test'}
               </button>
             )}
-            <button className="wf-combo-act is-primary" onClick={save} disabled={status.kind === 'saving' || (!dirty && status.kind !== 'err')}>
-              {status.kind === 'saving' ? <Loading inline label="Saving…" /> : 'Save'}
+            <button className="wf-combo-act is-primary" onClick={save} disabled={status.kind === 'saving' || (!dirty && status.kind !== 'err')} aria-busy={status.kind === 'saving'}>
+              {status.kind === 'saving' ? <><span className="db-spin" aria-hidden />Saving…</> : 'Save'}
             </button>
           </div>
         </div>

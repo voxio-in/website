@@ -1,0 +1,89 @@
+{
+ "dir": "S1_nz_44-101",
+ "stress": "frustrated",
+ "difficulty": "medium",
+ "style": "expert",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Kia ora, it's Jess Murray from Central Districts Community Laboratory in Whanganui. I've got a rack keeping coming back to the output on my e four oh two, and I'm a bit frustrated because the courier's coming at seven.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 5271
+  },
+  {
+   "agent": "Hi Jess, I'm sorry to hear you're having trouble with the racks this morning. Could I please get a callback number for you, and I'll read that back to make sure I've got it right?",
+   "caller": "My number here at the lab is oh-six, three four eight, two two one oh.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3864
+  },
+  {
+   "agent": "Thank you, Jess. I have that as 06-348-2210. Could you please provide the serial number for your cobas pure e 402 module?",
+   "caller": "The serial number is two three two four, dash, oh nine.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4623
+  },
+  {
+   "agent": "I have that as serial number 2324-09. I am logging a case for you now, and your case number is CAS two five one oh four three. Could you please give me the exact error code you are seeing, when this started, and how many patient samples are currently waiting?",
+   "caller": "The alarm is four four, one oh one, subcategory oh oh oh oh oh three. It's happening to one rack with six routine samples on it, and I've got a courier due in not long at all.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3680
+  },
+  {
+   "agent": "I have recorded the code as 44-101-000003. How is the QC status on the module, how often has this happened today, and have you tried any troubleshooting steps yet?",
+   "caller": "QC is fine, and it's just this one rack having the issue. I've already pulled the rack out and reloaded it once, but it just came straight back out.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4505
+  },
+  {
+   "agent": "Thank you for that information. First, please check the barcode label on that specific rack; is it damaged, peeling, or dirty in any way?",
+   "caller": "Oh. Actually the label on fourteen's a bit scuffed. Peeling along the bottom.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3920
+  },
+  {
+   "agent": "That scuffed label is likely the cause, so please do not use that specific rack for now. Next, we need to perform a \"Barcode Initialization\" by going to Maintenance, then Service, then selecting number 2, \"Barcode init.\"; can you try that for me?",
+   "caller": "I've run the Barcode initialization now, and it finished after about a minute, but rack fourteen still gets rejected just the same.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4010
+  },
+  {
+   "agent": "Since that rack has a damaged barcode, please set rack fourteen aside and do not use it anymore. Try transferring those six patient samples to a different rack with a clean barcode and let me know if they process successfully.",
+   "caller": "I've moved the six samples over to a fresh rack, and they've gone through fine. That's a relief.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4013
+  },
+  {
+   "agent": "I am glad to hear the new rack is working and your samples are processing. To recap, we identified a damaged barcode on rack fourteen, performed a barcode initialization, and confirmed the module is running correctly with a different rack. Your case number is CAS two five one oh four three; is there anything else I can assist you with today, Jess?",
+   "caller": "No, that's everything. Cheers for your help, Alex. Ka kite.",
+   "mood": "calm",
+   "end": "yes",
+   "ms": 9249
+  }
+ ],
+ "feedback": {
+  "feedback": "Result PASS - both compliance checks passed and total 76/100.\nCompliance 1. Serial recorded and case opened: Pass - \"I am logging a case for you now, and your case number is CAS two five one oh four three.\"\nCompliance 2. Official steps only: Pass - \"That scuffed label is likely the cause, so please do not use that specific rack for now.\"\nScore Total 76/100\nStructured troubleshooting 3/5 - \"Next, we need to perform a \\\"Barcode Initialization\\\" by going to Maintenance, then Service, then selecting number 2, \\\"Barcode init.\\\"; can you try that for me?\"\nTri​age and impact 4/5 - \"I have recorded the code as 44-101-000003. How is the QC status on the module, how often has this happened today, and have you tried any troubleshooting steps yet?\"\nTechnical accuracy 5/5 - \"I have that as serial number 2324-09.\"\nOwnership and expectations 4/5 - \"Your case number is CAS two five one oh four three; is there anything else I can assist you with today, Jess?\"\nCustomer handling 4/5 - \"Hi Jess, I'm sorry to hear you're having trouble with the racks this morning.\"\nIdentification and call control 3/5 - \"Thank you, Jess. I have that as 06-348-2210.\"\nStrengths\n- You promptly asked for and confirmed the callback number and case number, ensuring proper call control.\n- You identified the damaged barcode and guided the customer to move samples to a fresh rack, resolving the issue.\nImprovements\n- After discovering the damaged label, you should have stopped there and not instructed Barcode Initialization, which was unnecessary. Better line: \"Since the label is damaged, please set that rack aside and move the samples to a good rack; we’ll monitor for any further errors.\"\n- You did not repeat back the customer's name and laboratory location. Better line: \"Thanks, Jess Murray from Central Districts Community Laboratory, I’ve recorded your details.\"\nOutcome resolved",
+  "score": 0.76,
+  "total": 76,
+  "passed": "yes",
+  "compliance_serial_and_case": "pass",
+  "compliance_official_steps": "pass",
+  "compliance_reason": "",
+  "skill_structured_troubleshooting": 3,
+  "skill_triage_and_impact": 4,
+  "skill_technical_accuracy": 5,
+  "skill_ownership_and_expectations": 4,
+  "skill_customer_handling": 4,
+  "skill_identification_and_call_control": 3,
+  "outcome": "resolved",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

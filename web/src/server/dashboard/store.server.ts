@@ -85,9 +85,42 @@ const userInclude = {
 type UserRow = Prisma.UserGetPayload<{ include: typeof userInclude }>
 type SessionRow = FlowRow['sessions'][number]
 
+/** The voice server's `extra.web_actions` (one per browser action, with its result) as the replay's timeline. */
+function webActionsOf(raw: unknown, transcription: unknown): WebActionEvent[] | undefined {
+  if (!Array.isArray(raw) || !raw.length) return undefined
+  const one = (a: any) => ({ type: String(a?.action ?? a?.type ?? '?'), target: a?.target ?? a?.url ?? undefined, value: a?.value != null ? String(a.value) : undefined })
+  // What the agent said last before each action: the transcript's agent lines by time.
+  const said = (Array.isArray(transcription) ? transcription : [])
+    .filter((t: any) => /assist|agent|ai|bot/i.test(String(t?.role ?? '')) && t?.datetime)
+    .map((t: any) => ({ t: Date.parse(String(t.datetime).replace(' ', 'T')), text: String(t.content ?? '') }))
+    .filter((t) => !Number.isNaN(t.t))
+  return raw.map((e: any) => {
+    const at = Date.parse(e?.at ?? '')
+    const group = e?.action?.action === 'group'
+    const last = Number.isNaN(at) ? undefined : said.filter((t) => t.t <= at + 1000).pop()
+    return {
+      at: typeof e?.offset_s === 'number' ? e.offset_s : 0,
+      said: last?.text ?? '',
+      action: group ? { type: e.action.parallel ? 'fill side by side' : 'several actions', target: `${e.action.actions?.length ?? 0} actions` } : one(e?.action),
+      status: e?.status ?? 'ok',
+      ms: e?.elapsed_ms ?? 0,
+      page: e?.page || undefined,
+      label: typeof e?.label === 'string' && e.label ? e.label : undefined,
+      title: typeof e?.title === 'string' && e.title ? e.title : undefined,
+      detail: e?.detail || e?.reason || undefined,
+      items: group ? (e.action.actions ?? []).map(one) : undefined,
+      parallel: group ? !!e.action.parallel : undefined,
+      navigating: !!e?.navigating || undefined,
+    }
+  })
+}
+
 export function toSession(r: SessionRow): Session {
+  const extra = (r.extra ?? {}) as Record<string, unknown>
+  const webActions = webActionsOf(extra.web_actions, r.transcription)
   return {
-    ...(r.extra as Record<string, unknown>),
+    ...extra,
+    ...(webActions ? { webActions } : {}),
     sessionId: r.sessionId, type: r.type, startTime: r.startTime.toISOString(), endTime: r.endTime.toISOString(),
     totalConnectedTime: r.totalConnectedTime, totalAiTime: r.totalAiTime, totalHumanTime: r.totalHumanTime,
     aiTokens: r.aiTokens, humanTokens: r.humanTokens, transcription: r.transcription,
@@ -596,21 +629,31 @@ export function demoStore(base: Account): Store {
 // account. The rules are the voice backend's (database/routers/services.py):
 // a flow is reachable by its owner, or by an admin; nobody else.
 
-const roles = new Map<string, { at: number; admin: boolean }>()
+const roles = new Map<string, { at: number; role: string }>()
 
 /** Remember a role read elsewhere (at login), so the first page doesn't look it up again. */
 export function primeRole(userId: string, role: string) {
-  roles.set(userId, { at: Date.now(), admin: role === 'admin' })
+  roles.set(userId, { at: Date.now(), role })
+}
+
+async function roleOf(user: AuthUser): Promise<string> {
+  const hit = roles.get(user.id)
+  if (hit && Date.now() - hit.at < 60_000) return hit.role
+  const row = await withDb(() => db.user.findUnique({ where: { id: user.id }, select: { role: true } }))
+  const role = row?.role ?? 'user'
+  roles.set(user.id, { at: Date.now(), role })
+  return role
 }
 
 /** Admins may act on any flow, as in the database service's `require_owner`. */
 export async function isAdmin(user: AuthUser): Promise<boolean> {
-  const hit = roles.get(user.id)
-  if (hit && Date.now() - hit.at < 60_000) return hit.admin
-  const row = await withDb(() => db.user.findUnique({ where: { id: user.id }, select: { role: true } }))
-  const admin = row?.role === 'admin'
-  roles.set(user.id, { at: Date.now(), admin })
-  return admin
+  return (await roleOf(user)) === 'admin'
+}
+
+/** Web-nav lab and VAD: resellers and admins only, never plain users. */
+export async function hasLabs(user: AuthUser): Promise<boolean> {
+  const role = await roleOf(user)
+  return role === 'admin' || role === 'reseller'
 }
 
 export type FlowAccess = { flowId: string; ownerId: string; own: boolean; deleted: boolean }

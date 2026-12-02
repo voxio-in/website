@@ -1,0 +1,75 @@
+{
+ "dir": "S6_india_43-029",
+ "stress": "escalating",
+ "difficulty": "medium",
+ "style": "good",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Good morning sir, this is Karthik Subramanian from the central biochemistry lab at Coromandel Medical College Hospital in Chennai. My c three oh three analyser has stopped with a water level decrease alarm, code four three, oh two nine. Sir, kindly do not tell me it is our water problem without checking; since morning nothing is running, three hundred samples are pending, and our HOD is asking every ten minutes.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4399
+  },
+  {
+   "agent": "I understand your urgency, Mr. Subramanian. To get started, could you please provide your site's callback number and the serial number of your c 303 analyzer?",
+   "caller": "My mobile number is plus nine one, nine four four four oh, three two one eight seven. The serial number for the c three oh three is two three oh nine, dash, one two.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4019
+  },
+  {
+   "agent": "Thank you. I have that as plus nine one, nine four four four zero, three two one eight seven, and the serial number is two three zero nine dash one two. I am logging case CAS two five one zero four three for you now.",
+   "caller": "Thank you, sir. The case number is noted. What should I do next, because the OPD queue is still growing and the doctors are waiting for these results?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3547
+  },
+  {
+   "agent": "I understand the pressure. To confirm, when did this error first appear, have you tried any recovery steps yet, and is the rest of your lab's water supply currently running normally?",
+   "caller": "The alarm started at six thirty this morning, and I have already cleared it twice, but it keeps coming back. I think it is a water plant issue only, sir. The rest of the lab water seems okay, but I am not an engineer.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3157
+  },
+  {
+   "agent": "Thank you for that information. Please go to the analyzer's water supply tank and check if the water level is physically low or if there are any kinks in the inlet tubing.",
+   "caller": "Sir, I have checked the tubing and it looks fine, but the water level inside the tank is definitely low. Could you please tell me how to check the pressure at the inlet, as I want to confirm if it is a feed issue from the hospital plant?",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3945
+  },
+  {
+   "agent": "I understand, but please do not attempt to check the internal pressure yourself as that requires a service engineer. Instead, could you please check if the external water tap supplying the analyzer is fully open and if the pre-filter housing looks clear?",
+   "caller": "Sir, I have already checked the external tap and it is fully open, and the pre-filter housing looks clear. But the problem persists, and I am very worried because our HOD is asking me for an update every ten minutes. If the engineer is not coming, she will speak to your manager.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4367
+  },
+  {
+   "agent": "I understand the situation is critical, and since the external supply is confirmed, this likely requires a hardware repair. I am dispatching a field engineer to your site now, and you can expect them to arrive within four hours. In the meantime, please keep the analyzer's front cover closed and I will update your case with the urgent patient impact.",
+   "caller": "Thank you, sir. I will wait for the engineer to arrive. I will inform my HOD that someone is coming within four hours to help us with this.",
+   "mood": "calm",
+   "end": "yes",
+   "ms": 10587
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] FAIL - total score 54 below required 70.\n[Compliance] 1. Serial recorded and case opened: Pass (\"I am logging case CAS 251043 for you now.\") 2. Official steps only: Pass (\"please do not attempt to check the internal pressure yourself as that requires a service engineer.\")\n[Score] Total 54/100\nStructured troubleshooting 2/5 (\"I understand the pressure. To confirm, when did this error first appear, have you tried any recovery steps yet, and is the rest of your lab's water supply currently running normally?\")\nTri​age and impact 3/5 (\"The alarm started at six thirty this morning, and I have already cleared it twice\")\nTechnical accuracy 2/5 (\"I understand the pressure.\")\nOwnership and expectations 2/5 (\"I am dispatching a field engineer to your site now, and you can expect them to arrive within four hours.\")\nCustomer handling 4/5 (\"I understand your urgency, Mr. Subramanian.\")\nIdentification and call control 4/5 (\"I have that as plus nine one, nine four four four zero, three two one eight seven, and the serial number is two three zero nine dash one two. I am logging case CAS 251043 for you now.\")\n[Strengths]\n- You used the caller’s name and read back the mobile number and serial correctly. (\"I have that as plus nine one..., and the serial number is two three zero nine dash one two.\")\n- You logged a case and gave the case number promptly. (\"I am logging case CAS 251043 for you now.\")\n[Improvements]\n- Begin with step‑1 environmental checks (pressure, humidity, temperature) before hardware checks. Better line: \"First, could you please measure the water inlet pressure; it should be about 0.65 bar?\"\n- Do not promise a specific engineer arrival time unless confirmed. Better line: \"I will request an engineer and they will call you to arrange a suitable time.\"\n- Ask about pending sample count and backup status to assess impact. Better line: \"How many samples are pending and what backup instrument are you using?\"\n[Outcome] escalated",
+  "score": 0.54,
+  "total": 54,
+  "passed": "no",
+  "compliance_serial_and_case": "pass",
+  "compliance_official_steps": "pass",
+  "compliance_reason": "",
+  "skill_structured_troubleshooting": 2,
+  "skill_triage_and_impact": 3,
+  "skill_technical_accuracy": 2,
+  "skill_ownership_and_expectations": 2,
+  "skill_customer_handling": 4,
+  "skill_identification_and_call_control": 4,
+  "outcome": "escalated",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

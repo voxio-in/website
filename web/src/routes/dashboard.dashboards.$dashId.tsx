@@ -16,7 +16,7 @@ type Tab = 'dashboard' | 'users' | 'settings'
 
 export const Route = createFileRoute('/dashboard/dashboards/$dashId')({
   validateSearch: (s: Record<string, unknown>): { tab?: Tab } => (s.tab === 'users' || s.tab === 'settings' || s.tab === 'dashboard' ? { tab: s.tab } : {}),
-  beforeLoad: () => { if (!DASHBOARDS_ON) throw redirect({ to: '/dashboard' }) },
+  beforeLoad: ({ context }) => { if (!DASHBOARDS_ON || !context.labs) throw redirect({ to: '/dashboard' }) },
   component: DashboardPage,
 })
 

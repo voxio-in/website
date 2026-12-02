@@ -28,7 +28,7 @@ type Props = {
   dev?: boolean
 }
 
-const SERVICE_NAME: Record<string, string> = { deepgram: 'Deepgram', sarvam: 'Sarvam', elevenlabs: 'ElevenLabs', google: 'Google', resembleai: 'Resemble' }
+const SERVICE_NAME: Record<string, string> = { deepgram: 'Deepgram', sarvam: 'Sarvam', elevenlabs: 'ElevenLabs', google: 'Google', resembleai: 'Resemble', soniox: 'Soniox' }
 
 // Headings for grouped settings, so the More tab reads as a few clear topics.
 const SECTIONS = {
@@ -147,7 +147,7 @@ export default function SettingsPanel({ id, data, isStart, issues, onParams, onR
           const rows = list.map((f, i) => {
             // A setting that needs another voice says so instead of a switch that does nothing.
             // If it's already on (an imported workflow, or the voice changed), the switch stays so it can be turned off.
-            const wrongVoice = !!f.tts && ttsService !== f.tts
+            const wrongVoice = !!f.tts && !f.tts.includes(ttsService ?? '')
             const off = wrongVoice && !p[f.key]
             const voiceName = SERVICE_NAME[ttsService ?? ''] ?? 'another service'
             const inline = (f.kind === 'bool' || f.kind === 'hangup' || f.kind === 'aihangup' || f.kind === 'canend') && !off
@@ -155,7 +155,7 @@ export default function SettingsPanel({ id, data, isStart, issues, onParams, onR
               <div key={`${f.key}-${i}`} className={`wf-field${inline ? ' is-inline' : ''}${off ? ' is-off' : ''}`}>
                 <Label>{f.label}</Label>
                 {off
-                  ? <p className="wf-help">Works only with an ElevenLabs voice. This flow speaks with {voiceName}.</p>
+                  ? <p className="wf-help">Works only with {f.tts!.map((t) => SERVICE_NAME[t] ?? t).join(' or ')} voices. This flow speaks with {voiceName}.</p>
                   : <FieldInput field={f} value={p[f.key]} params={p} onChange={(v) => set(f.key, v)} onPatch={(patch) => onParams({ ...p, ...patch })} />}
                 {wrongVoice && !off && <p className="wf-help is-warn">This flow speaks with {voiceName}, which reads cues like [laughs] out loud. Turn this off.</p>}
                 {/* The one line that decides the choice, in view, not only behind an (i). */}

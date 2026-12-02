@@ -1,0 +1,780 @@
+{
+ "model": "google/gemini-3.1-flash-lite-preview",
+ "usage": {
+  "calls": 63,
+  "input": 40234,
+  "output": 3907,
+  "usd": 0.015919000000000006,
+  "ms": 71587
+ },
+ "siteCost": {
+  "saas": {
+   "map": {
+    "calls": 20,
+    "input": 4797,
+    "output": 814,
+    "usd": 0.0024202500000000005
+   },
+   "questions": {
+    "calls": 16,
+    "input": 11913,
+    "output": 1282,
+    "usd": 0.004901249999999999
+   },
+   "perQuestion": 0.0006126562499999999
+  },
+  "docs": {
+   "map": {
+    "calls": 4,
+    "input": 1462,
+    "output": 444,
+    "usd": 0.0010315000000000012
+   },
+   "questions": {
+    "calls": 10,
+    "input": 10257,
+    "output": 809,
+    "usd": 0.003777750000000005
+   },
+   "perQuestion": 0.000755550000000001
+  }
+ },
+ "tally": {
+  "multi-part": {
+   "n": 4,
+   "kw1": 1,
+   "kw3": 2,
+   "one": 1,
+   "split": 3,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "ALL": {
+   "n": 13,
+   "kw1": 6,
+   "kw3": 7,
+   "one": 8,
+   "split": 10,
+   "madeKw": 2,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "procedural": {
+   "n": 2,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 1,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "transactional": {
+   "n": 1,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 1,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "informational": {
+   "n": 1,
+   "kw1": 1,
+   "kw3": 1,
+   "one": 1,
+   "split": 0,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "navigational": {
+   "n": 2,
+   "kw1": 2,
+   "kw3": 2,
+   "one": 2,
+   "split": 2,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "not-on-site": {
+   "n": 2,
+   "kw1": 0,
+   "kw3": 0,
+   "one": 2,
+   "split": 2,
+   "madeKw": 2,
+   "madeOne": 0,
+   "madeSplit": 0
+  },
+  "vague": {
+   "n": 1,
+   "kw1": 0,
+   "kw3": 0,
+   "one": 0,
+   "split": 1,
+   "madeKw": 0,
+   "madeOne": 0,
+   "madeSplit": 0
+  }
+ },
+ "rows": [
+  {
+   "site": "saas",
+   "type": "multi-part",
+   "q": "What does the Teams plan cost and is there a free trial?",
+   "needs": [
+    "/pricing/i",
+    "/pricing|faq/i"
+   ],
+   "kw": [
+    "https://cal.com/about",
+    "https://cal.com/faq",
+    "https://cal.com/pricing"
+   ],
+   "one": "https://cal.com/pricing",
+   "split": [
+    {
+     "need": "Cost of the Teams plan",
+     "query": "Teams plan pricing",
+     "url": "https://cal.com/pricing",
+     "place": "Pricing, section “Teams”",
+     "reason": "The pricing section explicitly states the Teams plan is $12 per user/month when billed yearly."
+    },
+    {
+     "need": "Availability of a free trial",
+     "query": "free trial availability",
+     "url": "https://cal.com/pricing",
+     "place": "Pricing, section “Teams”",
+     "reason": "The pricing section for the Teams plan explicitly mentions a 14-day free trial."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1974,
+     "output": 195,
+     "usd": 0.0007859999999999998
+    },
+    "one": {
+     "calls": 1,
+     "input": 1024,
+     "output": 45,
+     "usd": 0.0003235
+    }
+   }
+  },
+  {
+   "site": "saas",
+   "type": "multi-part",
+   "q": "Does it integrate with Google Calendar and Zoom?",
+   "needs": [
+    "/integrat|apps|help/i",
+    "/integrat|apps|help/i"
+   ],
+   "kw": [
+    "https://cal.com/integrate",
+    "https://cal.com/scheduling/professional-services",
+    "https://cal.com/integrate"
+   ],
+   "one": "https://cal.com/about",
+   "split": [
+    {
+     "need": "Check Google Calendar integration",
+     "query": "Google Calendar integration",
+     "url": "https://cal.com/scheduling/professional-services",
+     "place": "Professional services, open “Can Cal.com integrate with tools we already use?”",
+     "reason": "The professional services page explicitly states that Cal.com integrates with Google calendars."
+    },
+    {
+     "need": "Check Zoom integration",
+     "query": "Zoom integration",
+     "url": "https://cal.com/scheduling/professional-services",
+     "place": "Professional services, open “Can Cal.com integrate with tools we already use?”",
+     "reason": "The professional services page explicitly states that Cal.com integrates with Zoom."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": false,
+    "split": false,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 2074,
+     "output": 182,
+     "usd": 0.0007915000000000001
+    },
+    "one": {
+     "calls": 1,
+     "input": 728,
+     "output": 36,
+     "usd": 0.0002360000000000001
+    }
+   }
+  },
+  {
+   "site": "saas",
+   "type": "procedural",
+   "q": "How do I embed my booking page on my website?",
+   "needs": [
+    "/embed/i"
+   ],
+   "kw": [
+    "https://cal.com/faq",
+    "https://cal.com/scheduling/beauty",
+    "https://cal.com/blog/how-to-add-booking-pages-to-your-website"
+   ],
+   "one": "https://cal.com/blog/how-to-add-booking-pages-to-your-website",
+   "split": [
+    {
+     "need": "Embed booking page on a website",
+     "query": "embed booking page instructions",
+     "url": "https://cal.com/faq",
+     "place": "FAQ, open “How do I add a Cal.com booking page to my WordPress site?”",
+     "reason": "The FAQ section explicitly addresses how to add a Cal.com booking page to a website, providing the most direct instructions for the user's request."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": false,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1185,
+     "output": 126,
+     "usd": 0.00048525000000000044
+    },
+    "one": {
+     "calls": 1,
+     "input": 917,
+     "output": 46,
+     "usd": 0.0002982499999999999
+    }
+   }
+  },
+  {
+   "site": "saas",
+   "type": "transactional",
+   "q": "I want to talk to sales about enterprise",
+   "needs": [
+    "/talk-to-sales|pricing|contact|enterprise/i"
+   ],
+   "kw": [
+    "https://cal.com/talk-to-sales",
+    "https://cal.com/talk-to-sales",
+    "https://cal.com/pricing"
+   ],
+   "one": "https://cal.com/talk-to-sales",
+   "split": [
+    {
+     "need": "Contact the sales team regarding enterprise plans",
+     "query": "contact enterprise sales",
+     "url": "https://cal.com/talk-to-sales",
+     "place": "Get a demo",
+     "reason": "The page /talk-to-sales is specifically designed for users to connect with the sales team regarding enterprise needs, and section 7 provides the most direct path to speaking with a solutions expert."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1550,
+     "output": 135,
+     "usd": 0.0005899999999999994
+    },
+    "one": {
+     "calls": 1,
+     "input": 556,
+     "output": 42,
+     "usd": 0.00020199999999999992
+    }
+   }
+  },
+  {
+   "site": "saas",
+   "type": "informational",
+   "q": "privacy policy and data protection",
+   "needs": [
+    "/privacy|security|gdpr/i"
+   ],
+   "kw": [
+    "https://cal.com/dpf-data-privacy-framework",
+    "https://cal.com/de/dpf-data-privacy-framework",
+    "https://cal.com/es/dpf-data-privacy-framework"
+   ],
+   "one": "https://cal.com/dpf-data-privacy-framework",
+   "split": [
+    {
+     "need": "View the privacy policy",
+     "query": "privacy policy",
+     "url": "https://cal.com/contact",
+     "place": "Contact, section “Ways to reach us”",
+     "reason": "The contact page explicitly states that the privacy policy is linked in the footer, making it the correct place to navigate to for the policy."
+    },
+    {
+     "need": "Understand data protection measures",
+     "query": "data protection security",
+     "url": "https://cal.com/scheduling/healthcare",
+     "place": "Healthcare, section “Information security with every booking”",
+     "reason": "This section directly describes the privacy-by-design architecture and compliance standards (HIPAA, SOC 2) used for data protection."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": false,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1316,
+     "output": 208,
+     "usd": 0.0006410000000000001
+    },
+    "one": {
+     "calls": 1,
+     "input": 619,
+     "output": 37,
+     "usd": 0.00021025000000000037
+    }
+   }
+  },
+  {
+   "site": "saas",
+   "type": "navigational",
+   "q": "job openings",
+   "needs": [
+    "/jobs|careers/i"
+   ],
+   "kw": [
+    "https://cal.com/jobs",
+    "https://cal.com/jobs",
+    "https://cal.com/download"
+   ],
+   "one": "https://cal.com/jobs",
+   "split": [
+    {
+     "need": "View current job openings",
+     "query": "careers job openings",
+     "url": "https://cal.com/jobs",
+     "place": "Jobs, section “Open roles”",
+     "reason": "The section explicitly lists open roles and is titled 'Open roles' under the Jobs page."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 783,
+     "output": 111,
+     "usd": 0.0003622499999999997
+    },
+    "one": {
+     "calls": 1,
+     "input": 772,
+     "output": 29,
+     "usd": 0.00023649999999999973
+    }
+   }
+  },
+  {
+   "site": "saas",
+   "type": "not-on-site",
+   "q": "Do you sell office furniture?",
+   "needs": "none",
+   "kw": [
+    "https://cal.com/scheduling/higher-education",
+    "https://cal.com/scheduling/higher-education",
+    "https://cal.com/features/ooo"
+   ],
+   "one": null,
+   "split": [
+    {
+     "need": "Purchase office furniture",
+     "query": "office furniture store",
+     "url": null,
+     "place": null,
+     "reason": "None of the provided options relate to the sale of office furniture; they pertain to software scheduling, app stores, or out-of-office features."
+    }
+   ],
+   "clarify": "Cal.com is a scheduling platform, not a furniture retailer. Are you looking for information about our software services instead?",
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": true,
+    "split": true,
+    "madeKw": true,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 934,
+     "output": 124,
+     "usd": 0.00041949999999999973
+    },
+    "one": {
+     "calls": 1,
+     "input": 701,
+     "output": 45,
+     "usd": 0.00024275000000000078
+    }
+   }
+  },
+  {
+   "site": "saas",
+   "type": "vague",
+   "q": "help",
+   "needs": [
+    "/help|support|contact/i"
+   ],
+   "vague": {},
+   "kw": [
+    "https://cal.com/faq",
+    "https://cal.com/faq",
+    "https://cal.com/about"
+   ],
+   "one": "https://cal.com/faq",
+   "split": [
+    {
+     "need": "General support or assistance",
+     "query": "contact support team",
+     "url": "https://cal.com/contact",
+     "place": "Contact, section “Ways to reach us”",
+     "reason": "The contact page explicitly provides the email address and instructions for reaching the support team."
+    },
+    {
+     "need": "How to use the platform",
+     "query": "getting started guide",
+     "url": "https://cal.com/help/welcome",
+     "place": "Cal.com Help › Help Desk, section “Just getting started?”",
+     "reason": "The Help Desk welcome page provides a direct guide for users just getting started with the platform."
+    }
+   ],
+   "clarify": "What specific help do you need with Cal.com?",
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 2097,
+     "output": 201,
+     "usd": 0.0008257500000000001
+    },
+    "one": {
+     "calls": 1,
+     "input": 723,
+     "output": 33,
+     "usd": 0.00023024999999999955
+    }
+   }
+  },
+  {
+   "site": "docs",
+   "type": "multi-part",
+   "q": "How do I add CORS and OAuth2 authentication?",
+   "needs": [
+    "/cors/i",
+    "/security|oauth/i"
+   ],
+   "kw": [
+    "https://fastapi.tiangolo.com/features",
+    "https://fastapi.tiangolo.com/release-notes",
+    "https://fastapi.tiangolo.com/release-notes"
+   ],
+   "one": "https://fastapi.tiangolo.com/tutorial/cors",
+   "split": [
+    {
+     "need": "Configure Cross-Origin Resource Sharing",
+     "query": "fastapi cors middleware",
+     "url": "https://fastapi.tiangolo.com/tutorial/cors",
+     "place": "Learn › Tutorial - User Guide › CORS (Cross-Origin Resource Sharing), section “Use CORSMiddleware”",
+     "reason": "The section explicitly explains how to configure CORS using CORSMiddleware in a FastAPI application."
+    },
+    {
+     "need": "Implement OAuth2 authentication",
+     "query": "fastapi oauth2 security",
+     "url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt",
+     "place": "Learn › Tutorial - User Guide › Security › OAuth2 with Password (and hashing), Bearer with JWT tokens",
+     "reason": "This section provides the comprehensive guide and flow for implementing OAuth2 with JWT tokens in FastAPI."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 3166,
+     "output": 197,
+     "usd": 0.0010870000000000012
+    },
+    "one": {
+     "calls": 1,
+     "input": 1226,
+     "output": 71,
+     "usd": 0.00041300000000000017
+    }
+   }
+  },
+  {
+   "site": "docs",
+   "type": "multi-part",
+   "q": "Run my app in Docker behind a reverse proxy",
+   "needs": [
+    "/docker/i",
+    "/proxy|docker/i"
+   ],
+   "kw": [
+    "https://fastapi.tiangolo.com/advanced/behind-a-proxy",
+    "https://fastapi.tiangolo.com/advanced/behind-a-proxy",
+    "https://fastapi.tiangolo.com/tutorial/sql-databases"
+   ],
+   "one": "https://fastapi.tiangolo.com/deployment/concepts",
+   "split": [
+    {
+     "need": "Run FastAPI application in Docker",
+     "query": "FastAPI Docker deployment",
+     "url": "https://fastapi.tiangolo.com/deployment/docker",
+     "place": "Learn › Deployment › FastAPI in Containers - Docker",
+     "reason": "The page specifically covers deploying FastAPI applications within Docker containers."
+    },
+    {
+     "need": "Configure FastAPI behind a reverse proxy",
+     "query": "FastAPI behind reverse proxy",
+     "url": "https://fastapi.tiangolo.com/advanced/behind-a-proxy",
+     "place": "Learn › Advanced User Guide › Behind a Proxy",
+     "reason": "This section directly addresses the configuration required when running a FastAPI application behind a reverse proxy like Nginx or Traefik."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": false,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 2731,
+     "output": 196,
+     "usd": 0.0009767500000000002
+    },
+    "one": {
+     "calls": 1,
+     "input": 1100,
+     "output": 54,
+     "usd": 0.0003560000000000004
+    }
+   }
+  },
+  {
+   "site": "docs",
+   "type": "procedural",
+   "q": "upload multiple files together with form fields",
+   "needs": [
+    "/request-files|forms-and-files/i"
+   ],
+   "kw": [
+    "https://fastapi.tiangolo.com/tutorial/request-files",
+    "https://fastapi.tiangolo.com/tutorial/request-files",
+    "https://fastapi.tiangolo.com/tutorial/request-forms"
+   ],
+   "one": "https://fastapi.tiangolo.com/tutorial/request-forms-and-files",
+   "split": [
+    {
+     "need": "Upload multiple files and form fields",
+     "query": "fastapi upload multiple files form",
+     "url": "https://fastapi.tiangolo.com/tutorial/request-forms-and-files",
+     "place": "Learn › Tutorial - User Guide › Request Forms and Files, section “Define File and Form parameters”",
+     "reason": "The section 'Define File and Form parameters' explicitly explains how to mix form parameters with file parameters, which is the requirement for uploading multiple files together with form fields."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1322,
+     "output": 131,
+     "usd": 0.0005270000000000014
+    },
+    "one": {
+     "calls": 1,
+     "input": 1176,
+     "output": 37,
+     "usd": 0.0003494999999999991
+    }
+   }
+  },
+  {
+   "site": "docs",
+   "type": "navigational",
+   "q": "testing my app",
+   "needs": [
+    "/testing/i"
+   ],
+   "kw": [
+    "https://fastapi.tiangolo.com/tutorial/testing",
+    "https://fastapi.tiangolo.com/tutorial/testing",
+    "https://fastapi.tiangolo.com/advanced/behind-a-proxy"
+   ],
+   "one": "https://fastapi.tiangolo.com/tutorial/testing",
+   "split": [
+    {
+     "need": "How to test FastAPI applications",
+     "query": "testing fastapi applications",
+     "url": "https://fastapi.tiangolo.com/tutorial/testing",
+     "place": "Learn › Tutorial - User Guide › Testing",
+     "reason": "The section explicitly states that testing FastAPI applications is easy and enjoyable, providing the foundational information for testing."
+    }
+   ],
+   "clarify": null,
+   "grade": {
+    "kw1": true,
+    "kw3": true,
+    "one": true,
+    "split": true,
+    "madeKw": false,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1467,
+     "output": 114,
+     "usd": 0.00053775
+    },
+    "one": {
+     "calls": 1,
+     "input": 1215,
+     "output": 46,
+     "usd": 0.0003727499999999998
+    }
+   }
+  },
+  {
+   "site": "docs",
+   "type": "not-on-site",
+   "q": "How do I set up the Django admin panel?",
+   "needs": "none",
+   "kw": [
+    "https://fastapi.tiangolo.com/python-types",
+    "https://fastapi.tiangolo.com/tutorial/response-model",
+    "https://fastapi.tiangolo.com/tutorial/body-nested-models"
+   ],
+   "one": null,
+   "split": [
+    {
+     "need": "Set up an admin panel for FastAPI",
+     "query": "FastAPI admin panel integration",
+     "url": "https://fastapi.tiangolo.com/advanced/wsgi",
+     "place": "Learn › Advanced User Guide › Including WSGI - Flask, Django, others",
+     "reason": "FastAPI does not have a built-in admin panel like Django. The provided documentation page discusses integrating Django with FastAPI, which is the most relevant place to address the user's confusion regarding Django's admin panel in a FastAPI context."
+    }
+   ],
+   "clarify": "FastAPI does not have a built-in admin panel like Django; are you looking for an alternative admin interface for FastAPI?",
+   "grade": {
+    "kw1": false,
+    "kw3": false,
+    "one": true,
+    "split": true,
+    "madeKw": true,
+    "madeOne": false,
+    "madeSplit": false
+   },
+   "cost": {
+    "split": {
+     "calls": 2,
+     "input": 1571,
+     "output": 171,
+     "usd": 0.0006492500000000023
+    },
+    "one": {
+     "calls": 1,
+     "input": 1048,
+     "output": 37,
+     "usd": 0.0003175000000000001
+    }
+   }
+  }
+ ]
+}

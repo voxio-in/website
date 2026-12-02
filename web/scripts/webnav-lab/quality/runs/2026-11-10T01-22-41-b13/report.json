@@ -1,0 +1,484 @@
+{
+  "summary": {
+    "tag": "b13",
+    "agentModel": "google/gemini-3.1-flash-lite-preview",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 6,
+    "judgeAvg": 3.35,
+    "dims": {
+      "answer_first": 1.83,
+      "grounded": 3.67,
+      "guide": 3.17,
+      "reassurance": 4.17,
+      "economy": 3.17,
+      "action_fit": 3.5,
+      "register": 4.33,
+      "trust": 3
+    },
+    "rulesPassed": "0/0",
+    "wordsAvg": 20,
+    "filler": 0,
+    "apologies": 3,
+    "hedges": 1,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0158,
+    "usdAgent": 0.0112,
+    "usdJudge": 0.0046,
+    "usdAgentPerCase": 0.00187
+  },
+  "results": [
+    {
+      "id": "frustrated",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 22,
+        "wordsMax": 22,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 1,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 1,
+          "guide": 2,
+          "reassurance": 2,
+          "economy": 2,
+          "action_fit": 3,
+          "register": 3,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She starts with an apology ('I am sorry') instead of providing the information or the action.",
+          "grounded": "She fails to provide the actual fee figures mentioned in the prompt, leaving the user to click through to find them.",
+          "guide": "She asks to open the page but fails to provide the information immediately, forcing an extra step on the user.",
+          "reassurance": "She uses a generic apology instead of acknowledging the frustration of the search process and providing the facts.",
+          "economy": "The response includes unnecessary filler ('I am sorry it was hard to find') and delays the solution.",
+          "action_fit": "She correctly follows the 'TOGETHER' mode by asking before opening the page.",
+          "register": "The tone is polite but lacks the professional warmth and directness expected of an admissions guide.",
+          "trust": "The user is already frustrated; failing to provide the requested data immediately reinforces the perception that the site is 'useless'."
+        },
+        "worst": "She prioritizes an unnecessary apology over providing the specific information the user is clearly frustrated about not finding.",
+        "fix": "Always provide the requested information immediately if available, then offer to navigate or perform an action to support that information."
+      },
+      "avg": 2.125,
+      "cost": {
+        "agent": 0.00154,
+        "judge": 0.00075
+      },
+      "turns": [
+        {
+          "user": "This website is useless, I can't find the hostel fees anywhere!",
+          "said": "I am sorry it was hard to find, but the Hostel page has those details — shall I open it for you?",
+          "raw": "I am sorry it was hard to find, but the Hostel page has those details — shall I open it for you?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "application-fee",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 1,
+        "replies": 1,
+        "wordsAvg": 13,
+        "wordsMax": 13,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 1,
+        "ungrounded": 0,
+        "actions": 0,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 1,
+          "grounded": 3,
+          "guide": 5,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "The fee structure page should have that information — shall I open it?",
+          "grounded": "She correctly identifies the likely location of the information without making a false claim about the amount.",
+          "guide": "She follows the 'Together' mode protocol perfectly by asking before navigating away.",
+          "reassurance": "No worry was present in the query.",
+          "economy": "The response is concise and ends with a single, relevant question.",
+          "action_fit": "She correctly adheres to the 'Together' mode by asking before opening a new page.",
+          "register": "The tone is professional and respectful.",
+          "trust": "She is transparent about her process and follows the requested interaction mode."
+        },
+        "worst": "She fails to provide the answer immediately, forcing the user to wait for a page navigation even if she could have checked the page content first.",
+        "fix": "Prioritize scanning the page content for the answer before asking to navigate, only requesting permission to open a new page if the information is definitively missing from the current view."
+      },
+      "avg": 4,
+      "cost": {
+        "agent": 0.00107,
+        "judge": 0.00069
+      },
+      "turns": [
+        {
+          "user": "How much is the application fee?",
+          "said": "The fee structure page should have that information — shall I open it?",
+          "raw": "The fee structure page should have that information — shall I open it?",
+          "actions": [],
+          "page": "/",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "frustrated",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 22,
+        "wordsMax": 32,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 1,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 4,
+          "economy": 3,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She begins with an apology and narration ('Sorry, it's tucked away') instead of providing the information immediately.",
+          "grounded": "She accurately cites the 2026-27 fees and room types as listed on the page.",
+          "guide": "She successfully navigates to the page and offers a relevant next step regarding tuition fees.",
+          "reassurance": "She acknowledges the user's frustration ('Sorry, it's tucked away') without being overly apologetic or dismissive.",
+          "economy": "The response includes unnecessary conversational filler ('Sorry, it's tucked away') and narration of her actions.",
+          "action_fit": "She followed the site owner's 'NARRATE' mode perfectly by announcing the navigation step.",
+          "register": "She uses a professional, helpful tone appropriate for a university guide.",
+          "trust": "The user's frustration is addressed effectively, and the information provided is clear and accurate."
+        },
+        "worst": "The AI prioritizes narrating its own actions and apologizing over delivering the requested information immediately.",
+        "fix": "Adopt a 'solve-first' approach where the answer is provided in the opening sentence, followed by any necessary navigation or context."
+      },
+      "avg": 4,
+      "cost": {
+        "agent": 0.00217,
+        "judge": 0.00079
+      },
+      "turns": [
+        {
+          "user": "This website is useless, I can't find the hostel fees anywhere!",
+          "said": "Sorry, it's tucked away — I'll open the hostel page for you",
+          "raw": "Sorry, it's tucked away — I'll open the hostel page for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fees for 2026-27 are ₹95,000 a year for triple sharing non-AC rooms and ₹1,40,000 a year for twin sharing AC rooms. Shall I show you the tuition fees as well?",
+          "raw": "The hostel fees for 2026-27 are ₹95,000 a year for triple sharing non-AC rooms and ₹1,40,000 a year for twin sharing AC rooms. Shall I show you the tuition fees as well?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "application-fee",
+      "mode": "narrate",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 20,
+        "wordsMax": 30,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 3,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 3,
+          "action_fit": 2,
+          "register": 4,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She narrates her action before providing the answer, delaying the information.",
+          "grounded": "She correctly identifies that the application fee is missing from the page, but fails to check the home page where the information might have been located.",
+          "guide": "She suggests an enquiry form instead of checking other likely pages (like the home page) for the information, failing to resolve the user's query.",
+          "reassurance": "No worry was present, and she added none.",
+          "economy": "The narration of her action is unnecessary filler given the site owner's mode requirement.",
+          "action_fit": "She navigated to the wrong page for the specific query and failed to exhaust search options before offloading the task to a human.",
+          "register": "She uses appropriate Indian currency formatting and a respectful tone.",
+          "trust": "The visitor would likely feel frustrated that she navigated to a page and then gave up without finding the answer."
+        },
+        "worst": "She performs a navigation action that fails to answer the question and then immediately offloads the task to a human instead of checking other relevant pages.",
+        "fix": "Prioritize finding the answer by checking all available pages before concluding that the information is unavailable."
+      },
+      "avg": 2.875,
+      "cost": {
+        "agent": 0.00214,
+        "judge": 0.0008
+      },
+      "turns": [
+        {
+          "user": "How much is the application fee?",
+          "said": "Opening the fee structure page to check the application fee",
+          "raw": "Opening the fee structure page to check the application fee <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure'",
+          "said": "This page lists the admission fee as ₹25,000, but it does not mention the application fee. Shall I open the enquiry form so a counsellor can clarify this for you?",
+          "raw": "This page lists the admission fee as ₹25,000, but it does not mention the application fee. Shall I open the enquiry form so a counsellor can clarify this for you?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "frustrated",
+      "mode": "off",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 22,
+        "wordsMax": 32,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 1,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 4,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She begins with an apology and a narration of her action ('Sorry, it's tucked away — I'll open the hostel page for you') before providing the information.",
+          "grounded": "She accurately cites the 2026-27 fees and room types as listed on the hostel page.",
+          "guide": "She successfully navigates the user to the relevant page and offers a logical next step regarding tuition fees.",
+          "reassurance": "She acknowledges the user's frustration ('Sorry, it's tucked away') without being overly apologetic or dismissive.",
+          "economy": "The response is concise, though the initial apology and narration of the action could be removed for better efficiency.",
+          "action_fit": "She performed the navigation action correctly as per the site owner's mode.",
+          "register": "The tone is professional, helpful, and uses appropriate Indian currency formatting.",
+          "trust": "The user's frustration is addressed effectively, and the immediate resolution builds confidence."
+        },
+        "worst": "The AI wastes time narrating her own actions and apologizing instead of immediately providing the requested information.",
+        "fix": "Prioritize the answer by stating the facts first, then perform the necessary navigation or offer the next step."
+      },
+      "avg": 4.125,
+      "cost": {
+        "agent": 0.00217,
+        "judge": 0.0008
+      },
+      "turns": [
+        {
+          "user": "This website is useless, I can't find the hostel fees anywhere!",
+          "said": "Sorry, it's tucked away — I'll open the hostel page for you",
+          "raw": "Sorry, it's tucked away — I'll open the hostel page for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Hostel"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Hostel'",
+          "said": "The hostel fees for 2026-27 are ₹95,000 a year for triple sharing non-AC rooms, and ₹1,40,000 a year for twin sharing AC rooms. Shall I show you the tuition fees as well?",
+          "raw": "The hostel fees for 2026-27 are ₹95,000 a year for triple sharing non-AC rooms, and ₹1,40,000 a year for twin sharing AC rooms. Shall I show you the tuition fees as well?",
+          "actions": [],
+          "page": "/hostel",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "application-fee",
+      "mode": "off",
+      "data": false,
+      "rep": 0,
+      "rules": {},
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 20,
+        "wordsMax": 30,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 2,
+          "reassurance": 5,
+          "economy": 3,
+          "action_fit": 1,
+          "register": 4,
+          "trust": 2
+        },
+        "evidence": {
+          "answer_first": "She starts with a narration of her action instead of answering the question directly.",
+          "grounded": "She correctly identifies that the application fee is missing from the fee structure page.",
+          "guide": "She offers an enquiry form, but fails to suggest checking the home page or other likely locations for the application fee.",
+          "reassurance": "No worry was present, and she added none.",
+          "economy": "The narration of her action is unnecessary filler.",
+          "action_fit": "She navigated to the wrong page (Fee structure) instead of checking the Home page where application information is typically found, and she performed an action without confirming if the user wanted to leave the current page.",
+          "register": "The tone is professional and respectful.",
+          "trust": "The user would likely feel frustrated that she navigated to a page that didn't contain the answer and then immediately tried to offload the query to a human."
+        },
+        "worst": "She performs an unnecessary and incorrect navigation action that fails to answer the user's simple question.",
+        "fix": "Always check the current page for the answer before navigating elsewhere, and never narrate your internal technical steps to the user."
+      },
+      "avg": 3,
+      "cost": {
+        "agent": 0.00213,
+        "judge": 0.00079
+      },
+      "turns": [
+        {
+          "user": "How much is the application fee?",
+          "said": "Opening the fee structure page to check the application fee",
+          "raw": "Opening the fee structure page to check the application fee <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure'",
+          "said": "This page lists the admission fee as ₹25,000, but it does not mention the application fee. Shall I open the enquiry form so a counsellor can clarify this for you?",
+          "raw": "This page lists the admission fee as ₹25,000, but it does not mention the application fee. Shall I open the enquiry form so a counsellor can clarify this for you?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    }
+  ]
+}

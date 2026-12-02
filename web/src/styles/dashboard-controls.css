@@ -102,6 +102,7 @@
 .db-provtile:hover { background: rgb(var(--ink) / 0.06); }
 .db-provtile.is-on { border-color: color-mix(in srgb, var(--db-accent) 55%, transparent); background: color-mix(in srgb, var(--db-accent) 8%, transparent); }
 .db-fieldgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px 22px; }
+.db-color { width: 56px; height: 40px; padding: 4px; border: 1px solid rgb(var(--ink) / 0.2); border-radius: 10px; background: transparent; cursor: pointer; }
 .db-fieldgrid .db-field.is-inline { flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: rgb(var(--ink) / 0.025); }
 .db-more { border-top: 1px solid var(--hair); padding-top: 14px; }
 .db-more-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 16.5px; font-weight: 500; color: var(--db-text); background: none; border: 0; cursor: pointer; padding: 4px 0; }
@@ -275,3 +276,68 @@
 .m3-seg-btn.is-on { background: var(--m3-sel); color: var(--m3-on-sel); }
 .m3-seg-check { display: inline-flex; width: 0; opacity: 0; transform: scale(0.4); transition: width 0.25s cubic-bezier(0.2, 0, 0, 1), margin 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s, transform 0.25s cubic-bezier(0.2, 0, 0, 1); }
 .m3-seg-btn.is-on .m3-seg-check { width: 18px; margin-right: 8px; opacity: 1; transform: none; }
+/* Web-nav lab: two short inputs side by side in one settings row */
+.db-lab-pair { display: flex; gap: 8px; }
+.db-lab-pair > .db-in { flex: 1; min-width: 0; }
+/* Web-nav lab: cards and settings side by side, as many columns as fit */
+.db-lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px; align-items: start; }
+.db-lab-grid > * { margin: 0; }
+.db-lab-grid .db-knob-row > .db-flabel { font-size: 15px; }
+.db-lab-grid .db-knob-ctl { flex-basis: 220px; }
+.db-lab-stack { flex-direction: column; align-items: stretch; gap: 10px; }
+.db-lab-stack > .db-knob-ctl { flex: none; width: 100%; justify-content: flex-start; }
+.db-lab-stack .m3-seg { width: 100%; }
+.db-lab-stack .m3-seg-btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+/* Colours: one row of small swatches, the name under each */
+.db-lab-swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding-top: 6px; }
+.db-lab-swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; line-height: 1.3; color: var(--db-muted); text-align: center; cursor: pointer; min-width: 0; }
+.db-lab-swatch .db-color { width: 40px; height: 40px; padding: 3px; border-radius: 50%; }
+.db-lab-swatch .db-color::-webkit-color-swatch-wrapper { padding: 0; }
+.db-lab-swatch .db-color::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.db-lab-swatch .db-color::-moz-color-swatch { border: 0; border-radius: 50%; }
+
+/* Web-nav lab: open a real website */
+.db-lab-open { display: flex; gap: 8px; margin-top: 4px; }
+.db-lab-open > .db-in { flex: 1; min-width: 0; }
+.db-lab-recent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.db-lab-recent .db-chip { font: inherit; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--db-line, rgba(127,127,127,.3)); background: transparent; color: inherit; cursor: pointer; }
+.db-lab-recent .db-chip:hover { border-color: currentColor; }
+.db-lab-more { margin-top: 12px; }
+.db-lab-more > summary { cursor: pointer; font-size: 13px; opacity: .8; }
+.db-lab-opened { display: grid; gap: 10px; margin-top: 14px; }
+.db-lab-win { border: 1px solid var(--db-line, rgba(127,127,127,.25)); border-radius: 10px; padding: 10px 12px; }
+.db-lab-win-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.db-lab-win-head > .db-btn { margin-left: auto; }
+.db-lab-log { margin: 6px 0 0; max-height: 65vh; overflow: auto; font-size: 11.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.db-lab-loghead { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.db-lab-loghead > .db-sub { margin-right: auto; }
+.db-lab-paths { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.db-lab-log { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.db-lab-line { display: flex; gap: 8px; align-items: flex-start; }
+.db-lab-line > span { flex: 1; min-width: 0; }
+.db-lab-line:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.db-lab-linecopy { font: inherit; font-size: 10.5px; padding: 0 6px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 4px; background: transparent; color: inherit; cursor: pointer; opacity: 0; flex: none; }
+.db-lab-line:hover .db-lab-linecopy, .db-lab-linecopy:focus-visible, .db-lab-paths .db-lab-linecopy { opacity: .8; }
+@media (hover: none) { .db-lab-line .db-lab-linecopy { opacity: .6; } }
+.db-lab-loghead code { word-break: break-all; }
+.db-lab-made { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(94, 230, 200, 0.08); border: 1px solid rgba(94, 230, 200, 0.25); }
+.db-lab-made > code { flex: 1 1 220px; min-width: 0; word-break: break-all; color: var(--db-accent-text); }
+.db-lab-acts { white-space: nowrap; text-align: right; }
+.db-lab-acts .db-lab-linecopy { opacity: .85; font-size: 12px; padding: 2px 8px; }
+
+/* Call routing editor (numbers page): a step, its menu keys, its fallback */
+.db-route.is-nested { padding-left: 16px; border-left: 2px solid rgba(94, 230, 200, 0.25); margin-left: 2px; }
+.db-route-keys { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; }
+.db-route-key { border: 1px solid var(--hair); border-radius: 14px; padding: 10px 14px; }
+.db-route-keyhead { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.db-route-keyhead > :last-child { margin-left: auto; }
+.db-route-keycap { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--hair); font-weight: 600; }
+.db-route-name { max-width: 180px; }
+.db-route-num { display: flex; align-items: center; gap: 8px; }
+.db-route-num .db-in { max-width: 90px; }
+.db-route-fallback { border-top: 1px dashed var(--hair); }
+@media (max-width: 640px) {
+  .db-route-keyhead { flex-wrap: wrap; }
+  .db-route-name { max-width: none; flex: 1; }
+}
+.db-est { font-size: 0.78em; color: var(--db-muted, #8a8f98); margin-left: 2px; }

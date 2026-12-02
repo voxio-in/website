@@ -350,6 +350,8 @@
 .db .db-live-layouts .m3-seg-check svg { width: 18px; height: 18px; }
 /* Mute mic and End in the live bar: same height as the layout picker. */
 .db .db-live-ctl .db-gbtn { height: 44px; padding: 0 20px 0 16px; font-size: 15px; }
+/* Hold to talk (push-to-talk test calls): held with mouse, touch or pen; no text selection or long-press menu */
+.db .db-talk { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .db .db-live-ctl .db-gbtn svg { width: 20px; height: 20px; }
 .db .db-live-ctl .db-gbtn:first-child { border-radius: 22px 8px 8px 22px; }
 .db .db-live-ctl .db-gbtn:last-child { border-radius: 8px 22px 22px 8px; }
@@ -582,6 +584,9 @@
 .db .db-savegroup .db-gbtn { min-width: 104px; }
 .db .db-savegroup .db-gbtn.is-lead:disabled { opacity: 1; }
 .db .db-savegroup .db-gbtn.is-lead:disabled:not([aria-busy="true"]) { opacity: 0.38; }
+/* A plain spinner for buttons that are working. */
+.db-spin { width: 16px; height: 16px; flex-shrink: 0; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: db-spin 0.7s linear infinite; }
+@keyframes db-spin { to { transform: rotate(360deg); } }
 
 /* ---------- video player (kit/VideoPlayer) ----------
    Black frame, a big play button while paused, and a bar along the bottom:
@@ -639,23 +644,38 @@
 /* ---------- session dialog ----------
    Bigger title and date. Transcript left (heading with copy on its right),
    the recording right at its own shape. No KPI cards. */
-.db .db-dialog:has(.db-replay) { width: min(1280px, 100%); }
+.db .db-dialog:has(.db-replay) { width: min(1440px, 92vw); }
 .db .db-dialog:has(.db-replay) .db-dialog-head .db-h2 { font-size: 26px; line-height: 32px; font-weight: 600; }
 .db .db-dialog:has(.db-replay) .db-dialog-sub { font-size: 16px; margin-top: 4px; }
-.db .db-replay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
+/* Recording across the top, full width. */
+.db .db-replay-media { min-width: 0; }
+.db .db-replay-media .db-dualvideo { max-width: none; }
+.db .db-replay-media video { max-height: 52dvh; }
+/* Transcript left, results right; only the transcript scrolls. */
+.db .db-replay { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; }
 .db .db-replay.is-one { grid-template-columns: minmax(0, 1fr); }
 .db .db-replay-text { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .db .db-replay-texthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .db .db-replay-title { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; }
-.db .db-replay .db-transcript { max-height: min(60dvh, 620px); padding-right: 4px; }
-.db .db-replay .db-turn p { font-size: 16px; line-height: 1.5; }
+.db .db-replay .db-transcript { max-height: min(56dvh, 640px); padding-right: 6px; scroll-behavior: smooth; }
+.db .db-replay .db-turn { max-width: 82%; transition: box-shadow 0.2s, background-color 0.2s; }
+.db .db-replay .db-turn.is-now { box-shadow: 0 0 0 2px var(--db-accent) inset; }
+.db .db-replay .db-turn p { font-size: 16px; line-height: 1.5; margin: 2px 0 0; }
 .db .db-replay .db-turn-who { font-size: 13.5px; }
-.db .db-replay-media { position: sticky; top: 0; min-width: 0; }
-.db .db-replay-media .db-dualvideo { max-width: none; grid-template-columns: 1fr; }
+.db .db-turn-time.is-seek { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--db-accent-text); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.db .db-turn-time.is-seek:hover { text-decoration-style: solid; }
+.db .db-replay-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 22px; border-radius: 20px; background: var(--cell); }
+.db .db-replay-side .db-recorded { margin-top: 0; }
+.db .db-replay-side .db-replay-actions { margin-top: 0; }
 @media (max-width: 899px) {
   .db .db-replay { grid-template-columns: minmax(0, 1fr); }
-  .db .db-replay-media { position: static; order: -1; }
 }
+/* Full audio player extras: skip, speed, download. Bars shrink instead of spilling under the time. */
+.db .db-wave span { min-width: 1px; }
+.db .db-player-skips { display: inline-flex; gap: 2px; flex-shrink: 0; }
+.db .db-player-speed { flex-shrink: 0; min-width: 48px; height: 32px; padding: 0 10px; border: 0; border-radius: 16px; background: var(--cell); color: var(--db-text); font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.db .db-player-speed:hover { background: var(--cell-hi, var(--m3-tonal)); }
+.db .db-player-time { flex-shrink: 0; }
 
 /* ---------- lists (TableCard), after Echobotics' ListToolbar ----------
    Section heading (20px) outside any card. Under it one connected toolbar:

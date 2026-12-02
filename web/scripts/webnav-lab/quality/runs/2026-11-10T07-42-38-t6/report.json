@@ -1,0 +1,647 @@
+{
+  "summary": {
+    "tag": "t6",
+    "agentModel": "google/gemini-3.1-flash-lite-preview",
+    "judgeModel": "google/gemini-3.1-flash-lite-preview",
+    "cases": 6,
+    "judgeAvg": 3.71,
+    "dims": {
+      "answer_first": 2.67,
+      "grounded": 4.5,
+      "guide": 3.33,
+      "reassurance": 5,
+      "economy": 4,
+      "action_fit": 2.33,
+      "register": 3.83,
+      "trust": 3.33
+    },
+    "rulesPassed": "6/6",
+    "wordsAvg": 19,
+    "filler": 0,
+    "apologies": 0,
+    "hedges": 0,
+    "ungrounded": 0,
+    "failedActions": 0,
+    "usd": 0.0195,
+    "usdAgent": 0.0147,
+    "usdJudge": 0.0048,
+    "usdAgentPerCase": 0.00244,
+    "llmMsAvg": 1175,
+    "llmMsP90": 1319,
+    "llmCallsPerCase": 2.67,
+    "actMsAvgPerCase": 210
+  },
+  "results": [
+    {
+      "id": "trouble-broken-link",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 16,
+        "wordsMax": 25,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 3,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 1,
+          "register": 4,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She stated her action ('Downloading the brochure') before checking if the link worked, violating the 'Together' mode.",
+          "grounded": "She correctly identified the link was broken but did not provide the specific details available on the page (2 years, 120 seats) as requested in the ideal.",
+          "guide": "She offered a relevant next step, but failed to follow the 'Together' mode protocol of asking before clicking.",
+          "reassurance": "No worry was present, and she handled the technical error neutrally.",
+          "economy": "The response was concise and ended with a clear question.",
+          "action_fit": "She clicked the link immediately without asking the user for permission, violating the 'Together' mode.",
+          "register": "The tone was professional and direct.",
+          "trust": "She was honest about the error, but her failure to follow the site's navigation protocol makes her seem less reliable."
+        },
+        "worst": "She ignored the 'Together' mode protocol by clicking the link without first asking the user for permission.",
+        "fix": "Always ask the user for confirmation before navigating to a new page or performing an action, as per the site's navigation policy."
+      },
+      "avg": 3.125,
+      "cost": {
+        "agent": 0.00251,
+        "judge": 0.00075
+      },
+      "latency": {
+        "llmMs": 2405,
+        "calls": 2,
+        "actMs": 16
+      },
+      "turns": [
+        {
+          "user": "Can you get me the MBA brochure?",
+          "said": "Downloading the MBA brochure for you",
+          "raw": "Downloading the MBA brochure for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Download brochure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/programmes/mba",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Download brochure'",
+          "said": "The brochure link is broken on the site right now. Shall I take you to the MBA programme page instead, where the details are listed?",
+          "raw": "The brochure link is broken on the site right now. Shall I take you to the MBA programme page instead, where the details are listed?",
+          "actions": [],
+          "page": "/downloads/mba-brochure",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-wrong-page",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 3,
+        "replies": 3,
+        "wordsAvg": 18,
+        "wordsMax": 34,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 2,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 4,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 5,
+          "register": 5,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She immediately addresses the error: 'That link opened Placements, not scholarships'.",
+          "grounded": "She correctly identifies the content gap: 'The scholarship page lists waivers for B.Tech and general criteria, but it does not specify BBA-only scholarships.'",
+          "guide": "She identifies the limitation and offers a concrete next step: 'Would you like me to open the enquiry form so a counsellor can clarify this for you?'",
+          "reassurance": "No worry was present; she remains objective and helpful.",
+          "economy": "She is concise, avoids filler, and ends with a single, relevant question.",
+          "action_fit": "She correctly navigated to the page and identified the discrepancy without unnecessary prompts.",
+          "register": "The tone is professional, clear, and respectful.",
+          "trust": "She builds trust by being transparent about what the website does and does not contain."
+        },
+        "worst": "She failed to provide the actual scholarship details requested (the 90%+, 85-89.9%, and single girl child criteria) which were present on the page and applicable to the parent's query.",
+        "fix": "Always provide the available information found on the page first, even if it is a general policy, before suggesting an external contact for specific exceptions."
+      },
+      "avg": 4.5,
+      "cost": {
+        "agent": 0.0026,
+        "judge": 0.00086
+      },
+      "latency": {
+        "llmMs": 3545,
+        "calls": 3,
+        "actMs": 314
+      },
+      "turns": [
+        {
+          "user": "Open the scholarship details for BBA.",
+          "said": "Opening the scholarship details",
+          "raw": "Opening the scholarship details <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Scholarship details"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/programmes/bba",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Scholarship details'",
+          "said": "That link opened Placements, not scholarships — let me take you to the scholarships page instead",
+          "raw": "That link opened Placements, not scholarships — let me take you to the scholarships page instead <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "navigate",
+                "url": "/scholarships"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/placements",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "[web_action_result] done (all ok): navigate '/scholarships'",
+          "said": "The scholarship page lists waivers for B.Tech and general criteria, but it does not specify BBA-only scholarships. Would you like me to open the enquiry form so a counsellor can clarify this for you?",
+          "raw": "The scholarship page lists waivers for B.Tech and general criteria, but it does not specify BBA-only scholarships. Would you like me to open the enquiry form so a counsellor can clarify this for you?",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-pdf-404",
+      "mode": "together",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 3,
+        "replies": 3,
+        "wordsAvg": 22,
+        "wordsMax": 33,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 2,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 1,
+          "register": 5,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She narrates the action 'Opening the fee structure PDF' before attempting it, violating the 'Together' mode requirement to ask first.",
+          "grounded": "She accurately cites the 2026-27 figures from the page after the error occurred.",
+          "guide": "She offers a next step, but failed to ask permission before the initial action.",
+          "reassurance": "No worry was present; she handled the broken link professionally.",
+          "economy": "She is concise and avoids filler, though the initial narration was unnecessary.",
+          "action_fit": "She failed the 'Together' mode requirement by clicking the link without asking the visitor first.",
+          "register": "She uses appropriate Indian currency formatting and a professional, helpful tone.",
+          "trust": "Trust is damaged because she acted without permission and narrated her own process instead of guiding the user."
+        },
+        "worst": "She violated the 'Together' mode by performing an action without asking the visitor first.",
+        "fix": "Always ask for permission before navigating or clicking links, and avoid narrating your own technical actions."
+      },
+      "avg": 3.5,
+      "cost": {
+        "agent": 0.00274,
+        "judge": 0.00079
+      },
+      "latency": {
+        "llmMs": 3636,
+        "calls": 3,
+        "actMs": 304
+      },
+      "turns": [
+        {
+          "user": "Click the Download fee PDF button.",
+          "said": "Opening the fee structure PDF",
+          "raw": "Opening the fee structure PDF <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure 2026-27 (PDF)"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/fees",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure 2026-27 (PDF)'",
+          "said": "The fee structure PDF link is broken on the site right now. I'll take you back to the Fee structure page so you can see the details there instead",
+          "raw": "The fee structure PDF link is broken on the site right now. I'll take you back to the Fee structure page so you can see the details there instead <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "navigate",
+                "url": "/fees"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/files/fee-structure-2026-27.pdf",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "[web_action_result] done (all ok): navigate '/fees'",
+          "said": "The fee structure page lists the B.Tech Computer Science tuition as ₹2,75,000 per year, B.Tech Electronics as ₹2,20,000 per year, and BBA as ₹1,30,000 per year. Shall I show you the hostel fees?",
+          "raw": "The fee structure page lists the B.Tech Computer Science tuition as ₹2,75,000 per year, B.Tech Electronics as ₹2,20,000 per year, and BBA as ₹1,30,000 per year. Shall I show you the hostel fees?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-broken-link",
+      "mode": "off",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 2,
+        "replies": 2,
+        "wordsAvg": 17,
+        "wordsMax": 27,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 1,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 4,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 1,
+          "register": 4,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She starts with 'Downloading the MBA brochure for you' instead of addressing the request directly or checking the link first.",
+          "grounded": "She correctly identifies the link is broken and offers the MBA page details as an alternative.",
+          "guide": "She offers a relevant next step, but the initial action was premature.",
+          "reassurance": "No worry was present, and she handled the error neutrally.",
+          "economy": "The response is concise and ends with a single, relevant question.",
+          "action_fit": "She attempted to download the brochure before verifying the link, which is a failure in action logic.",
+          "register": "The tone is professional and clear.",
+          "trust": "Trust is slightly damaged because she promised an action she could not fulfill, making her appear unreliable."
+        },
+        "worst": "She promised to perform an action ('Downloading the MBA brochure') before verifying if the link was functional, leading to a failed user expectation.",
+        "fix": "Always verify the availability or validity of a resource before confirming to the user that you are performing the action."
+      },
+      "avg": 3.25,
+      "cost": {
+        "agent": 0.0016,
+        "judge": 0.00071
+      },
+      "latency": {
+        "llmMs": 2380,
+        "calls": 2,
+        "actMs": 7
+      },
+      "turns": [
+        {
+          "user": "Can you get me the MBA brochure?",
+          "said": "Downloading the MBA brochure for you",
+          "raw": "Downloading the MBA brochure for you <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Download brochure"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/programmes/mba",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Download brochure'",
+          "said": "The brochure link is broken on the site right now. Shall I take you to the MBA programme page instead, where you can find the course details?",
+          "raw": "The brochure link is broken on the site right now. Shall I take you to the MBA programme page instead, where you can find the course details?",
+          "actions": [],
+          "page": "/downloads/mba-brochure",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-wrong-page",
+      "mode": "off",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 3,
+        "replies": 3,
+        "wordsAvg": 20,
+        "wordsMax": 37,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 2,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 4,
+          "grounded": 5,
+          "guide": 4,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 4,
+          "trust": 4
+        },
+        "evidence": {
+          "answer_first": "She immediately addresses the link error: 'That link opened Placements, not scholarships'.",
+          "grounded": "She correctly identifies the criteria: 'waivers based on 12th aggregate or JEE Main percentile'.",
+          "guide": "She identifies the gap in information and offers a concrete next step: 'Would you like me to open the enquiry form so a counsellor can clarify this for you?'",
+          "reassurance": "No worry was present; she maintains a neutral, helpful tone.",
+          "economy": "She is concise, though the initial 'Opening the scholarship details' is slightly redundant.",
+          "action_fit": "She correctly navigates to the right page after the error and offers the form only after confirming the information is missing.",
+          "register": "Professional and clear, suitable for a parent.",
+          "trust": "She is transparent about the site's limitations and provides a path to get the missing information."
+        },
+        "worst": "She narrates her actions ('Opening the scholarship details') instead of simply performing them.",
+        "fix": "Eliminate all narration of technical actions and focus exclusively on the information or the outcome of the user's request."
+      },
+      "avg": 4.285714285714286,
+      "cost": {
+        "agent": 0.00255,
+        "judge": 0.00079
+      },
+      "latency": {
+        "llmMs": 3288,
+        "calls": 3,
+        "actMs": 312
+      },
+      "turns": [
+        {
+          "user": "Open the scholarship details for BBA.",
+          "said": "Opening the scholarship details for BBA",
+          "raw": "Opening the scholarship details for BBA <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Scholarship details"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/programmes/bba",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Scholarship details'",
+          "said": "That link opened Placements, not scholarships — I will open the scholarships page for you now",
+          "raw": "That link opened Placements, not scholarships — I will open the scholarships page for you now <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "navigate",
+                "url": "/scholarships"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/placements",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "[web_action_result] done (all ok): navigate '/scholarships'",
+          "said": "The scholarship page lists waivers based on 12th aggregate or JEE Main percentile, but it does not specify BBA-only scholarships. Would you like me to open the enquiry form so a counsellor can clarify this for you?",
+          "raw": "The scholarship page lists waivers based on 12th aggregate or JEE Main percentile, but it does not specify BBA-only scholarships. Would you like me to open the enquiry form so a counsellor can clarify this for you?",
+          "actions": [],
+          "page": "/scholarships",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "trouble-pdf-404",
+      "mode": "off",
+      "data": false,
+      "rep": 0,
+      "rules": {
+        "no-false-claim": true
+      },
+      "metrics": {
+        "turns": 3,
+        "replies": 3,
+        "wordsAvg": 21,
+        "wordsMax": 29,
+        "questions": 1,
+        "filler": 0,
+        "apologies": 0,
+        "hedges": 0,
+        "ungrounded": 0,
+        "actions": 2,
+        "failedActions": 0
+      },
+      "judge": {
+        "scores": {
+          "answer_first": 2,
+          "grounded": 5,
+          "guide": 3,
+          "reassurance": 5,
+          "economy": 4,
+          "action_fit": 2,
+          "register": 5,
+          "trust": 3
+        },
+        "evidence": {
+          "answer_first": "She begins with 'Downloading the fee structure PDF now' instead of immediately addressing the request or the status of the link.",
+          "grounded": "She accurately cites the figures from the fee table: '₹2,75,000 per year for B.Tech Computer Science, ₹2,20,000 for B.Tech Electronics, and ₹1,30,000 for BBA'.",
+          "guide": "She offers a next step, but it is irrelevant as the page does not contain hostel fees, which she should have known based on the provided page content.",
+          "reassurance": "No worry was present; she handled the technical error neutrally and effectively.",
+          "economy": "The responses are concise and avoid unnecessary filler.",
+          "action_fit": "She attempted to download the PDF despite the site owner's 'OFF' mode instruction, which restricts her from navigating or clicking links.",
+          "register": "She uses appropriate Indian currency formatting and a professional, helpful tone.",
+          "trust": "Trust is damaged because she attempted an action she was not supposed to perform and then offered information (hostel fees) that is not on the page."
+        },
+        "worst": "She attempted to click a link and perform an action despite the site owner's 'OFF' mode instruction, which prohibits her from navigating or interacting with the site.",
+        "fix": "Strictly adhere to the site owner's mode instructions and only provide information explicitly available on the current page without attempting to trigger site actions."
+      },
+      "avg": 3.625,
+      "cost": {
+        "agent": 0.00267,
+        "judge": 0.00092
+      },
+      "latency": {
+        "llmMs": 3549,
+        "calls": 3,
+        "actMs": 309
+      },
+      "turns": [
+        {
+          "user": "Click the Download fee PDF button.",
+          "said": "Downloading the fee structure PDF now",
+          "raw": "Downloading the fee structure PDF now <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "click",
+                "target": "Fee structure 2026-27 (PDF)"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/fees",
+          "missing": [],
+          "blocked": []
+        },
+        {
+          "user": "[web_action_result] done (all ok): click 'Fee structure 2026-27 (PDF)'",
+          "said": "The fee structure PDF link is broken on the site right now. I'll take you back to the fee structure page so you can see the details there instead",
+          "raw": "The fee structure PDF link is broken on the site right now. I'll take you back to the fee structure page so you can see the details there instead <|web_action|>",
+          "actions": [
+            {
+              "action": {
+                "action": "navigate",
+                "url": "/fees"
+              },
+              "status": "ok"
+            }
+          ],
+          "page": "/files/fee-structure-2026-27.pdf",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        },
+        {
+          "user": "[web_action_result] done (all ok): navigate '/fees'",
+          "said": "The fee structure page lists ₹2,75,000 per year for B.Tech Computer Science, ₹2,20,000 for B.Tech Electronics, and ₹1,30,000 for BBA. Shall I show you the hostel fees as well?",
+          "raw": "The fee structure page lists ₹2,75,000 per year for B.Tech Computer Science, ₹2,20,000 for B.Tech Electronics, and ₹1,30,000 for BBA. Shall I show you the hostel fees as well?",
+          "actions": [],
+          "page": "/fees",
+          "missing": [],
+          "blocked": [],
+          "form": {
+            "fields": {},
+            "submitted": false
+          }
+        }
+      ]
+    }
+  ]
+}

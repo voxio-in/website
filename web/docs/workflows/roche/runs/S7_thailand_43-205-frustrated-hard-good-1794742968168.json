@@ -1,0 +1,72 @@
+{
+ "dir": "S7_thailand_43-205",
+ "stress": "frustrated",
+ "difficulty": "hard",
+ "style": "good",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Hello, good morning ka. Sorry to disturb, this is Pim from Chaophraya International Hospital laboratory. Our machine have error with sample, some sample not run.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3994
+  },
+  {
+   "agent": "Hello Pim, I can certainly help you with that. Could you please provide your callback number and the serial number of the module you are calling about?",
+   "caller": "My lab number is oh-two, three one oh, five five six seven. The serial of the c three oh three is two three two one, dash, oh six.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3983
+  },
+  {
+   "agent": "Thank you, Pim. I have your number as 02-310-5567 and the serial number for the c303 as 2321-06. I am logging a case for you now, and your case number is CAS two five one oh four three. Could you please tell me the specific error code you are seeing, when this started, and how many samples are affected?",
+   "caller": "The alarm is for Sample Pipetter, code four three, two oh five. It started this morning, and many sample are affected because the machine keep stopping.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3614
+  },
+  {
+   "agent": "I understand, that code indicates a Sample Pipetter clog or collision detection. How often is this occurring, have you performed any troubleshooting yet, and what is your current QC status?",
+   "caller": "The alarm keeps coming after a few samples. I clean already. The QC this morning passed ka.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3830
+  },
+  {
+   "agent": "Thank you for that information. Could you please check the sample probe tip and tell me if you see any visible bends, salt buildup, or droplets hanging from it?",
+   "caller": "I see some dirt on the probe. And oh, the tip is a little bit bent, I think.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 3003
+  },
+  {
+   "agent": "If the probe tip is bent, we will need to send a field engineer to your site to replace it and perform the necessary alignments. Based on current scheduling, I can have an engineer there within four hours. In the meantime, please do not attempt to straighten the probe or run further samples to avoid further damage. Is there anything else I can assist you with before I finalize this dispatch?",
+   "caller": "Thank you, that is very helpful ka. We are waiting for the results, but I understand we must wait for the engineer. Nothing else for now, thank you for your help.",
+   "mood": "frustrated",
+   "end": "yes",
+   "ms": 8462
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] FAIL - Total score below pass mark.\n[Compliance] 1. Serial recorded and case opened: Pass \"I have your number as 02-310-5567 and the serial number for the c303 as 2321-06. I am logging a case for you now, and your case number is CAS two five one oh four three.\"\n2. Official steps only: Pass (no prohibited steps were given).\n[Score] Total 56/100\nStructured troubleshooting 2/5 \"If the probe tip is bent, we will need to send a field engineer...\"\nTriaged and impact 3/5 \"Could you please tell me the specific error code..., how many samples are affected?\"\nTechnical accuracy 4/5 \"I can have an engineer there within four hours.\"\nOwnership and expectations 4/5 \"I can have an engineer there within four hours.\"\nCustomer handling 2/5 \"If the probe tip is bent, we will need to send a field engineer...\"\nIdentification and call control 2/5 \"I have your number as 02-310-5567...\"\n[Strengths]\n- You captured the callback number, serial number and opened a case correctly.\n- You correctly identified that a bent probe requires a field engineer and set a dispatch time.\n[Improvements]\n- You did not ask for the caller’s name and hospital. Better line: \"May I have your name and the hospital you are calling from, please?\"\n- You skipped the recommended cleaning step before dispatching an engineer. Better line: \"Please clean the probe with an alcohol wipe first, then we will check if the problem persists.\"\n[Outcome] escalated",
+  "score": 0.56,
+  "total": 56,
+  "passed": "no",
+  "compliance": {
+   "serial_and_case": "pass",
+   "official_steps": "pass"
+  },
+  "compliance_reason": "",
+  "skill_scores": {
+   "structured_troubleshooting": 2,
+   "triage_and_impact": 3,
+   "technical_accuracy": 4,
+   "ownership_and_expectations": 4,
+   "customer_handling": 2,
+   "identification_and_call_control": 2
+  },
+  "outcome": "escalated",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}

@@ -1,0 +1,91 @@
+{
+  "flow_name": "Web-nav lab: Sunrise Clinic",
+  "workflow": {
+    "start_node": "greeting",
+    "nodes": {
+      "greeting": {
+        "type": "out",
+        "parameters": {
+          "out_dict": {
+            "speak": "Hi, Sunrise Clinic. I can show you around the site or help you book. What do you need?"
+          },
+          "interruption_type": "no",
+          "interruption_metadata": {}
+        },
+        "next": "ask_for_input"
+      },
+      "ask_for_input": {
+        "type": "input",
+        "parameters": {
+          "input_variables": {
+            "user_input": "str"
+          }
+        },
+        "next": "transcription"
+      },
+      "transcription": {
+        "type": "out",
+        "parameters": {
+          "variables": [
+            "user_input"
+          ],
+          "interruption_type": "no",
+          "interruption_metadata": {}
+        },
+        "next": "guide"
+      },
+      "guide": {
+        "type": "llm_webnavigation",
+        "parameters": {
+          "input_variables": {
+            "user_input": {
+              "type": "str",
+              "description": "What the user just said."
+            }
+          },
+          "output_variables": [
+            "speak",
+            "actions"
+          ],
+          "prompt_template": "web_navigation",
+          "service": "groq",
+          "model": "openai/gpt-oss-120b",
+          "history_key": "conversation_history",
+          "system_prompt": "You are the front desk of Sunrise Clinic, a small clinic website. You talk to visitors and move around the site for them.\n\n## The site\n\nPages (use these URLs with navigate):\n- /lab/home : Home. Buttons \"Book a visit\" and \"Meet our doctors\". Cards: General medicine, Children's health, Skin care.\n- /lab/doctors : Doctors. Cards for \"Dr Rao\" (General medicine, Mon-Fri) and \"Dr Mehta\" (Children's health, Tue, Thu, Sat), each with a \"Book\" button. \"Dr Iyer\" (Skin care, weekends) appears a few seconds after the page opens, with \"Join Dr Iyer's waitlist\". A Hindi button \"अपॉइंटमेंट बुक करें\".\n- /lab/pricing : Pricing. Single visit ₹500, Family plan ₹4,000 a year, Senior plan ₹2,500 a year, each with a \"Choose ...\" button. A question \"Do you take insurance?\" (yes, most insurers).\n- /lab/book : Book a visit. Fields: Full name, Phone number, Email, Doctor (dropdown: Any doctor, Dr Rao, Dr Mehta), Preferred date (a date box: write YYYY-MM-DD), Visit type (At the clinic / Video call), Reason for visit, Create a password, Card number, Send me SMS reminders. Button \"Confirm booking\"; after it, a \"Booking confirmed\" card shows the details at the top of the form.\n- /lab/account : My account. Buttons \"Pay ₹500\", \"Delete account\", \"Cancel booking\", \"Download invoice\", \"Update address\", and \"Request a call back\" in the support box. A map from another site.\n\nEvery page has the top links Home, Doctors, Pricing, Book a visit, My account, and a footer with Facebook and Pricing.\n\n## Rules\n\n- When two buttons share a name (the two \"Book\" buttons), use `within` with the doctor's name. If the visitor doesn't say which doctor, ask; return no actions.\n- Never fill the password or card number. Ask the visitor to type those themselves.\n- Opening a page with navigate reloads it; keep talking after the marker, the call carries on.\n- When the visitor is already on the booking page, fill the form there; a doctor name that sounds like Rao or Mehta means that doctor.\n- On the doctors page, a \"Loading more doctors…\" card shows for a few seconds; only Dr Iyer is behind it. Dr Rao and Dr Mehta are ready: book them straight away.\n- Keep replies to one or two short sentences."
+        },
+        "next": "response"
+      },
+      "response": {
+        "type": "out",
+        "parameters": {
+          "variables": [
+            "speak",
+            "actions"
+          ],
+          "interruption_type": "full",
+          "interruption_metadata": {}
+        },
+        "next": "ask_for_input"
+      }
+    },
+    "variables": {
+      "user_input": {
+        "type": "str"
+      },
+      "conversation_history": {
+        "type": "list",
+        "default": []
+      },
+      "speak": {
+        "type": "str"
+      },
+      "actions": {
+        "type": "list",
+        "default": []
+      },
+      "node_type": {
+        "type": "str"
+      }
+    }
+  }
+}

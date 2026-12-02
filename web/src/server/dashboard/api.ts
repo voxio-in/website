@@ -12,16 +12,17 @@ import { db, withDb } from '#/server/db'
 import { playableUrl } from '#/server/r2.server'
 import { AVATAR_VOICEBOT, SERVERS } from '#/server/voice/servers'
 import { currentUser } from '#/server/session.server'
-import { billedMinutes } from '#/lib/dashboard/client'
+import { sessionMinutes } from '#/lib/dashboard/client'
 import type { Account, Delivery, FlowDoc, FlowSummary, Result, Session, TestCall, TestSetup, TestTurn } from '#/lib/dashboard/types'
 import { TEMPLATES } from '#/lib/workflow/templates'
 import { extractWorkflow, withStart } from '#/lib/workflow/convert'
 import { TTS_PROVIDERS, tidyTts } from '#/lib/dashboard/providers'
 import { faceIdsOf } from '#/lib/dashboard/faces'
-import { blankFlow, createFlowRow, flowAccess, flowKey, isAdmin, load, loadFlow, forgetAllAccounts, markFlowDeleted, mutate, mutateFlow, newKey, rekeyFlow } from './store.server'
+import { blankFlow, createFlowRow, flowAccess, flowKey, isAdmin, load, loadFlow, forgetAllAccounts, markFlowDeleted, mutate, mutateFlow, newKey, rekeyFlow, toSession } from './store.server'
 import { VoxioServerError } from 'voxioagent/server'
 
 import { accountClient, sessionRecordOf } from './flows.server'
+import { checkHandoffs } from './routing'
 import { cancelTestCall as sdkCancelCall, getSessionRecord, getTestCall, placeTestCall, sdkErrorText, sdkServerReady } from './test.server'
 import type { AuthUser } from '#/server/session.server'
 
@@ -92,7 +93,7 @@ export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Pro
         user: { select: { name: true } },
         agent: { select: { webhookUrl: true } },
         numbers: { select: { phoneNumber: true }, orderBy: { phoneNumber: 'asc' } },
-        sessions: { select: { totalConnectedTime: true } },
+        sessions: { select: { totalConnectedTime: true, type: true } },
       },
     })),
     withDb(() => db.user.findUnique({ where: { id: me.id }, select: { integrations: true } })),
@@ -106,6 +107,10 @@ export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Pro
       max("startTime") FILTER (WHERE coalesce(extra->>'test', 'false') <> 'true') AS last_real
     FROM sessions WHERE flow_id = ANY(${ids}) GROUP BY flow_id`) : []
   const byFlow = new Map(counts.map((c) => [c.flow_id, c]))
+  // Sessions with no talk time (agent-only, or calls saved without a time) are billed by estimate from their text: read only those transcripts
+  const chats = ids.length ? await withDb(() => db.callSession.findMany({ where: { flowId: { in: ids }, OR: [{ totalConnectedTime: { lte: 0 } }, { type: 'chat' }] }, select: { flowId: true, type: true, totalConnectedTime: true, transcription: true } })) : []
+  const chatMins = new Map<string, number>()
+  for (const c of chats) if (c.flowId) chatMins.set(c.flowId, (chatMins.get(c.flowId) ?? 0) + sessionMinutes(c))
   const shops = new Map(((user?.integrations ?? []) as Account['integrations']).map((x) => [x.id, x.name]))
   const flows: FlowSummary[] = []
   for (const f of rows) {
@@ -122,7 +127,7 @@ export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Pro
       sessions: c?.real ?? 0,
       tests: c?.tests ?? 0,
       lastAt: c?.last_real ? new Date(c.last_real).toISOString() : undefined,
-      minutes: f.sessions.reduce((a, x) => a + billedMinutes(x.totalConnectedTime), 0),
+      minutes: f.sessions.reduce((a, x) => a + (x.totalConnectedTime > 0 && x.type !== 'chat' ? sessionMinutes(x) : 0), 0) + (chatMins.get(f.id) ?? 0),
       kind: faces.expressions?.length ? 'avatar' : f.numbers.length ? 'phone' : 'voice',
       owner: own ? undefined : f.user.name,
       connections: [
@@ -168,6 +173,9 @@ export const applyFlowPatch = createServerOnlyFn(async (me: AuthUser, key: strin
   // Server-owned keys, as the database service's PROTECTED_FLOW_KEYS.
   for (const k of ['key', 'source', 'mock', 'sessions', 'numbers', 'deliveries', 'created_at', 'id', 'api_key', 'user_id', 'owner']) delete patch[k]
   if (patch.tts) patch.tts = tidyTts(patch.tts as FlowDoc['tts'])
+  // The call service trusts saved hand-offs, so they are checked here (shape, Indian numbers, same owner's flows)
+  const badHandoffs = await checkHandoffs(key, patch)
+  if (badHandoffs) return { ok: false, reason: badHandoffs }
   try {
     await mutateFlow(me, key, (f) => { Object.assign(f, patch) })
     return { ok: true, data: await getFlowDoc(me, key) }
@@ -714,6 +722,19 @@ export const cancelTestCall = createServerFn({ method: 'POST' })
   })
 
 /** A session's recording and transcript, for the replay dialog. */
+/** One whole session (transcript with extra data, recording signed), for a replay opened from Home. */
+export const getSessionDetail = createServerFn({ method: 'GET' })
+  .inputValidator((d: { key: string; id: string }) => d)
+  .handler(async ({ data }): Promise<string> => {
+    const me = await currentUser()
+    if (!me) return fail('Please log in again.')
+    if (!(await canSee(me, data.key))) return fail('Flow not found.')
+    const row = await withDb(() => db.callSession.findFirst({ where: { sessionId: data.id, flow: { apiKey: data.key } } }))
+    if (!row) return fail('Session not found.')
+    const flow = await withDb(() => db.flow.findUnique({ where: { apiKey: data.key }, select: { runtime: true } }))
+    return wire({ ok: true, data: { session: signed(toSession(row)), showData: (flow?.runtime as Record<string, unknown> | null)?.['show-data'] !== false } })
+  })
+
 export const getSessionRecording = createServerFn({ method: 'GET' })
   .inputValidator((d: { key: string; id: string }) => d)
   .handler(async ({ data }): Promise<string> => {

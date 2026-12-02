@@ -72,7 +72,7 @@ const stored = <T,>(key: string, fallback: T): T => {
 const keep = (key: string, v: unknown) => { try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* private window */ } }
 
 export default function LivePanel({
-  state: rawState, labels, startedAt, lines: allLines, showData = true, actions, userLevel, agentStream, selfStream, voice, muted, onMute, agentVolume, onAgentVolume, onEnd, endLabel = 'End', onSend,
+  state: rawState, labels, startedAt, lines: allLines, showData = true, actions, userLevel, agentStream, selfStream, voice, muted, onMute, talk, onTalk, agentVolume, onAgentVolume, onEnd, endLabel = 'End', onSend,
 }: {
   state: LiveState
   /** Replace the words for some states, e.g. "Your turn" in a chat. */
@@ -93,6 +93,9 @@ export default function LivePanel({
   voice?: boolean
   muted?: boolean
   onMute?: () => void
+  /** Push-to-talk call: the talk state, and press (true) / release (false). Shows a Hold to talk button. */
+  talk?: 'idle' | 'open' | 'closing'
+  onTalk?: (down: boolean) => void
   /** The agent's loudness on this screen, 0–100; shows the volume control when given. */
   agentVolume?: number
   onAgentVolume?: (v: number) => void
@@ -284,6 +287,18 @@ export default function LivePanel({
               {onAgentVolume && agentVolume !== undefined && live && <InlineVolume value={agentVolume} onChange={onAgentVolume} />}
               {(onMute || onEnd) && live && (
                 <span className="db-btngroup" role="group" aria-label="Call controls">
+                  {talk && onTalk && (
+                    <button type="button" className={`db-gbtn db-talk${talk === 'open' ? ' is-on' : ''}`} aria-pressed={talk === 'open'} aria-keyshortcuts="Space"
+                      title="Hold to talk (or hold Space). Let go to send."
+                      onPointerDown={(e) => { if (e.button !== 0) return; e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); onTalk(true) }}
+                      onPointerUp={() => onTalk(false)} onPointerCancel={() => onTalk(false)} onLostPointerCapture={() => onTalk(false)}
+                      onContextMenu={(e) => e.preventDefault()}
+                      onKeyDown={(e) => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) onTalk(true) } }}
+                      onKeyUp={(e) => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); onTalk(false) } }}
+                      onBlur={() => onTalk(false)}>
+                      <MicIcon size={18} />{talk === 'open' ? 'Listening… let go to send' : talk === 'closing' ? 'Sending…' : 'Hold to talk'}
+                    </button>
+                  )}
                   {onMute && (
                     <button className={`db-gbtn${muted ? ' is-on' : ''}`} onClick={onMute} aria-pressed={muted}>
                       <MicIcon size={18} />{muted ? 'Unmute mic' : 'Mute mic'}

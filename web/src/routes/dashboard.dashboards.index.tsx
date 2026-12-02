@@ -16,7 +16,7 @@ import { DASHBOARDS_ON } from '#/lib/features'
 
 export const Route = createFileRoute('/dashboard/dashboards/')({
   loader: async () => unwire<FlowSummary[]>(await listFlows()),
-  beforeLoad: () => { if (!DASHBOARDS_ON) throw redirect({ to: '/dashboard' }) },
+  beforeLoad: ({ context }) => { if (!DASHBOARDS_ON || !context.labs) throw redirect({ to: '/dashboard' }) },
   component: Dashboards,
 })
 

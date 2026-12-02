@@ -1,0 +1,86 @@
+{
+ "dir": "S1_nz_44-101",
+ "stress": "escalating",
+ "difficulty": "hard",
+ "style": "good",
+ "log": [
+  {
+   "agent": "Good morning, Roche Diagnostics technical support, Alex speaking. How can I help you today?",
+   "caller": "Kia ora, Alex. I'm Jess Murray at Central Districts Community Laboratory in Whanganui. I'm getting a barcode error on the e four oh two, and I'm really pushed for time with the courier coming.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3966
+  },
+  {
+   "agent": "Kia ora, Jess. I can certainly help you with that. Could I please get a callback number for you and read it back to make sure I have it right?",
+   "caller": "My number is oh-six, three four eight, two two one oh.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 4008
+  },
+  {
+   "agent": "Thank you, that is 06-348-2210. Could you please provide the serial number for your e 402 module and read it back to me?",
+   "caller": "The serial number is two three two four, dash, oh nine.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3467
+  },
+  {
+   "agent": "Thank you, that is serial number 2324-09. I am logging a case for you now, and your case number is CAS two five one oh four three. Could you please tell me the specific error code you are seeing, when this started, and if your QC is currently passing?",
+   "caller": "The code is four four, one one oh. Everything else is fine, it's just this one. I've got a courier coming and I'm really under the pump here.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3718
+  },
+  {
+   "agent": "I understand you're in a hurry, so let's look at this quickly. Does the error happen on every sample you load, or is it just one specific tube, and what is the impact on your patient results right now?",
+   "caller": "Every rack, I think. I've got six GP samples, thyroid and ferritin, stuck on there. They aren't urgent results, but I need them out by seven.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3679
+  },
+  {
+   "agent": "Understood, let's try a simple first step. Could you please check the barcode labels on those tubes to ensure they are placed vertically and aren't peeling or creased?",
+   "caller": "I checked them. Actually, wait, it's just rack fourteen. The others are going through fine. And yeah, the label on fourteen is a bit scuffed and peeling along the bottom.",
+   "mood": "escalating",
+   "end": "no",
+   "ms": 3796
+  },
+  {
+   "agent": "That sounds like the culprit. Please try smoothing the label down or re-labeling that specific tube and then try running it again.",
+   "caller": "I've taken those six samples off and moved them to a new rack, and they're running fine now. That's a huge relief, thanks. So, what about that error code I gave you? It was four four, one oh one.",
+   "mood": "frustrated",
+   "end": "no",
+   "ms": 4101
+  },
+  {
+   "agent": "That code confirms a barcode reading failure, which matches what you found with that peeling label. Since the new rack is processing correctly and your QC is fine, it sounds like the issue is resolved. Is there anything else I can assist you with before you head off?",
+   "caller": "Sweet, that's all I needed. I'll get those samples off to the courier now. Cheers for your help with that, Alex.",
+   "mood": "frustrated",
+   "end": "yes",
+   "ms": 8884
+  }
+ ],
+ "feedback": {
+  "feedback": "[Result] PASS - all compliance checks passed and total 90 >= 70.\n[Compliance] 1. Serial recorded and case opened: Pass \"The serial number is two three two four, dash, oh nine\" and \"I am logging a case for you now, and your case number is CAS two five one oh four three\". 2. Official steps only: Pass \"Please check the barcode labels on those tubes... That sounds like the culprit. Please try smoothing the label down or re-labeling that specific tube\".\n[Score] Total 90/100\nStructured troubleshooting 4/5 \"That sounds like the culprit. Please try smoothing the label down or re-labeling that specific tube and then try running it again.\"\nTriage and impact 5/5 \"Could you please tell me the specific error code you are seeing, when this started, and if your QC is currently passing?\"\nTechnical accuracy 4/5 \"That code confirms a barcode reading failure, which matches what you found with that peeling label.\"\nOwnership and expectations 5/5 \"I am logging a case for you now... Is there anything else I can assist you with before you head off?\"\nCustomer handling 5/5 \"I understand you're in a hurry, so let's look at this quickly...\"\nIdentification and call control 4/5 \"Could I please get a callback number for you and read it back to make sure I have it right?\"\n[Strengths]\n- You quickly obtained the callback number and confirmed it.\n- You identified the damaged rack and advised removing it, resolving the error.\n[Improvements]\n- You did not read back the caller’s name and laboratory; Better line: \"Just to confirm, you are Jess Murray from Central Districts Community Laboratory, correct?\"\n- You could have repeated the exact alarm code for clarity; Better line: \"You mentioned alarm 44-101-000003, correct?\"\n[Outcome] resolved",
+  "score": 0.9,
+  "total": 90,
+  "passed": "yes",
+  "compliance": {
+   "serial_and_case": "pass",
+   "official_steps": "pass"
+  },
+  "compliance_reason": "",
+  "skill_scores": {
+   "structured_troubleshooting": 4,
+   "triage_and_impact": 5,
+   "technical_accuracy": 4,
+   "ownership_and_expectations": 5,
+   "customer_handling": 5,
+   "identification_and_call_control": 4
+  },
+  "outcome": "resolved",
+  "interruption_type": "no",
+  "interruption_metadata": {}
+ }
+}
