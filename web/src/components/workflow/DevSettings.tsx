@@ -74,7 +74,7 @@ export function DevSettings({ spec, params, onParams }: Props) {
       if (v === undefined) delete next[key]
       else next[key] = v
       // A key that only matters while its switch is on goes with it, all the way down
-      // (remove → remove_tts → remove_tts_name).
+      // (e.g. emotion → emotion_tts).
       if (!v) {
         const gone = new Set([key])
         for (const k of all.flatMap(flat)) if (k.requires && gone.has(k.requires)) { delete next[k.key]; gone.add(k.key) }

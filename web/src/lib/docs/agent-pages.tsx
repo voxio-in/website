@@ -420,9 +420,7 @@ const STEP_DOCS: StepDoc[] = [
     extra: [
       { name: 'out_dict.speak', type: 'string', children: <>In the editor: <strong>What to say</strong>. Spoken exactly as written. Leave it out to say nothing of your own.</> },
       ...INTERRUPT_EXTRA.slice(1),
-      { name: 'remove', type: 'boolean', children: <>Clean the <C>variables</C> before sending. With <C>remove_tts</C>, strips emotion cues such as <C>[laughs]</C> (for example, to show them in a transcript). Default <C>false</C>.</> },
-      { name: 'remove_tts', type: 'boolean', children: <>Strip voice cues when <C>remove</C> is on. Default <C>false</C>.</> },
-      { name: 'remove_tts_name', type: 'string', children: <>Which cue style to strip. Default <C>"eleven_v3"</C>.</> },
+      { name: 'remove', type: 'string[]', children: <>Regular expressions removed from the <C>variables</C> before sending (never <C>out_dict</C>). Default <C>[]</C>. To hide voice cues or speaker labels, use the flow settings <C>remove_tts_tags</C> and <C>remove_stt_tags</C> instead.</> },
     ],
     examples: [
       { title: 'A fixed line', text: 'A greeting that can’t be talked over:', json: `{ "type": "out", "parameters": { "out_dict": { "speak": "Hi! Thanks for calling Sunrise Dental." }, "interruption_type": "no" }, "next": "ask_for_input" }` },
@@ -821,7 +819,7 @@ await voxio.flows.update(flowKey, {
   "next": "reply"
 }`}</Code>
         <Note kind="warn">Other voices read cues like <C>[laughs]</C> out loud. Only turn emotion on with ElevenLabs v3. AI answers steps don't add cues.</Note>
-        <p>To show a reply without its cues (for example in a transcript), send it through a Say step with <C>remove: true</C> and <C>remove_tts: true</C>.</p>
+        <p>To show a reply without its cues (for example in a transcript), turn on the flow setting <C>remove_tts_tags</C> (Behaviour, Speaking). The voice still performs them; only the text sent to the page and your webhook is cleaned.</p>
         <NextSteps items={[{ to: 'voice-speaking-elevenlabs', label: 'ElevenLabs', what: 'all ElevenLabs settings.' }]} />
       </>
     ),

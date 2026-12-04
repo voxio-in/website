@@ -80,6 +80,8 @@ export const KNOBS: Knob[] = [
 
   { key: 'voice-isolation', label: 'Background noise suppression', help: 'Removes background noise from the caller’s audio.', kind: 'slider', min: 0, max: 1, step: 0.05, default: 0, group: 'Listening' },
 
+  { key: 'remove_tts_tags', label: 'Hide voice cues in text', kind: 'bool', default: false, group: 'Speaking', help: 'Cues like [sad] or <|...|> are still performed by the voice, but removed from the text sent to the page and your webhook.' },
+  { key: 'remove_stt_tags', label: 'Hide speaker labels in text', kind: 'bool', default: false, group: 'Listening', help: 'Labels like <speaker_1> or [noise] are removed from the caller’s words sent to the page and your webhook.' },
   { key: 'grain-voice', label: 'Natural texture', kind: 'bool', default: true, group: 'Speaking', help: 'Adds a faint grain so the voice sounds less synthetic.' },
   { key: 'grain-level', label: 'Texture strength', help: 'How strong the texture is.', kind: 'slider', min: 0, max: 0.15, step: 0.005, default: 0.025, group: 'Speaking', requires: 'grain-voice' },
 

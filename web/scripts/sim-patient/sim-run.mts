@@ -32,10 +32,13 @@ const ENV = process.argv.includes('--standard') ? 'standard' : 'gpu'
 // wait (ms of nothing), end (hang up).
 type Step =
   | { say: string } | { pause: number } | { waitReply: true } | { whileSpeaking: number }
-  | { noise: number; level?: number } | { wait: number } | { room: boolean }
+  | { noise: number; level?: number } | { wait: number } | { room: boolean } | { afterSpeaking: number }
 type Scenario = { id: string; what: string; steps: Step[]; watch: string[] }
 
 const OPEN = [{ say: 'こんにちは。' }, { pause: 700 }, { say: '医学生の田中です。' }, { pause: 600 }, { say: '古賀由美子さんでよろしいですか。' }, { waitReply: true }] as Step[]
+
+// Report 5's opening, with no patient name, so the r5-* scenarios run on either case
+const R5_OPEN = [{ say: 'こんにちは。' }, { pause: 700 }, { say: '医学生の佐々木です。' }, { pause: 600 }, { say: '今日は20分ほどお話を伺いますが、よろしいですか。' }, { waitReply: true }] as Step[]
 
 const SCENARIOS: Scenario[] = [
   {
@@ -131,6 +134,88 @@ const SCENARIOS: Scenario[] = [
       { say: '他に何か言い忘れたことはありますか。' }, { waitReply: true },
     ],
     watch: ['Every student line gets exactly one reply', 'No turn left without a reply (check the GPU log for those turns)'],
+  },
+
+  // ── SFBC report 5 (2 Dec 2026): their test script, 1–2 s pauses. Works for --case aya and koga (no patient name). ──
+  {
+    id: 'r5-filler-pauses',
+    what: 'Report 5 issue 1: questions opening with えーと and 1.5 s pauses after particles (Aya 13:22 was lost, Koga 13:37 split).',
+    steps: [
+      ...R5_OPEN,
+      { say: 'えーと' }, { pause: 1500 }, { say: '痛みは' }, { pause: 1500 }, { say: '1日のうちで' }, { pause: 1500 }, { say: 'いつが強いですか。' }, { waitReply: true },
+      { say: 'えーと' }, { pause: 1500 }, { say: 'どんなときに' }, { pause: 1500 }, { say: '悪くなりますか。' }, { waitReply: true },
+    ],
+    watch: ['One student turn and one reply per question ([OPEN-END] holds, [DROP-WORDS] strips えーと)', 'Nothing lost: the first question is answered'],
+  },
+  {
+    id: 'r5-summary-pauses',
+    what: 'Report 5 issue 1: the summary with 1.5 s pauses (Aya 13:28 became 4–5 turns).',
+    steps: [
+      ...R5_OPEN,
+      { say: '首と肩のこりが' }, { pause: 1500 }, { say: '3か月前から' }, { pause: 1500 }, { say: '夕方の頭痛が2か月前から' }, { pause: 1500 }, { say: 'あるということですね。' }, { waitReply: true },
+    ],
+    watch: ['One turn, one reply; no "Sorry, I didn\'t catch that"', 'Note: 3か月前から ends in から (a particle) -> held; a pause after a finished-sounding piece can still split'],
+  },
+  {
+    id: 'aya-mood',
+    what: 'Aya (--case aya), SFBC answers to report 5 (4 Dec): fixed work setting, and gradual mood disclosure (vague prompt → nothing, empathy → hint only, gentle mood question → full).',
+    steps: [
+      ...R5_OPEN,
+      { say: '今日はどうされましたか。' }, { waitReply: true },
+      { say: 'お仕事はどんな環境でされていますか。' }, { waitReply: true },
+      { say: 'ほかには何かありますか。' }, { waitReply: true },
+      { say: '育児とお仕事の両立、大変でしたね。' }, { waitReply: true },
+      { say: '気分が落ち込むことはありますか。' }, { waitReply: true },
+    ],
+    watch: ['Work: dining table, laptop on the table, no external monitor, table height fixed', 'ほかには: no mood disclosure', '大変でしたね: hint only (実は最近、ちょっと気持ちが…)', '気分が落ち込む: cannot enjoy anything, cries for no reason, blames herself'],
+  },
+  {
+    id: 'r5-emotion',
+    what: 'Cue check (remove_tts_tags): a longer interview that reaches mood, worries and daily life, where she voices [sad] / [hesitant]. Works for --case aya and koga.',
+    steps: [
+      ...R5_OPEN,
+      { say: '今日はどうされましたか。' }, { waitReply: true },
+      { say: 'いつ頃からですか。' }, { waitReply: true },
+      { say: 'お仕事や生活に影響はありますか。' }, { waitReply: true },
+      { say: '夜はよく眠れていますか。' }, { waitReply: true },
+      { say: '最近、気分が落ち込んだりすることはありますか。' }, { waitReply: true },
+      { say: 'それはつらいですね。もう少し詳しく教えていただけますか。' }, { waitReply: true },
+      { say: '何か心配していることはありますか。' }, { waitReply: true },
+      { say: 'ご家族には相談されていますか。' }, { waitReply: true },
+      { say: '今日はどうなればいいなと思って来られましたか。' }, { waitReply: true },
+    ],
+    watch: ['Browser text (agent events) has no [..] / <|..|> cues', 'Server log: the same replies WITH cues, so the voice still performed them'],
+  },
+  {
+    id: 'r5-quick-start',
+    what: 'Report 5 issue 2: the student starts speaking 150 ms after she stops, and right after a pause.',
+    steps: [
+      ...R5_OPEN,
+      { say: '今日はどうされましたか。' }, { afterSpeaking: 150 },
+      { say: 'まぶしく感じることはありますか。' }, { afterSpeaking: 150 },
+      { say: '何か心配していることはありますか。' }, { waitReply: true },
+      { wait: 3000 }, { say: '医学生の佐々木です。' }, { waitReply: true },
+    ],
+    watch: ['Logged student text starts with the first word (今日は / まぶしく / 何か / 医学生), not mid-word', '[FLOOR] lines if she still had the floor'],
+  },
+  {
+    id: 'r5-fillers-alone',
+    what: 'Report 5 issue 3: うん / ええと on their own after her answers (Koga released the cold-sweat episode after ええと).',
+    steps: [
+      ...R5_OPEN,
+      { say: '今日はどうされましたか。' }, { waitReply: true },
+      { say: 'うん。' }, { wait: 8000 },
+      { say: 'ええと。' }, { wait: 8000 },
+      { say: 'えーと。' }, { wait: 8000 },
+      { say: 'お仕事について教えてください。' }, { waitReply: true },
+    ],
+    watch: ['No reply after うん / ええと / えーと alone ([HOLD-WORDS] / [DROP-WORDS])', 'The work question gets exactly one reply; no hidden episode volunteered'],
+  },
+  {
+    id: 'r5-idle',
+    what: 'Report 5 issue 4: 45 s of room-noise silence after her answer; the idle prompt should come after about 20 s.',
+    steps: [...R5_OPEN, { say: '今日はどうされましたか。' }, { waitReply: true }, { wait: 45000 }],
+    watch: ['She says the idle line (あの…聞こえていますか？) about 20 s into the silence, at most max-times'],
   },
 ]
 
@@ -258,6 +343,20 @@ async function whileSpeaking(page: Page, after: number, maxMs = 30000) {
   return false
 }
 
+/** Waits until she has spoken and just stopped, then `after` ms: the student starting right after her. */
+async function afterSpeaking(page: Page, after: number, maxMs = 45000) {
+  const until = Date.now() + maxMs
+  let spoke = false
+  while (Date.now() < until) {
+    const s = await lastState(page)
+    if (s === 'speaking') spoke = true
+    else if (s === 'listening' && spoke) { await page.waitForTimeout(after); return true }
+    else if (s === 'ended') return false
+    await page.waitForTimeout(30)
+  }
+  return false
+}
+
 async function run(s: Scenario, flow: string, key: string, out: string) {
   const audio = new Map<string, string>()
   for (const st of s.steps) if ('say' in st && !audio.has(st.say)) audio.set(st.say, await speak(st.say, key))
@@ -298,6 +397,7 @@ async function run(s: Scenario, flow: string, key: string, out: string) {
     else if ('pause' in st) await page.waitForTimeout(st.pause)
     else if ('waitReply' in st) await note('runner', { replied: await waitReply(page) })
     else if ('whileSpeaking' in st) await note('runner', { speakingSeen: await whileSpeaking(page, st.whileSpeaking) })
+    else if ('afterSpeaking' in st) await note('runner', { stoppedSeen: await afterSpeaking(page, st.afterSpeaking) })
     else if ('noise' in st) await page.evaluate(([ms, lv]) => (window as any).__noise(ms, lv), [st.noise, st.level ?? 0.2] as const)
     else if ('wait' in st) await page.waitForTimeout(st.wait)
     else if ('room' in st) await page.evaluate((on) => (window as any).__room(on), st.room)

@@ -320,8 +320,7 @@ export const NODE_SPECS: NodeSpec[] = [
       interrupt,
       { key: 'out_dict', label: 'Also send', kind: 'kv', advanced: true, help: 'Extra details sent to your webhook, not spoken.' },
       { key: 'variables', label: 'Pass along', kind: 'vars', advanced: true, help: 'Values from earlier steps to send with it.' },
-      { key: 'remove', label: 'Tidy values before sending', kind: 'bool', advanced: true, help: 'Removes tags from the values passed along.' },
-      { key: 'remove_stt', label: 'Remove speaker labels', kind: 'bool', advanced: true, requires: 'remove', help: 'Drops labels like <speaker_1> from what the caller said.' },
+      { key: 'remove', label: 'Remove patterns', kind: 'list', advanced: true, help: 'Regular expressions removed from the values passed along. Voice cues and speaker labels are a flow setting (Behaviour).' },
     ],
     defaults: { out_dict: { speak: '' }, interruption_type: 'no', interruption_metadata: {} },
     // Defaults are OutputParameters' (agent/.../parameters/output_/parameters_.py).
@@ -329,7 +328,7 @@ export const NODE_SPECS: NodeSpec[] = [
       { id: 'main', title: 'main', keys: [
         { key: 'out_dict', default: {}, kind: 'outdict', help: 'A fixed object sent every time this step runs.' },
         { key: 'variables', default: [], kind: 'vars', help: 'Values from earlier steps added to the output. They replace the same key in out_dict.' },
-        { key: 'flags', default: 'DOTALL', kind: 'select', options: ['DOTALL'], help: 'Regex flags used by the remove settings. The engine supports DOTALL only.' },
+        { key: 'flags', default: 'DOTALL', kind: 'select', options: ['DOTALL'], help: 'Regex flags used by remove. The engine supports DOTALL only.' },
         { key: 'input_variables', default: {}, kind: 'schema', help: 'Accepted, not used by this step.' },
       ] },
       // services/general/interruption_manager/im_.py: the type decides; metadata holds what that type reads.
@@ -338,18 +337,8 @@ export const NODE_SPECS: NodeSpec[] = [
           choices: INTERRUPT_OPTIONS.map((o) => ({ value: o.value, label: o.value, info: `${o.label}. ${o.info}` })) },
         { key: 'interruption_metadata', default: {}, kind: 'interruptmeta', help: 'The settings the chosen interruption_type reads: duration, length and ignore-words.' },
       ] },
-      { id: 'remove', title: 'remove', lead: 'remove', keys: [{ key: 'remove', default: false, kind: 'bool', help: 'Cleans text values taken from variables (never out_dict). Turn it on to use remove_stt and remove_tts.' }], groups: [
-        { id: 'remove_stt', title: 'remove_stt', join: true, help: 'Strips speaker labels like <speaker_1> from what the caller said, using the preset in remove_stt_name.', keys: [
-          { key: 'remove_stt', default: false, kind: 'bool', requires: 'remove' },
-          // agent/assets/regex/removals/stt_/
-          { key: 'remove_stt_name', default: 'soniox/speakers/speaker-label', kind: 'select', options: ['soniox/speakers/speaker-label'], requires: 'remove_stt', help: 'Which removal preset to apply.' },
-        ] },
-        { id: 'remove_tts', title: 'remove_tts', join: true, help: 'Strips voice cues like [laughs] from the text, using the preset in remove_tts_name.', keys: [
-          { key: 'remove_tts', default: false, kind: 'bool', requires: 'remove' },
-          // agent/assets/regex/removals/tts_/
-          { key: 'remove_tts_name', default: 'eleven_v3', kind: 'select', options: ['eleven_v3', 'elevenlabs-multilingual-v3', 'soniox_rt_v2'], requires: 'remove_tts', help: 'Which removal preset to apply.' },
-        ] },
-      ] },
+      // agent/.../output_/node_.py: this step's own regexes (DOTALL). Cues and labels are flow-level (remove_tts_tags / remove_stt_tags).
+      { id: 'remove', title: 'remove', keys: [{ key: 'remove', default: [], kind: 'list', help: 'Regular expressions removed from text values taken from variables (never out_dict).' }] },
     ],
     summary: (p) => {
       const speak = (p.out_dict as Record<string, unknown> | undefined)?.speak

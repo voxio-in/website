@@ -6,6 +6,27 @@ teammate who wasn't there.
 Template:
 
 ```
+## 2026-12-04 — SFBC answers to report 5: Aya's prompt (their wording)
+
+SFBC sent exact wording for two prompt points (prompts change only with their text). Aya's active flow …564c35 (agent …598cbf, used by that flow only); the old copy …adc05e left as it was. Backup `scripts/sfbc/backups/aya-prompt-2026-12-04T05-39-34-033Z.json`. Only the `llm` node's system_prompt changed (12,269 → 12,547 chars).
+- Work setting (line 18): said as written when asked: 「在宅勤務は週4日で、ダイニングテーブルの上にノートパソコンを置いて仕事をしています。外付けのモニターはなく、テーブルの高さも変えられません。」
+- Mood (line 43): gradual. Empathy for her feelings or burden (大変でしたね / お辛かったですね / 頑張ってこられたんですね) gets a hint only (「実は最近、ちょっと気持ちが…」). A gentle mood question after that gets the symptoms (no enjoyment, crying for no reason, self-blame). Vague prompts, backchannels and a rude tone get nothing. Line 152's rude-tone rule already agreed.
+- Sim `aya-mood` (session a085f980): work setting word for word; ほかには → sleep only, no mood; 大変でしたね → 「実は最近、ちょっと気持ちが…」; 気分が落ち込むことはありますか → no enjoyment and crying, but no self-blame this time.
+- Opening credit: SFBC will check it themselves with a full session.
+
+## 2026-12-03 — Voice cues / speaker labels: per-flow switches (not a dashboard fix)
+
+SFBC saw `[sad]` / `[hesitant]` in the live transcript. The Say node's `remove_tts` couldn't help: it cleaned the one `speak` value that both the voice (`tasks/actions_/task_.py`) and the browser (`rtc_actions_.py` mirror) get, so the voice would lose its cues too. No saved flow (790 checked) used the old remove keys.
+
+- Flow settings `remove_tts_tags` / `remove_stt_tags` (bool, default off). The agent's text goes to the voice unchanged; the copies sent out are cleaned: the browser data channel (`voicebot` `flush_mirror`) and the agent's webhooks (start / running / completed).
+- Shared `services/general/tags_.py`: removes `[...]`, `<|...|>`, `<...>`; caller text = `user_input` keys or turns with role user; never touches `workflow` / `actions` (CSS selectors); streamed chunks keep their edge spaces.
+- Switches reach the agent in the start-session body (voicebot preload, `tasks` StartAgentTask, callbot); added to `FLOW_KEYS` and `VoiceConfig`.
+- Say node: `remove_tts`, `remove_tts_name`, `remove_stt`, `remove_stt_name` removed; `remove` is now its own list of regexes (DOTALL), applied to passed-on variables.
+- Website: Behaviour knobs "Hide voice cues in text" (Speaking) and "Hide speaker labels in text" (Listening); Say node editor and docs updated. Dashboard transcript code unchanged. vite build passes.
+- Needs a backend deploy; then run `bash benchmarking/tag_flags_test.sh` on the server. Not run yet (the local agent env can't install). Limit: a cue split across two streamed chunks isn't removed.
+- Deployed on the Mumbai server (424a755); `tag_flags_test.sh` 13/13 pass. Turned on `remove_tts_tags` + `remove_stt_tags` for the two SFBC flows in use: Aya …564c35, Koga …de772a (backup `scripts/sfbc/backups/tags-2026-12-03T18-21-08-024Z.json`; the unused copies …adc05e, …c6709e left as they were).
+- Sim check (r5-quick-start, sessions e49afe11 Aya, eebaba4c Koga): the browser got 0 `<speaker_N>` labels, where every earlier run had 4–24. The model wrote no voice cues in these short sessions, so cue removal was checked by the server test only; it runs through the same function on the same packet.
+
 ## YYYY-MM-DD — Short title
 
 **What changed**
@@ -19,6 +40,27 @@ What works, what's still open or half-finished.
 ```
 
 
+
+## 2026-12-03 — SFBC report 5: every point checked on the live GPU server
+
+**What changed**
+- Checked the deploy: backend d1e5768 is on the GPU server, the voicebot restarted after it (2 Dec 19:10 IST), `report5_server_test.sh` gives ALL OK, and all 4 SFBC flows carry the report-5 config.
+- Five new sim scenarios in `scripts/sim-patient/sim-run.mts` replay SFBC's script for either case (`r5-filler-pauses`, `r5-summary-pauses`, `r5-quick-start`, `r5-fillers-alone`, `r5-idle`). A new step, `afterSpeaking`, starts the student right after she stops.
+- Fix found by the tests: Soniox wrote a lone えーと as「え。」, which was not a drop-word. So a held うん went out together with it, and she answered「え、佐々木さん？なんかありました？」. The drop-words now also include え and あー, on all 4 flows (`apply-report5.mts`; backup `scripts/sfbc/backups/report5-2026-12-03T09-02-13-840Z.json`). Only a piece made entirely of these words is dropped, never part of a word.
+- Test tab: the live transcript showed [sad] / [hesitant]. Its own `spoken()` and the voice server's transcript messages bypassed the SDK's cue removal. Decided: the dashboard stays as is; the speak node output will drop the cues instead (backend). The noCues edit to BrowserTest.tsx was reverted. The saved transcripts were already clean.
+
+**Results (GPU server, 3 Dec, 08:56–09:08 UTC; one real call each on SFBC's flows)**
+- Issue 1, pauses: えーと…痛みは…1日のうちで…いつが強いですか (1.5 s pauses) arrived as 1 turn with 1 answer. So did えーと…どんなときに…悪くなりますか and the 4-part summary. `[OPEN-END]` waited on は/で/に/から, and `[DROP-WORDS]` removed えーと.
+- Issue 2, clipped start: questions asked 150 ms after she stopped were complete (今日は…, 眩しく…). One came back as「ナクシットしていることは…」, which was misheard at the start rather than cut. There were no `[FLOOR]` lines, so the student never spoke while a reply was being generated.
+- Issue 3, fillers: after the drop-word fix, うん, ええと and えーと on their own got no reply, and the next question got exactly one.
+- Issue 4, idle: the line「あの…聞こえていますか？」came 20 s into the silence and again 24 s later. In report 5 it never came because `time-period` was 1000 (seconds) and was only changed after their test.
+- Issue 5: their 2 Dec sessions (29a086d6 Aya, d84e940b Koga) are saved with no cue tags, and with 2 and 4 `<interrupted by user>` markers. The tags SFBC saw were in the Test tab's live transcript, which is now fixed. The marker only exists in the saved transcript (session replay), not the live view.
+- A false lead: an English line ("Are you the therapist…") in the log during the Aya run came from another user's HKU session on the same server.
+
+**Still open**
+- These test calls left 6 sessions on SFBC's flows (3 Aya, 3 Koga, 3 Dec ~08:56–09:08 UTC).
+- Synthetic voice only: a real headset can differ, especially for clipping.
+- Prompt matters, untouched because the prompts are frozen: Aya's "laptop on lap", what triggers her mood disclosure, and whether the opening is credited in the evaluation.
 
 ## 2026-12-03 — Website on voxioagent 3.2.3 (npm)
 

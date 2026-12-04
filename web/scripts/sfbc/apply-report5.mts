@@ -19,7 +19,7 @@ const FLOWS: Record<string, 'aya' | 'koga'> = { '564c35': 'aya', adc05e: 'aya', 
 
 const IDLE_SECONDS = 20
 const TURN_GUARD = {
-  'drop-words': ['ええと', 'えーと', 'えっと', 'えと', 'えー', 'あの', 'あのー', 'うーん', 'んー'],
+  'drop-words': ['ええと', 'えーと', 'えっと', 'えと', 'えー', 'え', 'あー', 'あの', 'あのー', 'うーん', 'んー'],
   'hold-words': ['うん', 'うんうん'],
   'open-ending-ms': 2000,
   'keep-floor-speech': true,
