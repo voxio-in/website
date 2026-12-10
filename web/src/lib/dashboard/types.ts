@@ -14,6 +14,17 @@ export type Session = {
   startTime: string
   endTime: string
   totalConnectedTime: number // seconds
+  /** Billed minutes, set by the server (server/sessions.server.ts) on every session it sends. */
+  minutes?: number
+  /** Whether `minutes` is the text estimate (chat / no talk time). */
+  estimated?: boolean
+  /**
+   * A list row: `transcription` is only the spoken words for search (cut short), `first` is the
+   * caller's first words, `replay` says what the replay shows. The whole session is fetched on open.
+   */
+  slim?: boolean
+  first?: string
+  replay?: 'steps' | 'play'
   totalAiTime: number
   totalHumanTime: number
   aiTokens: number
@@ -28,8 +39,6 @@ export type Session = {
   clientVideoUrl?: string
   /** Web-navigation sessions: every action the agent took on the page, in order. */
   webActions?: WebActionEvent[]
-  /** Started from the dashboard's Test tab. */
-  test?: boolean
   /** The flow's recorded fields: final value and every change (saved by the agent service; docs/VARIABLE_HISTORY_SPEC.md). */
   variables?: Record<string, { value: unknown; history?: { value: unknown; at?: string; turn?: number }[] }>
   /** Test sessions: what the agent did on the page, and every request and message (keys masked). */
@@ -140,7 +149,6 @@ export type FlowDoc = {
   'web-actions': WebAction[]
 
   numbers: NumberDoc[]
-  sessions: Session[]
   deliveries: Delivery[]
 
   /** Runtime knobs (pre-fire, inactivity, process-type, …) — see lib/dashboard/knobs. */
@@ -150,9 +158,8 @@ export type FlowDoc = {
 export type Connection = { kind: 'number' | 'integration' | 'webhook' | 'web'; label: string }
 export type FlowSummary = {
   key: string; name: string; createdAt?: string; source: Source
-  /** Real sessions; tests are counted apart. */
-  sessions: number; tests: number
-  /** When the last real session started (ISO), if any. */
+  sessions: number
+  /** When the last session started (ISO), if any. */
   lastAt?: string
   minutes: number; connections: Connection[]
   /** What the agent is: a face on the web, a phone line, or voice only. */

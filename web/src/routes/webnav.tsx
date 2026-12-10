@@ -9,7 +9,6 @@ import Rotator, { WEBNAV_LINES } from '#/components/Rotator'
 import { Glyph } from '#/components/Glyphs'
 import ProductCross from '#/components/ProductCross'
 import SiteFooter from '#/components/SiteFooter'
-import WebActionRoom from '#/components/WebActionRoom'
 import { useReveal } from '#/components/useReveal'
 
 import '#/styles/forms.css'
@@ -21,7 +20,7 @@ import '#/styles/demo.css'
 export const Route = createFileRoute('/webnav')({
   head: () => ({
     meta: [
-      { title: 'Website Navigation — An Agent That Drives the Page' },
+      { title: 'AI Website Assistant That Talks & Navigates: Voxio' },
       { name: 'description', content: 'Your customer says what they want and the agent does it on the screen in front of them — fills the form, finds the booking, files the report. Five real systems on this page, and you can watch it work them.' },
       { property: 'og:title', content: 'An agent that drives the page while it talks' },
       { property: 'og:description', content: 'Your customer says what they want and the agent does it on the screen in front of them — fills the form, finds the booking, files the report. Five real systems on this page, and you can watch it work them.' },
@@ -78,31 +77,6 @@ function Webnav() {
       <div className="scroll">
 
         {/* ---------- how it works ---------- */}
-        <section className="section section--peek" id="try">
-          <div className="section-head rise">
-            <span className="eyebrow">Try it</span>
-            <h2 className="section-title">
-              Watch it <em>use the page</em>.
-            </h2>
-            {/* The lede no longer names one portal — the picker below has five,
-                and each states its own trap in its own caption. The care record
-                is called out separately because it is a different claim: the
-                other four are an agent reading a page for you, and that one is
-                an agent writing in a language you cannot. */}
-            <p className="section-lede">
-              Five real systems, rebuilt faithfully &mdash; a hospital, a university, the
-              railway booking flow, a shop, and a Japanese care home&rsquo;s incident
-              report. Pick one, try to do the job yourself, then hand it over: you hear
-              what the agent is about to do, then you watch it happen on the screen in
-              front of you. Nothing is submitted anywhere.
-            </p>
-          </div>
-
-          {/* No .glass-panel wrapper — the demo card is the surface now. */}
-          <div className="dcard dcard--stage rise" style={{ "--rd": "0.08s" }}>
-            <WebActionRoom />
-          </div>
-        </section>
 
         {/* Six, on the same three-across grid as the calling page's list, and each
              on. */}
@@ -123,7 +97,6 @@ function Webnav() {
                 &ldquo;I need to change the card on my account.&rdquo; No menu names, no jargon,
                 no guessing what the feature is called on this particular site.
               </p>
-              <a className="step-go" href="#try" aria-label="Try it — watch it use the page"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.06s" }}>
               <h3 className="step-t">It takes the wheel</h3>
@@ -132,7 +105,6 @@ function Webnav() {
                 filling &mdash; on the page in front of you, where you can watch it happen
                 rather than being sent a link to somewhere else.
               </p>
-              <a className="step-go" href="#try" aria-label="Try it — watch it use the page"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.12s" }}>
               <h3 className="step-t">It teaches while it does it</h3>
@@ -141,7 +113,6 @@ function Webnav() {
                 just arriving there. Next time you will not need to ask &mdash; which is the
                 opposite of what a support ticket teaches you.
               </p>
-              <a className="step-go" href="#try" aria-label="Try it — watch it use the page"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.18s" }}>
               <h3 className="step-t">It knows where things actually are</h3>
@@ -150,7 +121,6 @@ function Webnav() {
                 Examinations, three clicks past where anyone looks, because it reads the page
                 the way you do.
               </p>
-              <a className="step-go" href="#try" aria-label="Try it — watch it use the page"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.24s" }}>
               <h3 className="step-t">You keep the wheel</h3>
@@ -158,7 +128,6 @@ function Webnav() {
                 Say wait, or press escape, and it stops. It is driving your screen, so nothing
                 gets submitted without you watching it happen first.
               </p>
-              <a className="step-go" href="#try" aria-label="Try it — watch it use the page"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.30s" }}>
               <h3 className="step-t">No rebuild of your site</h3>
@@ -166,7 +135,6 @@ function Webnav() {
                 It reads the page as it is &mdash; no restructuring, no tagging every button, no
                 six-month integration project before anyone can try it.
               </p>
-              <a className="step-go" href="#try" aria-label="Try it — watch it use the page"></a>
             </li>
           </ol>
         </section>
@@ -299,7 +267,7 @@ function Webnav() {
             </p>
           </div>
           <div className="cta-actions rise" style={{ "--rd": "0.08s" }}>
-            <Link className="btn btn-solid" to="/contact">Start for free</Link>
+            <Link className="btn btn-solid" to="/contact">Book a demo</Link>
             <Link className="btn btn-ghost" to="/work">See the rest of the work</Link>
           </div>
         </section>

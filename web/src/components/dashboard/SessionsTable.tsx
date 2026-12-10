@@ -6,12 +6,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { channelOf, isEstimated, sessionMinutes, fmtDate, fmtMin, unwire } from '#/lib/dashboard/client'
-import { getSessionRecording } from '#/server/dashboard/api'
-import { isTestSession, testSessionIds } from '#/lib/dashboard/testSessions'
+import { getSessionDetail, getSessionRecording } from '#/server/dashboard/api'
 import type { Session, WebActionEvent } from '#/lib/dashboard/types'
+import { firstWords, transcript } from '#/lib/dashboard/transcript'
 import Icon, { type IconName } from './Icon'
 import { Pager, TableCard, TableFilter, usePaged } from './TableCard'
-import { Dialog, Loading, rowLink } from './ui'
+import { Dialog, Loading, Notice, rowLink } from './ui'
 import WirePanel from './test/WirePanel'
 import { VideoPlayer } from './kit/VideoPlayer'
 import { AudioPlayer } from './kit/AudioPlayer'
@@ -32,12 +32,6 @@ const STATES = [
   { value: 'completed', label: 'Completed' },
   { value: 'other', label: 'Didn’t finish' },
   { value: 'unknown', label: 'Not recorded' },
-]
-// Real sessions first: tests are the owner's own tries, one click away.
-const WHO = [
-  { value: 'real', label: 'Real sessions' },
-  { value: 'all', label: 'With tests' },
-  { value: 'tests', label: 'Only tests' },
 ]
 
 const CHANNEL = {
@@ -60,30 +54,31 @@ export default function SessionsTable({ sessions, empty = 'No sessions yet.', hi
   highlight?: string
 }) {
   const [open, setOpen] = useState<Session | null>(null)
+  // List rows are slim (server/sessions.server.ts): the whole session is fetched when one is opened.
+  const [opening, setOpening] = useState<string | null>(null)
+  const [openErr, setOpenErr] = useState<string | null>(null)
+  const openRow = async (s: Session) => {
+    if (!s.slim || !flowKey) return setOpen(s)
+    setOpening(s.sessionId); setOpenErr(null)
+    const r = unwire<{ session: Session }>(await getSessionDetail({ data: { key: flowKey, id: s.sessionId } }))
+    setOpening(null)
+    if (!r.ok) return setOpenErr(r.reason)
+    setOpen(r.data.session)
+  }
   const [q, setQ] = useState('')
   const [chan, setChan] = useState('all')
   const [state, setState] = useState('all')
-  // Read after mount: the list lives in this browser only.
-  const [tests, setTests] = useState<Set<string>>(() => new Set())
-  useEffect(() => setTests(testSessionIds()), [sessions])
-  // A test that was just run (?session=) must be visible, so it opens with tests shown.
-  const [picked, setWho] = useState(() => (highlight && sessions.find((s) => s.sessionId === highlight)?.test ? 'all' : 'real'))
-  // Until there is a real session, the tests are the history: show them, and no Show filter.
-  const anyReal = useMemo(() => sessions.some((s) => !isTestSession(s, tests)), [sessions, tests])
-  const who = anyReal ? picked : 'all'
   const rowsAll = useMemo(() => {
     // "/filter refund" (or just "refund") matches numbers, date, type, status and the transcript.
     const needle = q.trim().replace(/^\/filter\s*/i, '').toLowerCase()
     const said = (t: unknown) => (typeof t === 'string' ? t : Array.isArray(t) ? t.map((x) => (x as { content?: string })?.content ?? '').join(' ') : '')
     return sessions
-      .filter((s) => who === 'all' || (who === 'tests') === isTestSession(s, tests))
       .filter((s) => chan === 'all' || channelOf(s.type) === chan)
       .filter((s) => state === 'all' || state === stateOf(s))
       .filter((s) => !needle || `${s.from ?? ''} ${s.to ?? ''} ${s.status ?? ''} ${s.type} ${fmtDate(s.startTime)} ${said(s.transcription)}`.toLowerCase().includes(needle))
-  }, [sessions, q, chan, state, who, tests])
+  }, [sessions, q, chan, state])
   const paged = usePaged(rowsAll, PAGE)
   const { setPage } = paged
-  const hasTests = useMemo(() => sessions.some((s) => isTestSession(s, tests)), [sessions, tests])
   const marked = useRef<HTMLTableRowElement>(null)
   useEffect(() => {
     const i = highlight ? rowsAll.findIndex((s) => s.sessionId === highlight) : -1
@@ -97,7 +92,6 @@ export default function SessionsTable({ sessions, empty = 'No sessions yet.', hi
       title="Sessions"
       search={sessions.length ? { value: q, onChange: setQ, placeholder: 'Search, or /filter <keyword>', count: `${rowsAll.length.toLocaleString()} of ${sessions.length.toLocaleString()}` } : undefined}
       filters={sessions.length ? <>
-        {hasTests && anyReal && <TableFilter label="Show" value={who} options={WHO} onChange={setWho} />}
         <TableFilter label="Filter by channel" value={chan} options={CHANNELS} onChange={setChan} />
         <TableFilter label="Filter by status" value={state} options={STATES} onChange={setState} />
       </> : undefined}
@@ -111,21 +105,21 @@ export default function SessionsTable({ sessions, empty = 'No sessions yet.', hi
         <tbody>
           {paged.shown.map((s) => {
             const c = channel(s.type)
-            const replayable = !!(s.recordingUrl || s.avatarVideoUrl || s.webActions?.length)
+            const replayable = s.slim ? !!s.replay : !!(s.recordingUrl || s.avatarVideoUrl || s.webActions?.length)
             // A web call with a recording but no steps (imported ones) plays like a call.
-            const steps = channelOf(s.type) === 'browser' && !!s.webActions?.length
+            const steps = channelOf(s.type) === 'browser' && (s.slim ? s.replay === 'steps' : !!s.webActions?.length)
             return (
-              <tr key={s.sessionId} {...rowLink(() => setOpen(s))} ref={s.sessionId === highlight ? marked : undefined}
+              <tr key={s.sessionId} {...rowLink(() => void openRow(s))} aria-busy={opening === s.sessionId || undefined} ref={s.sessionId === highlight ? marked : undefined}
                 className={s.sessionId === highlight ? 'is-marked' : undefined}>
-                <td className="db-whencell">{fmtDate(s.startTime)}{isTestSession(s, tests) && <span className="db-testchip">Test</span>}</td>
-                <td className="db-saidcell">{firstWords(s) || <span className="db-muted">—</span>}</td>
+                <td className="db-whencell">{fmtDate(s.startTime)}</td>
+                <td className="db-saidcell">{(s.first ?? firstWords(s)) || <span className="db-muted">—</span>}</td>
                 <td><span className="db-channel"><Icon name={c.icon} size={16} />{c.label}</span></td>
                 <td className="db-mono">{s.from ?? s.to ?? '—'}</td>
                 <td className="db-num">{fmtMin(sessionMinutes(s))}{isEstimated(s) && <span className="db-est" title="Estimated minutes"> est.</span>}</td>
                 <td><StatusText s={s} /></td>
                 <td className="db-actcell">
                   {replayable && (
-                    <button className="db-replaybtn" onClick={() => setOpen(s)}>
+                    <button className="db-replaybtn" onClick={() => void openRow(s)}>
                       <Icon name={steps ? 'list' : 'play'} size={14} />{steps ? c.replay : channelOf(s.type) === 'browser' ? 'Play recording' : c.replay}
                     </button>
                   )}
@@ -136,6 +130,7 @@ export default function SessionsTable({ sessions, empty = 'No sessions yet.', hi
         </tbody>
       </table>
       )}
+      {openErr && <Notice kind="err">{openErr}</Notice>}
       {open && <ReplayDialog s={open} flowKey={flowKey} showData={showData} onClose={() => setOpen(null)} />}
     </TableCard>
   )
@@ -150,12 +145,6 @@ function StatusText({ s }: { s: Session }) {
 }
 
 /** The caller's first words, or the agent's when the caller said nothing: what the session was about. */
-function firstWords(s: Session): string {
-  const turns = transcript(s).filter((t) => !t.data)
-  // Speaker tags ("<speaker_1>") are the recogniser's, not words anyone said.
-  return (turns.find((t) => !t.ai) ?? turns[0])?.text.replace(/<speaker_\d+>\s*/g, '').slice(0, 140) ?? ''
-}
-
 // ------------------------------------------------------------------ dialog
 
 export function ReplayDialog({ s: given, flowKey, showData, onClose }: { s: Session; flowKey?: string; showData: boolean; onClose: () => void }) {
@@ -473,28 +462,4 @@ function Story({ events, turns, seekRef, now, them }: {
       ))}
     </section>
   )
-}
-
-/** The voice server stores user turns as `{"user_input": "…"}`; show just the words. */
-function spoken(v: unknown): string {
-  const text = String(v ?? '')
-  if (!text.startsWith('{')) return text
-  try {
-    const o = JSON.parse(text)
-    return typeof o?.user_input === 'string' ? o.user_input : text
-  } catch { return text }
-}
-
-function transcript(s: Session): { ai: boolean; text: string; at?: number; data?: boolean }[] {
-  const t = s.transcription
-  const ai = (r: string) => /assist|ai|agent|bot/i.test(r)
-  const at = (x: any) => (typeof x.at === 'number' ? x.at : typeof x.offset === 'number' ? x.offset : undefined)
-  if (Array.isArray(t)) return t.map((x: any) => (x.data
-    ? { ai: true, text: String(x.content ?? ''), at: at(x), data: true }
-    : { ai: ai(String(x.role ?? x.speaker ?? '')), text: spoken(x.content ?? x.text), at: at(x) })).filter((x) => x.text)
-  if (typeof t === 'string') return t.split('\n').filter(Boolean).map((line) => {
-    const m = line.match(/^(\w+):\s*(.*)$/)
-    return m ? { ai: ai(m[1]), text: m[2] } : { ai: false, text: line }
-  })
-  return []
 }

@@ -177,13 +177,29 @@ model Flow {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
 
-  sessions   CallSession[]
-  numbers    PhoneNumber[]
-  deliveries WebhookDelivery[]
+  sessions     CallSession[]
+  numbers      PhoneNumber[]
+  deliveries   WebhookDelivery[]
+  testSessions TestSession[]
 
   @@index([userId])
   @@index([agentId])
   @@map("flows")
+}
+
+// The one record of which sessions are tests (started from the dashboard's Test
+// tab or Ask Voxio), written the moment the session id is known, before or after
+// the voice server saves its own row. Every page reads "test or real" from here.
+// No foreign key to sessions: the mark usually exists before the session row does.
+model TestSession {
+  sessionId String   @id @map("session_id")
+  flowId    String   @map("flow_id")
+  flow      Flow     @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  userId    String?  @map("user_id") // who started it
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([flowId])
+  @@map("test_sessions")
 }
 
 // Mongo `stt`: a provider config; provider-specific keys go in `config`.

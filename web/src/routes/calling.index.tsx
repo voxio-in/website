@@ -6,9 +6,9 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 
 import Rotator, { CALLING_LINES } from '#/components/Rotator'
 
-import CallForm from '#/components/CallForm'
 import { Glyph } from '#/components/Glyphs'
 import ProductCross from '#/components/ProductCross'
+import SpeaksLocal from '#/components/SpeaksLocal'
 import SiteFooter from '#/components/SiteFooter'
 import { useReveal } from '#/components/useReveal'
 
@@ -21,10 +21,10 @@ const MEASURED_CALLS = 1200
 export const Route = createFileRoute('/calling/')({
   head: () => ({
     meta: [
-      { title: 'Calling Agents — A Caller That Books and Closes' },
-      { name: 'description', content: 'Inbound and outbound calls answered by an agent that holds a real conversation, works your system while it talks, and hands over the moment a person should take it. Call one yourself from this page.' },
+      { title: 'AI Calling Agent & Voice Bot for Business: Voxio' },
+      { name: 'description', content: 'An AI voice agent that answers, books and follows up on your number, tells callers it is an AI, and hands over to a person when it should. Call one from this page.' },
       { property: 'og:title', content: 'A caller that books and closes' },
-      { property: 'og:description', content: 'Inbound and outbound calls answered by an agent that holds a real conversation, works your system while it talks, and hands over the moment a person should take it. Call one yourself from this page.' },
+      { property: 'og:description', content: 'An AI voice agent that answers, books and follows up on your number, tells callers it is an AI, and hands over to a person when it should. Call one from this page.' },
     ],
     links: [{ rel: 'canonical', href: 'https://voxio.in/calling' }],
   }),
@@ -62,11 +62,12 @@ function CallingHome() {
             <p className="lede appear appear--soft" style={{ "--d": "0.82s" }}>
               No hold music, no phone tree, no callback promise. An agent that answers on the
               first ring, talks like a person, lets you cut in mid-sentence, and hands your team
-              the outcome instead of a recording to listen through.
+              the outcome instead of a recording to listen through. It tells every caller it is
+              an AI, so nobody feels tricked.
             </p>
 
             <div className="hero-actions">
-              <a className="btn-ember appear appear--btn" href="#demo" style={{ "--d": "0.96s" }}>Place a call</a>
+              <a className="btn-ember appear appear--btn" href="/contact" style={{ "--d": "0.96s" }}>Book a demo</a>
               <Link className="btn btn-ghost appear appear--side" to="/calling/work" style={{ "--d": "1.10s" }}>Hear where it runs</Link>
             </div>
 
@@ -79,23 +80,6 @@ function CallingHome() {
 
       <div className="scroll">
 
-        <section className="section section--peek" id="demo">
-          <div className="section-head rise">
-            <span className="eyebrow">Try it</span>
-            <h2 className="section-title">Have it <em>ring your phone</em>.</h2>
-            <p className="section-lede">
-              Pick a desk, give us the number, and we will call it. The agent answers as
-              whichever institution you name, in Hinglish or English &mdash; whichever you
-              speak to it in.
-            </p>
-          </div>
-
-          {/* No .glass-panel wrapper any more — the demo card IS the surface, and
-              old one read as fog. */}
-          <div className="rise" style={{ "--rd": "0.08s" }}>
-            <CallForm />
-          </div>
-        </section>
 
         {/* ---------- how a call goes ----------
              that it is testable now, not later. */}
@@ -106,8 +90,7 @@ function CallingHome() {
             <p className="section-lede">
               Every platform in this category says it handles interruptions, answers fast, and
               works in Hindi. Almost none of them tell you which one breaks on a bad line at four
-              in the afternoon. Ours is about to ring your phone, so here is the list to check
-              while it does.
+              in the afternoon. Here is the list to check.
             </p>
           </div>
 
@@ -121,8 +104,6 @@ function CallingHome() {
                 mid-sentence and it listens again instead of pushing on with the answer it had
                 already started.
               </p>
-              <p className="step-try"><em>Try it:</em> pause halfway through a sentence, as if you are thinking.</p>
-              <a className="step-go" href="#demo" aria-label="Try it — place a call"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.06s" }}>
               <Glyph name="interrupt" />
@@ -132,8 +113,6 @@ function CallingHome() {
                 under your voice, or pick the old sentence back up three seconds later. It drops
                 what it was saying and listens, the way a person would.
               </p>
-              <p className="step-try"><em>Try it:</em> interrupt it mid-answer with a completely different question.</p>
-              <a className="step-go" href="#demo" aria-label="Try it — place a call"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.12s" }}>
               <Glyph name="protect" />
@@ -143,8 +122,6 @@ function CallingHome() {
                 ones. And an <em>um</em> or an <em>uh</em> never counts as interrupting, so it
                 does not stop dead every time someone thinks out loud.
               </p>
-              <p className="step-try"><em>Try it:</em> say &ldquo;mm-hmm&rdquo; while it is speaking. It should carry on.</p>
-              <a className="step-go" href="#demo" aria-label="Try it — place a call"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.18s" }}>
               <Glyph name="language" />
@@ -153,8 +130,6 @@ function CallingHome() {
                 Start in Hindi and move to English mid-sentence and it follows without resetting
                 or asking you to pick a language. Most agents translate. This one just keeps up.
               </p>
-              <p className="step-try"><em>Try it:</em> ask half your question in Hindi and finish it in English.</p>
-              <a className="step-go" href="#demo" aria-label="Try it — place a call"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.24s" }}>
               <Glyph name="honest" />
@@ -164,8 +139,6 @@ function CallingHome() {
                 producing a confident number. The failure everyone fears from a voice agent is
                 not silence &mdash; it is a fluent wrong answer given to a parent.
               </p>
-              <p className="step-try"><em>Try it:</em> ask for a detail it could not possibly know.</p>
-              <a className="step-go" href="#demo" aria-label="Try it — place a call"></a>
             </li>
             <li className="step rise" style={{ "--rd": "0.30s" }}>
               <Glyph name="signal" />
@@ -174,8 +147,6 @@ function CallingHome() {
                 One bar of signal, a fan running, a landline from a small town. The demo that
                 only works on office wifi is the one you find out about in month two.
               </p>
-              <p className="step-try"><em>Try it:</em> call from wherever your customers actually call from.</p>
-              <a className="step-go" href="#demo" aria-label="Try it — place a call"></a>
             </li>
           </ol>
         </section>
@@ -281,6 +252,8 @@ function CallingHome() {
           </p>
         </section>
 
+        <SpeaksLocal lede="A caller in Singapore should hear someone who sounds like Singapore, not an American call centre. Press play: every clip is our agent, unedited." />
+
         {/* ---------- proof ---------- */}
         <section className="section" id="proof">
           <div className="section-head rise">
@@ -329,7 +302,7 @@ function CallingHome() {
             </p>
           </div>
           <div className="cta-actions rise" style={{ "--rd": "0.08s" }}>
-            <Link className="btn btn-solid" to="/contact">Start for free</Link>
+            <Link className="btn btn-solid" to="/contact">Talk to us</Link>
             <Link className="btn btn-ghost" to="/calling/work" hash="echobotics">See it deployed</Link>
           </div>
         </section>

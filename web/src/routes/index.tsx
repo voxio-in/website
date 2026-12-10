@@ -41,26 +41,27 @@ function Home() {
             {/* Voice was only ever half of it. The headline now says the whole
                 product — voice, chat and text on one engine — and still lands
                 on the claim nobody else can make: it does not answer about the
-                system, it works it. */}
+                system, it works it. Rewritten as three plain jobs so a visitor can
+                find their own problem in the first line, and so the H1 carries the
+                phrases people search for. */}
             <h1>
               <span className="headline-line">
-                <span className="headline-text appear appear--mask" style={{ "--d": "0.42s" }}>Agents that talk, type{' '}</span>
+                <span className="headline-text appear appear--mask" style={{ "--d": "0.42s" }}>AI agents that answer calls,{' '}</span>
               </span>
               <span className="headline-line">
-                <span className="headline-text appear appear--mask" style={{ "--d": "0.62s" }}>and <em>get it done</em>.</span>
+                <span className="headline-text appear appear--mask" style={{ "--d": "0.62s" }}>train your people and <em>guide your website</em>.</span>
               </span>
             </h1>
 
             <p className="lede appear appear--soft" style={{ "--d": "0.82s" }}>
-              Wherever your customer shows up, it&rsquo;s already there &mdash; on the phone,
-              in the chat window, or face-to-face on a screen. Whether they talk or type, it
-              does not explain your system to them. It reads the room, works the system, and
-              gets it done while the conversation turns.
+              One engine, three jobs. A voice agent on your phone number, a 3D avatar your
+              people practise hard conversations with, and an agent that walks visitors through
+              your website. Start with the one you need.
             </p>
 
             <div className="hero-actions">
-              <Link className="btn btn-solid appear appear--btn"  to="/contact" style={{ "--d": "0.96s" }}>Start for free</Link>
-              <a className="btn btn-ghost appear appear--side" href="#work"   style={{ "--d": "1.10s" }}>See it in the room</a>
+              <Link className="btn btn-solid appear appear--btn"  to="/contact" style={{ "--d": "0.96s" }}>Book a demo</Link>
+              <a className="btn btn-ghost appear appear--side" href="#surfaces" style={{ "--d": "1.10s" }}>See the three products</a>
             </div>
 
           </div>
@@ -76,10 +77,10 @@ function Home() {
              section below then matches so the two read as one column. */}
         <section className="section section--wide section--peek" id="surfaces">
           <div className="section-head rise">
-            <span className="eyebrow">Where it shows up</span>
+            <span className="eyebrow">Three products</span>
             {/* No lede here on purpose. It was one more thing between the fold
                 it said. */}
-            <h2 className="section-title">One agent, <em>three rooms</em>.</h2>
+            <h2 className="section-title">Start with the one <em>you need</em>.</h2>
           </div>
 
           <SurfaceCards />
@@ -88,13 +89,13 @@ function Home() {
         {/* ---------- work ---------- */}
         <section className="section section--wide" id="work">
           <div className="section-head rise">
-            <span className="eyebrow">Work</span>
-            <h2 className="section-title">Already trusted in the <em>toughest rooms</em>.</h2>
+            <span className="eyebrow">In production</span>
+            <h2 className="section-title">Rolled out to <em>every SIT student</em>.</h2>
             <p className="section-lede">
-              A medical student who freezes in front of a patient. An officer facing someone
-              furious. Singapore&rsquo;s universities and ministries use Voxio Agents so their people
-              can practise the conversation before it counts. The same agent screens a hundred
-              candidates on the phone, and runs your software while you talk to it.
+              The Singapore Institute of Technology tried the avatar with 100 to 150 students,
+              then rolled it out to all of them, on its own servers. Singapore&rsquo;s ministries
+              use it to train officers, and the same engine screens candidates on the phone for
+              Echobotics.
             </p>
           </div>
 
@@ -240,17 +241,45 @@ function Home() {
           </div>
         </section>
 
+        {/* ---------- how our agents behave ----------
+             Stated outright because the calls people already get are spam and
+             scams. Each line is a rule the agents follow, not a slogan. */}
+        <section className="section" id="conduct">
+          <div className="section-head rise">
+            <span className="eyebrow">How our agents behave</span>
+            <h2 className="section-title">Honest by <em>design</em>.</h2>
+          </div>
+          <div className="cards rise" style={{ "--rd": "0.06s" }}>
+            <article className="card">
+              <span className="card-kicker">Disclosure</span>
+              <h3 className="card-title">It says it is an AI</h3>
+              <p className="card-body">Every calling agent tells the person it is an AI, so nobody feels tricked.</p>
+            </article>
+            <article className="card">
+              <span className="card-kicker">No pressure</span>
+              <h3 className="card-title">No invented urgency</h3>
+              <p className="card-body">No fake deadlines, no &ldquo;only two left&rdquo;, no repeated asks after a no.</p>
+            </article>
+            <article className="card">
+              <span className="card-kicker">Time to decide</span>
+              <h3 className="card-title">Check with anyone you like</h3>
+              <p className="card-body">If someone wants to ask their family or their team first, the agent says that is a good idea.</p>
+            </article>
+          </div>
+        </section>
+
         {/* ---------- closing CTA ---------- */}
         <section className="section cta" id="start">
           <div className="section-head rise">
-            <h2 className="section-title">Put an agent in your <em>hardest room</em>.</h2>
+            <h2 className="section-title">Which conversation should we <em>take off your hands</em>?</h2>
             <p className="section-lede">
-              Tell us the conversation your people struggle with. We will build it into an
-              agent and let you talk to it.
+              Tell us the call, the training or the page your people struggle with. We will
+              build it into an agent and let you talk to it. If it isn&rsquo;t useful, say so
+              &mdash; we won&rsquo;t chase you.
             </p>
           </div>
           <div className="cta-actions rise" style={{ "--rd": "0.08s" }}>
-            <Link className="btn btn-solid" to="/contact">Start for free</Link>
+            <Link className="btn btn-solid" to="/contact">Book a demo</Link>
             <Link className="btn btn-ghost" to="/avatar">See the avatar agents</Link>
           </div>
         </section>

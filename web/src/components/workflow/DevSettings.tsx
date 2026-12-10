@@ -290,7 +290,7 @@ function sectionsOf(group: DevGroup, ctx: Ctx): Section[] {
         : k.kind === 'branchmaps' ? branchBlocks(k, ctx)
         : [{ rows: [[keyCell(k, ctx, false)]] }]
       const reads = k.kind === 'interruptmeta' ? [...BY_TIME, ...BY_WORDS].includes(String(ctx.params.interruption_type ?? 'full'))
-        : k.kind === 'llmopts' ? ctx.params.service === 'bedrock'
+        : k.kind === 'llmopts' ? ['bedrock', 'openrouter'].includes(String(ctx.params.service))
         : true
       out.push({ id: k.key, head: <KeyLabel k={k} ctx={ctx} />, blocks, show: on(k.requires) && reads, span: ['outdict', 'listenvars', 'prompt', 'returntype', 'branchmaps', 'summarycfg', 'llmopts'].includes(k.kind) })
     }
@@ -452,9 +452,9 @@ function llmOptionBlocks(k: DevKey, ctx: Ctx): Block[] {
   </> })
   const tokens = num('max_tokens', '1024', 'Longest reply, in tokens. Default 1024. Raised to 4096 while thinking is on.')
   const thinkingOn: Cell = { key: 'thinking', node: <>
-    <Label info="Adaptive thinking: Claude reasons before replying, as much as the task needs. Adds seconds; for scoring or feedback steps, not live replies.">thinking</Label>
-    <Dropdown value={cfg.thinking === undefined ? '' : String(cfg.thinking)} placeholder="Default (off)" aria-label="thinking"
-      options={[{ value: 'true', label: 'On' }, { value: 'false', label: 'Off' }]} onChange={(v) => put('thinking', v === '' ? undefined : v === 'true')} />
+    <Label info="How much the model reasons before replying. Off is fastest, best for live voice. Unset uses the model's default: newer models such as Haiku 5.5 or Gemini 3 think by default. On OpenRouter max means xhigh, and models that cannot stop reasoning use their lowest level.">thinking</Label>
+    <Dropdown value={cfg.thinking === undefined ? '' : cfg.thinking === true ? 'medium' : cfg.thinking === false ? '' : String(cfg.thinking)} placeholder="Model default" aria-label="thinking"
+      options={['off', 'low', 'medium', 'high', 'xhigh', 'max'].map((v) => ({ value: v, label: v === 'off' ? 'Off' : v }))} onChange={(v) => put('thinking', v || undefined)} />
   </> }
   const effort: Cell = { key: 'effort', node: <>
     <Label info="How hard Claude works: low is quickest, max is most thorough. Unset uses the model default.">effort</Label>
@@ -485,6 +485,8 @@ function llmOptionBlocks(k: DevKey, ctx: Ctx): Block[] {
   const claude = String(ctx.params.model ?? '').includes('anthropic.claude') || !ctx.params.model
   const temp = num('temperature', '0.7', 'Randomness, 0–1. Non-Claude models only; Claude ignores it.', 0.1)
   const topP = num('top_p', 'unset', 'Nucleus sampling, 0–1. Non-Claude models only; Claude ignores it.', 0.05)
+  // OpenRouter takes only thinking and max_tokens from llm_options
+  if (ctx.params.service === 'openrouter') return [{ title: 'Reply and thinking', rows: [[tokens, thinkingOn]] }]
   return [
     { title: 'Reply', rows: ctx.wide ? [[tokens, cache, stops]] : [[tokens, cache], [stops]] },
     claude ? { title: 'Thinking (Claude)', rows: [[thinkingOn, effort]] } : { title: 'Sampling', rows: [[temp, topP]] },

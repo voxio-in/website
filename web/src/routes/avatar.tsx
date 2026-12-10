@@ -6,7 +6,8 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 
 import Rotator, { AVATAR_LINES } from '#/components/Rotator'
 
-import DemoPicker from '#/components/DemoPicker'
+import LocalPrice from '#/components/LocalPrice'
+import SpeaksLocal from '#/components/SpeaksLocal'
 import { Glyph } from '#/components/Glyphs'
 import ProductCross from '#/components/ProductCross'
 import SiteFooter from '#/components/SiteFooter'
@@ -19,8 +20,8 @@ import '#/styles/demo.css'
 export const Route = createFileRoute('/avatar')({
   head: () => ({
     meta: [
-      { title: '3D Avatar Agents — Practice the Conversation That Goes Wrong' },
-      { name: 'description', content: 'A 3D character plays the difficult person — the frightened patient, the resident who has stopped cooperating — and refuses to make it easy. It watches how your people answer, then drops the character and tells them what they missed.' },
+      { title: 'AI Role-Play Avatars for Training: Voxio' },
+      { name: 'description', content: '3D AI avatars play patients, customers and citizens for training, then score and coach. Rolled out to every SIT student. ₹9.50 a minute, all-in.' },
       { property: 'og:title', content: 'Practice the conversation that goes wrong' },
       { property: 'og:description', content: 'A 3D character plays the difficult person — the frightened patient, the resident who has stopped cooperating — and refuses to make it easy. It watches how your people answer, then drops the character and tells them what they missed.' },
     ],
@@ -48,23 +49,22 @@ function Avatar() {
 
             <h1>
               <span className="headline-line">
-                <span className="headline-text appear appear--mask" style={{ "--d": "0.42s" }}>A face that <em>argues back</em>.</span>
+                <span className="headline-text appear appear--mask" style={{ "--d": "0.42s" }}>Practise the conversation</span>
               </span>
               <span className="headline-line">
-                <span className="headline-text appear appear--mask" style={{ "--d": "0.62s" }}>Then tells you what you missed.</span>
+                <span className="headline-text appear appear--mask" style={{ "--d": "0.62s" }}>with an AI avatar, <em>before it counts</em>.</span>
               </span>
             </h1>
 
             <p className="lede appear appear--soft" style={{ "--d": "0.82s" }}>
-              It plays the anxious patient, the resident who has decided the answer is no, the
-              customer demanding a refund &mdash; and it does not make it easy. When the
-              conversation ends it changes character and walks you back through everything you
-              should have asked.
+              A 3D AI avatar plays the patient, customer or citizen your people find hardest
+              &mdash; and does not make it easy. When the conversation ends it scores the
+              session and walks them through what they should have asked.
             </p>
 
             <div className="hero-actions">
-              <Link className="btn btn-solid appear appear--btn"  to="/contact" style={{ "--d": "0.96s" }}>Book a live session</Link>
-              <a className="btn btn-ghost appear appear--side" href="#where" style={{ "--d": "1.10s" }}>See where it runs</a>
+              <Link className="btn btn-solid appear appear--btn"  to="/contact" style={{ "--d": "0.96s" }}>Book a demo</Link>
+              <a className="btn btn-ghost appear appear--side" href="#pricing" style={{ "--d": "1.10s" }}>See the price</a>
             </div>
 
           </div>
@@ -76,107 +76,15 @@ function Avatar() {
 
       <div className="scroll">
 
-        {/* ---------- how a session goes ---------- */}
-        <section className="section section--peek" id="try">
-          <div className="section-head rise">
-            <span className="eyebrow">Try it</span>
-            <h2 className="section-title">
-              Talk to one <em>now</em>.
-            </h2>
-            <p className="section-lede">
-              In this tab, over your microphone &mdash; no install, no phone call. Interrupt
-              it, change your mind, go quiet: it handles all three, and that is the part
-              worth testing.
-            </p>
-          </div>
-
-          {/* No .glass-panel wrapper — the demo card is the surface now. */}
-          <div className="rise" style={{ "--rd": "0.08s" }}>
-            <DemoPicker />
-          </div>
-        </section>
-
-        {/* Six, each with a way to check it, and each a link back up to #try —
-             is testable now rather than a set of claims to take on trust. */}
-        <section className="section" id="how">
-          <div className="section-head rise">
-            <span className="eyebrow">How a session goes</span>
-            <h2 className="section-title">Six things a <em>role-play</em> usually gets wrong.</h2>
-            <p className="section-lede">
-              Everyone has sat through a training exercise where a colleague half-heartedly
-              pretends to be angry. It does not work, because they are being polite to you.
-            </p>
-          </div>
-
-          <ol className="steps steps--try">
-            <li className="step rise">
-              <h3 className="step-t">It commits to the character</h3>
-              <p className="step-b">
-                Vague when a nervous patient would be vague, stubborn when a stubborn person
-                would be stubborn. No menu of options, no right answer to click &mdash; you have
-                to actually run the conversation.
-              </p>
-              <p className="step-try"><em>Try it:</em> ask a closed question and watch it stay unhelpful.</p>
-              <a className="step-go" href="#try" aria-label="Try it — talk to one now"></a>
-            </li>
-            <li className="step rise" style={{ "--rd": "0.06s" }}>
-              <h3 className="step-t">It will not be talked round</h3>
-              <p className="step-b">
-                Handle it badly and it escalates. It settles only when the right things are said
-                in the right order, which means a bad attempt <em>feels</em> like a bad attempt
-                instead of ending in polite applause.
-              </p>
-              <p className="step-try"><em>Try it:</em> apologise without fixing anything. It should stay angry.</p>
-              <a className="step-go" href="#try" aria-label="Try it — talk to one now"></a>
-            </li>
-            <li className="step rise" style={{ "--rd": "0.12s" }}>
-              <h3 className="step-t">It is watching you</h3>
-              <p className="step-b">
-                What it grades is not only what you said but how you said it &mdash; where you
-                looked, where you hurried, where you backed off when it pushed.
-              </p>
-              <p className="step-try"><em>Try it:</em> look away while it is asking you something difficult.</p>
-              <a className="step-go" href="#try" aria-label="Try it — talk to one now"></a>
-            </li>
-            <li className="step rise" style={{ "--rd": "0.18s" }}>
-              <h3 className="step-t">The face is not animated</h3>
-              <p className="step-b">
-                Nobody scripted the anger, the hesitation, or the moment it softens. The same
-                intelligence choosing the words chooses the expression behind them.
-              </p>
-              <p className="step-try"><em>Try it:</em> say something reassuring and watch the face change before the reply comes.</p>
-              <a className="step-go" href="#try" aria-label="Try it — talk to one now"></a>
-            </li>
-            <li className="step rise" style={{ "--rd": "0.24s" }}>
-              <h3 className="step-t">Then it changes who it is</h3>
-              <p className="step-b">
-                Same session, new person. The patient becomes the teacher &mdash; a far more
-                useful critic than someone who watched from the back of the room.
-              </p>
-              <p className="step-try"><em>Try it:</em> end the consultation and see who you are talking to.</p>
-              <a className="step-go" href="#try" aria-label="Try it — talk to one now"></a>
-            </li>
-            <li className="step rise" style={{ "--rd": "0.30s" }}>
-              <h3 className="step-t">It names what you never asked</h3>
-              <p className="step-b">
-                Not a score. What you asked, what you could have asked instead, and the questions
-                that never came up at all &mdash; while it is still fresh enough to remember why
-                you did not ask them.
-              </p>
-              <p className="step-try"><em>Try it:</em> finish badly on purpose and read the debrief.</p>
-              <a className="step-go" href="#try" aria-label="Try it — talk to one now"></a>
-            </li>
-          </ol>
-        </section>
-
         {/* ---------- where it runs ---------- */}
-        <section className="section" id="where">
+        <section className="section section--peek" id="where">
           <div className="section-head rise">
             <span className="eyebrow">In production</span>
-            <h2 className="section-title">Already in the <em>toughest rooms</em>.</h2>
+            <h2 className="section-title">Rolled out to <em>every SIT student</em>.</h2>
             <p className="section-lede">
-              Singapore&rsquo;s universities, ministries and reintegration agencies use it to
-              let their people practise the conversation before it counts.
+              The Singapore Institute of Technology tried it with 100 to 150 students, then
+              rolled it out to all of them, on its own servers. Singapore&rsquo;s ministries and
+              reintegration agencies use it to train their people.
             </p>
           </div>
 
@@ -241,6 +149,71 @@ function Avatar() {
           </p>
         </section>
 
+        {/* ---------- how a session goes ---------- */}
+
+        {/* Six, what it does —
+             is testable now rather than a set of claims to take on trust. */}
+        <section className="section" id="how">
+          <div className="section-head rise">
+            <span className="eyebrow">How a session goes</span>
+            <h2 className="section-title">Your trainers set the case. <em>The avatar gives the repetitions</em>.</h2>
+            <p className="section-lede">
+              A colleague playing an angry customer will go easy on you, because they are
+              being kind. The avatar does not, so trainers can spend their time on the people
+              who need them.
+            </p>
+          </div>
+
+          <ol className="steps steps--try">
+            <li className="step rise">
+              <h3 className="step-t">It commits to the character</h3>
+              <p className="step-b">
+                Vague when a nervous patient would be vague, stubborn when a stubborn person
+                would be stubborn. No menu of options, no right answer to click &mdash; you have
+                to actually run the conversation.
+              </p>
+            </li>
+            <li className="step rise" style={{ "--rd": "0.06s" }}>
+              <h3 className="step-t">It will not be talked round</h3>
+              <p className="step-b">
+                Handle it badly and it escalates. It settles only when the right things are said
+                in the right order, which means a bad attempt <em>feels</em> like a bad attempt
+                instead of ending in polite applause.
+              </p>
+            </li>
+            <li className="step rise" style={{ "--rd": "0.12s" }}>
+              <h3 className="step-t">It is watching you</h3>
+              <p className="step-b">
+                What it grades is not only what you said but how you said it &mdash; where you
+                looked, where you hurried, where you backed off when it pushed.
+              </p>
+            </li>
+            <li className="step rise" style={{ "--rd": "0.18s" }}>
+              <h3 className="step-t">The face is not animated</h3>
+              <p className="step-b">
+                Nobody scripted the anger, the hesitation, or the moment it softens. The same
+                intelligence choosing the words chooses the expression behind them.
+              </p>
+            </li>
+            <li className="step rise" style={{ "--rd": "0.24s" }}>
+              <h3 className="step-t">Then it changes who it is</h3>
+              <p className="step-b">
+                Same session, new person. The patient becomes the teacher &mdash; a far more
+                useful critic than someone who watched from the back of the room.
+              </p>
+            </li>
+            <li className="step rise" style={{ "--rd": "0.30s" }}>
+              <h3 className="step-t">It names what you never asked</h3>
+              <p className="step-b">
+                Not a score. What you asked, what you could have asked instead, and the questions
+                that never came up at all &mdash; while it is still fresh enough to remember why
+                you did not ask them.
+              </p>
+            </li>
+          </ol>
+        </section>
+
+
         {/* ---------- the face ---------- */}
         <section className="section" id="face">
           <div className="section-head rise">
@@ -283,15 +256,93 @@ function Avatar() {
           </div>
         </section>
 
+        {/* ---------- pricing ----------
+            One all-in rate, with a whole session priced beside it, so the reader sees
+            both the per-minute figure and what a real session costs. */}
+        <SpeaksLocal lede="Trainees practise with patients and customers who talk like the ones they will meet: same accent, same phrasing, same way of going round the point. Press play." />
+
+        <section className="section" id="pricing">
+          <div className="section-head rise">
+            <span className="eyebrow">Pricing</span>
+            <h2 className="section-title">&#8377;9.50 a minute<LocalPrice />, <em>everything included</em>.</h2>
+            <p className="section-lede">
+              We ran the same practice conversations through several combinations of speech
+              recognition, AI model and voice. This one gave the best mix of understanding,
+              reply speed and natural voice for the cost, so it is our standard setup.
+            </p>
+          </div>
+
+          <div className="numbers numbers--two rise" style={{ "--rd": "0.06s" }}>
+            <div className="num"><span className="num-v">&#8377;9.50</span><span className="num-k">per minute of conversation</span></div>
+            <div className="num"><span className="num-v">&#8377;142.50</span><span className="num-k">for a 15-minute practice session<LocalPrice minutes={15} /></span></div>
+          </div>
+          <p className="section-lede rise section-tail" style={{ "--rd": "0.08s" }}>
+            Prices are subject to change as per configuration. Local-currency figures are a
+            guide at today&rsquo;s rate; the rupee price is the price.
+          </p>
+
+          <div className="cards cards--two rise section-block" style={{ "--rd": "0.12s" }}>
+            <article className="card">
+              <span className="card-kicker">In the price</span>
+              <h3 className="card-title">Hears, thinks, speaks</h3>
+              <p className="card-body">
+                Speech recognition and voice by Soniox, and the AI by Gemini 3.1 Flash Lite.
+                No separate charge for any of them.
+              </p>
+            </article>
+            <article className="card">
+              <span className="card-kicker">Also in the price</span>
+              <h3 className="card-title">Every session recorded</h3>
+              <p className="card-body">
+                A recording and transcript of each session, so trainers can go back to the
+                moment it turned.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* ---------- limits and the founder's note ----------
+            FOUNDER QUOTE: placeholder wording, to be replaced by the founder's own. */}
+        <section className="section" id="limits">
+          <div className="section-head rise">
+            <span className="eyebrow">What it won&rsquo;t do</span>
+            <h2 className="section-title">It prepares people. <em>It doesn&rsquo;t replace them</em>.</h2>
+            <p className="section-lede">
+              It doesn&rsquo;t do physical examinations or replace your trainers&rsquo;
+              judgement. Trainers write or approve each case and its scoring, and coach the
+              people the avatar could not reach.
+            </p>
+          </div>
+          <div className="quotes">
+            <figure className="quote rise" style={{ "--rd": "0.06s" }}>
+              <span className="quote-mark" aria-hidden="true">&ldquo;</span>
+              <blockquote>
+                <p>
+                  We built the avatar because role-play only works when the other side
+                  doesn&rsquo;t go easy on you. A trainer is kind by nature. The avatar holds the
+                  line, so the first hard conversation stops being with a real person.
+                </p>
+              </blockquote>
+              <figcaption className="quote-by">
+                <span>
+                  <span className="quote-name">Founder</span>
+                  <span className="quote-role">Voxio Agents</span>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
         <section className="section cta">
           <div className="section-head rise">
             <h2 className="section-title">Which conversation do your people <em>dread</em>?</h2>
             <p className="section-lede">
               Tell us, and we will build the character for it and let you sit across from it.
+              If it isn&rsquo;t useful, say so &mdash; we won&rsquo;t chase you.
             </p>
           </div>
           <div className="cta-actions rise" style={{ "--rd": "0.08s" }}>
-            <Link className="btn btn-solid" to="/contact">Start for free</Link>
+            <Link className="btn btn-solid" to="/contact">Book a demo</Link>
             <Link className="btn btn-ghost" to="/work" hash="singapore">Read the deployments</Link>
           </div>
         </section>

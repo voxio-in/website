@@ -44,7 +44,6 @@ const ACTIVITY = [
   { value: 'all', label: 'All statuses' },
   { value: 'live', label: 'Live' },
   { value: 'quiet', label: 'Quiet' },
-  { value: 'tested', label: 'Tested' },
   { value: 'new', label: 'Not tried' },
 ]
 const SORTS = [
@@ -473,14 +472,12 @@ function NextStep({ f }: { f: FlowSummary }) {
  */
 function NeedsYou({ flows, onShow }: { flows: FlowSummary[]; onShow: (status: string) => void }) {
   const n = (test: (f: FlowSummary) => boolean) => flows.filter(test).length
-  const unconnected = n((f) => statusOf(f).id === 'tested' && !f.connections.length)
   const untried = n((f) => statusOf(f).id === 'new')
   const quiet = n((f) => statusOf(f).id === 'quiet')
   const flowsWord = (k: number) => `${k} flow${k === 1 ? '' : 's'}`
   const items = [
-    unconnected && { id: 'tested', text: `${flowsWord(unconnected)} ${unconnected === 1 ? 'is' : 'are'} tested but not connected.`, step: 'Connect a number or website' },
     untried && { id: 'new', text: `${flowsWord(untried)} ${untried === 1 ? 'hasn’t' : 'haven’t'} been tried yet.`, step: 'Try it in Test' },
-    quiet && { id: 'quiet', text: `${flowsWord(quiet)} had no real sessions in the last ${LIVE_DAYS} days.`, step: 'See what happened last' },
+    quiet && { id: 'quiet', text: `${flowsWord(quiet)} had no sessions in the last ${LIVE_DAYS} days.`, step: 'See what happened last' },
   ].filter(Boolean) as { id: string; text: string; step: string }[]
   if (!items.length) return null
   return (

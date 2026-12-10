@@ -278,13 +278,13 @@ const aiModel: DevGroup = { id: 'model', title: 'model', join: true, help: 'Whic
 ] }
 // Provider settings for this step; only Bedrock reads them (llm/clients/bedrock_.py NODE_OPTIONS).
 const aiOptions: DevGroup = { id: 'llm_options', title: 'llm_options', keys: [
-  { key: 'llm_options', default: {}, kind: 'llmopts', help: 'Claude (Bedrock) settings for this step. Unset keys use the server defaults (agent config.yml llm-pool.bedrock).' },
+  { key: 'llm_options', default: {}, kind: 'llmopts', help: 'Model settings for this step (Bedrock, or thinking and max_tokens on OpenRouter). Unset keys use the server defaults (agent config.yml llm-pool.bedrock).' },
 ] }
 // service | model sit in main as one combination, not a group of their own.
 const aiMain = (streaming: boolean): DevGroup => ({ id: 'main', title: 'main', groups: [aiModel, aiOptions], keys: [
   { key: 'system_prompt', default: '', kind: 'prompt', help: 'The instructions, placed after prompt_template in the system message.' },
   { key: 'prompt_template', default: 'base_llm', kind: 'select', help: 'Base prompts put before system_prompt (agent/assets/prompts/base). Join several with +, e.g. base_llm+zero_echoing.',
-    options: ['base_llm', 'hinglish_llm', 'sales', 'slot_filling', 'zero_echoing', 'web_navigation'] },
+    options: ['base_llm', 'hinglish', 'hinglish_short', 'hinglish_llm', 'sales', 'slot_filling', 'zero_echoing', 'web_navigation', 'australian_female', 'australian_female_short', 'australian_male', 'australian_male_short', 'hongkong_female', 'hongkong_female_short', 'hongkong_male', 'hongkong_male_short', 'japanese_female', 'japanese_female_short', 'japanese_male', 'japanese_male_short', 'singapore_female', 'singapore_male', 'taiwanese_female', 'taiwanese_female_short', 'taiwanese_male', 'taiwanese_male_short'] },
   { key: 'input_variables', default: {}, kind: 'schema', help: 'Values from the state sent to the AI each turn, one "name : value" line each.' },
   { key: 'llm_return_type', default: {}, kind: 'returntype', help: streaming
     ? 'Fields the AI fills each turn. speak is streamed to the caller; the rest go to your webhook and later steps.'

@@ -41,7 +41,7 @@ const WANTS: [Exclude<Group, 'core'>, RegExp][] = [
 
 const LOAD_TOOLS: ToolDef = {
   name: 'load_tools',
-  description: 'Add a group of tools you need but don\'t have: "edit" (propose changes to flows), "improve" (read real calls: flow_profile, find_in_calls, analyze_calls, compare_periods; simulate; record_fields), "library" (voices and voice_compare, faces, numbers, knowledge, webhook deliveries, workflow checks). They are available from your next step.',
+  description: 'Add a group of tools you need but don\'t have: "edit" (propose changes to flows), "improve" (read calls: flow_profile, find_in_calls, analyze_calls, compare_periods; simulate; record_fields), "library" (voices and voice_compare, faces, numbers, knowledge, webhook deliveries, workflow checks). They are available from your next step.',
   input: { type: 'object', required: ['groups'], properties: { groups: { type: 'array', items: { type: 'string', enum: ['edit', 'improve', 'library'] } } } },
   label: (i) => `Loaded ${(i.groups as string[] | undefined)?.join(', ') ?? 'tools'}`,
   run: async () => ({ ok: true }),

@@ -35,17 +35,16 @@ function lines(t: unknown): Line[] {
 const secsOf = (r: { totalConnectedTime: number; startTime: Date; endTime: Date | null }) =>
   r.totalConnectedTime > 0 ? r.totalConnectedTime : r.endTime ? Math.max(0, (r.endTime.getTime() - r.startTime.getTime()) / 1000) : 0
 
-/** Real (non-test) calls of a flow, newest first. */
+/** A flow's calls, newest first. */
 async function callsOf(me: AuthUser, flow: unknown, days?: number) {
   const f = await findFlow(me, flow)
   const rows = await withDb(() => db.callSession.findMany({
-    // Tests are dropped below, not in SQL: a JSON-path NOT is NULL (so false) for calls without the flag.
     where: { flowId: f.id, ...(days ? { startTime: { gte: new Date(Date.now() - days * 864e5) } } : {}) },
     orderBy: { startTime: 'desc' }, take: 2000,
     select: { sessionId: true, startTime: true, endTime: true, totalConnectedTime: true, status: true, type: true, transcription: true, extra: true },
   }))
   const period = rows.length ? `${days ? `last ${days} days` : 'all calls'}: ${rows[rows.length - 1].startTime.toISOString().slice(0, 10)} to ${rows[0].startTime.toISOString().slice(0, 10)}` : 'no calls'
-  return { f, period, rows: rows.filter((r) => (r.extra as { test?: boolean } | null)?.test !== true).map((r) => ({ ...r, lines: lines(r.transcription), secs: secsOf(r) })) }
+  return { f, period, rows: rows.map((r) => ({ ...r, lines: lines(r.transcription), secs: secsOf(r) })) }
 }
 
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0 }
@@ -106,7 +105,7 @@ function tally<T>(rows: T[], keyOf: (r: T) => string[], ex: (r: T) => string, to
 export const INSIGHT_TOOLS: ToolDef[] = [
   {
     name: 'compare_periods',
-    description: 'Did a change help? Compares a flow\'s real calls before and after a date (e.g. when a change was applied): calls, share where the caller never spoke, share that ended within 2 turns, median turns and seconds. Free. days: how many days each side (default 14).',
+    description: 'Did a change help? Compares a flow\'s calls before and after a date (e.g. when a change was applied): calls, share where the caller never spoke, share that ended within 2 turns, median turns and seconds. Free. days: how many days each side (default 14).',
     input: { type: 'object', required: ['flow', 'date'], properties: { flow: { type: 'string' }, date: { type: 'string', description: 'ISO date or time the change went in' }, days: { type: 'number' } } },
     label: (i) => `Compared calls of ${str(i.flow)} around ${str(i.date).slice(0, 10)}`,
     run: async (me, i) => {
@@ -132,12 +131,12 @@ export const INSIGHT_TOOLS: ToolDef[] = [
   },
   {
     name: 'flow_profile',
-    description: 'Start here to understand a flow\'s real calls (tests left out). A compact map, computed on the server: how many calls, length and turns, how many end early, busiest hours, the agent lines calls most often end on, the words callers use most, the language mix, and what the workflow records versus what is saved per call. Then use find_in_calls for a pattern, get_session for one call.',
+    description: 'Start here to understand a flow\'s calls. A compact map, computed on the server: how many calls, length and turns, how many end early, busiest hours, the agent lines calls most often end on, the words callers use most, the language mix, and what the workflow records versus what is saved per call. Then use find_in_calls for a pattern, get_session for one call.',
     input: { type: 'object', required: ['flow'], properties: { flow: { type: 'string' }, days: { type: 'number', description: 'Only the last N days (default: all calls)' } } },
     label: (i) => `Profiled calls of ${str(i.flow)}`,
     run: async (me, i) => {
       const { f, rows: all, period } = await callsOf(me, i.flow, typeof i.days === 'number' && i.days > 0 ? i.days : undefined)
-      if (!all.length) return { calls: 0, note: 'No real calls in this period.' }
+      if (!all.length) return { calls: 0, note: 'No calls in this period.' }
       // Calls where the caller never spoke (no answer, silence) are counted apart, not mixed into the averages.
       const rows = all.filter((r) => r.lines.some((l) => l.who === 'caller'))
       if (!rows.length) return { period, calls: all.length, caller_never_spoke: all.length, note: 'No call has the caller speaking.' }
@@ -194,7 +193,7 @@ export const INSIGHT_TOOLS: ToolDef[] = [
   },
   {
     name: 'find_in_calls',
-    description: 'Grep over a flow\'s real calls: how many calls contain any of the words, and the matching lines only (turn number, who, call link). Callers speak Hindi, Hinglish and English in two scripts, so pass several spellings of one idea, e.g. ["certificate","सर्टिफिकेट","praman patra"]. part: "end" = only each call\'s last 3 lines (why calls end), "start" = first 4.',
+    description: 'Grep over a flow\'s calls: how many calls contain any of the words, and the matching lines only (turn number, who, call link). Callers speak Hindi, Hinglish and English in two scripts, so pass several spellings of one idea, e.g. ["certificate","सर्टिफिकेट","praman patra"]. part: "end" = only each call\'s last 3 lines (why calls end), "start" = first 4.',
     input: {
       type: 'object', required: ['flow', 'words'],
       properties: {
@@ -231,7 +230,7 @@ export const INSIGHT_TOOLS: ToolDef[] = [
   },
   {
     name: 'analyze_calls',
-    description: 'The thorough, slower read: a reader model goes through a sample of real calls (default 60, max 120) and the server counts what it found: what callers wanted, how calls ended, what went wrong, and what information callers give (candidates for values the workflow should record). Returns totals with example calls only. Use it for open questions ("why do people call", "what goes wrong", "what should we record") after flow_profile; results are kept for a day. question: an optional extra question answered per call and counted.',
+    description: 'The thorough, slower read: a reader model goes through a sample of calls (default 60, max 120) and the server counts what it found: what callers wanted, how calls ended, what went wrong, and what information callers give (candidates for values the workflow should record). Returns totals with example calls only. Use it for open questions ("why do people call", "what goes wrong", "what should we record") after flow_profile; results are kept for a day. question: an optional extra question answered per call and counted.',
     input: { type: 'object', required: ['flow'], properties: { flow: { type: 'string' }, sample: { type: 'number' }, question: { type: 'string' }, days: { type: 'number' } } },
     label: (i) => `Analysed calls of ${str(i.flow)}`,
     run: async (me, i) => {

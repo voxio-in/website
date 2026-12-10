@@ -8,17 +8,17 @@ import { DEFAULT_XML } from '#/lib/dashboard/callXml'
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { randomUUID } from 'node:crypto'
 
+import { getSession, keepTestDetails, listSessions, totalsOf } from '#/server/sessions.server'
 import { db, withDb } from '#/server/db'
 import { playableUrl } from '#/server/r2.server'
 import { AVATAR_VOICEBOT, SERVERS } from '#/server/voice/servers'
 import { currentUser } from '#/server/session.server'
-import { sessionMinutes } from '#/lib/dashboard/client'
 import type { Account, Delivery, FlowDoc, FlowSummary, Result, Session, TestCall, TestSetup, TestTurn } from '#/lib/dashboard/types'
 import { TEMPLATES } from '#/lib/workflow/templates'
 import { extractWorkflow, withStart } from '#/lib/workflow/convert'
 import { TTS_PROVIDERS, tidyTts } from '#/lib/dashboard/providers'
 import { faceIdsOf } from '#/lib/dashboard/faces'
-import { blankFlow, createFlowRow, flowAccess, flowKey, isAdmin, load, loadFlow, forgetAllAccounts, markFlowDeleted, mutate, mutateFlow, newKey, rekeyFlow, toSession } from './store.server'
+import { blankFlow, createFlowRow, flowAccess, flowKey, isAdmin, load, loadFlow, forgetAllAccounts, markFlowDeleted, mutate, mutateFlow, newKey, rekeyFlow } from './store.server'
 import { VoxioServerError } from 'voxioagent/server'
 
 import { accountClient, sessionRecordOf } from './flows.server'
@@ -74,7 +74,7 @@ async function getFlowDoc(me: AuthUser, key: string): Promise<FlowDoc> {
   const { doc, access } = loaded
   // An admin on someone else's flow sees whose it is, as on the Flows list.
   const owner = access.own ? undefined : (await withDb(() => db.user.findUnique({ where: { id: access.ownerId }, select: { name: true } })))?.name
-  return { ...doc, source: access.own ? 'mock' : 'live', mock: access.own ? ['*'] : [], sessions: doc.sessions.map(signed), ...(owner ? { owner } : {}) }
+  return { ...doc, source: access.own ? 'mock' : 'live', mock: access.own ? ['*'] : [], ...(owner ? { owner } : {}) }
 }
 
 // ---------------------------------------------------------------- flows
@@ -93,24 +93,12 @@ export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Pro
         user: { select: { name: true } },
         agent: { select: { webhookUrl: true } },
         numbers: { select: { phoneNumber: true }, orderBy: { phoneNumber: 'asc' } },
-        sessions: { select: { totalConnectedTime: true, type: true } },
       },
     })),
     withDb(() => db.user.findUnique({ where: { id: me.id }, select: { integrations: true } })),
   ])
-  // Real sessions and tests counted apart, and the last real one, in one pass over the sessions table.
-  const ids = rows.map((f) => f.id)
-  const counts = ids.length ? await withDb(() => db.$queryRaw<{ flow_id: string; real: number; tests: number; last_real: Date | null }[]>`
-    SELECT flow_id,
-      count(*) FILTER (WHERE coalesce(extra->>'test', 'false') <> 'true')::int AS real,
-      count(*) FILTER (WHERE extra->>'test' = 'true')::int AS tests,
-      max("startTime") FILTER (WHERE coalesce(extra->>'test', 'false') <> 'true') AS last_real
-    FROM sessions WHERE flow_id = ANY(${ids}) GROUP BY flow_id`) : []
-  const byFlow = new Map(counts.map((c) => [c.flow_id, c]))
-  // Sessions with no talk time (agent-only, or calls saved without a time) are billed by estimate from their text: read only those transcripts
-  const chats = ids.length ? await withDb(() => db.callSession.findMany({ where: { flowId: { in: ids }, OR: [{ totalConnectedTime: { lte: 0 } }, { type: 'chat' }] }, select: { flowId: true, type: true, totalConnectedTime: true, transcription: true } })) : []
-  const chatMins = new Map<string, number>()
-  for (const c of chats) if (c.flowId) chatMins.set(c.flowId, (chatMins.get(c.flowId) ?? 0) + sessionMinutes(c))
+  // Sessions, minutes and the last session: the same rules as every other page.
+  const byFlow = await totalsOf(rows.map((f) => f.id))
   const shops = new Map(((user?.integrations ?? []) as Account['integrations']).map((x) => [x.id, x.name]))
   const flows: FlowSummary[] = []
   for (const f of rows) {
@@ -124,10 +112,9 @@ export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Pro
       name: f.flowName,
       createdAt: f.createdAt.toISOString(),
       source: own ? 'mock' : 'live',
-      sessions: c?.real ?? 0,
-      tests: c?.tests ?? 0,
-      lastAt: c?.last_real ? new Date(c.last_real).toISOString() : undefined,
-      minutes: f.sessions.reduce((a, x) => a + (x.totalConnectedTime > 0 && x.type !== 'chat' ? sessionMinutes(x) : 0), 0) + (chatMins.get(f.id) ?? 0),
+      sessions: c?.sessions ?? 0,
+      lastAt: c?.lastAt,
+      minutes: c?.minutes ?? 0,
       kind: faces.expressions?.length ? 'avatar' : f.numbers.length ? 'phone' : 'voice',
       owner: own ? undefined : f.user.name,
       connections: [
@@ -497,25 +484,20 @@ export const getOverview = createServerFn({ method: 'GET' }).handler(async (): P
   const me = await currentUser()
   if (!me) return fail('Please log in again.')
   const extra = await extraKeys(me)
-  // Flows and their sessions only: no workflows, voices or deliveries.
   const rows = await withDb(() => db.flow.findMany({
     where: { OR: [{ userId: me.id }, ...(extra.length ? [{ apiKey: { in: extra } }] : [])] },
-    // Only what Home shows and searches: not the recordings, wire logs or actions a session also keeps.
-    select: {
-      apiKey: true, flowName: true, userId: true, runtime: true,
-      sessions: { orderBy: { startTime: 'desc' }, select: { sessionId: true, type: true, startTime: true, endTime: true, totalConnectedTime: true, status: true, from: true, to: true, transcription: true } },
-    },
+    select: { id: true, apiKey: true, flowName: true, userId: true, runtime: true },
   }))
-  const text = (t: unknown) => (typeof t === 'string' ? t : Array.isArray(t) ? t.map((x) => (x as { content?: string })?.content ?? '').join(' ') : '').slice(0, 1500)
-  const slim = (ss: (typeof rows)[number]['sessions']): Session[] => ss.map((x) => ({
-    sessionId: x.sessionId, type: x.type, startTime: x.startTime.toISOString(), endTime: x.endTime.toISOString(),
-    totalConnectedTime: x.totalConnectedTime, totalAiTime: 0, totalHumanTime: 0, aiTokens: 0, humanTokens: 0,
-    status: x.status ?? undefined, from: x.from ?? undefined, to: x.to ?? undefined, transcription: text(x.transcription),
-  }) as Session)
+  const byFlow = new Map<string, Session[]>()
+  for (const { flowId, ...x } of await listSessions(rows.map((f) => f.id))) {
+    const list = byFlow.get(flowId) ?? []
+    list.push(x as Session)
+    byFlow.set(flowId, list)
+  }
   // Deleted flows' sessions still count, labelled as such.
   const flows: OverviewFlow[] = rows.map((f) => ({
     key: f.apiKey, name: f.flowName, source: f.userId === me.id ? 'mock' : 'live',
-    sessions: slim(f.sessions),
+    sessions: byFlow.get(f.id) ?? [],
     ...((f.runtime as { deleted_at?: string } | null)?.deleted_at ? { deleted: true } : {}),
   }))
   return wire({ ok: true, data: flows })
@@ -591,7 +573,6 @@ export const duplicateFlow = createServerFn({ method: 'POST' })
     copy.source = 'mock'
     copy.mock = []
     copy.created_at = new Date().toISOString()
-    copy.sessions = []
     copy.numbers = []
     copy.deliveries = []
     delete (copy as Record<string, unknown>).key_rotated_at
@@ -721,6 +702,8 @@ export const cancelTestCall = createServerFn({ method: 'POST' })
     } catch (e) { return fail(sdkErrorText(e)) }
   })
 
+const flowIdOf = async (key: string) => (await withDb(() => db.flow.findUnique({ where: { apiKey: key }, select: { id: true } })))?.id
+
 /** A session's recording and transcript, for the replay dialog. */
 /** One whole session (transcript with extra data, recording signed), for a replay opened from Home. */
 export const getSessionDetail = createServerFn({ method: 'GET' })
@@ -729,10 +712,21 @@ export const getSessionDetail = createServerFn({ method: 'GET' })
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
     if (!(await canSee(me, data.key))) return fail('Flow not found.')
-    const row = await withDb(() => db.callSession.findFirst({ where: { sessionId: data.id, flow: { apiKey: data.key } } }))
-    if (!row) return fail('Session not found.')
-    const flow = await withDb(() => db.flow.findUnique({ where: { apiKey: data.key }, select: { runtime: true } }))
-    return wire({ ok: true, data: { session: signed(toSession(row)), showData: (flow?.runtime as Record<string, unknown> | null)?.['show-data'] !== false } })
+    const flow = await withDb(() => db.flow.findUnique({ where: { apiKey: data.key }, select: { id: true, runtime: true } }))
+    const found = flow && (await getSession(flow.id, data.id))
+    if (!found) return fail('Session not found.')
+    return wire({ ok: true, data: { session: signed(found.session), showData: (flow.runtime as Record<string, unknown> | null)?.['show-data'] !== false } })
+  })
+
+/** A flow's sessions as list rows (labelled by server/sessions.server.ts); a replay fetches one whole. */
+export const getFlowSessions = createServerFn({ method: 'GET' })
+  .inputValidator((d: { key: string }) => d)
+  .handler(async ({ data }): Promise<string> => {
+    const me = await currentUser()
+    if (!me) return fail('Please log in again.')
+    if (!(await canSee(me, data.key))) return fail('Flow not found.')
+    const flowId = await flowIdOf(data.key)
+    return wire({ ok: true, data: flowId ? (await listSessions([flowId])).map(({ flowId: _f, ...x }) => x as Session) : [] })
   })
 
 export const getSessionRecording = createServerFn({ method: 'GET' })
@@ -750,7 +744,7 @@ export const getSessionRecording = createServerFn({ method: 'GET' })
 /** True when a saved transcript has the agent's extra data lines, which the voice server's copy lacks. */
 const hasData = (t: unknown) => Array.isArray(t) && t.some((x) => (x as { data?: boolean } | null)?.data)
 
-/** Keep a finished test in the flow's sessions, marked as a test. */
+/** Keep what a finished Test-tab session saw (actions, message log) on its session row. */
 export const saveTestSession = createServerFn({ method: 'POST' })
   .inputValidator((d: { key: string; session: string }) => d)
   .handler(async ({ data }): Promise<string> => {
@@ -763,7 +757,7 @@ export const saveTestSession = createServerFn({ method: 'POST' })
       sessionId: input.sessionId, type: input.type, startTime: input.startTime,
       endTime: new Date(Date.parse(input.startTime) + seconds * 1000).toISOString(),
       totalConnectedTime: seconds, totalAiTime: 0, totalHumanTime: 0, aiTokens: 0, humanTokens: 0,
-      status: input.status, to: input.to, transcription: input.transcript.slice(0, 500), test: true,
+      status: input.status, to: input.to, transcription: input.transcript.slice(0, 500),
       ...(input.actions?.length ? { actions: input.actions.slice(0, 200) } : {}),
       // The log is already redacted in the browser; the last 300 entries are plenty to read back.
       ...(input.wire?.length ? { wire: input.wire.slice(-300) } : {}),
@@ -774,15 +768,12 @@ export const saveTestSession = createServerFn({ method: 'POST' })
     // Use the server's transcript only when it has at least as many turns as ours, and never over
     // one carrying the agent's extra data (movements, expressions, diagnosis): the server's has only words.
     if (rec && !hasData(input.transcript) && rec.transcript.length >= input.transcript.length) s.transcription = rec.transcript.slice(0, 500)
-    await mutateFlow(me, data.key, (f) => {
-      // The voice server usually archives the session into this same table first, with only
-      // the spoken words. Add what only the test saw to that row instead of dropping it.
-      const row = f.sessions.find((x) => x.sessionId === s.sessionId)
-      if (!row) { f.sessions = [s, ...f.sessions]; return }
-      row.test = true
-      if (s.actions) row.actions = s.actions
-      if (s.wire) row.wire = s.wire
-      if (hasData(input.transcript) && !hasData(row.transcription)) row.transcription = input.transcript.slice(0, 500)
+    // One targeted write into this session's row; the voice server stays the row's owner.
+    const { sessionId, type, startTime, endTime, totalConnectedTime, status, to, transcription, recordingUrl, ...extra } = s
+    await keepTestDetails((await flowIdOf(data.key))!, {
+      sessionId, type, startTime, endTime, seconds: totalConnectedTime, status: status ?? 'completed', to, transcription, recordingUrl,
+      extra: { ...(extra.actions ? { actions: extra.actions } : {}), ...(extra.wire ? { wire: extra.wire } : {}) },
+      preferTranscript: hasData(input.transcript),
     })
     return wire({ ok: true, data: null })
   })

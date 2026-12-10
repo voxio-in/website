@@ -47,6 +47,7 @@ export const KNOBS: Knob[] = [
       'stt-native': 'Waits until your words are written out before answering. Steady, a little slower. The voice server’s default.',
     } },
   { key: 'warmup-agent', label: 'Warm up before the call', kind: 'bool', default: false, group: 'Pipeline', help: 'Makes the first reply faster.' },
+  { key: 'roman-english', label: 'Say English words in English', kind: 'bool', default: false, group: 'Pipeline', help: 'For Hinglish agents: English words the AI wrote in Hindi letters (फीस, हॉस्टल) are read out as English (fees, hostel), so the voice pronounces them naturally. Only common English loanwords change.' },
   { key: 'first-chunk-fast', label: 'Speak the first words immediately', help: 'Start talking as soon as the first words are ready.', kind: 'bool', default: false, group: 'Pipeline' },
 
   { key: 'pre-fire', label: 'Reply early', kind: 'bool', default: false, group: 'Turn-taking', needs: SPEECH_NATIVE, help: 'Starts answering before the silence ends; undone if the caller keeps talking.' },

@@ -91,7 +91,7 @@ function CallingCollaborations() {
             <p className="section-lede">The same workflow runs inbound, outbound and scheduled outbound.</p>
           </div>
           <div className="cta-actions rise" style={{ "--rd": "0.08s" }}>
-            <Link className="btn btn-solid" to="/contact">Start for free</Link>
+            <Link className="btn btn-solid" to="/contact">Talk to us</Link>
             <Link className="btn btn-ghost" to="/calling" hash="demo">Place a call</Link>
           </div>
         </section>

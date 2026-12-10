@@ -49,14 +49,13 @@ const FACTS_END = '--- End of facts ---'
 export const GAP_TOOLS: ToolDef[] = [
   {
     name: 'kb_gaps',
-    description: 'What callers asked that the agent couldn\'t answer (dodged, didn\'t know, vague, wrong), grouped by topic with how many calls and quoted questions with call links. A reader model goes through a sample of real calls (default 40, max 80); cached for a day. Also says which knowledge bases the flow uses. Then offer: add_facts (a few facts into the instructions), draft_kb_doc (a document to fill in and upload) or attach_kb.',
+    description: 'What callers asked that the agent couldn\'t answer (dodged, didn\'t know, vague, wrong), grouped by topic with how many calls and quoted questions with call links. A reader model goes through a sample of calls (default 40, max 80); cached for a day. Also says which knowledge bases the flow uses. Then offer: add_facts (a few facts into the instructions), draft_kb_doc (a document to fill in and upload) or attach_kb.',
     input: { type: 'object', required: ['flow'], properties: { flow: { type: 'string' }, sample: { type: 'number' } } },
     label: (i) => `Looked for unanswered questions in ${str(i.flow)}`,
     run: async (me: AuthUser, i) => {
       const f = await findFlow(me, i.flow)
       const sample = Math.min(80, Math.max(10, typeof i.sample === 'number' ? i.sample : 40))
-      const rows = (await withDb(() => db.callSession.findMany({ where: { flowId: f.id }, orderBy: { startTime: 'desc' }, take: 2000, select: { sessionId: true, transcription: true, extra: true } })))
-        .filter((r) => (r.extra as { test?: boolean } | null)?.test !== true)
+      const rows = (await withDb(() => db.callSession.findMany({ where: { flowId: f.id }, orderBy: { startTime: 'desc' }, take: 2000, select: { sessionId: true, transcription: true } })))
         .map((r) => ({ id: r.sessionId, lines: textOf(r.transcription) }))
         .filter((r) => r.lines.filter((l) => l.startsWith('C')).length >= 2)
       const key = `${f.id}|${sample}|${rows.length}`

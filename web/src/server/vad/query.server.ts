@@ -63,7 +63,7 @@ function fieldsOf(w: Widget): string[] {
   return [q.of, q.by?.replace(/:.*/, ''), q.split, ...(q.funnel ?? []), ...Object.keys(q.where ?? {}), ...(w.type === 'table' ? w.columns : [])].filter((x): x is string => !!x)
 }
 
-async function load(userId: string, spec: Spec, from: Date, to: Date, test: boolean): Promise<Row[]> {
+async function load(userId: string, spec: Spec, from: Date, to: Date): Promise<Row[]> {
   const flows = await withDb(() => db.flow.findMany({ where: { userId, OR: spec.flows.map((k) => ({ apiKey: { startsWith: k.replace(/…$/, '') } })) }, select: { id: true, flowName: true } }))
   if (!flows.length) return []
   const name = new Map(flows.map((f) => [f.id, f.flowName]))
@@ -76,10 +76,9 @@ async function load(userId: string, spec: Spec, from: Date, to: Date, test: bool
     .map((r) => ({
       // Older calls didn't record connected time: start to end then.
       id: r.sessionId, startTime: r.startTime, duration: Math.round(r.totalConnectedTime > 0 ? r.totalConnectedTime : r.endTime ? Math.max(0, (r.endTime.getTime() - r.startTime.getTime()) / 1000) : 0), vars: varsOf(r.extra), first: firstOf(r.extra, r.startTime), channel: channelOf(r.type),
-      status: r.status ?? 'completed', caller: r.from ?? r.to ?? null, flow: name.get(r.flowId) ?? '', test: !!(r.extra as { test?: boolean }).test,
+      status: r.status ?? 'completed', caller: r.from ?? r.to ?? null, flow: name.get(r.flowId) ?? '', test: false, // every session counts; the old test split is gone (saved dashboards may still name it)
       turns: Array.isArray(r.transcription) ? r.transcription.filter((t) => !/assist|ai|agent|bot/i.test(String((t as { role?: string })?.role ?? ''))).length : 0,
     }))
-    .filter((r) => test || !r.test)
 }
 
 const val = (r: Row, f: string): unknown => {
@@ -148,15 +147,14 @@ export async function runWidget(userId: string, spec: Spec, w: Widget, run: Run 
   const range = run.range ?? spec.defaults.range
   const tz = run.tz
   const win = window(range, new Date(), tz)
-  const test = run.test ?? spec.defaults.test
   const scoped = (rows: Row[]) => rows.filter((r) => matches(r, run.filters))
-  const rows = scoped(await load(userId, spec, win.from, win.to, test))
+  const rows = scoped(await load(userId, spec, win.from, win.to))
   const q = w.query
   // Recorded fields: wait until some call in the period has one (new fields, or calls before the backend saved them).
   if (agent.length && !rows.some((r) => agent.some((f) => r.vars[f.slice(6).split('@')[0]] !== undefined))) return { kind: 'waiting', fields: agent }
 
   if (w.type === 'kpi') {
-    const prev = spec.defaults.compare ? scoped(await load(userId, spec, win.prevFrom, win.prevTo, test)) : null
+    const prev = spec.defaults.compare ? scoped(await load(userId, spec, win.prevFrom, win.prevTo)) : null
     const spark = w.spark ? buckets(win.from, win.to, range === 'today' ? 'hour' : 'day', tz).map((b) => {
       const day = rows.filter((r) => bucket(r.startTime, range === 'today' ? 'hour' : 'day', tz) === b)
       return measure(day, q, day) ?? 0

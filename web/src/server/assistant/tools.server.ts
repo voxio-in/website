@@ -8,6 +8,7 @@
 import type { Prisma } from '@prisma/client'
 
 import { db, withDb } from '#/server/db'
+import { isCompleted, minutesOf, totalsOf } from '#/server/sessions.server'
 import type { AuthUser } from '#/server/session.server'
 import { toGraph, type Workflow } from '#/lib/workflow/convert'
 import { validate } from '#/lib/workflow/validate'
@@ -172,14 +173,8 @@ const sessionWhere = async (me: AuthUser, input: Record<string, unknown>): Promi
   if (str(input.channel)) where.type = { contains: str(input.channel) === 'web' ? 'browser' : str(input.channel) === 'video' ? 'avatar' : str(input.channel), mode: 'insensitive' }
   if (str(input.status) === 'completed') where.OR = [{ status: null }, { status: 'completed' }]
   else if (str(input.status)) where.status = str(input.status)
-  if (input.test === true) where.extra = { path: ['test'], equals: true }
-  // test:false is applied by onlyReal() after the query: a JSON-path NOT is NULL for calls
-  // without the flag, so in SQL it would drop every real call.
   return where
 }
-
-const onlyReal = <T extends { extra: unknown }>(rows: T[], input: Record<string, unknown>) =>
-  input.test === false ? rows.filter((r) => (r.extra as { test?: boolean } | null)?.test !== true) : rows
 
 // ------------------------------------------------------------------ tools
 
@@ -227,24 +222,23 @@ export function findVoices(want: string) {
 export const READ_TOOLS: ToolDef[] = [
   {
     name: 'account_overview',
-    description: 'Start here for broad questions. The account at a glance: counts, every flow (key, name, sessions and minutes in the last 30 days), saved voices, faces, numbers.',
+    description: 'Start here for broad questions. The account at a glance: counts, every flow (key, name, sessions and billed minutes in the last 30 days, as the dashboard counts them), saved voices, faces, numbers.',
     input: { type: 'object', properties: {} },
     label: () => 'Read account overview',
     run: async (me) => {
       const since = new Date(Date.now() - 30 * 86400_000)
       const flows = await flowsOf(me)
-      const [stats, voices, faces, numbers, kbs] = await Promise.all([
-        withDb(() => db.callSession.groupBy({ by: ['flowId'], where: { flowId: { in: flows.map((f) => f.id) }, startTime: { gte: since } }, _count: true, _sum: { totalConnectedTime: true } })),
+      const [by, voices, faces, numbers, kbs] = await Promise.all([
+        totalsOf(flows.map((f) => f.id), { from: since }),
         withDb(() => Promise.all([db.stt.findMany({ where: { userId: me.id, isPreset: true }, select: { name: true, service: true } }), db.tts.findMany({ where: { userId: me.id, isPreset: true }, select: { name: true, service: true } })])),
         withDb(() => db.face.findMany({ where: { userId: me.id }, select: { label: true } })),
         withDb(() => db.phoneNumber.findMany({ where: { user: { id: me.id } }, select: { phoneNumber: true, flowApiKey: true } })),
         withDb(() => db.knowledgeBase.count({ where: { userId: me.id } })),
       ])
-      const by = new Map(stats.map((s) => [s.flowId, s]))
       return {
         name: me.name,
-        counts: { flows: flows.length, sessions_30d: stats.reduce((a, s) => a + s._count, 0), faces: faces.length, saved_voices: voices[0].length + voices[1].length, numbers: numbers.length, knowledge_bases: kbs },
-        flows: flows.map((f) => ({ key: shortKey(f.apiKey), ref: ref.flow(f.apiKey), name: f.flowName, created: iso(f.createdAt), sessions_30d: by.get(f.id)?._count ?? 0, minutes_30d: Math.round((by.get(f.id)?._sum.totalConnectedTime ?? 0) / 60) })),
+        counts: { flows: flows.length, sessions_30d: [...by.values()].reduce((a, s) => a + s.sessions, 0), faces: faces.length, saved_voices: voices[0].length + voices[1].length, numbers: numbers.length, knowledge_bases: kbs },
+        flows: flows.map((f) => ({ key: shortKey(f.apiKey), ref: ref.flow(f.apiKey), name: f.flowName, created: iso(f.createdAt), sessions_30d: by.get(f.id)?.sessions ?? 0, minutes_30d: by.get(f.id)?.minutes ?? 0 })),
         saved_voices: [...voices[0].map((v) => ({ kind: 'listening', name: v.name, service: v.service })), ...voices[1].map((v) => ({ kind: 'speaking', name: v.name, service: v.service }))],
         faces: faces.map((f) => f.label || '(unnamed)'),
       }
@@ -252,15 +246,14 @@ export const READ_TOOLS: ToolDef[] = [
   },
   {
     name: 'list_flows',
-    description: 'List flows with optional name search. Each row: key, name, created, sessions and minutes (all time).',
+    description: 'List flows with optional name search. Each row: key, name, created, sessions and billed minutes (all time, as the dashboard counts them).',
     input: { type: 'object', properties: { query: { type: 'string', description: 'Part of a flow name' } } },
     label: (i) => (i.query ? `Searched flows for “${i.query}”` : 'Listed flows'),
     run: async (me, i) => {
       const q = str(i.query).toLowerCase()
       const flows = (await flowsOf(me)).filter((f) => !q || f.flowName.toLowerCase().includes(q))
-      const stats = await withDb(() => db.callSession.groupBy({ by: ['flowId'], where: { flowId: { in: flows.map((f) => f.id) } }, _count: true, _sum: { totalConnectedTime: true } }))
-      const by = new Map(stats.map((s) => [s.flowId, s]))
-      return flows.map((f) => ({ key: shortKey(f.apiKey), ref: ref.flow(f.apiKey), name: f.flowName, created: iso(f.createdAt), sessions: by.get(f.id)?._count ?? 0, minutes: Math.round((by.get(f.id)?._sum.totalConnectedTime ?? 0) / 60) }))
+      const by = await totalsOf(flows.map((f) => f.id))
+      return flows.map((f) => ({ key: shortKey(f.apiKey), ref: ref.flow(f.apiKey), name: f.flowName, created: iso(f.createdAt), sessions: by.get(f.id)?.sessions ?? 0, minutes: by.get(f.id)?.minutes ?? 0 }))
     },
   },
   {
@@ -387,12 +380,12 @@ export const READ_TOOLS: ToolDef[] = [
   },
   {
     name: 'search_sessions',
-    description: 'Find sessions (calls, web, video, chat), newest first. Filters: flow, from/to (ISO dates), channel (phone, web, video, chat), status (completed or a status word), test (true = only tests, false = only real), text (in the transcript). Up to 50 per page; pass the returned cursor for more.',
+    description: 'Find sessions (calls, web, video, chat), newest first. Filters: flow, from/to (ISO dates), channel (phone, web, video, chat), status (completed or a status word), text (in the transcript). Up to 50 per page; pass the returned cursor for more.',
     input: {
       type: 'object',
       properties: {
         flow: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' },
-        channel: { type: 'string', enum: ['phone', 'web', 'video', 'chat'] }, status: { type: 'string' }, test: { type: 'boolean' },
+        channel: { type: 'string', enum: ['phone', 'web', 'video', 'chat'] }, status: { type: 'string' },
         text: { type: 'string' }, limit: { type: 'number' }, cursor: { type: 'string' },
       },
     },
@@ -407,15 +400,14 @@ export const READ_TOOLS: ToolDef[] = [
         select: { sessionId: true, type: true, startTime: true, totalConnectedTime: true, status: true, from: true, to: true, transcription: true, extra: true, flow: { select: { flowName: true } } },
       }))
       const needle = str(i.text).toLowerCase()
-      const hits = needle ? onlyReal(rows, i).filter((r) => words(r.transcription).toLowerCase().includes(needle)) : onlyReal(rows, i)
+      const hits = needle ? rows.filter((r) => words(r.transcription).toLowerCase().includes(needle)) : rows
       const page = hits.slice(0, limit)
       return {
         sessions: page.map((r) => {
           const t = turns(r.transcription)
           return {
             id: r.sessionId, ref: ref.session(r.sessionId), flow: r.flow.flowName, when: iso(r.startTime), channel: r.type, caller: r.from ?? r.to ?? null,
-            seconds: Math.round(r.totalConnectedTime), status: r.status ?? 'completed', turns: t.filter((x) => 'who' in x).length,
-            test: !!(r.extra as { test?: boolean }).test,
+            seconds: Math.round(r.totalConnectedTime), minutes: minutesOf(r).minutes, status: r.status ?? 'completed', turns: t.filter((x) => 'who' in x).length,
             first_caller_line: (t.find((x) => 'who' in x && x.who === 'caller') as { text?: string } | undefined)?.text?.slice(0, 140),
           }
         }),
@@ -435,10 +427,10 @@ export const READ_TOOLS: ToolDef[] = [
       const r = await withDb(() => db.callSession.findFirst({ where: { sessionId: str(i.id), flow: { userId: me.id } }, include: { flow: { select: { flowName: true, apiKey: true } } } }))
       if (!r) throw new Error('No such session on this account.')
       const inc = new Set(Array.isArray(i.include) && i.include.length ? (i.include as string[]) : ['transcript', 'timing'])
-      const extra = r.extra as { test?: boolean; webActions?: unknown[]; avatarVideoUrl?: string }
+      const extra = r.extra as { webActions?: unknown[]; avatarVideoUrl?: string }
       const out: Record<string, unknown> = {
         id: r.sessionId, ref: ref.session(r.sessionId), flow: { name: r.flow.flowName, key: shortKey(r.flow.apiKey), ref: ref.flow(r.flow.apiKey) }, channel: r.type, when: iso(r.startTime), ended: iso(r.endTime),
-        caller: r.from ?? r.to ?? null, status: r.status ?? 'completed', test: !!extra.test,
+        caller: r.from ?? r.to ?? null, status: r.status ?? 'completed', minutes: minutesOf(r).minutes,
         has_recording: !!r.recordingUrl, has_video: !!extra.avatarVideoUrl,
       }
       if (inc.has('timing')) out.timing = { seconds: Math.round(r.totalConnectedTime), ai_seconds: Math.round(r.totalAiTime), caller_seconds: Math.round(r.totalHumanTime), ai_tokens: r.aiTokens, caller_tokens: r.humanTokens }
@@ -457,15 +449,15 @@ export const READ_TOOLS: ToolDef[] = [
   },
   {
     name: 'session_stats',
-    description: 'Numbers over sessions, computed on the server: count, minutes, average seconds, completion rate. Optional grouping by day, week, channel, status or flow. Use this instead of counting rows yourself.',
+    description: 'Numbers over sessions, computed on the server with the dashboard\'s rules: count, billed minutes (chats estimated from their words), average seconds, completion rate. Optional grouping by day, week, channel, status or flow. Use this instead of counting rows yourself.',
     input: {
       type: 'object', required: ['from'],
-      properties: { flow: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, by: { type: 'string', enum: ['day', 'week', 'channel', 'status', 'flow'] }, test: { type: 'boolean' } },
+      properties: { flow: { type: 'string' }, from: { type: 'string' }, to: { type: 'string' }, by: { type: 'string', enum: ['day', 'week', 'channel', 'status', 'flow'] } },
     },
     label: (i) => `Counted sessions${i.flow ? ` of ${i.flow}` : ''}${i.by ? ` by ${i.by}` : ''}`,
     run: async (me, i) => {
       const where = await sessionWhere(me, i)
-      const rows = onlyReal(await withDb(() => db.callSession.findMany({ where, select: { type: true, status: true, startTime: true, totalConnectedTime: true, extra: true, flow: { select: { flowName: true } } } })), i)
+      const rows = await withDb(() => db.callSession.findMany({ where, select: { type: true, status: true, startTime: true, totalConnectedTime: true, transcription: true, flow: { select: { flowName: true } } } }))
       const keyOf = (r: (typeof rows)[number]) => {
         switch (i.by) {
           case 'day': return r.startTime.toISOString().slice(0, 10)
@@ -480,8 +472,8 @@ export const READ_TOOLS: ToolDef[] = [
       for (const r of rows) groups.set(keyOf(r), [...(groups.get(keyOf(r)) ?? []), r])
       const sum = (rs: typeof rows) => {
         const secs = rs.reduce((a, r) => a + r.totalConnectedTime, 0)
-        const done = rs.filter((r) => !r.status || r.status === 'completed').length
-        return { count: rs.length, minutes: Math.round(secs / 60), avg_seconds: rs.length ? Math.round(secs / rs.length) : 0, completion_rate: rs.length ? Math.round((done / rs.length) * 100) / 100 : null }
+        const done = rs.filter(isCompleted).length
+        return { count: rs.length, minutes: rs.reduce((a, r) => a + minutesOf(r).minutes, 0), avg_seconds: rs.length ? Math.round(secs / rs.length) : 0, completion_rate: rs.length ? Math.round((done / rs.length) * 100) / 100 : null }
       }
       return { total: sum(rows), ...(i.by ? { groups: [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([k, rs]) => ({ [String(i.by)]: k, ...sum(rs) })) } : {}) }
     },

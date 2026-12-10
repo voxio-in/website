@@ -58,7 +58,7 @@ function Test() {
             </p>
 
             <div className="hero-actions">
-              <Link className="btn btn-solid appear appear--btn" to="/contact" style={{ "--d": "0.96s" }}>Start for free</Link>
+              <Link className="btn btn-solid appear appear--btn" to="/contact" style={{ "--d": "0.96s" }}>Book a demo</Link>
               <a className="btn btn-ghost appear appear--side" href="#top" style={{ "--d": "1.10s" }}>See it in the room</a>
             </div>
 

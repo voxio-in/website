@@ -58,12 +58,12 @@ export function textMinutes(transcript: unknown): number {
  * Agent-only sessions are saved through the agent's end-session call, whose type defaults to `phone`
  * and whose time is whatever the caller sends (often 0) — so this goes by the data, not the type.
  */
-export const isEstimated = (s: { type?: string; totalConnectedTime?: number; transcription?: unknown }) =>
-  s.type === 'chat' || (!((s.totalConnectedTime ?? 0) > 0) && Array.isArray(s.transcription) && s.transcription.length > 0)
+export const isEstimated = (s: { type?: string; totalConnectedTime?: number; transcription?: unknown; estimated?: boolean }) =>
+  s.estimated ?? (s.type === 'chat' || (!((s.totalConnectedTime ?? 0) > 0) && Array.isArray(s.transcription) && s.transcription.length > 0))
 
 /** Billed minutes for any session: talk time for voice, phone and avatar; the text estimate for chat. */
-export const sessionMinutes = (s: { type?: string; totalConnectedTime?: number; transcription?: unknown }) =>
-  isEstimated(s) ? textMinutes(s.transcription) : billedMinutes(s.totalConnectedTime ?? 0)
+export const sessionMinutes = (s: { type?: string; totalConnectedTime?: number; transcription?: unknown; minutes?: number; estimated?: boolean }) =>
+  typeof s.minutes === 'number' ? s.minutes : isEstimated(s) ? textMinutes(s.transcription) : billedMinutes(s.totalConnectedTime ?? 0)
 
 /**
  * The channel a session came in on. The voice backend stores browser calls as

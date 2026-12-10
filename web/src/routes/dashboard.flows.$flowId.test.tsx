@@ -19,7 +19,6 @@ import { useWire } from '#/components/dashboard/test/wire'
 import { Dialog, Loading, Notice, Toggle, useFlow } from '#/components/dashboard/ui'
 import { NAME_MAX, clipName, fmtDur, showsData, unwire } from '#/lib/dashboard/client'
 import { KNOBS } from '#/lib/dashboard/knobs'
-import { rememberTestSession } from '#/lib/dashboard/testSessions'
 import type { Account, TestSetup } from '#/lib/dashboard/types'
 import { getAccount, getTestSetup, saveTestSession } from '#/server/dashboard/api'
 
@@ -120,7 +119,6 @@ function TestTab() {
   const sessionKey = `${flow.key}|${avatar}|${camera}|${JSON.stringify(customs ?? {})}|${JSON.stringify(participants ?? null)}`
 
   const onDone = useCallback(async (r: BrowserResult | PhoneResult | ChatResult) => {
-    rememberTestSession(r.sessionId)
     setResult(r)
     // The message log goes with it, so the session can be read back like the live test.
     const saved = unwire(await saveTestSession({ data: { key: flow.key, session: JSON.stringify({ ...r, wire: wireNow.current }) } }))

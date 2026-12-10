@@ -68,11 +68,11 @@ export const Route = createRootRoute({
          the category is what anyone is searching for and the products are what
          separates us once they are looking. Kept under sixty characters so it
          survives a search result without being cut mid-word. */
-      { title: 'Voxio Agents — Voice AI That Sells, Trains and Navigates' },
+      { title: 'Voxio: AI Calling Agents, 3D Avatars & Website Agents' },
       {
         name: 'description',
         content:
-          'Calling agents, 3D avatar agents and website navigation on one engine — voice AI that books and closes, trains your people, and drives the page while it talks.',
+          'AI agents that answer your calls, train your staff with 3D role-play avatars, and guide visitors through your website. One engine. Book a demo.',
       },
 
       /* Open Graph and Twitter, which the site had none of. Without them Slack,

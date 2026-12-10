@@ -610,11 +610,19 @@ const stepPages: DocPage[] = [
         <p><C>prompt_template</C> adds built-in guidance before your instructions. Join several with <C>+</C>, for example <C>"base_llm+zero_echoing"</C>.</p>
         <Table head={['Template', 'Adds']} rows={[
           [<C>base_llm</C>, 'General voice-agent behaviour. The default.'],
+          [<C>hinglish</C>, 'Hinglish for Indian callers: Hindi words in Devanagari, English words in Roman; follows the caller into English or other Indian languages.'],
+          [<C>hinglish_short</C>, 'A shorter hinglish with the same rules.'],
           [<C>hinglish_llm</C>, 'Natural Hinglish (Hindi–English mixing) for Indian callers.'],
           [<C>sales</C>, 'How to sell: discovery, objections, next steps.'],
           [<C>slot_filling</C>, 'Collecting a set of details naturally, one at a time.'],
           [<C>zero_echoing</C>, 'Stops the agent repeating the caller back (“So you want…”).'],
           [<C>web_navigation</C>, 'Used by Guide on website.'],
+          [<><C>australian_female</C>, <C>australian_male</C></>, 'Speaks as an Australian, in Australian English.'],
+          [<><C>hongkong_female</C>, <C>hongkong_male</C></>, 'Speaks as a Hongkonger: Cantonese, or Hong Kong English when the caller uses English.'],
+          [<><C>japanese_female</C>, <C>japanese_male</C></>, 'Speaks natural, polite phone Japanese.'],
+          [<><C>taiwanese_female</C>, <C>taiwanese_male</C></>, 'Speaks Taiwanese Mandarin (Traditional Chinese).'],
+          [<><C>singapore_female</C>, <C>singapore_male</C></>, 'Standard English with a light Singapore touch.'],
+          ['…_short', 'Australian, Hong Kong, Japanese and Taiwanese also come in a shorter version, e.g. japanese_female_short.'],
         ]} />
 
         <H2 id="models-and-failover">Models and failover</H2>

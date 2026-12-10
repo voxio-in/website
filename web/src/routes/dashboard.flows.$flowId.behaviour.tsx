@@ -23,6 +23,7 @@ export const Route = createFileRoute('/dashboard/flows/$flowId/behaviour')({
 const SECTIONS: { id: string; title: string; sub: string; keys: string[]; fine?: boolean }[] = [
   { id: 'pace', title: 'How fast it answers', sub: 'From waiting for your words to starting before you finish.', keys: ['process-type', 'warmup-agent', 'first-chunk-fast', 'pre-fire', 'pre-fire-config'], fine: true },
   { id: 'over', title: 'When you talk over it', sub: 'How it tells a real interruption from an “uh” or background noise.', keys: ['streaming-grace-ms', 'vad-threshold'] },
+  { id: 'words', title: 'How it says words', sub: 'Pronunciation of English words in Hindi replies.', keys: ['roman-english'] },
   { id: 'quiet', title: 'When the caller goes quiet', sub: 'Whether it checks in, what it says, and how often.', keys: ['inactivity', 'inactivity-metadata'] },
 ]
 

@@ -324,7 +324,7 @@ function Collaborations() {
             </p>
           </div>
           <div className="cta-actions rise" style={{ "--rd": "0.08s" }}>
-            <Link className="btn btn-solid" to="/contact">Start for free</Link>
+            <Link className="btn btn-solid" to="/contact">Book a demo</Link>
             <Link className="btn btn-ghost" to="/work">See our work</Link>
           </div>
         </section>

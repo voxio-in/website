@@ -35,7 +35,7 @@ export type Store = {
    * runtime; it leaves the flows list but its sessions still count.
    * Read-only: `save` never writes it.
    */
-  deleted?: Record<string, { name: string; deletedAt: string; sessions: Session[] }>
+  deleted?: Record<string, { name: string; deletedAt: string }>
 }
 
 export const newKey = (prefix = 'vx') => `${prefix}_${randomBytes(18).toString('base64url')}`
@@ -54,8 +54,6 @@ const date = (s: unknown) => (s ? new Date(String(s)) : new Date())
 
 const FLOW_COLUMNS = new Set(['key', 'source', 'mock', 'flow_name', 'created_at', 'workflow', 'webhook-url', 'webhook-secret', 'webhook-events',
   'stt', 'tts', 'kbs', 'faces', 'vision_id', 'running_vision_id', 'numbers', 'sessions', 'deliveries', 'process-type', 'xml'])
-const SESSION_COLUMNS = new Set(['sessionId', 'type', 'startTime', 'endTime', 'totalConnectedTime', 'totalAiTime', 'totalHumanTime',
-  'aiTokens', 'humanTokens', 'recordingUrl', 'transcription', 'from', 'to', 'status', 'timeRatio', 'tokenRatio'])
 
 const provider = (r: { service: string; config: unknown } | null): ProviderConfig | null =>
   r ? { ...(r.config as Record<string, unknown>), service: r.service } : null
@@ -64,11 +62,10 @@ const splitProvider = (c: ProviderConfig) => {
   return { service, config: json(config) }
 }
 
-/** Everything one flow's page needs: its agent, voices, numbers, sessions and recent deliveries. */
+/** Everything one flow's page needs: its agent, voices, numbers and recent deliveries. Sessions come from server/sessions.server.ts. */
 export const flowInclude = {
   agent: true, stt: true, tts: true,
   numbers: { orderBy: { phoneNumber: 'asc' } },
-  sessions: { orderBy: { startTime: 'desc' } },
   deliveries: { orderBy: { at: 'desc' }, take: 200 },
 } satisfies Prisma.FlowInclude
 export type FlowRow = Prisma.FlowGetPayload<{ include: typeof flowInclude }>
@@ -83,50 +80,8 @@ const userInclude = {
   knowledge: { orderBy: { createdAt: 'asc' }, include: { documents: { orderBy: { createdAt: 'asc' } } } },
 } satisfies Prisma.UserInclude
 type UserRow = Prisma.UserGetPayload<{ include: typeof userInclude }>
-type SessionRow = FlowRow['sessions'][number]
 
-/** The voice server's `extra.web_actions` (one per browser action, with its result) as the replay's timeline. */
-function webActionsOf(raw: unknown, transcription: unknown): WebActionEvent[] | undefined {
-  if (!Array.isArray(raw) || !raw.length) return undefined
-  const one = (a: any) => ({ type: String(a?.action ?? a?.type ?? '?'), target: a?.target ?? a?.url ?? undefined, value: a?.value != null ? String(a.value) : undefined })
-  // What the agent said last before each action: the transcript's agent lines by time.
-  const said = (Array.isArray(transcription) ? transcription : [])
-    .filter((t: any) => /assist|agent|ai|bot/i.test(String(t?.role ?? '')) && t?.datetime)
-    .map((t: any) => ({ t: Date.parse(String(t.datetime).replace(' ', 'T')), text: String(t.content ?? '') }))
-    .filter((t) => !Number.isNaN(t.t))
-  return raw.map((e: any) => {
-    const at = Date.parse(e?.at ?? '')
-    const group = e?.action?.action === 'group'
-    const last = Number.isNaN(at) ? undefined : said.filter((t) => t.t <= at + 1000).pop()
-    return {
-      at: typeof e?.offset_s === 'number' ? e.offset_s : 0,
-      said: last?.text ?? '',
-      action: group ? { type: e.action.parallel ? 'fill side by side' : 'several actions', target: `${e.action.actions?.length ?? 0} actions` } : one(e?.action),
-      status: e?.status ?? 'ok',
-      ms: e?.elapsed_ms ?? 0,
-      page: e?.page || undefined,
-      label: typeof e?.label === 'string' && e.label ? e.label : undefined,
-      title: typeof e?.title === 'string' && e.title ? e.title : undefined,
-      detail: e?.detail || e?.reason || undefined,
-      items: group ? (e.action.actions ?? []).map(one) : undefined,
-      parallel: group ? !!e.action.parallel : undefined,
-      navigating: !!e?.navigating || undefined,
-    }
-  })
-}
 
-export function toSession(r: SessionRow): Session {
-  const extra = (r.extra ?? {}) as Record<string, unknown>
-  const webActions = webActionsOf(extra.web_actions, r.transcription)
-  return {
-    ...extra,
-    ...(webActions ? { webActions } : {}),
-    sessionId: r.sessionId, type: r.type, startTime: r.startTime.toISOString(), endTime: r.endTime.toISOString(),
-    totalConnectedTime: r.totalConnectedTime, totalAiTime: r.totalAiTime, totalHumanTime: r.totalHumanTime,
-    aiTokens: r.aiTokens, humanTokens: r.humanTokens, transcription: r.transcription,
-    recordingUrl: r.recordingUrl ?? undefined, from: r.from ?? undefined, to: r.to ?? undefined, status: r.status ?? undefined,
-  }
-}
 
 /** One flow row as the dashboard's FlowDoc. */
 export function flowDocOf(f: FlowRow): FlowDoc {
@@ -146,7 +101,6 @@ export function flowDocOf(f: FlowRow): FlowDoc {
   running_vision_id: (f.runningVisionId ?? null) as FlowDoc['running_vision_id'],
   'process-type': f.processType, xml: f.xml,
   numbers: f.numbers.map((n) => ({ phone_number: n.phoneNumber, provider: n.provider ?? undefined, added_at: iso(n.attachedAt) })),
-  sessions: f.sessions.map(toSession),
   deliveries: f.deliveries.map((d) => ({ id: d.id, at: d.at.toISOString(), event: d.event, url: d.url, status: d.status, ms: d.ms, attempt: d.attempt, request: d.request, response: d.response ?? undefined })),
   } as FlowDoc
 }
@@ -183,7 +137,7 @@ function toStore(u: UserRow): Store {
   for (const f of u.flows) {
     const deletedAt = (f.runtime as { deleted_at?: string } | null)?.deleted_at
     if (deletedAt) {
-      deleted[f.apiKey] = { name: f.flowName, deletedAt, sessions: f.sessions.map(toSession) }
+      deleted[f.apiKey] = { name: f.flowName, deletedAt }
       continue
     }
     flows[f.apiKey] = flowDocOf(f)
@@ -226,20 +180,6 @@ async function loadRows(user: AuthUser): Promise<Store> {
 
 // ------------------------------------------------------------------ store → rows
 
-function sessionData(s: Session) {
-  const extra: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(s)) if (!SESSION_COLUMNS.has(k) && v !== undefined) extra[k] = v
-  const t = s.totalConnectedTime || 0
-  return {
-    sessionId: s.sessionId, type: s.type, startTime: date(s.startTime), endTime: date(s.endTime),
-    totalConnectedTime: t, totalAiTime: s.totalAiTime || 0, totalHumanTime: s.totalHumanTime || 0,
-    timeRatio: t ? (s.totalAiTime || 0) / t : 0,
-    aiTokens: Math.round(s.aiTokens || 0), humanTokens: Math.round(s.humanTokens || 0),
-    tokenRatio: s.humanTokens ? (s.aiTokens || 0) / s.humanTokens : 0,
-    transcription: json(s.transcription ?? []), recordingUrl: s.recordingUrl ?? null,
-    from: s.from ?? null, to: s.to ?? null, status: s.status ?? null, extra: json(extra),
-  }
-}
 
 function deliveryData(d: Delivery) {
   return { id: d.id, at: date(d.at), event: d.event, url: d.url, status: d.status, ms: Math.round(d.ms), attempt: d.attempt, request: json(d.request), response: d.response ?? null }
@@ -298,7 +238,6 @@ export function flowOps(userId: string, key: string, prev: FlowDoc | undefined, 
         apiKey: key, user: connectUser, createdAt: f.created_at ? date(f.created_at) : undefined, ...flowColumns(f),
         agent: { create: { user: connectUser, workflow: json(withStart(f.workflow)), webhookUrl: f['webhook-url'] ?? '' } },
         stt: voice(f.stt), tts: voice(f.tts),
-        sessions: { create: f.sessions.map(sessionData) },
         deliveries: { create: (f.deliveries ?? []).map(deliveryData) },
       },
     }))
@@ -314,16 +253,6 @@ export function flowOps(userId: string, key: string, prev: FlowDoc | undefined, 
     data[k] = f[k]
       ? { upsert: { create: { user: connectUser, ...splitProvider(f[k]!) }, update: splitProvider(f[k]!) } }
       : { disconnect: true }
-  }
-  if (!same(f.sessions, prev.sessions)) {
-    const had = byId(prev.sessions, (x) => x.sessionId)
-    const now = byId(f.sessions, (x) => x.sessionId)
-    data.sessions = {
-      deleteMany: { sessionId: { in: [...had.keys()].filter((id) => !now.has(id)) } },
-      create: f.sessions.filter((x) => !had.has(x.sessionId)).map(sessionData),
-      update: f.sessions.filter((x) => had.has(x.sessionId) && !same(had.get(x.sessionId), x))
-        .map((x) => ({ where: { sessionId: x.sessionId }, data: sessionData(x) })),
-    }
   }
   if (!same(f.deliveries, prev.deliveries)) {
     const had = new Set((prev.deliveries ?? []).map((d) => d.id))
@@ -378,7 +307,7 @@ async function save(userId: string, before: Store, after: Store) {
     ops.push(prev ? db.face.update({ where: { uuid }, data }) : db.face.create({ data: { uuid, user: connectUser, createdAt: date(f.created_at), ...data } }))
   }
 
-  // Flows, each with its agent, voices, sessions and deliveries.
+  // Flows, each with its agent, voices and deliveries.
   for (const key of Object.keys(before.flows)) {
     if (after.flows[key]) continue
     const agentId = (await db.flow.findUnique({ where: { apiKey: key }, select: { agentId: true } }))?.agentId
@@ -569,7 +498,6 @@ export function blankFlow(key: string, name: string, workflow = structuredClone(
     integrations: [],
     'web-actions': [],
     numbers: [],
-    sessions: [],
     deliveries: [],
     'process-type': 'speech-native',
     xml: DEFAULT_XML,
@@ -587,15 +515,13 @@ export function blankFlow(key: string, name: string, workflow = structuredClone(
 export function demoStore(base: Account): Store {
   const sandbox = blankFlow(newKey('flow'), 'Sandbox', structuredClone(TEMPLATES[1].workflow))
   const clinic = blankFlow(newKey('flow'), 'Clinic front desk', structuredClone(TEMPLATES[2].workflow))
-  clinic.sessions = mockSessions(180, 42)
+  const clinicSessions = mockSessions(180, 42)
   clinic['webhook-url'] = 'https://example.com/voxio/webhook'
   clinic['webhook-secret'] = newKey('whsec')
-  clinic.deliveries = mockDeliveries(clinic['webhook-url'], clinic.sessions)
+  clinic.deliveries = mockDeliveries(clinic['webhook-url'], clinicSessions)
   const days = (n: number) => new Date(Date.now() - n * 864e5).toISOString()
   clinic.numbers = [{ phone_number: '+918045678901', provider: 'plivo', added_at: days(20) }]
   clinic.kbs = ['kb_clinic']
-  sandbox.sessions = mockSessions(24, 9, 10)
-  for (const f of [sandbox, clinic]) f.sessions.forEach(enrichSession)
 
   return {
     account: {

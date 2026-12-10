@@ -126,10 +126,9 @@ export const CONCEPTS_PAGE: DocPage = {
         <H2 id="flow-status">Flow status</H2>
         <p>The Flows list shows where each flow is, and a button for the next thing to do:</p>
         <Table head={['Status', 'Means', 'Next step']} rows={[
-          [<strong>Not tried</strong>, 'Nobody has tested it yet.', <DocLink to="testing">Test it</DocLink>],
-          [<strong>Tested</strong>, 'You’ve tested it, but no real person has used it.', <DocLink to="phone-numbers">Connect a number</DocLink>],
-          [<strong>Live</strong>, `Real sessions in the last ${LIVE_DAYS} days.`, 'Test changes before you save them.'],
-          [<strong>Quiet</strong>, `Has had real sessions, but none in the last ${LIVE_DAYS} days.`, <DocLink to="session-history">Read the last session</DocLink>],
+          [<strong>Not tried</strong>, 'It has no sessions yet.', <DocLink to="testing">Test it</DocLink>],
+          [<strong>Live</strong>, `Sessions in the last ${LIVE_DAYS} days.`, 'Test changes before you save them.'],
+          [<strong>Quiet</strong>, `Has had sessions, but none in the last ${LIVE_DAYS} days.`, <DocLink to="session-history">Read the last session</DocLink>],
         ]} />
 
         <H2 id="dashboard-map">Dashboard map</H2>
@@ -215,7 +214,7 @@ export const LAUNCH_PAGES: DocPage[] = [
       <>
         <p>
           Test every change before real callers hear it. Tests run on the same servers as real calls, so what you hear is
-          what callers get. Tests don't count as real sessions, so they don't make a flow <strong>Live</strong>.
+          what callers get. A test is a session like any other: it shows in Sessions and counts in the figures.
         </p>
 
         <H2 id="three-ways-to-test">Three ways to test</H2>
@@ -352,7 +351,7 @@ export const MONITOR_PAGES: DocPage[] = [
 
         <H2 id="see-how-each-flow-is-doing">See how each flow is doing</H2>
         <p>
-          The <strong>Flows</strong> list shows each flow's status (Not tried, Tested, Live or Quiet) with its next step,
+          The <strong>Flows</strong> list shows each flow's status (Not tried, Live or Quiet) with its next step,
           and can be sorted by <strong>Most sessions</strong> or <strong>Most minutes</strong>. Filter it by connection to
           find flows that aren't on a number or website yet. Status is explained in{' '}
           <DocLink to="concepts" hash="flow-status">Flow status</DocLink>.

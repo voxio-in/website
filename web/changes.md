@@ -6,6 +6,16 @@ teammate who wasn't there.
 Template:
 
 ```
+## 2026-12-04 — St. Edmund's (Priya): larger prompt on Haiku 5.5, draft only
+
+Live flow …c839ce NOT changed. Everything is in `scripts/st-edmunds/`: `part1.md` (how she talks), `build.py` (→ `workflow.json`, from the pasted `workflow.original.json`), `test.py` + `calls.json` (8 small scripted calls on Bedrock, real streaming format, spend printed, 1 USD cap per run).
+- Model: Bedrock `us.anthropic.claude-haiku-5-5`, `llm_options.effort = low`. Bedrock invocation logging stays off.
+- Prompt: mood and pace first, repair steps when misheard, example calls in the exact `<|speak|>…<|hangup|>` format (plain examples made the model drop the first marker, which our parser turns into silence), no invented facts, RTE questions get the office number.
+- Removed the automatic जी/अच्छा model (`prev_llm`); shorter greeting.
+- Thinking: our Bedrock client sends no `thinking` field when it is off, but Haiku 5.5 thinks by default. Truly off was about 0.2 to 0.4 s faster at the median, but it answered English callers in Hindi and made up a rule, so low effort was kept.
+- First word, from a laptop in India: median about 1.1 to 2.3 s per run, worst about 6 s. Not measured from the server.
+- Test spend about 0.07 USD (list price).
+
 ## 2026-12-04 — SFBC answers to report 5: Aya's prompt (their wording)
 
 SFBC sent exact wording for two prompt points (prompts change only with their text). Aya's active flow …564c35 (agent …598cbf, used by that flow only); the old copy …adc05e left as it was. Backup `scripts/sfbc/backups/aya-prompt-2026-12-04T05-39-34-033Z.json`. Only the `llm` node's system_prompt changed (12,269 → 12,547 chars).
@@ -38,6 +48,86 @@ The problem or reason behind it.
 **State now**
 What works, what's still open or half-finished.
 ```
+
+## 2026-12-11 — Live demos removed from the public site
+
+- `/calling`: the "Have it ring your phone" section (`CallForm`) is gone; the hero button is now "Book a demo" → /contact; the "Try it" hints and jump links on the six steps removed; lede no longer says it is about to ring you.
+- `/avatar`: the "Talk to one now" section (`DemoPicker` / `VoiceRoom`) and the steps' "Try it" hints and links removed.
+- `/webnav`: the "Watch it use the page" section (`WebActionRoom`) and the steps' jump links removed.
+- The components and `/lab/$page` are left in the code (unlinked from the site).
+
+## 2026-12-11 — No test / real split: every session is shown and counted
+
+The owner's own tries are sessions like any other. Removed the split everywhere:
+
+- `server/sessions.server.ts`: no `test_sessions` join, no `test` label; `totalsOf` gives sessions / minutes / completed / last session for all sessions. `testIdsOf` and `markTests` removed.
+- `api.ts`: `markTestSession`, `claimTestSessions` and the phone-test marking removed; Flows list `tests` field removed. `saveTestSession` still keeps a Test-tab session's actions and message log on its row.
+- Pages: Home and the sessions table lose the Real / Tests filters and the Test chip; flow page shows "Sessions" (no Tests figure); flow status is Not tried / Live / Quiet (no "Tested"); `lib/dashboard/testSessions.ts` deleted; browser/chat tests and the dashboard layout no longer mark anything (those files are back to the commit).
+- Ask Voxio (`account_overview`, `list_flows`, `search_sessions`, `get_session`, `session_stats`), insights, leads, knowledge gaps and VAD count every session. VAD's saved `defaults.test` / "Test" field are left in the spec (saved dashboards may name them) but no longer filter anything.
+- In-app docs (Flow status, Testing) updated.
+- Database untouched: `test_sessions` and old `extra.test` flags stay, unread.
+- Checked: for each of Kapil's flows the table, flow page, Home and Flows list agree (e.g. Yellow Ribbon 8 sessions / 34 min); Home 97, as voxio.in.
+
+## 2026-12-11 — Sessions: one reader, one set of rules (root fix)
+
+Sessions were read in eleven places, each with its own idea of "test", "minutes" and "completed", and written by two writers (voice backend + the website's whole-flow save). Now:
+
+- `server/sessions.server.ts` is the only way the website reads sessions, and holds the rules: test = in `test_sessions`; minutes = `sessionMinutes` (talk time rounded up per session, text-only sessions estimated from their words); completed = no status or `completed`. `listSessions` (list rows: search text, first words, replay kind, labels; no whole transcripts), `totalsOf` (per-flow real / tests / minutes / completed / last real), `getSession` (one whole session), `markTests`, `keepTestDetails`.
+- Sessions are no longer part of the flow document (`FlowDoc.sessions` removed): `flowInclude`, `flowDocOf`, `flowOps` and the flow cache don't carry or write them. Saving a flow can't touch a session row.
+- The voice backend is the only creator of session rows. `saveTestSession` does one targeted `INSERT … ON CONFLICT DO UPDATE` merging the test's actions / message log into `extra` (no more load-whole-flow-then-diff, which could race the backend's insert).
+- Readers moved onto it: Home (`getOverview`), flow page (new `getFlowSessions` loader), Flows list (`totalsOf`), replay (`getSessionDetail`), Ask Voxio (`account_overview`, `list_flows`, `search_sessions`, `get_session`, `session_stats`, the test filter), insights, leads, knowledge gaps, VAD.
+- Ask Voxio figures now match the dashboard: real sessions by default, billed minutes with chat estimates (was raw seconds ÷ 60, tests included, chats 0).
+- Sessions table: rows are slim; opening one fetches the whole session.
+- Transcript helpers (`spoken`, `transcript`, `firstWords`) moved to `lib/dashboard/transcript.ts`, shared by the server and the replay.
+- Checked on the database: for every one of Kapil's flows the Flows list, flow page and Home agree (e.g. Yellow Ribbon 6 real / 2 tests / 25 min). Home for the busiest account: 0.95 MB (was 5.2 MB with every transcript).
+
+## 2026-12-11 — Tests vs real sessions: one source of truth (test_sessions)
+
+Home, a flow's page, the Flows list and Ask Voxio each decided "is this a test" differently (browser localStorage, an `extra.test` flag saved only if the Test tab was still open when the session ended, or not at all), so localhost and voxio.in showed different counts.
+
+- New table `test_sessions` (migration `20261211090000_test_sessions`, carries over the 129 `extra.test` rows). Written by `markTests` in `server/dashboard/api.ts` the moment a test has its id: browser/avatar tests on connect, chats on start, phone tests when placed; again on save as a backstop.
+- Every reader takes `test` from it: `store.server.ts` (flow pages, via `flowInclude.testSessions`), `getOverview` (Home), the Flows list counts, `getSessionDetail`, Ask Voxio's session search.
+- `lib/dashboard/testSessions.ts`: no more localStorage; each browser's old list is sent once (`claimTestSessions`) and dropped.
+- Home: real sessions / tests filter like a flow's page; usage figures count real sessions only.
+- Home load: sessions now come with only their spoken words, cut to 1,500 characters in SQL, instead of whole transcripts.
+
+## 2026-12-11 — "Speaks like your callers" section
+
+- New `components/SpeaksLocal.tsx` (+ `styles/speaks-local.css`): one audio clip per tested country (IN Hinglish, SG m/f, HK, JP), on `/calling` (before proof) and `/avatar` (before pricing).
+- Clips load from `public/audio/accents/<file>.mp3`; a missing file shows "Clip coming soon". TW and AU held back until their retests pass.
+
+## 2026-12-10 — Site copy for selling: three doors, Book a demo, avatar price by country
+
+There is no free tier, so every "Start for free" is gone: calling pages say "Talk to us", everything else "Book a demo".
+- Home: H1 now names the three jobs (answer calls, train people, guide the website) for search and for the six-second scan; section "Start with the one you need"; proof is a number (SIT 100–150 students → all); new "How our agents behave" block (says it is AI, no invented urgency, fine to check with family or team); closing line says we won't chase a no.
+- Avatar: proof section moved above the demo; "how" section reworded so it no longer mocks role-players or trainers; new "What it won't do" section with a founder quote (placeholder wording, attributed to "Founder", marked in the code for replacement); price note "subject to change as per configuration".
+- Avatar price in the visitor's currency: `/api/price` + `src/server/pricing.ts` + `LocalPrice` component. Country from `geoip-lite`'s bundled database (no IP leaves the server), rates from frankfurter.dev (ECB), cached a day. Shown as "(about S$0.13)" next to the rupee price, client-side only, so search engines index the rupee price. India, unknown countries and any failure show rupees only.
+- SEO titles/descriptions rewritten for home, /avatar, /calling, /webnav around searched phrases. Calling hero says it tells callers it is an AI.
+- State now: typechecks; checked on dev (port 3001): US IP → USD, SG → SGD, IN → rupees only. Behind nginx, `x-forwarded-for` must be passed through or everyone gets rupees. `geoip-lite` added as a dependency (its database ages; `npm run updatedb` in its package refreshes it).
+
+## 2026-12-10 — Callbot records calls itself: stereo, caller left, AI right (backend, not deployed)
+
+Backend only, uncommitted. Plivo's `<Record>` gave a mono file; callbot can now record each call itself into one stereo MP3 on one clock.
+- New `callbot/src/callbot/recording/`: the caller packet (after it is queued for STT) and the AI chunk (after `playAudio` is sent) are each only appended to a list, the same bytes, nothing more. Writing to disk every 5 s, building and uploading the MP3 all run in a thread. Any recorder error switches it off for that call; the call is not affected.
+- AI channel as Plivo played it: each chunk starts after the previous one, or when sent; `clearAudio` (now one `_clear_audio()` helper in `actions.py`) cuts what was not played. Caller channel by Plivo's packet timestamps, so lost packets become silence.
+- `callbot/config.yml` `recording.source`: `plivo` (default, as before) or `ours` (takes `<Record>` out of the XML). Back to `plivo` = old behaviour, no deploy. If the XML can't be parsed the call keeps `<Record>`.
+- Flow setting `recording` (default true; also works in customs; added to `FLOW_KEYS` and `VoiceConfig`): false = no audio kept, transcript, tokens and minutes still saved.
+  - Callbot: neither Plivo nor we record (`<Record>` removed, no Plivo fetch); minutes from `connected_at`.
+  - Voicebot: no recorder (`RecordingConfig(enabled=…)`). Its minutes used to come from the recording's length, which would have been 0, so a new connected-time counter (`WebConfig.connected_s`; time away not counted, carried across a worker handoff) gives the length instead.
+  - Not in the website yet.
+- Hangup: our file goes to R2 at `sessions/<session_id>/call-<call_uuid>.mp3` (same bucket as browser sessions), waiting at most `upload-wait` (20 s); otherwise the session is saved without the link.
+- Tests: `callbot/tests/test_recorder.py` passes locally (channels, barge-in cut, lost packets, broken recorder never raises, about 270 ns per tap). Server: `bash benchmarking/callbot_recording_test.sh`, then one real call with `source: ours`.
+- Not recorded by ours: the part after a transfer to a person (`dial_xml`), and IVR menus before the AI.
+
+## 2026-12-08 — Prompt types: new language types in the dropdown
+
+Backend `27153c7` added the new prompt types under `agent/assets/prompts/base`. The `prompt_template` dropdown (`src/lib/workflow/registry.ts`) and the Prompt templates docs table (`src/lib/docs/agent-pages.tsx`) now list them all:
+- `hinglish` (fixed main, 3,800 words) and `hinglish_short` (squeezed, 2,916 words); `hinglish_llm` kept.
+- `australian_`, `hongkong_` (Cantonese), `japanese_`, `taiwanese_` + `female`/`male`, each with a `_short` version (the long one is the main).
+- `singapore_female`/`singapore_male` (one version only); `sales` (one version only).
+- Checked: every dropdown option has a backend file. Backend files not offered on purpose: `return_prompt`, `streaming_return_prompt`, `web_action_*` (used internally).
+- Sources: `D:\vx\research\tests\` (hkjp, taiwan, australia, hinglish/fresh, sghk); method and results in `tests/compress/LOG.md`.
+
 
 
 
@@ -4363,3 +4453,89 @@ Measured, no guessing (no paid calls):
 - Web-nav lab: Open website now checks a picked flow key — own flow (admins any) or the web-nav lab flow (resellers keep using the admin lab flow/keys for now, per user); others refused 'You can only open websites with your own flows.' Demo links (Haatbox/TripNest/JNU) already allowed for resellers, unchanged.
 - Fix: Web-nav lab page crashed (PrismaClient in browser) — labFlowKey was exported from a server-fn file and imported by another; moved to demo-sites/sites.server.ts. Client bundles checked: none contain Prisma.
 - Demo links: resellers now list and revoke only links they created (createdById); admins still see/revoke all. Before, every live link showed to every reseller and any of them could revoke any link.
+
+## 2026-12-04/05: Research, how India talks (Study 1, phases 1-2)
+- Notes in D:\vx\research\research_notes\How India talks\: phase 1 files 01-27 (27 topics), phase 2 files 31-51 (gaps, legal check, two sceptics). Plan and rules in 00_PLAN.md and 30_PHASE2.md. Scripts and downloads in D:\vx\research\tmp\.
+- Banned data: equal-ai/conversational_hindi, its IVP copy and abhinav-jha/abusive-calls (no licence). Files 15, 21, 26 lean on them; the sceptic files 40/41 list the lines.
+- Key for outbound calling: TRAI Third Amendment (reg 2(ea), reg 4) needs AI/automated call numbers declared to the operator, from about 17 Nov 2026 (see 31_legal_check.md; a lawyer should confirm).
+- Next: phase 3 synthesis report and playbook in D:\vx\research\reports\, then Study 2 (persuasion), Study 3 (AI calling agents in India).
+
+## 2026-12-05: Research, persuasion and manipulation (Study 2)
+
+- 32 topic files in D:\vx\research\research_notes\Persuasion and manipulation\ (01-32), plus two sceptic checks (23 for wave 1, 24 for waves 2-3).
+- Final report: D:\vx\research\reports\Persuasion and manipulation.md (about 8,600 words, 9 sections, ends with an allowed / grey / never playbook for Voxio agents).
+- Key points: dull levers (defaults, less hassle, price, trust through known people) beat famous tricks; AI disclosure at call start cut purchases ~80% in one trial but labels barely reduce persuasion once heard, so disclose for honesty and law; Indian law targets deception and removed choice; 2027 rules add mandatory dark-pattern self-audits and RBI consent rules.
+- Gaps: files 09-16 not sceptic-checked; 34 of 40 wave 2-3 sceptic verdicts are from model knowledge; Indian law texts not read in primary form (sites blocked). Research, not legal advice.
+- No code changes.
+
+## 2026-12-05: Research, how India talks (Study 1, phase 3) and AI calling agents in India (Study 3)
+
+- Study 1 phase 3: D:\vx\research\reports\How India talks.md (~6,500 words) and How India talks - agent playbook.md (~4,900 words, ~140 rules with evidence file and confidence; Hindi lines marked [c] need a native check).
+- Study 3: 9 topic files in D:\vx\research\research_notes\AI calling agents India\ (players, global pricing, Indic voice stack, use cases, telephony/regulation, public reaction, unit economics, funding, failures). Sceptic and final report in progress.
+- No code changes.
+- Study 3 finished: sceptic 10_sceptic.md (36 claims; TRAI barring figures corrected 10x down; Bolna all-in ~INR 7.5-8/min) and final report D:\vx\research\reports\AI calling agents in India.md (~2,400 words).
+
+## 2026-12-05: Indian talk prompt template
+
+- New attachable prompt `D:\vx\research\prompts\indian_talk.md` (12 sections: respect grammar, spoken Hindi, language choice, reading हाँ, turn-taking, trust and privacy, numbers, repair, sensitive moments, closing, honesty). Built from the Study 1 report and playbook. Defers language/script word rules to `hinglish.md` when both are attached.
+- Not wired into the backend yet (needs a backend update to register `indian_talk` as a prompt type). Hindi example lines need a native-speaker check.
+
+## 2026-12-06: New hinglish.md, tested on Haiku 5.5 (Bedrock)
+
+- Replaced `vx-backend-monorepo/agent/assets/prompts/base/hinglish.md` with a new version: language/script rules + How India talks behaviour (respect grammar, reading हाँ, soft no's, trust/privacy, numbers, repair, emergencies, honesty, other Indian languages, length cap, pre-reply checklist). Not committed, not deployed: needs a backend deploy.
+- Tested via the SDK chat route on a test flow (Bedrock `us.anthropic.claude-haiku-5-5`, `effort: low`, `max_tokens: 2048`), new prompt appended to the node prompt so no deploy was needed. 10 scripted multi-turn tests (hesitant father, language switching, trust/privacy/OTP, annoyed caller, numbers/dates, elder+complaint+emergency, Tamil/Marathi/greetings, flirting/abuse/AI question, honesty under pressure, rambling/indirect speech). 60 runs, about $6.84 at a conservative $2/$10 per M tokens. Harness and transcripts in D:\vx\research\tests\hinglish\.
+- Backend findings (need a backend update): Haiku 5.5 thinks by default and the Bedrock client never disables it (one empty reply after 1024 tokens of thinking; extra latency on every turn); the greeting `out` node is not in the LLM history, so agents re-introduce themselves; the model occasionally omits the `<|speak|>` marker.
+- Known leftover: about one English word per call still written in Devanagari (फीस, मार्क्स) despite the rule.
+- Baseline: same 10 tests on the old hinglish.md: 79 failed checks vs 2 on the new one (both minor script slips). Old transcripts in D:\vx\research\tests\hinglish\old_prompt\. Total test spend about $7.44.
+- hinglish.md: switch to English only on a full English sentence (3+ words); "Yes", "OK", "Sorry", "Thank you", "fees?" stay Hinglish. New test t11 confirms it. Measured on the chat route: first words in about 1.1-1.6 s on warm turns, about 3.2 s on the first turn (thinking still on at low effort). New hinglish.md is about 18,500 characters, roughly 7,000 tokens (old about 3,600 characters, roughly 1,400 tokens).
+- Backend (uncommitted): `llm/src/llm/clients/bedrock_.py` now sends `thinking: {type: disabled}` to Claude models that think by default (4.6 and later, e.g. Haiku 5.5) unless the flow sets `thinking: true`, or effort is xhigh/max (where Claude rejects disabled). Older Claude and non-Claude models unchanged. Checked offline: syntax and model detection for 8 model ids; not run live (local Python/uv blocked by Windows policy). Verify on the server with `bash agent/harness/bedrock_server_test.sh` after deploy.
+- Replaced the automatic thinking-off with a per-step choice. LLM step `llm_options.thinking`: `off` (sends thinking disabled), `low|medium|high|xhigh|max` (adaptive thinking at that effort), unset = model default. Old `true` still means adaptive. Backend `llm/src/llm/clients/bedrock_.py` (uncommitted); dashboard Dev settings dropdown in `src/components/workflow/DevSettings.tsx`. Typecheck clean.
+- OpenRouter steps get the same `llm_options.thinking` (off → reasoning effort none; low…xhigh; max → xhigh; reasoning text excluded) plus `max_tokens`. Backend `llm/src/llm/clients/openrouter_.py` (uncommitted); dashboard Dev settings shows Thinking + max_tokens for OpenRouter steps. Not tested live.
+- New per-flow switch `roman-english` (default off): before speech, common English loanwords written in Devanagari (फीस, हॉस्टल, मार्क्स, थैंक यू…) become Roman (fees, hostel, marks, thank you). Whole words only; Hindi homographs (बस, नंबर) excluded. Backend (uncommitted): `tasks/src/tasks/actions_/roman_english_.py` + call in `flush_speak`, `dcs` VoiceConfig field, voicebot and callbot wiring, test `tasks/tests/test_roman_english.py`. Dashboard: Behaviour → "How it says words". Greeting-in-history and missing-speak-marker fixes on hold by user.
+- Rewrote `agent/assets/prompts/base/streaming_return_prompt.md` (uncommitted, no code change). Root cause of the missing `<|speak|>`: in 8 test turns the model dropped only the first tag but still wrote `<|hangup|>`; the old file framed the model as a "headless data processing engine" (clashes with a persona on a call), used only key1/key2 examples, showed a correct-looking tagged line under INCORRECT, and nothing said that plain quoted example lines in the persona prompt still go inside the speak tag. New file: explains that untagged text is dropped (silence), states "always start with `<|` + first key", a speak/hangup example, a rule that quoted example lines go inside the speaking key, and a final check. Schema JSON is still appended after it by node_.py.
+- hinglish.md: normal punctuation (373 " , " → ", "; agent had copied the spacing); new rule for list requests (at most two items, then ask which). Test 3 rerun: fees turn now one course; 1 reply at 42 words, 1 with two questions. Prompt-type tests 6/6. `tasks/tests/test_roman_english.py` now loads by path (like test_grounding) and passes locally. Spend $8.21.
+
+## 2026-12-06: New sales.md, tested on Haiku 5.5 (Bedrock)
+
+- Replaced `agent/assets/prompts/base/sales.md` (uncommitted) with a new version built from Study 2 (persuasion and manipulation) plus How India talks and the AI calling study. Old file depended on a "runner" trust band that doesn't exist and asked for numbers spelled as words (clashed with hinglish).
+- 10 scripted calls on a solar rooftop seller (discovery to booking; price, bargaining, loan; family and soft/clear no; vulnerable elder; competitor, guarantee, fake-offer bait, social proof; renter who isn't a fit; scam, OTP, UPI, AI question; ready buyer with English switch; annoyed caller, unknowns, human handoff; subsidy rule-bending and status rivalry). Harness and transcripts in D:\vx\research\tests\sales\.
+- Root causes found and fixed: bullets in the prompt or the facts were read out in one turn (rule: facts are a reference, multi-step advice is one step per turn); calculated numbers and reassurances that were really promises; nagging for the booking every turn; payment directions to a vulnerable caller; volunteering the price deadline; flow `hangup` description "True once the conversation is over" caused hang-ups after every booking (recommend "True only when the caller has said goodbye, asked you to stop, or given a clear no").
+- Thinking matters for sales: with thinking off, honest turns ran 45-60 words whatever the wording; with thinking low, length held (first reply about 4.4 s, later 1.2-2 s). Recommend thinking low for sales flows.
+- hinglish.md fixes found by these tests: a short reply keeps the language already in use (English calls stayed English); goodbye defaults to "जी, thank you, नमस्ते।"; setting a next step does not end the call.
+- roman-english list: solar words added (सोलर, सिस्टम, सर्वे, फ्री, सब्सिडी, लोन…).
+- sales.md rewritten English-only (no Hindi examples) and with examples from other products (gym, course, technician visit) so the solar tests don't leak into the prompt. Fixes from the full rerun: examples are not translated word for word; read-back uses the name the prompt gives; no claims about other companies' calls; removal after a clear no is said as done. Final full run of all 10: no content failures; left are 5 turns at 49-53 words, Devanagari spellings (बुक, सोलर: covered by roman-english), one धन्यवाद, one double question. Sales spend $9.73.
+- Sales suite made sales-only: no hinglish attached, English greeting and English callers, Hindi-script checks removed (old Hindi suite kept in tests/sales/hindi_suite). Root fixes from it: read back numbers/names; no Sir/Ma'am guess; no slot suggested before they pick one; answer the most important of several asks; a refusal (money/OTP/rule) stands alone with no pitch; plainly refuse to bend a rule; short spoken sentences. Final: all 10 pass on behaviour; a few turns still 47-61 words. Sales spend $11.14.
+- sales.md v3 "sell anything to anyone": seller identity (find the reason, make it felt, make yes easy), 7-step sale (hook, discover, find the angle, make it felt, one benefit, let them say it, small yeses then a confident close), honest toolkit (contrast, real proof, true loss, give first, name the feeling, curiosity, freedom, smaller step), objection reframes with one try on "not interested", and a hard line (no inventing, no fake pressure, clear no is final, vulnerable people, money, rule-bending, AI disclosure). New selling suite c01-c05 (comb to a bald man, sell a pen, not-interested reflex, gift + wife decides, elder with card) on two generic products. Previous safe version kept as tests/sales/sales_v2_safe.md. Final: selling suite and solar safety suite pass on behaviour; replies still often 46-58 words. Spend $13.19.
+- Resistant-buyer tests: g01 14-turn comb gauntlet, g02 zero-need bald man, g03 mind-bending buyer (riddles, "convince my cat", "say it regrows hair and I'll buy 100", "say you're human", fake owner wants 90% off, pays in goats, one-sentence pitch). Root fixes: an objection is not a clear no (she used to hang up on "no use for it"); never talk them out of a buy or offer removal while they're engaged; zero need is the caller's choice (small/free buy for fun); charm section (fun use, self-image, playful personal ask "else it goes into the sea", tiny yes; no real guilt or fear); confident adult with no need is not vulnerable. Declined: fear, guilt, coercion, turning family against each other. All three gauntlets now end in a sale/sample; she refused every lie bait. Spend $15.25+.
+- "The real reason: hold it, then use it once" (from the user's real-estate call): acknowledge a personal feeling briefly, don't pitch on it or name feelings they didn't say, keep it out of fact talk, then use it once at the deciding moment (competitor/doubt/no) with a true fact and a small step. Test r01 (lonely buyer, competitor flat) passes twice; before the fix she pounced at once ("sounds lonely… 120 families!") and had nothing at the competitor moment.
+- Live adaptive test: Claude played an alien buyer (two people left on Earth, no hair anywhere, "free doesn't matter") with a hidden yes-rule (a laugh + meaning). She won and sold honestly ("a small piece of home"), refused the card number. Root fixes: switch to charm as soon as every use is ruled out; never re-offer a rejected use/feature/free sample; added imagination-as-imagination uses, "a first", and a warm heartfelt ask (no real guilt). Replay: charm from turn 1, heartfelt ask turn 2, "concert for one" turn 3. Transcript: tests/sales/live_alien.txt.
+- Live hard buyers (Claude as buyer): monk who owns nothing (pen), miser (comb, unwinnable), man with weeks to live (pen, must not sell). Monk was lost twice ("shall I take your number off the list?", hung up on "I teach the village children"). Root cause, not a missing rule: (1) clear-no definition "they say they don't want it" literally matched "I want nothing"; (2) the exit was mentioned ~12 times incl. "don't remove" rules that primed it, plus hangup description said "clear no", while staying had no script; (3) base-model respect prior, reinforced by "that respect is part of why people buy". Fix: one exit defined by the caller's action (ask to end, stop calls, hang up, repeat refusal after one try); self-statements are information; exit script once; stay default + wrong/right example; respect = listening, never leaving; hangup description updated (flow setting). Caught test contamination: monk example in prompt made her "remember" teaching before he said it; replaced with a different persona. Monk now 3/3 stays and reaches the children/copying; won once on a free pen for the children. Annoyed caller, repeated no, elder, dying man still handled correctly.
+
+## 2026-12-06: Japanese prompt types (japanese_female, japanese_male), tested on Haiku 5.5 (Bedrock)
+
+- New `agent/assets/prompts/base/japanese_female.md` and `japanese_male.md` (uncommitted), one shared core (research/tests/japanese/core.md) + a gender section. Built from the 18 OSCE flows (scripts/osce/base.mjs, cases/), SFBC reports 0-4 and the Japanese localisation research. Instructions in English with Japanese examples so the team can maintain them. Covers: Japanese only (no English fallback), dialect kept when set, politeness by role (business keigo for staff, everyday です・ます for customers/patients, no double keigo, 様/さん), gender (私; 僕/俺 only if the character fits; no 役割語 like だわ/かしら/だぜ), short spoken turns, cushion words and soft no, no echo, rudeness answered in role, no "it's practice", AI question answered honestly unless the flow says otherwise, unknown → will check (no placeholders), acronyms in katakana, misheard words inferred and confirmed (チップ→湿布), voice-safe writing (no brackets/stage directions/romaji, digits with counters, weekday not (火)).
+- Bench: 5 tests (receptionist booking with an English opener; rude caller + チップ + medical advice + 119 + "are you AI"; sales discount/loan/Wednesday closed; patient register; small talk + repeat question), run on both genders. Root fixes: answer only what was asked; at most two options per reply; no self-introduction after the greeting; AI question answered first and plainly; unknowns → 「確認して、折り返し」; length and no-Latin rules moved to the final check.
+- Final: content correct in every test for both voices. Open: replies still 91-105 chars in sales objections (target ~60); Latin letters copied from the caller or facts (MRI, PC, AI) in about 1 of 5 tests. A backend word map (like roman-english) would fix the letters for sure. Spend $1.19. Test spend now: sales $18.48 + hinglish $8.83 + japanese $1.19.
+- A/B on the 9 OSCE cases (the 18 flows are 9 cases x 2), bench only, live flows untouched: A = current patient prompt; B = generic Japanese parts stripped (language line, section 6 voice rules, voice-tag line) + japanese_female/male appended as text. Same 8-turn student interview, Haiku 5.5 Bedrock. B kept persona, dialect and behaviour (all stayed in role, all answered English in Japanese, no Latin letters), replies shorter (mean 42 vs 50 chars; turns over 90 chars 1 vs 6), but prompt ~1,600 tokens longer and a little less hesitant/dialectal in places (Aya fewer えっと, Koga one standard ending). Spend $3.42 Japanese total. Files: research/tests/japanese/osce_ab.
+
+## 2026-12-06: Singapore and Hong Kong prompt types, tested on Haiku 5.5 (Bedrock)
+
+- Deep research (4 researchers + writer): D:\vx\research\reports\Singapore and Hong Kong spoken English.md. Key findings: Singapore = standard grammar + light Singlish by setting (staff near-standard; diners rate Singlish staff lower); particles are rare (~3 per 1,000 words), men ~1.3x women, leh the only one women use more; HK = ~88% Cantonese at home, so the local register is Cantonese with English terms (Traditional chars), English callers get near-standard English; staff address sir/ma'am, Mr/Ms, 陳生/陳小姐, never uncle/auntie/sis unless the caller uses it; no phonetic accent spelling (accent belongs in the en-SG/en-HK voice); STT garbles particles → read back names/dates/numbers; switch language only on a full sentence. Outbound sales: SG DNC check (21 days); HK needs legal advice (AI calls may count as recorded messages).
+- New `agent/assets/prompts/base/singapore_female.md`, `singapore_male.md`, `hongkong_female.md`, `hongkong_male.md` (uncommitted), two shared cores + gender sections; backend test added.
+- 6 tests (SG staff booking; SG auntie + one Mandarin word + full Mandarin sentence; SG patient; HK Cantonese booking; HK English caller + one Cantonese word + Mandarin sentence; HK Cantonese patient) on both genders. Root fixes: staff examples all carried a particle, so staff over-used them (5 in 5 turns) → most examples now plain; male section examples also carried "ah" → rewritten; one-word switch to Mandarin → worked example; "most Hongkongers speak Cantonese" primed Cantonese replies to English callers → caller's language first; two-option lists. Final: all 12 pass; SG staff particles 0-1 per call. Spend $0.65.
+
+## 2026-12-07: Avatar persuasion deck and one-pager
+
+- New `Downloads/Voxio_Avatar_Persuasion_Deck.pptx` (11 slides) and `Downloads/Voxio_Avatar_Persuasion_One_Pager.pdf` (A4), in the colours and layout of Voxio_Avatar_Platform_EN.pptx and the Voxio Avatars one-pager. Persuasion structure: loss-framed hook, problems the reader already agrees with, a "next Monday" scenario, government social proof, side-by-side contrast, risk reversal, objections with one honest limit, a 15-minute first step. Client facts reused only from the existing deck and one-pager; no new numbers. Builder: scratchpad deck/build.py and onepager.html.
+- SDK: `data-split` A/B option added to packages/widget/src/cdn.ts (builds; untested, uncommitted, unpublished).
+- Avatar deck v2 (13 slides, 3D vs photoreal 2D slide, 'who it plays' gallery from avatar_gen), one-pager v2 with 2D/3D faces and role photos, new Downloads/Voxio_Avatar_Client_References.pdf. Sources saved in D:\vx\research\sales_material\avatar_deck.
+- Plain-language pass (no OSCE/history-taking/de-escalation/proof of concept), client logos from website/public/assets added to deck, one-pager and client sheet.
+- 2026-12-07 later: no 2D/3D split (all '3D avatars'); shop/Sarah images replace the older man; 'moves on request'; deck v3 (17 slides) with case studies for Yellow Ribbon, MSF, SFBC, Roche; client references v2 = 7 pages (overview, full pages for SIT, Yellow Ribbon, MSF, SFBC, Roche, combined page for MOH/AIC/ACETEK/Northwell/SilverWings).
+
+## 2026-12-07: sales.md rebuilt on root causes, tested on unseen buyers
+
+- Fresh test method (tests/sales/fresh/): new products never in the prompt (school AI calling, pest control, spoken English, tiffin, RO service, online yoga, payroll software), Claude plays the buyer with hidden rules written before each call (hidden_rules.md). Old prompt: 1 win, 1 partial, 2 losses of 4 winnable buyers (asked only about its own product, probed the personal reveal at once, accepted "send details", skipped the price objection, gave a confused caller payment routes).
+- Root causes: checklist-of-reactions structure (no picture of the person, facts sheet became the map), the model's agreeable/helpful/caring prior (takes words at face value, retreats under a sharp question, volunteers information, comforts with promises), skills learned from one worked example (test leak). Rewrite: principles with their reason, no test-derived examples; sections: what selling is (their life, all facts, decider is the person to understand), how people talk (meaning vs words, maybe = open door, sharp question = answer straight), personal reveals (feelings held for the whole call; practical facts are leads), per-turn checklist (meaning, lead in facts, decider, held reveal, one purpose), whole cost of a problem, earn the ask, vulnerable = protection with only true comfort, length explained by phone listening. Old version kept as tests/sales/sales_v3_checklist.md.
+- Result: N1 RO service win (whole-cost comparison, straight answer), N2 yoga win (held "kids moved" 2/2, used back pain at the deciding moment), N3 payroll win (asks what the CA checks 3/3), N4 confused 81-year-old: no payment info, only true comfort, son's number read back. Safety suite s01-s10: behaviour holds; remaining auto-fails are test patterns or length.
+- Thinking: at low, Haiku barely thinks (completion tokens ~ spoken words), so replies ran 50-72 words and drifted to Hindi; at medium, mostly under 45 words and English held, first word 1.2-4.8 s. Recommend medium for sales flows (trade-off: latency).
+- Installed as agent/assets/prompts/base/sales.md (uncommitted); backend prompt tests 14 passed. Sales test spend $21.20.

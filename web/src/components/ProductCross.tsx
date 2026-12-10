@@ -57,7 +57,7 @@ export default function ProductCross({ current }: { current: Which }) {
             Tell us the conversation your people struggle with. We will build it into an
             agent and let you talk to it.
           </span>
-          <span className="crosslink-go">Start for free &rarr;</span>
+          <span className="crosslink-go">Book a demo &rarr;</span>
         </Link>
       </div>
     </section>

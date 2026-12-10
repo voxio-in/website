@@ -53,6 +53,7 @@ function Overview() {
   const flows = res.ok ? res.data : []
   const [range, setRange] = useState<Range>({ preset: 30 })
 
+  // Every session of every flow; minutes and the rest are set by the server (server/sessions.server.ts).
   const all = useMemo(() => flows.flatMap((f) => f.sessions.map((s) => ({ ...s, flow: f }))), [flows])
   const inPeriod = useMemo(() => all.filter((s) => inRange(range, s.startTime)), [all, range])
   const buckets = useMemo(() => byRange(all, range), [all, range])

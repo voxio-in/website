@@ -25,7 +25,7 @@ async function callsOf(me: AuthUser, flow: unknown, days?: number) {
     orderBy: { startTime: 'desc' }, take: 5000,
     select: { sessionId: true, startTime: true, endTime: true, totalConnectedTime: true, type: true, from: true, to: true, transcription: true, extra: true },
   }))
-  return { f, rows: rows.filter((r) => (r.extra as { test?: boolean } | null)?.test !== true) }
+  return { f, rows }
 }
 
 const secs = (r: { totalConnectedTime: number; startTime: Date; endTime: Date | null }) =>

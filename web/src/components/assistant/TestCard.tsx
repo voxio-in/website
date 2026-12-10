@@ -11,7 +11,6 @@ import type { BrowserResult } from '#/components/dashboard/test/BrowserTest'
 import type { ChatResult } from '#/components/dashboard/test/ChatTest'
 import { useWire } from '#/components/dashboard/test/wire'
 import { unwire } from '#/lib/dashboard/client'
-import { rememberTestSession } from '#/lib/dashboard/testSessions'
 import type { TestSetup } from '#/lib/dashboard/types'
 import { getTestSetup, saveTestSession } from '#/server/dashboard/api'
 
@@ -43,7 +42,6 @@ export default function TestCard({ test }: { test: TestSpec }) {
 
   // Kept in Sessions like a test from the Test tab, with its message log.
   const onDone = useCallback(async (r: BrowserResult | ChatResult) => {
-    rememberTestSession(r.sessionId)
     const s = unwire(await saveTestSession({ data: { key: test.flow, session: JSON.stringify({ ...r, wire: wire.entries }) } }))
     setSaved(s.ok ? { ok: true, text: 'Kept in Sessions.' } : { ok: false, text: `Couldn’t keep it in Sessions: ${s.reason}` })
   }, [test.flow, wire.entries])

@@ -107,7 +107,7 @@ function CallingWork() {
             <p className="section-lede">Inbound, outbound and scheduled outbound over a real carrier.</p>
           </div>
           <div className="cta-actions rise" style={{ "--rd": "0.08s" }}>
-            <Link className="btn btn-solid" to="/contact">Start for free</Link>
+            <Link className="btn btn-solid" to="/contact">Talk to us</Link>
             <Link className="btn btn-ghost" to="/calling" hash="demo">Place a call</Link>
           </div>
         </section>

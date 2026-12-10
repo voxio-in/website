@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import { UsageChart } from '#/components/dashboard/Charts'
 import Icon from '#/components/dashboard/Icon'
@@ -8,9 +8,8 @@ import SessionsTable from '#/components/dashboard/SessionsTable'
 import { Kpi, Notice, byRange, inRange, totals, useFlow, type Range } from '#/components/dashboard/ui'
 import { NAME_MAX, clipName, fmtDur, showsData, unwire } from '#/lib/dashboard/client'
 import { LIVE_DAYS, ago, connectionsOf, countSessions, nextStepOf, statusOf, type FlowStatusId, type StatusInput } from '#/lib/dashboard/flowStatus'
-import { isTestSession, testSessionIds } from '#/lib/dashboard/testSessions'
 import type { Session } from '#/lib/dashboard/types'
-import { duplicateFlow, rotateFlowKey } from '#/server/dashboard/api'
+import { duplicateFlow, getFlowSessions, rotateFlowKey } from '#/server/dashboard/api'
 import { ExportDialog } from '#/components/workflow/Transfer'
 import { DownloadIcon } from 'lucide-react'
 
@@ -18,13 +17,15 @@ import { DownloadIcon } from 'lucide-react'
 export const Route = createFileRoute('/dashboard/flows/$flowId/')({
   // ?session=<id> opens the sessions list on that session (from the Test tab).
   validateSearch: (s: Record<string, unknown>): { session?: string } => (typeof s.session === 'string' ? { session: s.session } : {}),
+  // Sessions are not part of the flow: list rows from server/sessions.server.ts, labelled there.
+  loader: async ({ params }) => unwire<Session[]>(await getFlowSessions({ data: { key: params.flowId } })),
   component: FlowOverview,
 })
 
 /**
  * One flow, answering "is it working, and what do I do now?" (mindsets/voxio-users.md,
  * Flow overview): status and the one next step first, then what it is built from, then
- * real sessions, with their chart above them.
+ * its sessions, with their chart above them.
  */
 function FlowOverview() {
   const { flow, save } = useFlow()
@@ -32,14 +33,12 @@ function FlowOverview() {
   const navigate = useNavigate()
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
 
-  // Read after mount: tests run from this browser are remembered here too.
-  const [localTests, setLocalTests] = useState<Set<string>>(() => new Set())
-  useEffect(() => setLocalTests(testSessionIds()), [flow.sessions])
-  const isTest = (s: Session) => isTestSession(s, localTests)
-  const real = useMemo(() => flow.sessions.filter((s) => !isTestSession(s, localTests)), [flow.sessions, localTests])
+  const loaded = Route.useLoaderData()
+  const sessions = useMemo(() => (loaded.ok ? loaded.data : []), [loaded])
+  // Minutes and the rest are set by the server, the same on every page and browser.
   const connections = connectionsOf(flow)
-  const input: StatusInput = { ...countSessions(flow.sessions, isTest), connections }
-  const lastReal = real.reduce<Session | undefined>((m, s) => (!m || s.startTime > m.startTime ? s : m), undefined)
+  const input: StatusInput = { ...countSessions(sessions), connections }
+  const last = sessions.reduce<Session | undefined>((m, s) => (!m || s.startTime > m.startTime ? s : m), undefined)
 
   const [copying, setCopying] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -86,8 +85,9 @@ function FlowOverview() {
 
       {exporting && <ExportDialog workflow={flow.workflow} title={flow.flow_name} onClose={() => setExporting(false)} />}
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+      {!loaded.ok && <Notice kind="err">Couldn’t load the sessions: {loaded.reason}</Notice>}
 
-      <NextStepCard flowKey={flow.key} input={input} lastReal={lastReal} recent={real.filter((s) => Date.now() - Date.parse(s.startTime) < LIVE_DAYS * 86_400_000).length} />
+      <NextStepCard flowKey={flow.key} input={input} last={last} recent={sessions.filter((s) => Date.now() - Date.parse(s.startTime) < LIVE_DAYS * 86_400_000).length} />
 
       {/* What the agent is built from and where it is reachable: one quiet row each, its action at the end. */}
       <nav className="db-needsyou db-ov-build" aria-label="Build">
@@ -103,27 +103,26 @@ function FlowOverview() {
         </Link>
       </nav>
 
-      <Activity sessions={real} tests={flow.sessions.filter(isTest)} />
+      <Activity sessions={sessions} />
 
-      <SessionsTable sessions={flow.sessions} flowKey={flow.key} showData={showsData(flow)} highlight={highlight}
-        empty={input.tests ? 'No sessions yet.' : 'No sessions yet. Try it in Test, and the session shows here.'} />
+      <SessionsTable sessions={sessions} flowKey={flow.key} showData={showsData(flow)} highlight={highlight}
+        empty="No sessions yet. Try it in Test, and the session shows here." />
     </div>
   )
 }
 
 const HEADLINE: Record<FlowStatusId, string> = {
   new: 'Not tried yet',
-  tested: 'Tested, not live yet',
-  quiet: `Quiet: no real sessions in ${LIVE_DAYS} days`,
+  quiet: `Quiet: no sessions in ${LIVE_DAYS} days`,
   live: 'Live',
 }
 
 /** The page's one filled action, with the reason for it in the same card (the D, as on Echobotics' Next step). */
-function NextStepCard({ flowKey, input, lastReal, recent }: { flowKey: string; input: StatusInput; lastReal?: Session; recent: number }) {
+function NextStepCard({ flowKey, input, last, recent }: { flowKey: string; input: StatusInput; last?: Session; recent: number }) {
   const st = statusOf(input)
   const step = nextStepOf(input)
   const why = st.id === 'live'
-    ? `${recent} real session${recent === 1 ? '' : 's'} in the last ${LIVE_DAYS} days, the last ${lastReal ? ago(lastReal.startTime) : 'recently'}. Test a change before it reaches callers.`
+    ? `${recent} session${recent === 1 ? '' : 's'} in the last ${LIVE_DAYS} days, the last ${last ? ago(last.startTime) : 'recently'}. Test a change before it reaches callers.`
     : st.id === 'new' ? 'Talk to it in Test before anyone else does.' : st.why
   const body = (
     <>
@@ -134,7 +133,7 @@ function NextStepCard({ flowKey, input, lastReal, recent }: { flowKey: string; i
   // "Last session" opens it here, in the sessions list below.
   if (step.to === '') {
     return (
-      <Link to="/dashboard/flows/$flowId" params={{ flowId: flowKey }} search={lastReal ? { session: lastReal.sessionId } : {}} className="db-softcard db-wfcard is-d db-ov-next">
+      <Link to="/dashboard/flows/$flowId" params={{ flowId: flowKey }} search={last ? { session: last.sessionId } : {}} className="db-softcard db-wfcard is-d db-ov-next">
         {body}
       </Link>
     )
@@ -146,28 +145,22 @@ function NextStepCard({ flowKey, input, lastReal, recent }: { flowKey: string; i
   )
 }
 
-/**
- * Usage over a range. Real sessions once there is one; before that the tests are the
- * only history, so they are charted, and the title says so (as the sessions table does).
- */
-function Activity({ sessions, tests }: { sessions: Session[]; tests: Session[] }) {
+/** Usage over a range: every session of the flow. */
+function Activity({ sessions }: { sessions: Session[] }) {
   const [range, setRange] = useState<Range>({ preset: 30 })
-  const charted = sessions.length ? sessions : tests
-  const shown = useMemo(() => charted.filter((s) => inRange(range, s.startTime)), [charted, range])
-  const buckets = useMemo(() => byRange(charted, range), [charted, range])
+  const shown = useMemo(() => sessions.filter((s) => inRange(range, s.startTime)), [sessions, range])
+  const buckets = useMemo(() => byRange(sessions, range), [sessions, range])
   const t = totals(shown)
-  const testsIn = tests.filter((s) => inRange(range, s.startTime)).length
-  if (!charted.length) return null
+  if (!sessions.length) return null
   return (
     <section className="db-ov-activity" aria-label="Activity">
-      <UsageChart data={buckets} range={range} onRange={setRange} title={sessions.length ? 'Real sessions' : 'Tests so far'}
-        earliest={charted.reduce<string | undefined>((m, s) => (!m || s.startTime < m ? s.startTime : m), undefined)} />
+      <UsageChart data={buckets} range={range} onRange={setRange} title="Sessions"
+        earliest={sessions.reduce<string | undefined>((m, s) => (!m || s.startTime < m ? s.startTime : m), undefined)} />
       {/* The same range as the chart, so both show one number. */}
       <div className="db-kpis">
-        <Kpi icon="list" label={sessions.length ? 'Real sessions' : 'Tests'} value={t.sessions.toLocaleString()} />
+        <Kpi icon="list" label="Sessions" value={t.sessions.toLocaleString()} />
         <Kpi icon="chart" label="Minutes" value={t.minutes.toLocaleString()} />
         <Kpi icon="voice" label="Avg. length" value={t.sessions ? fmtDur(t.avg) : '—'} />
-        {sessions.length > 0 && <Kpi icon="play" label="Tests" value={testsIn.toLocaleString()} />}
       </div>
     </section>
   )
