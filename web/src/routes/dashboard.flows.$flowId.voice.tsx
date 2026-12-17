@@ -1,6 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { EarIcon, Volume2Icon } from 'lucide-react'
 
 import { CopySettingsMenu } from '#/components/dashboard/kit/CopySettingsMenu'
 import { KnobList } from '#/components/dashboard/KnobInput'
@@ -8,7 +7,7 @@ import ProviderEditor from '#/components/dashboard/ProviderEditor'
 import { Notice, SaveBar, useDraft } from '#/components/dashboard/ui'
 import { unwire } from '#/lib/dashboard/client'
 import { knobsIn } from '#/lib/dashboard/knobs'
-import { describe, languagesOf } from '#/lib/dashboard/providers'
+import { describe, languageNames, languagesOf } from '#/lib/dashboard/providers'
 import type { Account, FlowDoc, VoicePreset } from '#/lib/dashboard/types'
 import { getAccount } from '#/server/dashboard/api'
 
@@ -19,16 +18,14 @@ export const Route = createFileRoute('/dashboard/flows/$flowId/voice')({
   component: VoiceTab,
 })
 
-// Speaking first: people decide how their agent sounds before how it hears
-// (mindsets/voxio-users.md). Each half asks one question in plain words.
+// Speaking first: people decide how their agent sounds before how it hears (mindsets/voxio-users.md).
 const SECTIONS = {
-  tts: { title: 'How your agent sounds', sub: 'Its voice, language and speed.', Icon: Volume2Icon, knobs: 'Speaking', saved: 'a speaking voice' },
-  stt: { title: 'How your agent hears', sub: 'The language people speak to it, and words it must never mishear.', Icon: EarIcon, knobs: 'Listening', saved: 'a listening setup' },
+  tts: { title: 'How it sounds', knobs: 'Speaking', saved: 'speaking voice' },
+  stt: { title: 'How it hears', knobs: 'Listening', saved: 'listening setup' },
 } as const
 
 function VoiceTab() {
   const acct = Route.useLoaderData()
-  const { flowId } = Route.useParams()
   const voices = acct.ok ? acct.data.voices : []
   const audioKeys = [...knobsIn('Listening'), ...knobsIn('Speaking')].map((k) => k.key) as (keyof FlowDoc)[]
   const { draft, set, setDraft, dirty, commit, reset, status } = useDraft(['stt', 'tts', 'stt_ref', 'tts_ref', ...audioKeys])
@@ -47,10 +44,9 @@ function VoiceTab() {
       <header className="db-pagehead">
         <div>
           <h1 className="db-h1">Voice</h1>
-          <p className="db-sub">How your agent sounds and hears.</p>
+          <p className="db-sub">How your agent sounds, and how it hears people.</p>
         </div>
         <div className="db-pagehead-side">
-          <Link to="/dashboard/flows/$flowId/test" params={{ flowId }} className="db-btn db-btn-icon">Try it in Test</Link>
           <CopySettingsMenu settings={settings} />
         </div>
       </header>
@@ -67,22 +63,19 @@ function VoiceTab() {
           if (!presets.length) return setNoSaved(kind)
           setDraft((d) => ({ ...d, [refKey]: ref ?? presets[0].id, [kind]: (preset ?? presets[0]).config }))
         }
+        const knobs = <KnobList knobs={knobsIn(sec.knobs)} values={values} onChange={(k, v) => set(k as keyof FlowDoc, v as never)} />
         return (
           <section key={kind} className="db-voicesec">
-            <div className="db-voicesec-head">
-              <span className="db-voicesec-icon"><sec.Icon size={24} /></span>
-              <div className="db-voicesec-title">
-                <h2 className="db-h2">{sec.title}</h2>
-                <span>{sec.sub}</span>
-              </div>
-              <div className="db-voicesec-actions db-btngroup" role="radiogroup" aria-label={`${sec.title}: own or saved`}>
+            <div className="db-sechead">
+              <h2 className="db-h2">{sec.title}</h2>
+              <div className="db-btngroup" role="radiogroup" aria-label={`${sec.title}: own or saved`}>
                 <button type="button" role="radio" className={`db-gbtn${!ref ? ' is-sel' : ''}`} aria-checked={!ref} onClick={() => { set(refKey, null); setNoSaved(null) }}>Set here</button>
                 <button type="button" role="radio" className={`db-gbtn${ref ? ' is-sel' : ''}`} aria-checked={!!ref} onClick={useSaved}>Use a saved one</button>
               </div>
             </div>
 
             {noSaved === kind && !ref && (
-              <Notice>No saved {sec.saved} yet. Save one on the <Link to="/dashboard/voices">Voices</Link> page to reuse it across flows.</Notice>
+              <Notice>No saved {sec.saved} yet. Make one in <Link to="/dashboard/voices" className="db-textlink">Voices</Link> and any agent can use it.</Notice>
             )}
 
             {ref ? (
@@ -93,27 +86,23 @@ function VoiceTab() {
                     <b>{p.name}</b><span>{describe(p.config)}</span>
                   </button>
                 ))}
-                {preset && <p className="db-fhelp">Change “{preset.name}” on the <Link to="/dashboard/voices">Voices</Link> page. Every flow using it updates.</p>}
+                {preset && <p className="db-fhelp">Change “{preset.name}” in <Link to="/dashboard/voices" className="db-textlink">Voices</Link>. Every agent using it changes too.</p>}
               </div>
             ) : (
-              <ProviderEditor kind={kind} value={config} onChange={(v) => set(kind, v)} />
+              <ProviderEditor kind={kind} value={config} onChange={(v) => set(kind, v)}>{knobs}</ProviderEditor>
             )}
 
             {kind === 'stt' && mismatch && (
               <Notice kind="err">
-                Your agent speaks {speaks.join(', ').toUpperCase()} but listens for {hears.join(', ').toUpperCase()}. Add the speaking language here, or callers who answer in it won’t be understood.
+                It speaks {languageNames(draft.tts as FlowDoc['tts'])} but listens for {languageNames(draft.stt as FlowDoc['stt'])}. Add the language it speaks above, or people who answer in it won’t be understood.
               </Notice>
             )}
-
-            <div className="db-voicesec-audio">
-              <KnobList knobs={knobsIn(sec.knobs)} values={values} onChange={(k, v) => set(k as keyof FlowDoc, v as never)} />
-            </div>
+            {/* A saved setup has no exact settings of its own here, but the agent still does. */}
+            {ref && knobs}
           </section>
         )
       })}
-      <SaveBar dirty={dirty} status={status} onSave={commit} onReset={reset} />
+      <SaveBar dirty={dirty} status={status} what="You changed the voice" onSave={commit} onReset={reset} />
     </div>
   )
 }
-
-

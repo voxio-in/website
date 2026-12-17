@@ -63,7 +63,7 @@ export const BUILTIN_FIELDS = {
   status: { label: 'Status', kind: 'category' },
   turns: { label: 'Caller turns', kind: 'number' },
   caller: { label: 'Caller', kind: 'text' },
-  flow: { label: 'Flow', kind: 'category' },
+  flow: { label: 'Agent', kind: 'category' },
   test: { label: 'Test', kind: 'bool' },
 } as const
 export type BuiltinField = keyof typeof BUILTIN_FIELDS

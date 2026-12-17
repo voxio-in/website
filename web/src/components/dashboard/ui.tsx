@@ -9,11 +9,11 @@ import { ThinkingOrb } from 'thinking-orbs'
 import { sessionMinutes } from '#/lib/dashboard/client'
 import type { FlowDoc, Session } from '#/lib/dashboard/types'
 import { toast } from '#/components/ui/halo-toast'
-import Icon, { type IconName } from './Icon'
+import Icon from './Icon'
 
 // ------------------------------------------------------------ theme · AI glow · loading
 
-export const ThemeCtx = createContext<'dark' | 'light'>('dark')
+export const ThemeCtx = createContext<'dark' | 'light'>('light')
 
 /** The animated beam around anything the AI reads: prompts, instructions, knowledge text. */
 export function AiGlow({ children, active = true, size = 'md' }: { children: React.ReactNode; active?: boolean; size?: 'md' | 'sm' | 'line' }) {
@@ -78,26 +78,31 @@ export function useDraft<K extends keyof FlowDoc>(keys: K[]) {
   return { draft, set, setDraft, dirty, commit, reset, status }
 }
 
-export function SaveBar({ dirty, status, onSave, onReset }: {
+/** Appears when something changed and stays in reach: what changed, undo, save. Gone once it is saved. */
+export function SaveBar({ dirty, status, onSave, onReset, what = 'You have changes to save', extra }: {
   dirty: boolean
   status: { kind: string; text?: string }
   onSave: () => void
   onReset: () => void
+  /** What changed, e.g. "You changed the voice". */
+  what?: string
+  /** A step worth doing before saving, e.g. hearing the voice. */
+  extra?: React.ReactNode
 }) {
-  // The result of a save is announced as a toast; the bar itself only says
-  // "Saving…" or "Unsaved changes".
+  // The result of a save is announced as a toast; a failure keeps the bar, so nothing typed is lost.
   useEffect(() => {
     if (status.kind === 'ok') toast.success(status.text && status.text !== 'Saved' ? 'Saved' : 'Changes saved', status.text && status.text !== 'Saved' ? status.text : undefined)
     if (status.kind === 'err') toast.error('Couldn’t save', status.text)
   }, [status])
   const saving = status.kind === 'saving'
+  if (!dirty && !saving) return null
   return (
-    <div className={`db-savebar${dirty ? ' is-dirty' : ''}`}>
-      <span className={`db-savemsg is-${status.kind}`}>{dirty && status.kind !== 'saving' ? 'Unsaved changes' : ''}</span>
-      {/* Discard + Save as one group; while saving, the orb sits inside Save. */}
-      <span className="db-btngroup db-savegroup" role="group" aria-label="Save changes">
-        <button className="db-gbtn" onClick={onReset} disabled={!dirty || saving}>Discard</button>
-        <button className="db-gbtn is-lead" onClick={onSave} disabled={!dirty || saving} aria-busy={saving}>
+    <div className="db-savebar" role="region" aria-label="Save changes">
+      <span className="db-savemsg" role="status">{what}</span>
+      <span className="db-btngroup" role="group">
+        <button type="button" className="db-gbtn" onClick={onReset} disabled={saving}>Undo</button>
+        {extra}
+        <button type="button" className="db-gbtn is-lead" onClick={onSave} disabled={saving} aria-busy={saving}>
           {saving && <span className="db-spin" aria-hidden />}{saving ? 'Saving…' : 'Save'}
         </button>
       </span>
@@ -110,7 +115,7 @@ export function SaveBar({ dirty, status, onSave, onReset }: {
 export function Page({ title, actions, children, sub }: { title: string; sub?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="db-page">
-      <div className="db-head">
+      <div className="db-pagehead">
         <div>
           <h1 className="db-h1">{title}</h1>
           {sub && <p className="db-sub">{sub}</p>}
@@ -158,22 +163,12 @@ export function Field({ label, help, children, wide }: { label: React.ReactNode;
   )
 }
 
-export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label?: string; disabled?: boolean }) {
+export function Toggle({ on, onChange, label, name, disabled }: { on: boolean; onChange: (v: boolean) => void; label?: string; /** Read out when the words beside it are separate. */ name?: string; disabled?: boolean }) {
   return (
-    <button type="button" role="switch" aria-checked={on} className={`db-toggle${on ? ' is-on' : ''}`} disabled={disabled} onClick={() => onChange(!on)}>
+    <button type="button" role="switch" aria-checked={on} aria-label={name} className={`db-toggle${on ? ' is-on' : ''}`} disabled={disabled} onClick={() => onChange(!on)}>
       <span className="db-knob" />
       {label && <span>{label}</span>}
     </button>
-  )
-}
-
-export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
-  return (
-    <div className="db-stat">
-      <span className="db-stat-label">{label}</span>
-      <span className="db-stat-value">{value}</span>
-      {sub && <span className="db-stat-sub">{sub}</span>}
-    </div>
   )
 }
 
@@ -266,15 +261,13 @@ function DialogHead({ title, sub, actions, onClose }: { title: string; sub?: Rea
   )
 }
 
-/** Compact KPI card: icon, label, one big number. */
-export function Kpi({ icon, label, value }: { icon: IconName; label: string; value: React.ReactNode }) {
+/** Nothing here yet, or nothing found: why, and the way on. */
+export function EmptyState({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
   return (
-    <div className="db-kpi">
-      <span className="db-kpi-icon"><Icon name={icon} size={20} /></span>
-      <span className="db-kpi-text">
-        <span className="db-kpi-label">{label}</span>
-        <span className="db-kpi-value">{value}</span>
-      </span>
+    <div className="db-emptystate">
+      <b>{title}</b>
+      <span>{text}</span>
+      {children}
     </div>
   )
 }
@@ -356,39 +349,13 @@ export function byRange(sessions: Session[], r: Range): DayBucket[] {
   return out
 }
 
-export function byDay(sessions: Session[], days = 30): DayBucket[] {
-  const out: DayBucket[] = []
-  const idx = new Map<string, DayBucket>()
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  for (let i = days - 1; i >= 0; i--) {
-    const d = new Date(today.getTime() - i * 864e5)
-    const b = { day: d.toISOString().slice(0, 10), sessions: 0, minutes: 0, ai: 0 }
-    out.push(b)
-    idx.set(b.day, b)
-  }
-  for (const s of sessions) {
-    const d = new Date(s.startTime)
-    d.setHours(0, 0, 0, 0)
-    const b = idx.get(d.toISOString().slice(0, 10))
-    if (!b) continue
-    b.sessions++
-    b.minutes += sessionMinutes(s)
-    b.ai += (s.totalAiTime || 0) / 60
-  }
-  return out
-}
-
+/** Counts of these sessions. The average is over the ones with a talking time; a chat has none. */
 export function totals(sessions: Session[]) {
-  const n = sessions.length
-  const secs = sessions.reduce((a, s) => a + (s.totalConnectedTime || 0), 0)
-  const ok = sessions.filter((s) => !s.status || s.status === 'completed').length
+  const timed = sessions.filter((s) => s.totalConnectedTime > 0)
   return {
-    sessions: n,
+    sessions: sessions.length,
     minutes: sessions.reduce((a, s) => a + sessionMinutes(s), 0),
-    avg: n ? secs / n : 0,
-    success: n ? ok / n : 0,
-    tokens: sessions.reduce((a, s) => a + (s.aiTokens || 0) + (s.humanTokens || 0), 0),
+    avg: timed.length ? timed.reduce((a, s) => a + s.totalConnectedTime, 0) / timed.length : 0,
   }
 }
 
@@ -400,10 +367,10 @@ export function DayTable({ data }: { data: DayBucket[] }) {
     <details className="db-details">
       <summary>Show as table</summary>
       <table className="db-table">
-        <thead><tr><th>Day</th><th>Sessions</th><th>Minutes</th><th>AI minutes</th></tr></thead>
+        <thead><tr><th>Day</th><th>Conversations</th><th>Minutes</th></tr></thead>
         <tbody>
           {data.filter((d) => d.sessions).reverse().map((d) => (
-            <tr key={d.day}><td>{shortDay(d.day)}</td><td>{d.sessions}</td><td>{d.minutes}</td><td>{d.ai.toFixed(1)}</td></tr>
+            <tr key={d.day}><td>{shortDay(d.day)}</td><td>{d.sessions}</td><td>{Math.round(d.minutes)}</td></tr>
           ))}
         </tbody>
       </table>

@@ -21,8 +21,8 @@ function IntegrationsTab() {
   const shopifyNodes = Object.values(flow.workflow.nodes).filter((n) => /shopify/.test(n.type)).length
 
   return (
-    <Page title="Integrations" sub="Connected services this flow may use.">
-      <Card title="Available to this flow" mock="Which flow uses which store is kept in the mock store; the backend links stores per account.">
+    <Page title="Integrations" sub="Connected services this agent may use.">
+      <Card title="Available to this agent" mock="Which agent uses which store is kept in the mock store; the backend links stores per account.">
         {!all.length ? (
           <Empty>Nothing connected yet. Connect a store on the <Link to="/dashboard/integrations">Integrations</Link> page.</Empty>
         ) : (

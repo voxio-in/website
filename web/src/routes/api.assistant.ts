@@ -75,10 +75,10 @@ async function mentions(userId: string, q: string, flowKey: string): Promise<Men
 async function open(userId: string, r: string) {
   const [kind, a, b] = r.replace(/^vx:/, '').split('/')
   const flowByPrefix = (p: string) => withDb(() => db.flow.findFirst({ where: { userId, apiKey: { startsWith: p.replace(/…$/, '') } }, select: { apiKey: true } }))
-  if (kind === 'flow' && a) { const f = await flowByPrefix(a); return f ? { ok: true, data: { path: `/dashboard/flows/${f.apiKey}` } } : { ok: false, reason: 'Flow not found.' } }
+  if (kind === 'flow' && a) { const f = await flowByPrefix(a); return f ? { ok: true, data: { path: `/dashboard/flows/${f.apiKey}` } } : { ok: false, reason: 'Agent not found.' } }
   if (kind === 'dash' && a) return { ok: true, data: { path: `/dashboard/dashboards/${a}` } }
-  if (kind === 'page' && a) { const f = await flowByPrefix(a); return f ? { ok: true, data: { path: `/dashboard/flows/${f.apiKey}${b ? `/${b}` : ''}` } } : { ok: false, reason: 'Flow not found.' } }
-  if (kind === 'step' && a) { const f = await flowByPrefix(a); return f ? { ok: true, data: { path: `/dashboard/flows/${f.apiKey}/workflow`, step: b } } : { ok: false, reason: 'Flow not found.' } }
+  if (kind === 'page' && a) { const f = await flowByPrefix(a); return f ? { ok: true, data: { path: `/dashboard/flows/${f.apiKey}${b ? `/${b}` : ''}` } } : { ok: false, reason: 'Agent not found.' } }
+  if (kind === 'step' && a) { const f = await flowByPrefix(a); return f ? { ok: true, data: { path: `/dashboard/flows/${f.apiKey}/workflow`, step: b } } : { ok: false, reason: 'Agent not found.' } }
   if (kind === 'session' && a) {
     const s = await withDb(() => db.callSession.findFirst({ where: { sessionId: a, flow: { userId } }, select: { flow: { select: { apiKey: true } } } }))
     return s ? { ok: true, data: { path: `/dashboard/flows/${s.flow.apiKey}?session=${encodeURIComponent(a)}` } } : { ok: false, reason: 'Session not found.' }

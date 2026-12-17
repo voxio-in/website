@@ -1,213 +1,149 @@
-// The form posts to the server and the enquiry is stored. It used to compose a
-// mailto: draft instead, which depended on the visitor having a mail client and
-// on the address in the link being live — and it was not, so the form looked
-// like it worked and lost everything put into it. See server/contact.ts.
+// Contact: who do you need, and where do we reply. Everything else is optional. It posts to the
+// server and the enquiry is stored (server/contact.ts). If that fails, nothing typed is lost.
 
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { createFileRoute } from '@tanstack/react-router'
 
-import { useState } from 'react'
-
-import SiteFooter from '#/components/SiteFooter'
-import { useReveal } from '#/components/useReveal'
-import { submitContact } from '#/server/contact'
-
-import { AsciiAssembly } from '#/components/AsciiAssembly'
-import '#/styles/ascii-assembly.css'
-import '#/styles/forms.css'
-import '#/styles/contact.css'
+import { Button, ButtonAnchor } from '#/components/site/Button'
+import Combo from '#/components/site/Combo'
+import Field from '#/components/site/Field'
+import { pageHead } from '#/components/site/head'
+import { Page, PlainTop } from '#/components/site/Page'
+import Rows from '#/components/site/Rows'
+import Scene from '#/components/site/Scene'
+import SiteLink from '#/components/site/SiteLink'
+import { BOOKING_URL } from '#/lib/people'
+import { reachProblem } from '#/lib/reach'
+import { readTried } from '#/lib/tried'
+import { submitContact, type ContactInput } from '#/server/contact'
 
 export const Route = createFileRoute('/contact')({
-  head: () => ({
-    meta: [
-      { title: 'Contact us — Voxio Agents' },
-      { name: 'description', content: 'Describe the conversation your people find hardest and we will build it into an agent you can talk to. We reply with questions, not a deck.' },
-    ],
-    links: [{ rel: 'canonical', href: 'https://voxio.in/contact' }],
-  }),
+  head: () =>
+    pageHead({
+      path: '/contact',
+      bar: '#071f24',
+      title: 'Contact | Voxio',
+      description: 'Tell us who you need in a sentence or two, and where to reply. A person reads it.',
+    }),
   component: Contact,
 })
 
-type Phase = 'idle' | 'sending' | 'sent' | 'failed'
+const EMPTY: ContactInput = { message: '', reach: '', name: '', org: '' }
 
 function Contact() {
-  useReveal()
-  const [phase, setPhase] = useState<Phase>('idle')
-  const [note, setNote] = useState('')
+  const [values, setValues] = useState(EMPTY)
+  const [tried, setTried] = useState<string[]>([])
+  const [phase, setPhase] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const [problem, setProblem] = useState<{ reach?: string; send?: string }>({})
+  const [copied, setCopied] = useState(false)
+  const reach = useRef<HTMLInputElement>(null)
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  // What they did on this visit goes along with the message, and they can see it and drop it.
+  useEffect(() => setTried(readTried()), [])
+
+  const set = (key: keyof ContactInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setValues((v) => ({ ...v, [key]: e.target.value }))
+    if (key === 'reach') setProblem((p) => ({ ...p, reach: undefined }))
+  }
+  const whole = (): ContactInput => ({
+    ...values,
+    message: [values.message.trim(), tried.length ? `On the website:\n${tried.map((t) => `- ${t}`).join('\n')}` : ''].filter(Boolean).join('\n\n'),
+  })
+
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const form = e.currentTarget
-    if (!form.checkValidity()) {
-      form.reportValidity()
+    if (phase !== 'idle') return
+    const wrong = reachProblem(values.reach)
+    if (wrong) {
+      setProblem({ reach: wrong })
+      reach.current?.focus()
       return
     }
-    if (phase === 'sending') return
-
-    const v = (id: string) =>
-      (
-        document.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
-          '#' + id,
-        )?.value || ''
-      ).trim()
-
     setPhase('sending')
-    setNote('')
-
+    setProblem({})
+    setCopied(false)
     try {
-      const res = await submitContact({
-        data: {
-          name: v('cf-name'),
-          org: v('cf-org'),
-          email: v('cf-email'),
-          surface: v('cf-surface'),
-          message: v('cf-msg'),
-        },
-      })
+      const res = await submitContact({ data: whole() })
       if (res.ok) {
         setPhase('sent')
+        window.scrollTo({ top: 0 })
         return
       }
-      setPhase('failed')
-      setNote(res.reason)
+      setProblem({ send: res.reason })
     } catch {
-      /* A network failure is the one case where the enquiry really is lost, so
-         say so plainly rather than showing a confirmation we cannot stand behind. */
-      setPhase('failed')
-      setNote('That did not go through. Check your connection and try once more.')
+      setProblem({ send: 'That didn’t send. Your words are still here. Try again, or copy them.' })
     }
+    setPhase('idle')
   }
 
+  const copy = async () => {
+    const v = whole()
+    try {
+      await navigator.clipboard.writeText([v.message, v.reach, v.name, v.org].filter(Boolean).join('\n'))
+      setCopied(true)
+    } catch { /* the words are still in the boxes to select by hand */ }
+  }
+
+  if (phase === 'sent') return <Receipt values={values} onChange={() => setPhase('idle')} />
+
   return (
-    <>
-      <div className="scroll contact-scroll">
-
-        <AsciiAssembly className="contact-art rise" />
-
-        <div className="masthead rise">
-          <span className="eyebrow">Contact us</span>
-          <h1>Tell us the <em>hard conversation</em>.</h1>
-          <p className="section-lede">
-            Every deployment on this site started the same way &mdash; someone described a
-            conversation their people were struggling with. Describe yours and we will build it
-            into an agent you can talk to.
-          </p>
-        </div>
-
-        <section className="section" id="form" style={{ paddingTop: "30px" }}>
-          <div className="glass-panel rise">
-            <div className="contact-grid">
-
-              {/* The confirmation replaces the form rather than sitting under it.
-                  A sent form left on screen invites a second submission, and the
-                  one thing a person wants to know here is whether it went. */}
-              {phase === 'sent' ? (
-              <div className="contact-sent">
-                <p className="contact-sent-head">That is with us.</p>
-                <p className="contact-sent-body">
-                  We read every one of these ourselves, and we reply with questions rather
-                  than a deck. Expect to hear back within a couple of working days.
-                </p>
-                <p className="contact-sent-foot">
-                  In the meantime the demos on this site are live &mdash;{' '}
-                  <Link className="card-link" to="/avatar">talk to an avatar</Link> or{' '}
-                  <Link className="card-link" to="/webnav">watch one drive a page</Link>.
-                </p>
+    <Page
+      top={
+        <Scene top form place="leaves" title="Who do you need?">
+          <form className="vx-form" onSubmit={onSubmit} noValidate>
+            <Combo>
+              <Field label="Who they are"><textarea name="message" rows={2} maxLength={3400} placeholder="A nervous first-time patient" value={values.message} onChange={set('message')} /></Field>
+              <div className="vx-combo-send">
+                <Field label="Your phone or email" error={problem.reach}>
+                  <input ref={reach} name="reach" autoComplete="email" maxLength={200} aria-invalid={problem.reach ? true : undefined} value={values.reach} onChange={set('reach')} />
+                </Field>
+                {/* data-voxio-ignore: an agent may fill this form, but only the visitor sends it. */}
+                <Button type="submit" disabled={phase === 'sending'} data-voxio-ignore>{phase === 'sending' ? 'Sending' : 'Send'}</Button>
               </div>
-              ) : (
-              <form className="contact-form" id="contact-form" noValidate onSubmit={onSubmit}>
-                <div className="field">
-                  <label htmlFor="cf-name">Your name</label>
-                  <input id="cf-name" name="name" type="text" autoComplete="name" required
-                         placeholder="Jane Tan" />
-                </div>
+            </Combo>
+            <details className="vx-rest">
+              <summary className="vx-link">Add your name and team</summary>
+              <Combo>
+                <Field label="Your name"><input name="name" autoComplete="name" maxLength={120} value={values.name} onChange={set('name')} /></Field>
+                <Field label="Your organisation"><input name="org" autoComplete="organization" maxLength={160} value={values.org} onChange={set('org')} /></Field>
+              </Combo>
+            </details>
+            {problem.send ? (
+              <div className="vx-bad" role="alert">
+                <p>{problem.send}</p>
+                <button className="vx-link" type="button" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy my message'}</button>
+              </div>
+            ) : null}
+            <p className="vx-fine">A person reads this and replies. We use it only for that. <SiteLink className="vx-link" to="/privacy">Privacy</SiteLink></p>
+            {tried.length ? (
+              <p className="vx-fine">We’ll also send what you did here: {tried.join(' ')} <button className="vx-link" type="button" onClick={() => setTried([])}>Leave that out</button></p>
+            ) : null}
+          </form>
+        </Scene>
+      }
+    />
+  )
+}
 
-                <div className="field">
-                  <label htmlFor="cf-org">Organisation</label>
-                  <input id="cf-org" name="org" type="text" autoComplete="organization"
-                         placeholder="Where you work" />
-                </div>
-
-                <div className="field">
-                  <label htmlFor="cf-email">Work email</label>
-                  <input id="cf-email" name="email" type="email" autoComplete="email" required
-                         placeholder="you@company.com" />
-                </div>
-
-                <div className="field">
-                  <label htmlFor="cf-surface">What are you looking at?</label>
-                  <select id="cf-surface" name="surface">
-                    <option value="Not sure yet">Not sure yet &mdash; help me pick</option>
-                    <option value="3D avatar agents">3D avatar agents &mdash; training and practice</option>
-                    <option value="Calling agents">Calling agents &mdash; inbound and outbound</option>
-                    <option value="Website navigation">Website navigation &mdash; an agent that drives the page</option>
-                  </select>
-                </div>
-
-                <div className="field field--wide">
-                  <label htmlFor="cf-msg">The conversation you want handled</label>
-                  <textarea id="cf-msg" name="message" rows={5}
-                            placeholder="Who is talking to whom, and what makes it hard?"></textarea>
-                </div>
-
-                <div className="form-actions">
-                  <button className="btn btn-solid" type="submit" disabled={phase === 'sending'}>
-                    {phase === 'sending' ? 'Sending…' : 'Send it over'}
-                  </button>
-                  <span
-                    className={`form-note${phase === 'failed' ? ' form-note--bad' : ''}`}
-                    id="cf-note"
-                    role="status"
-                    aria-live="polite"
-                  >
-                    {note || 'Goes straight to us. We read every one.'}
-                  </span>
-                </div>
-              </form>
-              )}
-
-              <aside className="contact-aside sheet">
-                <div className="aside-block">
-                  <span className="fact-k">How to reach us</span>
-                  <p className="aside-body">
-                    The form is the way in. It reaches us directly, and we answer from a
-                    real address so you can just reply to us after that.
-                  </p>
-                </div>
-                <div className="aside-block">
-                  <span className="fact-k">Where we work</span>
-                  <span className="fact-v">Singapore &middot; India</span>
-                </div>
-                <div className="aside-block">
-                  <span className="fact-k">What happens next</span>
-                  <p className="aside-body">
-                    We reply with questions, not a deck. If the workflow is a fit we build a
-                    working agent for it first &mdash; you talk to the thing itself before
-                    anyone talks about price.
-                  </p>
-                </div>
-                <div className="aside-block">
-                  <span className="fact-k">Already running</span>
-                  <p className="aside-body">
-                    Singapore Institute of Technology, the Ministry of Social and Family
-                    Development, Yellow Ribbon Singapore, VOXA and SilverWings XR.{' '}
-                    <Link className="card-link" to="/work">See the work</Link>
-                  </p>
-                </div>
-                <div className="aside-block">
-                  <span className="fact-k">In development</span>
-                  <p className="aside-body">
-                    The Agency for Integrated Care, and a co-developed course with Acetek
-                    College.
-                  </p>
-                </div>
-              </aside>
-
-            </div>
+/** The form turns into what we received, so a wrong number is noticed straight away. */
+function Receipt({ values, onChange }: { values: ContactInput; onChange: () => void }) {
+  const rows: [string, string][] = [['The reply goes to', values.reach.trim()]]
+  if (values.message.trim()) rows.unshift(['You asked for', values.message.trim()])
+  if (values.name.trim()) rows.push(['Your name', values.name.trim()])
+  if (values.org.trim()) rows.push(['Your organisation', values.org.trim()])
+  return (
+    <Page
+      top={
+        <PlainTop title="We have it">
+          <div className="vx-receipt vx-swap" role="status"><Rows rows={rows} /></div>
+          <div className="vx-two">
+            {BOOKING_URL ? <ButtonAnchor href={BOOKING_URL}>Choose a meeting time</ButtonAnchor> : null}
+            <Button tone="line" onClick={onChange}>Change it</Button>
+            <SiteLink className="vx-link" to="/work">See who already uses it</SiteLink>
           </div>
-        </section>
-      <SiteFooter />
-
-      </div>
-    </>
+          <div className="vx-end" />
+        </PlainTop>
+      }
+    />
   )
 }

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import Icon from '../Icon'
 import type { TestSetup, TestTurn } from '#/lib/dashboard/types'
+import { extraOf } from '#/lib/dashboard/result'
 import { testErrorText } from './errors'
 import LivePanel, { type Line, type LiveState, type PageAction } from './LivePanel'
 import { loggingFetch, type WireLog } from './wire'
@@ -47,13 +48,8 @@ function spoken(out: unknown): string {
   return ''
 }
 
-// Keys of an `out` that aren't the spoken line or delivery settings: shown as raw JSON.
-const NOT_EXTRA = new Set(['speak', 'text', 'message', 'response', 'reply', 'out', 'user_input', 'interruption_type', 'interruption_metadata'])
-function extraOf(out: unknown): Record<string, unknown> | null {
-  if (!out || typeof out !== 'object' || Array.isArray(out)) return null
-  const rest = Object.fromEntries(Object.entries(out as Record<string, unknown>).filter(([k]) => !NOT_EXTRA.has(k)))
-  return Object.keys(rest).length ? rest : null
-}
+/** Words only, to compare two copies of a line: no voice tags like [relieved], case or punctuation. */
+const bare = (text: string) => text.replace(/\[[^\]]*\]/g, '').toLowerCase().replace(/[\s\p{P}]+/gu, '')
 
 export default function BrowserTest({ flowKey, setup, video, camera, customs, participants, showData, log, onLive, onDone }: {
   flowKey: string
@@ -76,17 +72,21 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
   const logRef = useRef(log)
   logRef.current = log
   // Every request the SDK makes (ICE servers, the offer) goes through this. It
-  // adds the tester's own account key next to the flow key the SDK sends.
-  const userKey = setup.userKey
+  // adds the tester's own account key next to the flow key the SDK sends. A shared link has
+  // neither key: its requests go to our own relay instead.
+  const { userKey, relay } = setup
   const fetchFn = useMemo<typeof fetch>(() => {
     const logged = loggingFetch((...a) => logRef.current(...a))
+    if (relay) {
+      return (input, init) => logged(`${relay}${new URL(input instanceof Request ? input.url : String(input)).pathname}`, { method: init?.method, body: init?.body, headers: { 'content-type': 'application/json' } })
+    }
     if (!userKey) return logged
     return (input, init) => {
       const headers = new Headers(init?.headers)
       headers.set('user_api_key', userKey)
       return logged(input, { ...init, headers: Object.fromEntries(headers) })
     }
-  }, [userKey])
+  }, [userKey, relay])
 
   const options = {
     // A face runs on the GPU voice server.
@@ -179,8 +179,13 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
       if (st === 'connecting') { setActions([]); setLines([]); began.current = new Date().toISOString() }
     })
     const addLine = (line: Line) => setLines((prev) => {
-      const last = prev[prev.length - 1]
-      return last && !last.final && last.role === line.role ? [...prev.slice(0, -1), line] : [...prev, line]
+      // Data between two lines doesn't part them.
+      let at = prev.length - 1
+      while (prev[at]?.data) at -= 1
+      const last = prev[at]
+      // The same words come twice: as the step's output (with a turn), then again as they are spoken.
+      if (last?.turn !== undefined && line.role === 'agent' && bare(last.text).includes(bare(line.text))) return prev
+      return last && !last.final && last.role === line.role ? prev.map((l, i) => (i === at ? line : l)) : [...prev, line]
     })
     // Everything the server sends inside `{ agent: … }`, raw, for the code view.
     // Streamed chunks are logged once, as the finished reply, to keep it readable.
@@ -196,6 +201,8 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
         const turn = turnNo.current
         if (said) setLines((prev) => {
           const last = prev[prev.length - 1]
+          // Already here as speech.
+          if (last?.role === 'agent' && last.turn === undefined && !last.data && last.final && bare(last.text) === bare(said)) return prev
           return last?.role === 'agent' && last.turn === turn && !last.data
             ? [...prev.slice(0, -1), { ...last, text: `${last.text} ${said}` }]
             : [...prev, { role: 'agent', text: said, final: true, turn }]

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxio site overhaul</title>
+<meta name="claude:search" content="A full redesign plan for the Voxio website: core idea, look, interface parts, eye movement diagrams, conversation scripts, persuasion, a telephone mascot, animations, humour and every page. Each page has a wireframe with numbered arrows and a button that plays the eye path. White and deep teal with yellow buttons and pink message slips.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;700;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#03191d);--ink:light-dark(#062a30,#ecf6f4);--soft:light-dark(#4b666b,#a3bcbc);--line:light-dark(#c9d8d8,#24474d);--pane:light-dark(#edf4f3,#08272d);--box:light-dark(#fff,#0d343b);--deep:#05343b;--act:#ffc814;--slip:#ffd3d6;--path:light-dark(#d6246e,#ff7fb0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Anek Latin",Figtree,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,52px);font-weight:800}h2{font-size:clamp(30px,4vw,42px);font-weight:800;margin-bottom:14px}h3{font-size:25px;font-weight:700;margin:38px 0 10px}h4{font-size:19px;font-weight:700;margin:22px 0 4px}
+p,li{max-width:70ch}p{margin:0 0 14px}ul,ol{margin:0 0 16px;padding-left:22px}li{margin:5px 0}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.dark{background:var(--deep);color:#f1faf8;--bg:#05343b;--ink:#f1faf8;--soft:#a9c6c5;--line:#2c5c63;--pane:#0a4048;--box:#0f4a53;--path:#ff8db9}
+.pink{background:var(--slip);color:#062a30;--bg:#fff;--ink:#062a30;--soft:#5a4b50;--line:#e3a9ae;--pane:#ffe6e8;--box:#fff;--path:#c01c60}
+.tint{background:var(--pane)}.tint .fig{background:light-dark(#dfeae9,#0c323a)}
+nav{border-bottom:1px solid var(--line);background:var(--bg);padding:0 max(5vw,16px)}
+.scroll{overflow-x:auto}nav .scroll{display:flex;gap:20px;white-space:nowrap}nav a{flex:none;padding:13px 0;text-decoration:none;font-weight:600;font-size:15px}nav a:hover{text-decoration:underline}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:10px 0 20px}th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}th{font-weight:700}td:first-child{font-weight:600}
+figure{margin:20px 0 26px}figcaption{font-size:15px;color:var(--soft);margin-top:8px;max-width:75ch}
+.fig{background:var(--pane);border-radius:10px;padding:12px}.fig svg{display:block;width:100%;height:auto;min-width:640px}.fig.small svg{min-width:0;max-width:340px;margin:auto}
+svg text{font-family:Figtree,system-ui,sans-serif;fill:var(--ink)}
+button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;margin-top:10px}button.go{background:var(--act);border-color:var(--act);color:#062a30}:focus-visible{outline:3px solid var(--path);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 44px}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:16px 0}.sw div{padding:54px 12px 10px;font-size:14px;line-height:1.3}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:18px 0}.faces svg{width:100%;max-width:120px;display:block}.faces b{display:block}.faces span{font-size:14.5px;color:var(--soft);line-height:1.35;display:block}
+.say{margin:14px 0 20px;padding:0;list-style:none;max-width:660px}.say li{padding:9px 14px;border-radius:14px;margin:7px 0;width:fit-content;max-width:86%;background:var(--pane)}.say li.v{margin-left:auto;background:var(--deep);color:#fff}
+.small-note{font-size:15px;color:var(--soft)}
+.page{padding-top:34px;margin-top:40px;border-top:2px solid var(--ink)}.page h3{margin-top:0;font-size:32px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.faces{grid-template-columns:repeat(2,minmax(0,1fr))}.sw{grid-template-columns:minmax(0,1fr)}.sw div{padding:14px 12px}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-weight:400}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band dark"><div class="in">
+<h1>The website becomes one phone call</h1>
+<p style="font-size:19px;margin-top:16px">A call comes in. A small telephone with a face picks it up. A line runs from the caller's question to the finished result, and ends at one yellow button. Every page repeats that movement.</p>
+<figure><div class="fig scroll" id="hero"></div><button class="go" id="replay">Play the 5 seconds</button>
+<figcaption>A sketch of the proposed home page. It shows order and movement, not final artwork. The call and the slip are sample content.</figcaption></figure>
+<p>This replaces the look, the layouts, the copy and the motion. It keeps the working demos, the web addresses, the 400 ms figure and invite-only accounts. The website itself hasn't been touched yet.</p>
+<p><b>First thing to settle:</b> the mascot shouldn't be called Voxi, because the name is already taken twice. I suggest <b>Vavo</b>. <a href="#decide">See all the decisions</a>.</p>
+</div></header>
+
+<nav aria-label="Sections"><div class="scroll in"><a href="#idea">Core idea</a><a href="#look">Look</a><a href="#parts">UI elements</a><a href="#eye">Eye movement</a><a href="#talk">Conversation</a><a href="#persuade">Persuasion</a><a href="#vavo">Vavo</a><a href="#motion">Animation</a><a href="#fun">Humour</a><a href="#pages">Every page</a><a href="#mistakes">Mistake pages</a><a href="#build">Build</a><a href="#decide">Decisions</a></div></nav>
+
+<section class="band" id="idea"><div class="in">
+<h2>One idea: a conversation goes in, a finished result comes out</h2>
+<p>You said the site reads like a student project made by AI: only writing, no interface, nothing leading the eye. The cause is that it <b>describes</b> agents. It should show one working, then hand it over.</p>
+<h3>The one thought every visitor should leave with</h3>
+<p style="font:700 clamp(25px,3.4vw,34px)/1.2 'Anek Latin',sans-serif;max-width:26ch">"This could handle my conversations. Let me hear it."</p>
+<p>People arrive with many different thoughts. We don't build a page for each. Every page turns the visitor towards this one.</p>
+<h3>Three objects carry the whole site</h3>
+<table class="stack"><thead><tr><th>Object</th><th>What it is</th><th>Its job</th></tr></thead><tbody>
+<tr><td>The line</td><td>A telephone cord that runs down the page</td><td>Moves the eye. It always ends at the button.</td></tr>
+<tr><td>Vavo</td><td>An old desk telephone with V and A for eyes</td><td>Shows who is doing the work, and looks where you should look.</td></tr>
+<tr><td>The slip</td><td>A pink "while you were out" message slip</td><td>Shows the result: who called, what was agreed, what happens next.</td></tr></tbody></table>
+<p>The slip does a second job. As visitors choose things, <b>their own slip fills in</b>. By the contact page, part of the form is already done. This is the Echobotics method: ask for what people already know, then do the rest.</p>
+<h3>What goes</h3>
+<ul><li>The aurora background, glass panels and glowing borders. They look like many other AI product sites.</li><li>Three-column text grids and the same section repeated down every page.</li><li>The italic phrase in headings.</li><li>"Book a demo" as the first thing anyone is asked to do.</li></ul>
+<p>This reverses the earlier plan, which kept the aurora. A full overhaul needs its own world, and phones already have one.</p>
+</div></section>
+
+<section class="band dark" id="look"><div class="in">
+<h2>The look: an Indian phone booth, drawn cleanly</h2>
+<p>The yellow PCO sign, the pink message slip, the coiled cord. Many people in India remember them, and people elsewhere still read "telephone". None of the voice AI sites I looked at uses this world.</p>
+<div class="sw"><div style="background:#fff;color:#062a30"><b>White</b><br>Most of every page</div><div style="background:#03191d"><b>Night teal</b><br>Text, and Vavo's body</div><div style="background:#0f5963"><b>Teal</b><br>One full-width band a page</div><div style="background:#ffc814;color:#062a30"><b>Booth yellow</b><br>The one button. Nothing else.</div><div style="background:#ffd3d6;color:#062a30"><b>Slip pink</b><br>Results only</div></div>
+<p><b>Colour carries meaning.</b> If it's yellow, press it. If it's pink, it's a result. After two screens the visitor has learned this without being told.</p>
+<div class="two"><div><h4>Type</h4><p>Headings in Anek, body in Figtree, which we already use. Anek has matching Hindi and English versions, so a Hinglish call can be set in one family. Headings are 44 to 72 px, body at least 17 px.</p></div>
+<div><h4>Shape</h4><p>Buttons are full pills. Slips have a torn lower edge. Photos and recordings have square corners. Today everything is the same rounded card, so nothing stands out.</p></div>
+<div><h4>Pictures</h4><p>Real ones: the avatar's face, the sample website being used, you at your desk. Drawn ones: Vavo, the line and slips. No stock photos and no generated people.</p></div>
+<div><h4>Material 3</h4><p>We take its findings on size, colour, shape and grouping. In <a href="https://design.google/library/expressive-material-design-google-research">Google's studies</a>, people spotted the key control up to four times faster in expressive designs. Those were apps, and we don't copy the Android look.</p></div></div>
+</div></section>
+
+<section class="band" id="parts"><div class="in">
+<h2>Twelve UI elements, and nothing else</h2>
+<p>Each page is built from these. If a section needs a thirteenth, the section is probably wrong.</p>
+<table class="stack"><thead><tr><th>Element</th><th>What the visitor sees</th><th>How it behaves</th></tr></thead><tbody id="partsT"></tbody></table>
+<h3>The button changes as the visitor moves forward</h3>
+<figure><div class="fig scroll" id="ladder"></div><figcaption>The same button, in the same place, always names the next small step. Contact stays in the menu for people who arrive ready.</figcaption></figure>
+<h3>The slip fills as they go</h3>
+<figure><div class="fig scroll" id="slipfill"></div><figcaption>It stays in the visitor's own browser until they press Send. They can open it, change it or clear it at any time.</figcaption></figure>
+</div></section>
+
+<section class="band tint" id="eye"><div class="in">
+<h2>How we move the eye</h2>
+<p>Without strong cues, people skim in an F shape and miss most of the page. Headings that carry the message are scanned far better (<a href="https://www.nngroup.com/articles/text-scanning-patterns-eyetracking/">Nielsen Norman Group</a>). We add six cues, strongest first by our judgement.</p>
+<table class="stack"><thead><tr><th>Cue</th><th>How we use it</th><th>Limit</th></tr></thead><tbody>
+<tr><td>1. Size</td><td>One thing on each screen is at least twice as big as the rest.</td><td>Two big things cancel out.</td></tr>
+<tr><td>2. Colour</td><td>Yellow appears once per screen.</td><td>Never for decoration.</td></tr>
+<tr><td>3. Movement</td><td>One thing moves at a time, and its last position is the next thing to look at.</td><td>Ends within 5 seconds.</td></tr>
+<tr><td>4. Vavo's gaze</td><td>It looks at the question, the slip, then the button.</td><td>Looks at the visitor only at the start and when finished.</td></tr>
+<tr><td>5. The line</td><td>Physically joins one step to the next.</td><td>One line. It never branches.</td></tr>
+<tr><td>6. Empty space</td><td>Nothing sits beside the button.</td><td>No badges, no second button next to it.</td></tr></tbody></table>
+<p><b>Why gaze works.</b> In eye-tracking studies of banner ads, a face looking at the product drew more attention to it (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5454066/">2017</a>). A face looking straight at the viewer kept the attention on itself (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3941030">2014</a>). Those were human faces in ads, so a drawn telephone on a web page is our own bet to test.</p>
+<h3>How to read the diagrams</h3>
+<p>Numbers show where the eye should go, in order. Yellow is the button. Pink is a result. <b>These are the paths we intend, not measured ones.</b> The tests under <a href="#build">Build</a> check them.</p>
+<h3>Scrolling down a page</h3>
+<figure><div class="fig scroll" id="scrollfig"></div><figcaption>Each section ends on the side where the next one begins, so the line swings left and right like a hanging cord. The button returns only after new proof, three times a page at most.</figcaption></figure>
+<h3>On a phone</h3>
+<figure><div class="fig small" id="phonefig"></div><figcaption>On a phone the path is almost straight down. Once the first button has scrolled away, it stays fixed at the bottom of the screen.</figcaption></figure>
+<h3>When something moves, the eye must already be near it</h3>
+<p>People miss changes that happen away from where they're looking. So we never change two distant things at once. If the slip updates while someone reads on the left, the line travels there first and carries the eye with it.</p>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>The conversation</h2>
+<p>The site talks in short turns, like a call. Each page has the same six beats.</p>
+<figure><div class="fig scroll" id="beats"></div></figure>
+<h3>The opening conversation on Home</h3>
+<p>It needs no microphone and no typing. The first answer is already chosen, so one press starts it.</p>
+<ul class="say"><li class="v">What do people call you about?</li><li>Booking an appointment (already chosen)</li><li class="v">Here's one of those. Forty seconds.</li><li><i>The call plays. The slip fills in as they speak.</i></li><li class="v">That's the booking done. Want to try and trip me up?</li><li>Try it yourself</li></ul>
+<p>Other answers: fees and prices, where's my order, train my staff, help on my website. The last two lead to the Training and Website pages.</p>
+<h3>What Vavo says in each situation</h3>
+<table class="stack"><thead><tr><th>Moment</th><th>Vavo's line</th><th>Then</th></tr></thead><tbody id="linesT"></tbody></table>
+<p class="small-note">* Passing a live call to staff is built, but I found only test results. Until it's confirmed on a real number, Vavo says "and takes a message".</p>
+<h3>Rules for every line</h3>
+<ul><li>One idea, under 14 words, then wait.</li><li>It says it's an AI the first time it speaks in a live demo.</li><li>It never opens, speaks or plays sound by itself.</li><li>Every spoken step can also be typed or tapped.</li><li>After a no, it doesn't ask again on that visit.</li><li>Hindi and English mix only where a real caller would mix them.</li><li>If it can't answer, it says so and offers a person.</li></ul>
+<h3>From guide to demo and back</h3>
+<figure><div class="fig scroll" id="handover"></div><figcaption>Only one agent is ever live. Vavo leaves while Mr Nair or the website agent is on screen, so the demo has the visitor's full attention.</figcaption></figure>
+</div></section>
+
+<section class="band pink" id="persuade"><div class="in">
+<h2>Persuasion: turn eight mindsets into one</h2>
+<p>Echobotics stopped designing for each HR mindset and began turning them, one small step at a time, into the one it wanted. We do the same.</p>
+<table class="stack"><thead><tr><th>They arrive thinking</th><th>What turns them</th><th>They now think</th></tr></thead><tbody id="mindT"></tbody></table>
+<figure><div class="fig scroll" id="funnel"></div><figcaption>The order matters. Someone who has heard a good call has a reason to read on. Someone who starts with a feature list may never reach the call.</figcaption></figure>
+<h3>The levers, and exactly where each one sits</h3>
+<table class="stack"><thead><tr><th>Lever</th><th>Where it appears</th><th>Evidence</th></tr></thead><tbody id="leverT"></tbody></table>
+<h3>The line we don't cross</h3>
+<p>We steer attention and make the next step easy. We don't hide facts or remove choices.</p>
+<ul><li>No countdowns, "two slots left" or invented visitor numbers.</li><li>Sample calls are labelled as samples. A call is called real only if it is.</li><li>Pilots and unbuilt work are never shown as customers.</li><li>Limits and price are one click from every button.</li><li>"Not now" is written plainly, never "No, I like missing calls".</li><li>We suggest checking with a partner or team. Careful buyers do this anyway.</li></ul>
+<p>There's also a legal reason. India lists 13 banned dark patterns, and our research notes say platforms must audit themselves every year from 1 January 2027. Have a lawyer confirm whether that covers us.</p>
+</div></section>
+
+<section class="band" id="vavo"><div class="in">
+<h2>Vavo, the telephone with a face</h2>
+<div class="two"><div><h3 style="margin-top:8px">Why not Voxi</h3><p>Voxi is <a href="https://www.vodafone.co.uk/newscentre/press-release/voxi-mobile-reaches-1-million-customers/">Vodafone's UK phone brand</a>, with a million customers. It's also <a href="https://apps.shopify.com/voxi">an AI voice assistant for online shops</a>. We'd be a phone AI company using a name both already have.</p></div>
+<div><h3 style="margin-top:8px">Why Vavo</h3><p>It holds both eyes, V and A, and it's easy to say in Hindi and English. One web search found no voice AI product with the name. That isn't a trademark check, so do one in India and Singapore before we draw the final version.</p></div></div>
+<table class="stack"><thead><tr><th>Other names</th><th>For</th><th>Against</th></tr></thead><tbody><tr><td>Haanji</td><td>How many people here answer politely. Warm and funny.</td><td>Means little in Singapore. No link to VA.</td></tr><tr><td>VA</td><td>Already our logo</td><td>A label, not a character. Also means virtual assistant.</td></tr><tr><td>Vaani</td><td>Means voice or speech</td><td>Already used by several voice AI companies.</td></tr></tbody></table>
+<h3>Its face</h3>
+<p>The eyes are the two letters of our logo. A loses its crossbar so it reads as an eye. There's no mouth: the eyes, brows and handset do all the acting. Below 24 px, only the eyes are drawn.</p>
+<div class="faces" id="faces"></div>
+<h3>Not a copy of Echo</h3>
+<p>Echo is a rounded square that does office work. Vavo is a desk telephone that only ever deals with calls. Its handset jumps when it rings, lifts when it listens and droops when it's sad. <b>Its cord is the line that runs down the page</b>, so the mascot and the eye path are one thing.</p>
+<h3>Who it is</h3>
+<ul><li><b>Calm.</b> It's heard every kind of caller.</li><li><b>A little proud</b> of picking up on the first ring.</li><li><b>Honest about its failures.</b> It mishears, says so and tries again.</li><li><b>Never cute about your problem.</b> It jokes about phones, hold music and itself.</li></ul>
+<h3>Where it must not appear</h3>
+<ul><li>Over a real recording while it plays.</li><li>In the avatar demo. Mr Nair is the face there.</li><li>On legal pages, beside serious errors, or on the price table.</li><li>On customers' own websites. Our research advised a small pill there, not a character.</li></ul>
+<p>The risk is real: a mascot can feel childish or get in the way. I found little direct evidence that mascots raise sales. <a href="https://www.mdpi.com/2076-3387/15/6/203">One 203-person study</a> found its effect on buying intent depended on how attached people already were. So Vavo earns its place by pointing at things, and we test the page without it.</p>
+</div></section>
+
+<section class="band dark" id="motion"><div class="in">
+<h2>The animation plan</h2>
+<p>Every animation must do one of four jobs: <b>point</b> to the next thing, <b>confirm</b> a press, <b>fill</b> a wait, or <b>show character</b>. If it does none, it's cut.</p>
+<h3>The first five seconds on Home</h3>
+<figure><div class="fig scroll" id="story"></div><figcaption>All the text and the button are visible from the start. The motion only says what to look at. It plays once and stops.</figcaption></figure>
+<h3>Every animation on the site</h3>
+<table class="stack"><thead><tr><th>Animation</th><th>What happens</th><th>Length</th><th>Eye ends at</th></tr></thead><tbody id="animT"></tbody></table>
+<h3>Vavo's scenes</h3>
+<p>Each is a small story: it wants something, something happens, it reacts, it tidies up. Echo has over 100. We start with six good ones.</p>
+<table class="stack"><thead><tr><th>Scene</th><th>The story</th><th>Where</th></tr></thead><tbody id="sceneT"></tbody></table>
+<h3>Motion rules</h3>
+<ul><li>Small changes take 150 to 250 ms. Moves between places take 300 to 500 ms.</li><li>Things slow down as they arrive. Only the handset bounces.</li><li>Nothing loops next to text. Anything that starts by itself and runs past 5 seconds gets a pause button, as <a href="https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide">accessibility rules</a> require.</li><li>For people who turn motion off, every scene shows its last frame.</li><li>Scrolling is never hijacked.</li></ul>
+</div></section>
+
+<section class="band" id="fun"><div class="in">
+<h2>Humour and easter eggs</h2>
+<p>Good jokes tell a visitor that people made this. The ones that work are specific: you must have waited on hold to write them. They also let Vavo fail, which generated sites rarely do.</p>
+<h3>Jokes everyone sees</h3>
+<p>One per page, small, beside the thing it's about.</p>
+<table class="stack"><thead><tr><th>Where</th><th>Line</th></tr></thead><tbody id="jokeT"></tbody></table>
+<p class="small-note">* Use only if it really happened. Otherwise swap in one of your own.</p>
+<h3>Jokes you have to find</h3>
+<table class="stack"><thead><tr><th>The visitor</th><th>What happens</th><th>What it gives them</th></tr></thead><tbody id="eggT"></tbody></table>
+<h3>The footer clock</h3>
+<p>One line for each hour of phone life. We need 24 good ones, not 100 average ones. Examples:</p>
+<ul><li>9 am. "Is this the clinic?" No. "Can you still book me?"</li><li>2 pm. Someone is calling you about a credit card. You have three.</li><li>6 pm. The office is closed. Nobody told the phone.</li><li>11 pm. One missed call from Mum. Call her first. We can wait.</li></ul>
+<h3>Rules</h3>
+<ul><li>Joke about phones, menus, hold music and ourselves. Never about the caller, their accent or their problem.</li><li>No jokes beside an error, a form mistake or a patient's story.</li><li>If it needs explaining, cut it.</li><li>You write or approve every line. Your own phone stories will beat mine.</li><li>The page must work fully for someone who finds none of them.</li></ul>
+</div></section>
+
+<section class="band tint" id="pages"><div class="in">
+<h2>Every page, with its eye path</h2>
+<p>Menu on every page: <b>Calls, Training, Website, Work, Pricing, About, Contact</b>. Docs and Log in become quiet links in the footer and in the phone menu. "Products" disappears, because three plain words are faster than a drop-down.</p>
+<div id="pagesOut"></div>
+<div class="page"><h3>Quiet pages</h3><table class="stack"><thead><tr><th>Page</th><th>Change</th></tr></thead><tbody><tr><td>Docs</td><td>New colours and type only. Vavo's eyes appear beside "Copied" when code is copied, and nowhere else.</td></tr><tr><td>Log in, Sign up</td><td>One form on white, with one line from Vavo. "By invitation" is said before the form.</td></tr><tr><td>Privacy, Terms, Data</td><td>Plain text, no motion, no jokes. A short summary at the top of each.</td></tr><tr><td>Old addresses</td><td>All current redirects stay.</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band pink" id="mistakes"><div class="in">
+<h2>"Calls we got wrong": the pages that bring people in</h2>
+<p>You pointed out that the old Echobotics resumes are really marketing: someone searches for a problem, finds our mistake and sees how we solved it. Voxio can do this with something stronger, because people can <b>hear</b> the before and after.</p>
+<figure><div class="fig scroll" id="mistakefig"></div><figcaption>One page per mistake. The page helps first and offers second.</figcaption></figure>
+<table class="stack"><thead><tr><th>Page title, as people might search it</th><th>The mistake</th></tr></thead><tbody><tr><td>Why does my AI caller answer Hinglish in English?</td><td>It changed language halfway through a call.</td></tr><tr><td>Why is there a long pause before the AI replies?</td><td>Our early reply time.</td></tr><tr><td>Why does the AI talk over the caller?</td><td>It took a breath for the end of a sentence.</td></tr><tr><td>How do I stop an AI agent inventing prices?</td><td>It quoted a fee that didn't exist.</td></tr><tr><td>Why does the AI get phone numbers wrong?</td><td>It misheard one digit and carried on.</td></tr></tbody></table>
+<p>These are candidates. <b>Keep only the ones that truly happened.</b> Leave out anything not fixed yet, and every customer's name.</p>
+<h3>What we fix from the Echobotics version</h3>
+<ul><li>The page title is the question, not a joke file name.</li><li>The question is the heading, not small print.</li><li>The pages are linked from About, the footer and the matching product page.</li><li>We don't count on question-and-answer markup for a bigger Google listing. <a href="https://www.searchenginejournal.com/google-drops-faq-rich-results-from-search/574429/">Google stopped showing those in May 2026</a>.</li></ul>
+<h3>What to expect</h3>
+<p>Few visitors, but ones already building or comparing voice agents. First-hand experience helps but doesn't guarantee a ranking. In one study of 2 million new pages, about 6% reached Google's top 10 within a year. Clinic and school owners will rarely search these, so send them the link after a meeting. Start with three pages.</p>
+</div></section>
+
+<section class="band" id="build"><div class="in">
+<h2>Build order</h2>
+<p>We build one complete screen first. If Home's first screen doesn't feel right, nothing else starts.</p>
+<table class="stack"><thead><tr><th>Step</th><th>What gets built</th><th>Move on when</th></tr></thead><tbody>
+<tr><td>1. Vavo and the first screen</td><td>Final face, the line, the slip, the changing button. Home's first screen only, with sound.</td><td>You like it, and 5 of 7 outsiders can say what we do after five seconds.</td></tr>
+<tr><td>2. The twelve elements</td><td>Each one built once, with phone, keyboard and no-motion versions. New colours and type.</td><td>They work at 320 px wide and by keyboard.</td></tr>
+<tr><td>3. Home and Calls</td><td>Full pages, the call demo, the visitor's slip.</td><td>5 of 7 outsiders start a call or demo without help.</td></tr>
+<tr><td>4. Training and Website</td><td>New layouts around the existing live demos.</td><td>Each page works with its demo switched off.</td></tr>
+<tr><td>5. Work, Pricing, About, Contact</td><td>Stories, the bill, your video, the part-filled form.</td><td>Every old address still lands correctly.</td></tr>
+<tr><td>6. Humour and scenes</td><td>The six scenes, the wrong-address page, the hidden jokes.</td><td>You've approved every line.</td></tr>
+<tr><td>7. Mistake pages</td><td>The first three.</td><td>Each has a real before and after.</td></tr>
+<tr><td>8. Clean up and launch</td><td>Old styles removed, SDK switched back to the public package, final checks.</td><td>You say go.</td></tr></tbody></table>
+<h3>How we know it works</h3>
+<table class="stack"><thead><tr><th>Question</th><th>Test</th><th>Pass</th></tr></thead><tbody>
+<tr><td>Do they get it?</td><td>Show Home for five seconds, hide it, ask what we do</td><td>5 of 7 say calls or conversations</td></tr>
+<tr><td>Does the eye follow the path?</td><td>Ask "what did you notice first, second, third?" Then a small webcam eye-tracking test</td><td>The first three match the diagram for most people</td></tr>
+<tr><td>Do they act?</td><td>Count calls heard, demos tried, slips opened and messages sent</td><td>Better than the current site over a similar number of visits</td></tr>
+<tr><td>Does Vavo help?</td><td>Once there's enough traffic, show half the visitors the page without it</td><td>It stays only if it doesn't reduce tries</td></tr>
+<tr><td>Does it look made by AI?</td><td>Ask seven people who they think made it</td><td>Nobody raises AI on their own</td></tr></tbody></table>
+<p>Seven people find problems. They don't prove sales. If traffic is too low for a fair split test, judge by the conversations.</p>
+<h3>For whoever builds it</h3>
+<ul><li>Stay on the current TanStack Start and React setup. Pages, redirects, demo servers and limits are kept.</li><li>Vavo is drawn in code with about ten numbers: position, gaze, brows, blink, squash, handset and mood. Scenes are short scripts that wait, move and end, the same method as Echo.</li><li>One scene runs at a time and stops when off screen. The line is a single drawn path.</li><li>Animate position, size and opacity where possible, because many Indian visitors use budget phones. Test the line on one.</li><li>The first screen must be readable before any script loads. Vavo loads after the text.</li><li>Hidden keys such as 9 work only when nobody is typing in a box.</li><li><code>site.css</code> and the page styles are replaced together, so old and new rules don't fight.</li><li>The dashboard is not part of this. It keeps its own design.</li></ul>
+</div></section>
+
+<section class="band dark" id="decide"><div class="in">
+<h2>What I need from you</h2>
+<h3>Decide now</h3>
+<table class="stack"><thead><tr><th>Question</th><th>My recommendation</th></tr></thead><tbody>
+<tr><td>Is the idea right: one call, with the line, Vavo and the slip?</td><td>Yes. Everything else depends on this.</td></tr>
+<tr><td>Mascot name</td><td>Vavo, after a trademark check</td></tr>
+<tr><td>Drop the aurora and the dark look?</td><td>Yes. White pages with one teal band.</td></tr>
+<tr><td>Should phone calls lead the home page?</td><td>Yes. I think it's the product people understand fastest.</td></tr></tbody></table>
+<h3>Needed before launch</h3>
+<table class="stack"><thead><tr><th>Item</th><th>If it's missing</th></tr></thead><tbody>
+<tr><td>One real call with permission, 40 seconds</td><td>We use a clearly labelled sample call. This is the biggest weakness, so get it first.</td></tr>
+<tr><td>A working avatar key. The server rejects the current one.</td><td>The Training page has no live avatar</td></tr>
+<tr><td>45-second video of Mr Nair</td><td>A still picture, or voice only</td></tr>
+<tr><td>Calling price per minute</td><td>"Ask for a price", which weakens the Pricing page</td></tr>
+<tr><td>Your photo, name and a 60-second video</td><td>About stays faceless</td></tr>
+<tr><td>Recordings from before and after three fixes</td><td>No mistake pages</td></tr>
+<tr><td>Permission for each client story and quote</td><td>That story comes off</td></tr></tbody></table>
+<p>The 400 ms figure stays, as you decided. But an August browser test logged a 2.39-second median, and visitors will now hear the reply time for themselves. The live demo has to feel as fast as the number.</p>
+<h3>What this plan rests on</h3>
+<p>I read our persuasion, blogging and widget research, the Echo code, Echobotics' design rules and today's Voxio pages. For the outside studies on gaze, scanning and mascots, I read search summaries, not the full papers. No visitor has tested any of this yet.</p>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const E={V:'M-6 -7L0 7L6 -7',A:'M-6 7L0 -7L6 7',z:'M-6 2L6 2',o:'M-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0'};
+// the telephone: mood = [left eye, right eye, handset lift, raised brow, sad]
+const M={hi:['V','A'],happy:['A','A'],calm:['V','V'],sleep:['z','z'],doubt:['V','A',0,-7],listen:['V','A',-7],ring:['o','o',-14],sad:['V','V',5,0,1]};
+const vavo=(x,y,s=1,m='hi',lx=0,ly=0,id='')=>{const [a,b,h=0,br=0,sad=0]=M[m];return `<g transform="translate(${x} ${y}) scale(${s})" ${id?`id="${id}"`:''}>
+<g class="hs"><path d="M-38 -10v-8q0-15 38-15t38 15v8h-17v-7q-8-4-21-4t-21 4v7z" fill="#0f7f86" stroke="#03191d" stroke-width="2" transform="translate(0 ${h}) rotate(${m=='listen'?-6:sad?9:0})"/></g>
+<path d="M-18 -14h36q7 0 9 8l7 26q2 10-8 10h-52q-10 0-8-10l7-26q2-8 9-8z" fill="#03191d" stroke="#3b7d83" stroke-width="1.5"/>
+<g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(${lx} ${8+ly})"><path class="e1" d="${E[a]}" transform="translate(-10 0)"/><path class="e2" d="${E[b]}" transform="translate(10 0)"/>${br?'<path d="M4 -12l12 -4"/>':''}${sad?'<path d="M-16 -10l9 -4M16 -10l-9 -4" stroke-width="2.4"/>':''}</g></g>`};
+const tx=(x,y,t,o={})=>String(t).split('|').map((l,i)=>`<text x="${x}" y="${y+i*(o.lh||19)}" font-size="${o.s||15}" font-weight="${o.w||400}" text-anchor="${o.a||'start'}" ${o.f?`style="fill:${o.f}"`:''}>${l}</text>`).join('');
+const slip=(x,y,w,h,title,r=[],s=14)=>{let z=`M${x} ${y}h${w}v${h}`;const n=Math.round(w/14),d=w/n;for(let i=0;i<n;i++)z+=`l${-d/2} ${i%2?-5:5}l${-d/2} ${i%2?5:-5}`;return `<path d="${z}z" fill="#ffd3d6" stroke="#d58f96"/>`+tx(x+14,y+25,title,{s:s+1,w:700,f:'#062a30'})+r.map((q,i)=>tx(x+14,y+49+i*22,q,{s,f:'#062a30'})).join('')};
+const btn=(x,y,w,t,h=44)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="#ffc814"/>`+tx(x+w/2,y+h/2+5,t,{a:'middle',w:700,f:'#062a30'});
+const svg=(w,h,b,l)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const arrow=(x1,y1,x2,y2,c='var(--path)',bend=0,gap=15)=>{const a=Math.atan2(y2-y1,x2-x1),sx=x1+Math.cos(a)*gap,sy=y1+Math.sin(a)*gap,ex=x2-Math.cos(a)*gap,ey=y2-Math.sin(a)*gap,mx=(sx+ex)/2-Math.sin(a)*bend,my=(sy+ey)/2+Math.cos(a)*bend,t=Math.atan2(ey-my,ex-mx),p=d=>`${ex-10*Math.cos(t+d)} ${ey-10*Math.sin(t+d)}`;return `<path class="seg" d="M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="2.6"/><path d="M${ex} ${ey}L${p(.45)}L${p(-.45)}z" fill="${c}"/>`};
+const path=p=>p.slice(1).map((q,i)=>arrow(p[i][0],p[i][1],q[0],q[1],'var(--path)',q[2]||0)).join('')+p.map((q,i)=>`<g class="stop"><circle cx="${q[0]}" cy="${q[1]}" r="14" fill="var(--path)"/>${tx(q[0],q[1]+5,i+1,{a:'middle',w:700,f:'var(--bg)'})}</g>`).join('');
+const B=(x,y,w,h,k,t='',sub='')=>k=='c'?btn(x,y,w,t,h):k=='s'?slip(x,y,w,h,t,sub?sub.split('|'):[]):k=='v'?vavo(x,y,w,t||'hi',...(sub||[0,0])):k=='h'?tx(x,y,t,{s:h||34,w:800,lh:(h||34)*1.08}):k=='t'?tx(x,y,t,{s:h||15}):`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${k=='q'?h/2:6}" fill="${k=='d'?'#0f5963':'var(--box)'}" stroke="var(--line)" stroke-width="1.5"/>`+tx(k=='q'?x+w/2:x+14,y+(k=='q'?h/2+5:27),t,{a:k=='q'?'middle':'start',w:k=='q'?600:700,f:k=='d'?'#fff':''})+(sub?tx(x+14,y+54,sub,{s:14.5,lh:25,f:k=='d'?'#d9efec':''}):'');
+const frame=(w,h)=>`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>`+tx(28,35,'VA  Voxio',{w:700})+tx(w-28,35,'Calls &#160; Training &#160; Website &#160; Work &#160; Pricing &#160; About &#160; Contact',{a:'end',s:14})+`<path d="M1 54H${w-1}" stroke="var(--line)"/>`;
+const rows=(id,a)=>$(id).innerHTML=a.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+
+// ---- opening sketch
+$('hero').innerHTML=svg(980,500,`<rect width="980" height="500" rx="8" fill="#fff"/><g style="--ink:#062a30">`+tx(40,92,'Your phone,|answered.',{s:54,w:800,lh:54})+tx(40,188,'What do people call you about?',{s:17,w:600})+
+`<rect x="40" y="204" width="212" height="36" rx="18" fill="#062a30"/>`+tx(146,227,'Booking an appointment',{a:'middle',w:600,f:'#fff'})+
+[['Fees and prices',264,136],['Where is my order?',412,158]].map(([a,x,w])=>`<rect x="${x}" y="204" width="${w}" height="36" rx="18" fill="none" stroke="#9fb5b7" stroke-width="1.5"/>`+tx(x+w/2,227,a,{a:'middle',s:14.5})).join('')+
+tx(40,360,'Or: train my staff, help on my website',{s:14.5})+
+`<g id="hl" fill="none" stroke="#0f7f86" stroke-width="5" stroke-linecap="round">`+['M146 242C150 330 420 340 510 290S570 180 618 174','M716 168C734 172 722 206 742 210','M850 358C850 470 520 470 272 428'].map(d=>`<path pathLength="1" d="${d}"/>`).join('')+'</g>'+
+vavo(668,150,1.35,'happy',3,2,'hv')+
+`<g id="hs">`+slip(742,110,206,242,'While you were out')+'</g><g id="hr">'+['Caller: Meera','Wants: eye check-up','Agreed: Tue, 4 pm','Next: reminder Mon'].map((r,i)=>`<g>${tx(758,166+i*26,r,{f:'#062a30'})}</g>`).join('')+'</g>'+
+`<g id="hb"><g transform="rotate(-7 850 306)"><rect x="782" y="288" width="126" height="36" rx="4" fill="none" stroke="#c01c60" stroke-width="3"/>${tx(845,313,'BOOKED',{a:'middle',s:19,w:800,f:'#c01c60'})}</g></g>`+
+`<g id="hc">${btn(40,398,222,'Hear this call',56)}</g>`+tx(40,478,'40 seconds. Sample call.',{s:14})+'</g>','Home page sketch: a chosen question leads by a cord to Vavo the telephone, then to a filled message slip, then to the yellow button');
+{const q=s=>[...$('hero').querySelectorAll(s)];let ts=[],an=[];
+const go=(e,k,d,at)=>an.push(e.animate(k,{duration:d,delay:at,fill:'backwards',easing:'ease-out'}));
+const face=(a,b)=>{q('#hv .e1')[0].setAttribute('d',E[a]);q('#hv .e2')[0].setAttribute('d',E[b])};
+const run=()=>{ts.forEach(clearTimeout);an.forEach(a=>a.cancel());an=[];if(calm)return;
+face('o','o');const j=[0,-9,0,-9,0].map(y=>({transform:`translateY(${y}px)`}));go(q('#hv .hs')[0],j,700,200);
+ts=[setTimeout(()=>face('V','A'),1000),setTimeout(()=>face('A','A'),3700)];
+q('#hl path').forEach((p,i)=>{p.style.strokeDasharray=1;go(p,[{strokeDashoffset:1},{strokeDashoffset:0}],[600,300,600][i],[1000,1650,3900][i])});
+go(q('#hs')[0],[{opacity:0},{opacity:1}],250,1800);q('#hr>g').forEach((g,i)=>go(g,[{opacity:0},{opacity:1}],180,2200+i*300));
+go(q('#hb')[0],[{opacity:0},{opacity:1}],160,3500);const c=q('#hc')[0];c.style.transformBox='fill-box';c.style.transformOrigin='center';go(c,[1,1.07,1].map(s=>({transform:`scale(${s})`})),320,4500)};
+$('replay').onclick=run;run()}
+
+rows('partsT',[
+['The line','A thick cord between sections','Draws as you scroll. Joins one step to the next.'],
+['Vavo','The telephone with a face','One per screen at most. Looks at the next step.'],
+['The slip','Pink paper with a torn edge','Fills line by line, then gets one stamp.'],
+['The yellow button','One large pill','Its label changes with progress. Never two on a screen.'],
+['Answer chips','Three to five short answers to one question','One is already chosen. Choosing changes the scene beside it.'],
+['Call strip','A play button, the two speakers and the time','Words light up as they are spoken. Never starts by itself.'],
+['Stage','One large frame for a live demo','Shows a clip first. Turns live when pressed. Always has Stop and time left.'],
+['Your slip','A small pink tab at the edge of the screen','Counts what you have chosen. Opens into the contact form.'],
+['Before and after','Two call strips, same question','Press one, then the other. Used for mistakes and training.'],
+['The bill','An itemised paper bill','Three number boxes change the total as you type.'],
+['Story row','Client name, one sentence, one number, one quote','Opens in place. No logo wall on its own.'],
+['Margin note','A short handwritten line','One per page. Where the joke lives.']]);
+$('ladder').innerHTML=svg(1000,160,[['Hear this call','New visitor'],['Try it yourself','After hearing one'],['Use it on my calls','After trying'],['Send my slip','On Contact']].map(([a,b],i)=>{const x=20+i*252;return btn(x,40,200,a,52)+tx(x+100,122,b,{a:'middle'})+(i<3?arrow(x+200,66,x+252,66,'var(--path)',0,6):'')}).join(''),'Button label changes in four steps from Hear this call to Send my slip');
+$('slipfill').innerHTML=svg(1000,200,[['Home',['Need: bookings']],['Calls',['Need: bookings','Heard: 1 call']],['Pricing',['Need: bookings','Heard: 1 call','Volume: 300 a day']],['Contact',['Need: bookings','Heard: 1 call','Volume: 300 a day','Phone: ______']]].map(([t,r],i)=>slip(16+i*256,20,196,150,t,r)+(i<3?arrow(212+i*256,95,272+i*256,95,'var(--path)',0,8):'')).join(''),'The visitor slip gains a line on each page until only the phone number is missing');
+$('scrollfig').innerHTML=svg(900,1000,[['1. The question','Heading and chips on the left, scene on the right','Hear this call'],['2. The proof','A call, full width. Nothing else on screen.'],['3. Try it yourself','Number, time limit, recording note','Try it yourself'],['4. Who uses it','One client story. One number.'],['5. The limits','What it still gets wrong, and the price'],['6. Your slip','What you chose, ready to send','Use it on my calls']].map(([a,b,d],i)=>{const y=12+i*164,x=i%2&&i<5?520:40,f=i==1;return `<rect x="10" y="${y}" width="880" height="150" rx="8" fill="${f?'#0f5963':'var(--bg)'}" stroke="var(--line)" stroke-width="1.5"/>`+tx(x,y+42,a,{s:22,w:700,f:f?'#fff':''})+tx(x,y+68,b,{s:14.5,f:f?'#d9efec':''})+(d?btn(x,y+90,220,d):'')}).join('')+`<path d="M272 124C420 124 470 150 480 210S450 300 400 330S300 400 268 452M272 452C420 452 470 480 480 540S440 650 360 690S300 760 400 810S360 910 276 932" fill="none" stroke="var(--path)" stroke-width="4" stroke-linecap="round"/><path d="M266 936l15 -10l3 15z" fill="var(--path)"/>`,'A cord swings from section to section down the page and ends at the final button');
+$('phonefig').innerHTML=svg(330,680,`<rect x="2" y="2" width="326" height="676" rx="30" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`+tx(24,48,'VA  Voxio',{w:700})+tx(306,48,'Menu',{a:'end'})+tx(24,106,'Your phone,|answered.',{s:38,w:800,lh:39})+tx(24,180,'What do people call you about?',{w:600})+`<rect x="24" y="194" width="206" height="40" rx="20" fill="var(--ink)"/>`+tx(127,219,'Booking an appointment',{a:'middle',w:600,f:'var(--bg)'})+B(24,242,140,36,'q','Fees and prices')+vavo(74,360,1.05,'hi',3,3)+slip(140,304,166,190,'While you were out',['Caller: Meera','Wants: check-up','Agreed: Tue, 4 pm','BOOKED'])+btn(24,590,282,'Hear this call',56)+path([[290,112],[262,214],[74,428,30],[222,456],[222,568]]),'Phone layout: the eye goes down from heading to chip, Vavo, slip and a full-width button');
+$('beats').innerHTML=svg(1000,180,[['Ring','Why you came','ring'],['Pick up','What we do','hi'],['Ask','One question','doubt'],['Answer','You hear it','listen'],['Book','You try it','happy'],['Goodbye','Your slip','calm']].map(([a,b,m],i)=>{const x=84+i*166;return vavo(x,62,1,m)+tx(x,130,a,{a:'middle',w:700,s:18})+tx(x,153,b,{a:'middle'})+(i<5?arrow(x+44,66,x+122,66,'var(--path)',0,5):'')}).join(''),'Six beats of a call: ring, pick up, ask, answer, book, goodbye');
+rows('linesT',[
+['First visit','Hello. What do people call you about?','Chips'],
+['Came from a mistake page','You\'ve heard us fail. Want to hear it now?','The same call, fixed'],
+['Opens the price','It\'s per minute. Put in your numbers.','The bill'],
+['"Is this a real person?"','No, I\'m an AI. A person answers the contact form.','Hear it, or contact'],
+['"Will it sound like a robot?"','Judge for yourself. This one is 40 seconds.','Call strip'],
+['"What if it gets it wrong?"','It will sometimes. It says so and passes the call on.*','Limits section'],
+['"Will it replace my staff?"','It takes the calls they don\'t get to.','A client story'],
+['Says no, or closes it','No problem. I\'ll be here.','Vavo stops asking'],
+['Demo finished','That was the demo. Want this on your calls?','Your slip'],
+['Can\'t answer','I don\'t know that one. Shall I ask the team?','Adds it to the slip'],
+['Demo is down','The line\'s down. Here\'s a recording instead.','Call strip']]);
+$('handover').innerHTML=svg(1000,210,[['Vavo asks','"Try Mr Nair?"','hi'],['Visitor agrees','One tap',''],['Vavo leaves','Hangs up','calm'],['Demo runs','Stop and time shown',''],['Vavo returns','"Want this for|your team?"','happy']].map(([a,b,m],i)=>{const x=12+i*203;return `<rect x="${x}" y="14" width="164" height="180" rx="8" fill="${i==3?'#0f5963':'var(--box)'}" stroke="var(--line)"/>`+(m?vavo(x+82,66,.95,m):i==3?tx(x+82,76,'Mr Nair',{a:'middle',s:22,w:700,f:'#fff'}):btn(x+32,48,100,'Yes',38))+tx(x+82,134,a,{a:'middle',w:700,f:i==3?'#fff':''})+tx(x+82,156,b,{a:'middle',s:14,lh:17,f:i==3?'#d9efec':''})+(i<4?arrow(x+164,96,x+203,96,'var(--path)',0,4):'')}).join(''),'Handover in five steps from Vavo to the demo and back');
+rows('mindT',[
+['"Another AI company"','A phone with a face, and a call they can hear','"This one is different"'],
+['"It will sound like a robot"','Forty seconds of a call, from the first screen','"That was better than I expected"'],
+['"My callers speak Hinglish"','The sample call mixes both, as callers do','"It would understand them"'],
+['"It will make things up"','The call includes a question it can\'t answer','"It admits when it doesn\'t know"'],
+['"What does it cost?"','A bill they fill in themselves','"I can work this out"'],
+['"My staff will hate it"','A story about calls nobody had time for','"It helps them"'],
+['"Who are these people?"','Your face, your video, our mistakes','"Real people who fix things"'],
+['"I\'ll look later"','Their slip is already half written','"I may as well send it"']]);
+$('funnel').innerHTML=svg(1000,200,[['Curious','The phone rings'],['Hearing','40 seconds'],['Believing','It admits a limit'],['Trying','They speak to it'],['Owning','Their slip'],['Asking','They send it']].map(([a,b],i)=>{const h=74+i*20,x=8+i*166,t=192-h;return `<rect x="${x}" y="${t}" width="138" height="${h}" rx="6" fill="${i==5?'#ffc814':'#fff'}" stroke="#d58f96"/>`+tx(x+69,t+30,a,{a:'middle',w:700,s:18})+tx(x+69,t+53,b,{a:'middle',s:14.5})+(i<5?arrow(x+138,t+26,x+166,t+16,'var(--path)',0,2):'')}).join(''),'Six rising steps from curious to asking');
+rows('leverT',[
+['Make it easy','One answer already chosen. The form is part-filled.','Strong. The best supported lever in our research.'],
+['Show, don\'t claim','The call comes before any feature text.','Our judgement, from the buyer research'],
+['Admit a limit early','"Where it still struggles" sits above the price.','Our judgement. It also sets honest expectations.'],
+['Small first step','Hear, then try, then talk.','Real but small effect'],
+['People like me','Client stories name the job and the problem.','Moderate. Works best when the peer is similar.'],
+['Exact detail','"Tuesday, 4 pm", not "books appointments".','Moderate'],
+['Their own work','The slip and the bill hold their numbers.','Plausible, untested here'],
+['Freedom to say no','"Not now" is always visible.','Pushing makes people resist. That part is strong.'],
+['A clear first number','Per-minute price and the total together.','Strong, so both must be honest']]);
+$('faces').innerHTML=[['hi','Hello','Default. One eye V, one eye A.'],['ring','Ringing','Eyes wide, handset jumps'],['listen','Listening','Handset lifted, leans in'],['doubt','Not sure','One brow up. Asks again.'],['happy','Booked','Both eyes smile'],['calm','Waiting','Both eyes relaxed'],['sad','Missed it','Handset droops, then it tries again'],['sleep','Asleep','After a minute with no movement']].map(([m,a,b])=>`<div>${svg(100,100,vavo(50,56,1.1,m),a)}<b>${a}</b><span>${b}</span></div>`).join('');
+$('story').innerHTML=svg(1010,400,[['0.2 s','Phone rings','ring',0,0],['1.0 s','Vavo looks at the|chosen answer','hi',-4,3],['1.7 s','The line reaches|the slip','listen',4,0],['2.2 s','The slip fills,|line by line','hi',4,3],['3.5 s','Stamped.|Vavo smiles','happy',0,0],['4.5 s','Line hits the button.|Everything stops.','happy',4,5]].map(([t,c,m,lx,ly],i)=>{const x=8+(i%3)*338,y=8+Math.floor(i/3)*198;return `<rect x="${x}" y="${y}" width="318" height="184" rx="8" fill="#fff"/><g style="--ink:#062a30">`+tx(x+14,y+26,t,{w:700,s:17})+tx(x+14,y+146,c,{s:15})+vavo(x+146,y+78,.9,m,lx,ly)+`<rect x="${x+14}" y="${y+62}" width="72" height="26" rx="13" fill="${i?'#062a30':'#b9c9ca'}"/>`+(i>0?`<path d="M${x+90} ${y+76}h20" stroke="#0f7f86" stroke-width="4"/>`:'')+(i>1?`<path d="M${x+182} ${y+76}h38" stroke="#0f7f86" stroke-width="4"/><rect x="${x+222}" y="${y+24}" width="78" height="86" fill="#ffd3d6" stroke="#d58f96"/>`:'')+(i>2?[0,1,2].map(k=>`<path d="M${x+232} ${y+42+k*13}h${52-k*8}" stroke="#062a30" stroke-width="3"/>`).join(''):'')+(i>3?`<rect x="${x+232}" y="${y+84}" width="58" height="16" fill="none" stroke="#c01c60" stroke-width="2.5"/>`:'')+`<rect x="${x+214}" y="${y+142}" width="90" height="28" rx="14" fill="${i==5?'#ffc814':'#ffe9a0'}" ${i==5?'stroke="#c01c60" stroke-width="3"':''}/>`+(i==5?`<path d="M${x+261} ${y+111}v28" stroke="#0f7f86" stroke-width="4"/>`:'')+'</g>'+(i%3<2?arrow(x+318,y+92,x+338,y+92,'var(--path)',0,1):'')}).join(''),'Six frames of the opening animation, ending at the yellow button');
+rows('animT',[
+['Ring','Handset jumps twice','0.7 s','Vavo\'s eyes'],
+['Gaze','Eyes move to the next step before anything else does','0.2 s','Next step'],
+['Line draws','The cord grows from one step to the next','Follows scroll','Next section'],
+['Slip fills','Rows appear as the words are spoken','With the voice','The stamp'],
+['Stamp','Drops, presses, settles slightly crooked','0.2 s','The button'],
+['Button ring','One soft pulse when a step is finished','0.3 s','The button'],
+['Button label','Old label slides up, new one follows','0.25 s','The button'],
+['Chip chosen','Fills with dark teal, scene beside it swaps','0.25 s','The scene'],
+['Words light up','Each spoken word darkens in the transcript','With the voice','The slip'],
+['To your slip','A row flies from the page to the pink tab','0.4 s','Slip tab'],
+['Vavo listens','Leans in and nods during pauses','While they talk','Visitor\'s words'],
+['Handover','Vavo hangs up, the stage grows to full width','0.5 s','The demo'],
+['Bill total','Numbers roll to the new amount','0.3 s','The total'],
+['Message sent','The slip folds into a paper plane and leaves','0.9 s','What happens next']]);
+rows('sceneT',[
+['The beard','Hold music plays. Vavo waits. It grows a beard. Someone answers, and the beard falls off.','Calls, beside "no hold music"'],
+['Press 9','A menu reads its options. Vavo presses 9. The menu starts again. It presses 9 harder.','Calls, common questions'],
+['Two at once','A second call rings. A second Vavo pops out of the first and takes it.','Calls, busy hours'],
+['Bad line','"Hello? Hello?" It walks about looking for signal and finds it standing on one leg.','While a demo connects'],
+['Night shift','Nightcap on, asleep. The phone rings. It answers perfectly, still half asleep.','Home, late visitors'],
+['Left alone','It falls asleep on its handset, dreams of a ringtone and wakes to check on you.','After a minute idle']]);
+rows('jokeT',[
+['Home','"Picks up on the first ring. Has nothing else on."'],
+['Calls','"Your call is important to us." Said for 40 minutes.'],
+['Training','"He has told three students he\'s fine. He isn\'t fine."'],
+['Website','"It read the whole menu so you don\'t have to."'],
+['Pricing','"No asterisk. We looked for one."'],
+['Work','"They said we could say this. We asked twice."'],
+['About','"We once made an agent so polite it never hung up."*'],
+['Contact','"A person reads this. Vavo isn\'t allowed to."'],
+['Message sent','"You are number 1 in the queue. There is no queue."'],
+['Loading','"Ringing."']]);
+rows('eggT',[
+['Goes to a wrong address','"The page you are trying to reach is currently switched off." Vavo holds a dead handset.','Three ways back'],
+['Presses 9','"You pressed 9. Nobody presses 9. Putting you through to the founder."','The contact page'],
+['Clicks Vavo five times','"You have reached Vavo\'s voicemail. It is full."','An off switch for Vavo'],
+['Asks "are you human?"','It checks its own pulse. "No. But I picked up."','Our promise to say it\'s an AI'],
+['Says nothing in a demo','"Hello? Hello? I think you\'re on mute."','Microphone help'],
+['Right-clicks the logo','"Taking our logo? Here\'s the good one."','Logo files'],
+['Visits after midnight','Vavo is in a nightcap, still answering','A night call to hear'],
+['Types *#06#','Vavo shows its serial number: "VA-0001. Slightly used."','A smile']]);
+
+// ---- every page. box = [x, y, width, height, kind, label, detail]; path = [x, y, bend]
+const P=[
+{n:'Home',job:'Get one call heard.',h:'Your phone, answered.',l:'An AI agent that picks up, talks the way your callers do, and writes down what was agreed.',
+b:[[36,132,0,50,'h','Your phone,|answered.'],[36,232,0,0,'t','What do people call you about?'],[36,248,200,38,'q','Booking an appointment'],[246,248,130,38,'q','Fees and prices'],[386,248,80,38,'q','More'],[580,236,1.4,0,'v','hi',[4,2]],[710,110,212,200,'s','While you were out','Caller: Meera|Wants: eye check-up|Agreed: Tue, 4 pm|Next: reminder|BOOKED'],[36,410,236,56,'c','Hear this call'],[36,494,0,14,'t','Or: train my staff, help on my website']],
+p:[[340,118],[490,267],[580,312],[816,338,30],[292,438,-60]],
+s:[['The question','Chips and the scene. The button plays the call.'],['The call','Full-width teal band. The transcript lights up as it plays.'],['Now you try','"Call me" form, with time limit and recording note.'],['Not calls?','Mr Nair\'s face and the sample website, one large picture each.'],['Who uses it','The SIT story: 100 to 150 students first, then all of them.'],['Your slip','What you chose, ready to send.']],v:'Rings once, looks at the chosen answer, then the slip, then the button.',f:'If the live call is off, section three plays a second recording.'},
+{n:'Calls',job:'Get the visitor to try a call.',h:'Talk to it before you talk to us.',l:'It answers, books, calls back and says when it doesn\'t know. First word in about 400 ms.',
+b:[[36,120,0,42,'h','Talk to it before|you talk to us.'],[36,212,400,84,'b','Your phone number','We ring you once. It says it is an AI.'],[36,330,236,56,'c','Call me now'],[36,420,0,15,'t','Or hear one first'],[560,84,364,200,'d','A call, playing','Caller: Kitna time lagega?|Agent: About 20 minutes.|Caller: And the fees?|Agent: I don\'t have that. I\'ll ask.'],[490,400,1.2,0,'v','listen',[-4,-3]],[600,330,324,130,'s','What your team gets','Agreed: Saturday, 11 am|Not known: the fee|Next: call back today']],
+p:[[420,108],[536,180],[576,344],[292,358,-20]],
+s:[['Hear or try','Both in one screen. The form works without a sign-up.'],['What it does','Three short scenes: answers, calls out, calls back.'],['What your team gets','One full slip, larger than life.'],['Where it struggles','Noisy lines, unusual names, two people talking. Links to the mistake pages.'],['Price and questions','Per-minute price if you give one, then five questions.']],v:'Waits by the slip, then looks at the number box.',f:'No call service: the button becomes "Hear this call".'},
+{n:'Training',job:'Get the visitor to face Mr Nair.',h:'Mr Nair says he\'s fine. Is he?',l:'An AI patient who holds something back. Your people practise on him first.',
+b:[[36,78,500,400,'d'],[580,130,0,38,'h','Mr Nair says|he\'s fine. Is he?'],[580,222,0,15,'t','Find out what he isn\'t telling you.'],[580,250,236,56,'c','Ask him a question'],[580,346,344,120,'s','You missed','He has stopped his tablets.|You never asked why.']],
+p:[[410,236],[558,122],[558,278],[558,400]],x:`<circle cx="286" cy="236" r="78" fill="#c58f66"/><path d="M206 226q4-78 80-78t80 78q-26-38-80-38t-80 38z" fill="#dfe5e5"/><path d="M246 226h26M304 226h26" stroke="#6b4a33" stroke-width="4" stroke-linecap="round"/><circle cx="262" cy="240" r="6" fill="#03191d"/><circle cx="320" cy="240" r="6" fill="#03191d"/><path d="M272 280q18 -6 36 0" fill="none" stroke="#03191d" stroke-width="4" stroke-linecap="round"/><path d="M146 477q10-150 140-150t140 150z" fill="#2c7a82"/>`+tx(56,110,'Mr Nair. Clip first, then live.',{w:700,f:'#fff'}),
+s:[['Meet him','His face fills half the screen. He looks at the heading, then the button.'],['What you missed','The review after a session. This is what trainers are buying.'],['Before and after','The same question asked badly, then well. Hear him change.'],['Choose someone harder','Mr Muthu and the retail customer, one large face each.'],['At SIT, and the price','The story, then ₹9.50 a minute worked out for a class.']],v:'Absent. Mr Nair is the only face here.',f:'No avatar: the clip, then voice only.'},
+{n:'Website',job:'Let them watch a form fill itself.',h:'Say it. The website does it.',l:'It finds the page, fills the form and stops. The last button is yours.',
+b:[[36,120,0,42,'h','Say it. The website|does it.'],[36,206,0,15,'t','Pick something to ask for:'],[36,222,200,40,'q','Book an eye check-up'],[246,222,200,40,'q','Book a skin appointment'],[36,300,236,56,'c','Watch it do this'],[540,78,388,400,'b','A sample hospital website'],[560,130,348,44,'b','Department: Eye clinic'],[560,190,348,44,'b','Doctor: first available'],[560,250,348,44,'b','Time: Tue, 4 pm'],[560,330,348,50,'q','Confirm (you press this)'],[430,424,1.2,0,'v','hi',[5,-3]]],
+p:[[446,112],[470,242],[292,328],[520,272],[520,355]],
+s:[['Watch or speak','The sample site takes half the screen and is visibly being used.'],['You stay in charge','Press Stop in the demo. It stops. That is the proof.'],['Where it helps','Long forms, hidden pages, tasks done twice a year. Three short clips.'],['Add it to your site','The real script tag, a copy button and a link to the docs.'],['Send us your page','One box: the address of the page where people give up.']],v:'Its cord becomes the pointer that moves across the sample site.',f:'No live agent: a recording of the same task.'},
+{n:'Work',job:'Let them find someone like themselves.',h:'They could name the disease. Then a patient spoke.',l:'What each team needed, what we did, and where it stands.',
+b:[[36,112,0,40,'h','They could name the disease.|Then a patient spoke.'],[36,206,0,15,'t','Singapore Institute of Technology'],[36,230,400,246,'d','Photo or session clip'],[480,230,444,96,'b','100 to 150 students tried it','Then every student got it.'],[480,346,444,48,'b','Echobotics: first-round interviews'],[480,422,236,54,'c','Hear one like this']],
+p:[[650,96],[236,366,30],[880,290,30],[880,370],[736,450]],
+s:[['One story, large','SIT, told as before, during and after.'],['More stories','One row each. A row opens in place.'],['In their words','A quote only with a name and permission.'],['Being built','Clearly separate, marked "Not live yet".'],['Yours next','"Which of these sounds like you?" adds the answer to the slip.']],v:'Small, at the end only.',f:'A story without permission is removed, not made anonymous.'},
+{n:'Pricing',job:'Let them work out their own number.',h:'Here\'s the bill.',l:'Put in your numbers. This is what it comes to.',
+b:[[36,122,0,50,'h','Here\'s the bill.'],[36,166,150,80,'b','People','100'],[200,166,150,80,'b','Sessions each','4'],[364,166,150,80,'b','Minutes','15'],[36,286,0,15,'t','Speech, AI, face, recording and|transcript are included.'],[36,340,236,56,'c','Add this to my slip'],[576,78,348,390,'s','Voxio, sample bill','Practice avatar|6,000 minutes|₹9.50 a minute||Total  ₹57,000||Tax, setup and phone numbers|are written in your quote.']],
+p:[[400,106],[340,270],[554,212],[292,368,40]],
+s:[['The bill','Inputs left, paper bill right. It changes as you type.'],['Calls','The same bill for calling, once you give a price.'],['Website','"We price this after seeing your page", with the reason.'],['What can change it','Volume, systems to connect, languages. In plain sentences.']],v:'Absent beside prices. Its eyes appear only on the slip tab.',f:'Until there is a calling price, show "Ask for a price" and nothing vague.'},
+{n:'About',job:'Show that real people made this.',h:'We got a lot of calls wrong first.',l:'Who we are, and what the mistakes taught us.',
+b:[[36,78,420,400,'d','You, at your desk','60-second video'],[500,122,0,40,'h','We got a lot of|calls wrong first.'],[500,210,424,84,'b','Before: it talked over the caller','Press to hear it'],[500,314,424,84,'b','After: the same question','Press to hear it'],[500,422,236,54,'c','Hear it now']],
+p:[[246,300],[478,112],[478,252],[478,356],[478,449]],
+s:[['Your face and the idea','One photo or video. One sentence on why you started.'],['Three mistakes','The best before-and-after recordings. Links to the full pages.'],['How we work','You describe one call, we build it, you test it.'],['Where we are','Singapore and India. Echobotics is our sister company.']],v:'Appears as a first sketch: an early, badly drawn Vavo.',f:'Without your photo or video, this page isn\'t ready to launch.'},
+{n:'Contact',job:'Finish the slip.',h:'Almost done. Where do we reach you?',l:'We\'ve filled in what you told us. Change anything.',
+b:[[36,120,0,35,'h','Almost done. Where|do we reach you?'],[170,320,1.9,0,'v','hi',[5,0]],[36,450,0,15,'t','A person reads this and replies.'],[440,84,484,384,'s','Your slip','Need: answer bookings|Heard: one call|Volume: 300 a day'],[462,216,440,48,'b','Your name'],[462,280,440,48,'b','Phone or email'],[462,366,236,56,'c','Send my slip']],
+p:[[410,130],[262,320],[420,240],[420,304],[420,394]],
+s:[['The slip','What they chose is already there. Two fields are required: name, and phone or email.'],['What happens next','Who replies, how soon, and that a working agent comes before a price talk.'],['After sending','The slip folds into a plane. A copy of what they sent stays on screen.']],v:'Looks at the first empty field.',f:'No choices yet: the slip asks "What do people call you about?"'},
+{n:'Wrong address',job:'Turn a dead end into a smile and a way back.',h:'The page you are trying to reach is currently switched off.',l:'Please try again later. Or try one of these now.',
+b:[[36,120,0,34,'h','The page you are trying to reach|is currently switched off.'],[700,330,2.5,0,'v','sad',[-4,4]],[36,210,236,56,'c','Back to Home'],[36,300,220,42,'q','Calls'],[36,354,220,42,'q','Training'],[36,408,220,42,'q','Website']],
+p:[[620,108],[700,212],[292,238,-20],[278,376]],s:[],v:'Holds the dead handset, shakes it, listens again.',f:'Works without scripts as a plain page.'}];
+$('pagesOut').innerHTML=P.map((g,i)=>{const bx=g.b.map(b=>B(...b));if(g.x)bx.splice(1,0,g.x);
+return `<div class="page" id="p-${i}"><h3>${g.n}</h3><p><b>One job:</b> ${g.job}</p><figure><div class="fig scroll">${svg(960,520,frame(960,520)+bx.join('')+path(g.p),`${g.n} page first screen with a numbered eye path`)}</div><button class="pl">Play the eye path</button></figure>
+<div class="two"><div><h4>Words on the first screen</h4><p><b>${g.h}</b><br>${g.l}</p><h4>Vavo</h4><p>${g.v}</p><h4>If something isn't ready</h4><p>${g.f}</p></div>${g.s.length?`<div><h4>Going down the page</h4><ol>${g.s.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ol></div>`:''}</div></div>`}).join('');
+document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{if(calm)return;const f=b.parentNode;
+f.querySelectorAll('.seg').forEach((s,i)=>{const n=s.getTotalLength();s.style.strokeDasharray=n;s.animate([{strokeDashoffset:n},{strokeDashoffset:0}],{duration:420,delay:300+i*750,fill:'backwards'});s.nextElementSibling.animate([{opacity:0},{opacity:1}],{duration:80,delay:690+i*750,fill:'backwards'})});
+f.querySelectorAll('.stop').forEach((s,i)=>s.animate([{opacity:0},{opacity:1}],{duration:160,delay:i*750,fill:'backwards'}))});
+$('mistakefig').innerHTML=svg(1000,170,[['They search','"AI talks over caller"'],['They hear it fail','Our real bad call'],['We explain','Cause, in plain words'],['They hear it fixed','Same question, now'],['Try to break it']].map(([a,b],i)=>{const x=12+i*202;return (i==4?btn(x,56,168,a,56):`<rect x="${x}" y="30" width="168" height="108" rx="6" fill="#fff" stroke="#d58f96"/>`+tx(x+84,78,a,{a:'middle',w:700,s:16.5})+tx(x+84,104,b,{a:'middle',s:14}))+(i<4?arrow(x+168,84,x+202,84,'var(--path)',0,4):'')}).join(''),'Five steps from a search to trying the product');
+}</script></body></html>

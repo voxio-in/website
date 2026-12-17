@@ -1,40 +1,36 @@
 import { createFileRoute, Link, notFound, redirect } from '@tanstack/react-router'
 
 import DocArticle from '#/components/docs/DocArticle'
-import { pageBySlug } from '#/lib/docs/pages'
+import { pageText } from '#/lib/docs/content'
+import { DOCS_URL, MOVED, pageBySlug } from '#/lib/docs/nav'
+import { parse } from '#/lib/docs/parse'
 
 export const Route = createFileRoute('/docs/$slug')({
-  loader: ({ params }) => {
-    if (params.slug === 'introduction') throw redirect({ to: '/docs' })
-    const page = pageBySlug(params.slug)
-    if (!page) throw notFound()
-    return { slug: page.slug }
+  loader: async ({ params: { slug } }) => {
+    const moved = MOVED[slug]
+    if (moved) throw redirect({ to: '/docs/$slug', params: { slug: moved }, statusCode: 301 })
+    if (!pageBySlug(slug)) throw notFound()
+    return { slug, blocks: parse(await pageText(slug)) }
   },
   head: ({ params }) => {
     const page = pageBySlug(params.slug)
+    if (!page) return { meta: [{ title: 'Not found · Voxio Docs' }] }
     return {
-      meta: page
-        ? [{ title: `${page.title} — Voxio Docs` }, { name: 'description', content: page.summary }]
-        : [{ title: 'Not found — Voxio Docs' }],
-      links: page
-        ? [
-            { rel: 'canonical', href: `https://voxio.in/docs/${page.slug}` },
-            { rel: 'alternate', type: 'text/markdown', href: `/docs/${page.slug}.md` },
-            { rel: 'describedby', href: '/docs/llms.txt' },
-          ]
-        : [],
+      meta: [{ title: `${page.title} · Voxio Docs` }, { name: 'description', content: page.summary }],
+      links: [
+        { rel: 'canonical', href: `${DOCS_URL}/${page.slug}` },
+        { rel: 'alternate', type: 'text/markdown', href: `/docs/${page.slug}.md` },
+        { rel: 'describedby', href: '/docs/llms.txt' },
+      ],
     }
   },
-  component: DocPageRoute,
+  component: function DocPageRoute() {
+    const { slug, blocks } = Route.useLoaderData()
+    return <DocArticle key={slug} page={pageBySlug(slug)!} blocks={blocks} />
+  },
   notFoundComponent: () => (
-    <article className="docs-main">
-      <h1 className="docs-h1">Page not found</h1>
-      <p className="docs-lede">There's no docs page here. <Link to="/docs">Start from the introduction</Link>.</p>
+    <article className="dx-main">
+      <header className="dx-head"><div><h1>There is no page here</h1><p>It may have moved. Press Ctrl K to search, or <Link className="dx-link" to="/docs">go to the front of the docs</Link>.</p></div></header>
     </article>
   ),
 })
-
-function DocPageRoute() {
-  const { slug } = Route.useLoaderData()
-  return <DocArticle key={slug} page={pageBySlug(slug)!} />
-}

@@ -1,5 +1,6 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
+import ErrorPage from './components/ErrorPage'
 import PendingPage from './components/PendingPage'
 
 export function getRouter() {
@@ -14,6 +15,7 @@ export function getRouter() {
     // navigation never flashes a skeleton, and defaultPendingMinMs keeps it on
     // screen long enough to read as a state rather than a flicker.
     defaultPendingComponent: PendingPage,
+    defaultErrorComponent: ErrorPage,
     defaultPendingMs: 260,
     defaultPendingMinMs: 420,
   })

@@ -9,7 +9,7 @@
 
 import geoip from 'geoip-lite'
 
-export const INR_PER_MINUTE = 9.5
+import { INR_PER_MINUTE } from '#/lib/price'
 
 const CURRENCY: Record<string, string> = {
   SG: 'SGD', JP: 'JPY', US: 'USD', GB: 'GBP', AU: 'AUD', NZ: 'NZD', CA: 'CAD',

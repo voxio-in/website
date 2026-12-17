@@ -9,11 +9,12 @@ import { createContext, Fragment, useContext, type ReactNode } from 'react'
 import { ArrowUpRightIcon } from 'lucide-react'
 
 import { AnswerChart } from './AnswerChart'
+import '#/styles/markdown.css'
 
 /** Opens a vx: reference from an answer. */
 export const OpenRef = createContext<(ref: string) => void>(() => {})
 
-const REF_KIND: Record<string, string> = { flow: 'Flow', session: 'Session', step: 'Step', dash: 'Dashboard' }
+const REF_KIND: Record<string, string> = { flow: 'Agent', session: 'Session', step: 'Step', dash: 'Dashboard' }
 
 /** A clickable chip for something on the account. */
 function RefChip({ href, label }: { href: string; label: ReactNode }) {
@@ -93,7 +94,7 @@ export function Markdown({ text }: { text: string }) {
       const items: string[] = []
       while (i < lines.length && /^\s*([-*•]|\d+[.)])\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*•]|\d+[.)])\s+/, ''))
       const List = ordered ? 'ol' : 'ul'
-      blocks.push(<List key={k++} className="as-list">{items.map((t, j) => <li key={j}>{inline(t)}</li>)}</List>)
+      blocks.push(<List key={k++} className="as-items">{items.map((t, j) => <li key={j}>{inline(t)}</li>)}</List>)
       continue
     }
     const para: string[] = []

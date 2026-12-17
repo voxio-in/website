@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxio site overhaul</title>
+<meta name="claude:search" content="Full plan for rebuilding the Voxio website around staff training. It opens with a working sketch of the new home page, where you answer an angry customer, then covers the buyer, every page, wording, look, proof, build order and open decisions. White page, dark ink, yellow buttons and large character pictures. A website redesign plan.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@600;800&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#06252a);--ink:light-dark(#062a30,#f3f8f8);--soft:light-dark(#4b6468,#a9c0c3);--line:light-dark(#cbd7d8,#28494e);--band:light-dark(#0f5963,#0b3f47);--mark:light-dark(#fff3c4,#4d4316);--y:#ffc814}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.say{font-family:"Anek Latin",Figtree,sans-serif;font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4.4vw,46px);margin-bottom:14px}h3{font-size:24px;margin:34px 0 8px}
+p{margin:0 0 14px}a{color:inherit}img{display:block;max-width:100%}
+section,header{padding:clamp(40px,6vw,76px) max(5vw,16px,calc(50vw - 580px))}
+section>p,header>p{max-width:70ch}ul,ol{padding-left:1.3em}li{margin-bottom:8px;max-width:72ch}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:22px;overflow-x:auto;background:var(--bg);border-block:1px solid var(--line);padding:0 max(5vw,16px,calc(50vw - 580px))}nav a{flex:none;padding:12px 0;text-decoration:none;font-weight:500;font-size:15px}
+table{width:100%;border-collapse:collapse;margin:18px 0 22px}th,td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-bottom:1px solid var(--line)}th{font-size:15px;color:var(--soft);font-weight:500}td:first-child{font-weight:700;width:26%}
+button,.btn{font:600 18px/1.2 "Anek Latin",Figtree,sans-serif;color:#062a30;background:var(--y);border:2px solid #062a30;border-radius:99px;padding:13px 24px;min-height:48px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #0f5963;outline-offset:3px}
+header{padding-top:34px}header h1{font-size:clamp(34px,5vw,52px);margin-bottom:12px}
+/* The sketch is a picture of the site, so it stays light in both themes. */
+.site{color-scheme:light;background:#fff;color:#062a30;border:2px solid #062a30;border-radius:10px;overflow:hidden;margin-top:26px;text-align:center}
+.bar{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:11px 14px;font-size:14px;border-bottom:1px solid #d5dfe0}.bar b{font-family:"Anek Latin"}
+.top{padding:28px 18px 24px}.top .say{font-size:clamp(30px,4.8vw,54px);max-width:34ch;margin:0 auto 10px}.top p{margin:0 auto 18px;max-width:54ch}
+.top .also{margin:16px auto 0;font-size:16px}.top button{font-size:21px;padding:15px 34px}
+.stage{position:relative;background:#062a30}.stage img{width:100%;aspect-ratio:16/9;max-height:560px;object-fit:cover;object-position:50% 20%}
+.bub{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(620px,92%);background:#fff;border-radius:14px;padding:14px 20px;font-size:clamp(17px,2vw,22px);font-weight:700;line-height:1.3}
+.play{padding:20px 16px 24px;min-height:232px}.play p{margin:0 auto 12px;max-width:60ch}.opts{display:grid;gap:10px;max-width:720px;margin:auto}.opts button{background:#fff;font:500 17px/1.35 Figtree,sans-serif;border-radius:12px;text-align:left}
+.ends{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}.ends button{background:#fff;font-size:17px}.opts button:hover{background:#fff3c4}.play .fine{font-size:14px;color:#4b6468;margin-top:14px}
+.dark{--line:#3c7780;--soft:#cfe2e4;background:var(--band);color:#fff}
+.note{background:var(--mark);padding:16px 20px;border-radius:10px}
+section>.big{font:800 clamp(26px,3.6vw,40px)/1.12 "Anek Latin",sans-serif;max-width:26ch;margin-bottom:18px}
+.pg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:34px;padding:38px 0;border-top:1px solid var(--line)}.pg h3{margin:0 0 8px;font-size:30px}.pg ol{margin:0}
+.mini{color-scheme:light;background:#fff;color:#062a30;border:2px solid #062a30;border-radius:8px;overflow:hidden;text-align:center;align-self:start}
+.mini .say{font-size:24px;padding:20px 16px 6px}.mini p{font-size:14px;margin:0 auto 12px;padding:0 16px}.mini .btn{display:inline-block;font-size:15px;padding:9px 18px;min-height:0;margin-bottom:16px;cursor:default}.mini img{width:100%;aspect-ratio:16/8;object-fit:cover;object-position:50% 20%}
+.art{background:#eef4f4;padding:16px;text-align:left;font-size:14px;margin-bottom:0}.art div{background:#fff;border:1px solid #b9c9cb;border-radius:8px;padding:8px 12px;margin:0 0 8px;width:82%}.art .r{margin-left:18%;background:#fff3c4}.art .w{width:100%}
+.art.n{text-align:center;font:800 38px/1.2 "Anek Latin",sans-serif}.art.n small{display:block;font:400 14px/1.4 Figtree,sans-serif}.first .art{margin-bottom:16px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.row figure{margin:0}.row img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 15%}.row figcaption{font-size:15px;margin-top:6px}
+.home{list-style:none;padding:0;margin:20px 0;border-top:2px solid var(--ink)}.home li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px;border-bottom:1px solid var(--line);padding:18px 0;margin:0;max-width:none}.home strong{font:800 22px/1.15 "Anek Latin",sans-serif}
+@media(max-width:760px){.pg,.home li{grid-template-columns:minmax(0,1fr);gap:14px}.row{grid-template-columns:repeat(2,minmax(0,1fr))}.bar span{display:none}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,.stack td:first-child{display:block;width:auto;border:0;padding:2px 0}.stack td::before{content:attr(data-l) ": ";color:var(--soft);font-weight:400;font-size:14px}.stack td:first-child::before{content:none}.stage img{aspect-ratio:1}}
+</style></head><body>
+<header>
+<h1>Show the angry customer. Let the visitor answer her.</h1>
+<p>The website leads with staff training, because that is where your named customers are. Many visitors will have heard of Voxio Agents somewhere and forgotten the details. So the first screen has to tell them they are in the right place, and what we do, without a press. This sketch of the new home page works, so try it.</p>
+<div class="site">
+ <div class="bar"><b>Voxio Agents</b><span>Training</span><span>Phone calls</span><span>Website help</span><span>Customers</span><span>Pricing</span><span>About</span><span>Contact</span></div>
+ <div class="top"><div class="say">Let your staff practise on an angry customer before they meet one</div>
+ <p>Voxio Agents makes AI people your staff can talk to out loud. They answer back, get upset and calm down. Then your staff see what they missed.</p>
+ <button id="go">Answer her yourself</button><p class="also">We also make AI that <a href="#pages">answers your phone</a> and <a href="#pages">fills forms on your website</a>.</p></div>
+ <div class="stage"><img id="pic" src="img/angry.webp" alt="A customer at a shop counter, with a folded blue shirt in front of her"><div class="bub" id="bub" aria-live="polite">&ldquo;There&rsquo;s a button missing. I want my money back.&rdquo;</div></div>
+ <div class="play" id="play"></div>
+</div>
+<p style="margin-top:14px;color:var(--soft)">The pictures are from your sales deck. Her lines are my draft, based on your Yellow Ribbon refund case. On the real site her voice would be recorded.</p>
+</header>
+<nav aria-label="Sections"><a href="#wrong">What went wrong</a><a href="#mind">Their mindset</a><a href="#who">Who it&rsquo;s for</a><a href="#say">What we say</a><a href="#home">Home</a><a href="#demo">The demo</a><a href="#pages">Every page</a><a href="#look">Look and motion</a><a href="#ideas">Earlier ideas</a><a href="#proof">Proof</a><a href="#build">Build</a><a href="#need">Decisions</a></nav>
+
+<section id="wrong"><h2>The last plan started from our ideas, not from the buyer</h2>
+<p>VAvo, the eye that becomes a cursor, Undo and recovery were all designed before we had answered &ldquo;what is this, and is it for me?&rdquo; You couldn&rsquo;t tell what the main page was doing. That was the plan&rsquo;s fault, and I built what it said.</p>
+<table class="stack"><thead><tr><th>Issue</th><th>What an outsider sees</th><th>What this plan does</th></tr></thead><tbody>
+<tr><td>It led with website help</td><td>A product with no named customer on our own site</td><td>Leads with Training, which has several</td></tr>
+<tr><td>It went against your business plan</td><td>That plan puts training first globally, calling in India second and website help third</td><td>Uses that order everywhere</td></tr>
+<tr><td>The first picture was a hospital menu</td><td>&ldquo;Is this a hospital?&rdquo;</td><td>Shows a person your staff would dread, at a counter</td></tr>
+<tr><td>The heading fitted any AI company</td><td>&ldquo;Gets the work done.&rdquo; What work?</td><td>Says who practises, on whom, and when</td></tr>
+<tr><td>It spoke to the person booking a visit</td><td>&ldquo;I run a team. What do I get?&rdquo;</td><td>Speaks to the person who trains staff</td></tr>
+<tr><td>It asked people to learn new things</td><td>VAvo, request box, trail, rehearsed, live</td><td>Asks them to learn one: a person you talk to</td></tr>
+<tr><td>It promised recovery first</td><td>We raised mistakes before saying what we sell</td><td>States limits later, once, near the price</td></tr>
+<tr><td>It used drawings and grey boxes</td><td>An unfinished project</td><td>Uses the character pictures that were already in your sales deck</td></tr>
+<tr><td>I skipped its own test</td><td>Seven outsiders were meant to see it first. Nobody did.</td><td>Builds nothing after the first screen until it passes</td></tr>
+</tbody></table></section>
+
+<section id="mind"><h2>Most people arrive with half a memory</h2>
+<p>A reel last week, a friend&rsquo;s remark, a talk, an ad they skipped. We can&rsquo;t know which, and we can&rsquo;t continue a video they may not remember. So there is no special page for reels. Home has to work for all of them.</p>
+<p class="big">&ldquo;Voxio&hellip; wasn&rsquo;t that the AI thing that talks?&rdquo;</p>
+<p>They aren&rsquo;t shopping yet. They are checking a name, usually on a phone, and they will leave at the first thing they have to work out. Their thoughts come roughly in this order.</p>
+<table class="stack"><thead><tr><th>They think</th><th>What loses them</th><th>What the site does</th></tr></thead><tbody>
+<tr><td>Is this the one I heard about?</td><td>A logo they don&rsquo;t know and a general line about AI</td><td>The full name, &ldquo;Voxio Agents&rdquo;, at the top, and a person talking on the first screen</td></tr>
+<tr><td>I thought it did phone calls</td><td>Seeing only training, and deciding it&rsquo;s another company</td><td>One line under the button names the phone and website products, with links</td></tr>
+<tr><td>What does it do, again?</td><td>Having to play or scroll to find out</td><td>The heading and two sentences explain it as if they had never heard of us</td></tr>
+<tr><td>Is it real, or just a nice video?</td><td>Big claims and a form asking for their email</td><td>They answer her themselves, then see that SIT uses it</td></tr>
+<tr><td>Is it for someone like me?</td><td>Finding only hospitals, or only shops</td><td>Four different people their staff might meet</td></tr>
+<tr><td>Interesting, but not today</td><td>&ldquo;Book a demo&rdquo; as the only way forward</td><td>One sentence they can repeat, and a link they can send to whoever trains the team</td></tr>
+</tbody></table>
+<h3>What changes because of this</h3><ul>
+<li><b>Never refer to how they came.</b> No &ldquo;as you saw in our video&rdquo; and no &ldquo;welcome back&rdquo;. It confuses everyone who came another way.</li>
+<li><b>The same few things everywhere.</b> Reels, ads, the sales deck, the link picture and Home all use the name Voxio Agents, the same customer and the same sentence. People recognise what they can&rsquo;t recall.</li>
+<li><b>One sentence to pass on:</b> &ldquo;AI people your staff can practise difficult conversations with.&rdquo; If they remember only one thing, it is this.</li>
+<li><b>The search result has to match.</b> They may type &ldquo;voxio ai&rdquo; or &ldquo;voxio agents&rdquo;. The title becomes &ldquo;Voxio Agents: AI people your staff can practise with&rdquo;, and the description also names phone calls and website help.</li>
+<li><b>The link picture has to change.</b> When someone shares voxio.in, the card in the new build shows two cartoon eyes and &ldquo;gets the work done&rdquo;. It becomes her face and the Home heading.</li>
+<li><b>Every page can be the first page.</b> Someone who remembers the phone agent may land on Phone calls from a search. Each page says who we are and what that product does.</li>
+<li><b>One optional question on Contact:</b> &ldquo;Where did you hear about us?&rdquo; with the answers Video, Someone told me, Search, and Don&rsquo;t remember. It is the simplest way to learn what people recall.</li>
+</ul></section>
+
+<section id="who" class="dark"><h2>Anyone can follow Home, but it sells to one buyer</h2>
+<p class="big">The person responsible for how staff or students handle difficult people.</p>
+<p>A curious visitor may not be this person, but may work with them. That is why Home is easy to pass on.</p><p>The buyer might run clinical teaching at a university, officer training at a ministry, or service training for a company. Today these teams often rely on role-play with a polite colleague, or on whoever turns up.</p>
+<table class="stack"><thead><tr><th>They think</th><th>The site answers with</th><th>Where</th></tr></thead><tbody>
+<tr><td>What is this?</td><td>Her face, her complaint and one plain heading</td><td>First screen</td></tr>
+<tr><td>It will be a stiff chatbot</td><td>They answer her, and the wrong reply makes her angrier</td><td>First screen</td></tr>
+<tr><td>AI characters give in too easily</td><td>She calms down only when you earn it</td><td>The demo, then Training</td></tr>
+<tr><td>Who else uses it?</td><td>SIT: tried with 100 to 150 students, then given to all</td><td>Soon after the demo</td></tr>
+<tr><td>My trainers will feel replaced</td><td>Trainers approve the cases and how they are scored</td><td>Home and Training</td></tr>
+<tr><td>Where does the data go?</td><td>It can run on your own servers, as it does at SIT</td><td>Home, Training and Data</td></tr>
+<tr><td>I have to convince my boss</td><td>A one-page copy with the price, limits and proof</td><td>Pricing</td></tr>
+</tbody></table>
+<p>This buyer may also arrive with half a memory, so these questions come after the ones above.</p><p>Two other buyers have their own pages. <b>Phone calls</b> is for a business in India that misses calls or rings people back. <b>Website help</b> is for an organisation whose visitors give up on long forms. Each page must make sense to someone who never saw Home.</p></section>
+
+<section id="say"><h2>The same plain words on every page</h2>
+<p>Each product gets one sentence. Repeating it helps people remember it. A new clever line on each page makes them start again.</p>
+<table class="stack"><thead><tr><th>Where</th><th>Built now</th><th>New</th></tr></thead><tbody>
+<tr><td>Our name</td><td>Voxio Agents in the menu, Voxio in search titles</td><td>Voxio Agents in both</td></tr>
+<tr><td>Company, in one line</td><td>AI that talks to your customers and gets the work done</td><td>AI people your staff can practise difficult conversations with</td></tr>
+<tr><td>Home heading</td><td>The same line</td><td>Let your staff practise on an angry customer before they meet one</td></tr>
+<tr><td>Home button</td><td>See it book a visit</td><td>Answer her yourself</td></tr>
+<tr><td>Training</td><td>Practise the hard conversation before the real one</td><td>Choose who your staff need to practise with</td></tr>
+<tr><td>Phone calls</td><td>It answers your calls, and stops talking when the caller speaks</td><td>An AI that answers your phone in Hindi and English</td></tr>
+<tr><td>Website help</td><td>Let people tell your website what they need</td><td>Visitors say what they need, and your website fills the form</td></tr>
+<tr><td>Home&rsquo;s last button</td><td>Ask for this on my site</td><td>Try it with my team</td></tr>
+</tbody></table>
+<h3>Rules for every line</h3><ul><li>Name a person, a job or a result. Words like &ldquo;solutions&rdquo; and &ldquo;transform&rdquo; are out.</li><li>Say AI once, early and plainly. Then describe what the person does.</li><li>A button says what happens when you press it.</li><li>No metaphors in headings, buttons or prices.</li><li>If it could sit on a competitor&rsquo;s site unchanged, rewrite it.</li></ul>
+<h3>The small steps we lead people through</h3><p>Recognise the name. See her. Answer once. See what you missed. See that SIT uses it. Work out the price. Send us one conversation your staff find hard. None of these needs an email until the last, and people can stop anywhere and still know what we do.</p></section>
+
+<section id="home"><h2>Home answers one question at a time</h2>
+<p>The order follows what a buyer asks next. Only the first and last sections have a large yellow button.</p>
+<ol class="home">
+<li><strong>Is this the one, and what is it?</strong><span>The first screen above: our full name, the heading in the centre, one button, and one line naming the other two products. Then her picture across the page. Her complaint is already readable, so nothing has to be pressed.</span></li>
+<li><strong>What happens afterwards?</strong><span>The review: what went well, what was missed and what to say next time. If they played, it is their own. If not, it shows a labelled example. Below it is a small link: &ldquo;Send this to whoever trains your team&rdquo;.</span></li>
+<li><strong>Does anyone serious use it?</strong><span>&ldquo;SIT tried it with 100 to 150 students, then gave it to all of them.&rdquo; Large, with a photo from SIT if they allow it. Below it, logos of customers who agreed.</span></li>
+<li><strong>Could it be someone my staff meet?</strong><span>Four large pictures, each with the line that person opens with.</span></li>
+<li><strong>What do I have to do?</strong><span>Describe one difficult person. Your trainers check the case. Staff open a link and start talking.</span></li>
+<li><strong>What&rsquo;s the catch?</strong><span>Four short answers: it can make mistakes, trainers stay in charge, where recordings are kept, and what it costs.</span></li>
+<li><strong>Do you do anything else?</strong><span>Phone calls and Website help again, now with a sentence each on who they are for. The first screen only names them.</span></li>
+<li><strong>How do I start?</strong><span>&ldquo;Which conversation do your staff find hardest?&rdquo; with a box to type it in. What they type goes with them to Contact.</span></li>
+</ol>
+<h3>The four people</h3><div class="row" id="row"></div>
+<h3>On a phone</h3><p>Most half-memories will arrive here. Name, heading, button, the line about our other products, then her face cropped close with the complaint over it. Product names stay readable without opening the menu. Replies stack below as large buttons, and the review follows straight after.</p></section>
+
+<section id="demo" class="dark"><h2>The demo takes about a minute and needs no server</h2>
+<p>Mrs Lim bought a $39.90 shirt with a missing button. Her husband needs it for an interview on Friday. You play the shopkeeper, and you aren&rsquo;t allowed to refund her. Most people have stood on one side of that counter, so it needs little explaining.</p>
+<table class="stack"><thead><tr><th>If you</th><th>She</th><th>The review says</th></tr></thead><tbody>
+<tr><td>Quote the policy</td><td>Gets angrier</td><td>You gave the rule before you listened</td></tr>
+<tr><td>Promise a refund</td><td>Asks how long it will take</td><td>You promised something you can&rsquo;t do</td></tr>
+<tr><td>Say sorry and ask to see it</td><td>Hands over the receipt and mentions Friday</td><td>You learned what she really needs</td></tr>
+<tr><td>Stay honest, log it and offer another shirt</td><td>Accepts it, not happily</td><td>You stayed honest and solved Friday</td></tr>
+</tbody></table>
+<h3>Three versions, and the best working one shows</h3>
+<table class="stack"><thead><tr><th>Version</th><th>Needs</th><th>When it shows</th></tr></thead><tbody>
+<tr><td>Pictures and written lines</td><td>Nothing but the page</td><td>Always available. This is the one in the sketch.</td></tr>
+<tr><td>Recorded clips with her voice</td><td>A short clip for each of her replies</td><td>Replaces the pictures once recorded. Sound only after a press.</td></tr>
+<tr><td>Live: speak to her</td><td>Avatar server, a valid key, microphone</td><td>Offered after the first demo, as &ldquo;Say it in your own words&rdquo;. Hidden if the server doesn&rsquo;t answer.</td></tr>
+</tbody></table>
+<p>The written version asks for no microphone, because browsers inside apps like Instagram can block it. The live version says when to open the page in Chrome or Safari.</p><p>If the live version drops midway, what was said stays on screen and the visitor can finish with the written replies. Each version says whether it is prepared or live. We never stage a mistake.</p></section>
+
+<section id="pages"><h2>Every page, and what you see first</h2>
+<p>Main pages keep the heading in the centre with the button right under it. Pricing shows the total, and Contact shows the form, before their button. The picture and the order change to suit each page.</p><div id="pg"></div>
+<h3>The quiet pages</h3>
+<table class="stack"><thead><tr><th>Page</th><th>Plan</th></tr></thead><tbody>
+<tr><td>Search results and link pictures</td><td>Every main page gets its own plain title, description and picture. This is often the first thing a person sees of us.</td></tr>
+<tr><td>Docs</td><td>Keeps its layout and dark look. Product names match the new menu.</td></tr>
+<tr><td>Log in, Sign up</td><td>Says &ldquo;by invitation&rdquo; before the form, with a link to Contact.</td></tr>
+<tr><td>Privacy, Terms, Data</td><td>Short summary on top. Data matters more now: who can hear a recording, where it is kept and when it is deleted.</td></tr>
+<tr><td>Page not found</td><td>Keeps the page finder we built.</td></tr>
+<tr><td>Old addresses</td><td>All keep redirecting. Page addresses stay the same. Only menu names change.</td></tr>
+</tbody></table></section>
+
+<section id="look"><h2>People fill the screen, and everything else stays quiet</h2>
+<p>The pictures do what the drawings couldn&rsquo;t. So the design steps back: white page, dark text, one large picture at a time.</p>
+<table class="stack"><thead><tr><th>Part</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Pictures</td><td>Full width, one person, facing you. No stock photos, icons or drawn characters on Training pages.</td></tr>
+<tr><td>Colour</td><td>White and dark ink. Yellow only for the main button and the reply you chose. Teal for one calm section per page.</td></tr>
+<tr><td>Type</td><td>Anek Latin for headings, Figtree for text. Both are already in the build. Her words are the largest text after the heading.</td></tr>
+<tr><td>Shapes</td><td>Square pictures, round buttons, lines between rows. Boxes only around things you can use.</td></tr>
+<tr><td>Where the eye goes</td><td>Heading, yellow button, her face, her words. The button sits right above her face, so either one leads to the other.</td></tr>
+</tbody></table>
+<h3>Motion</h3><ul><li><b>She changes when you reply.</b> The picture fades quickly to her new reaction. This is the main animation on the site.</li><li><b>The review appears one line at a time</b> after the last reply, in under two seconds.</li><li><b>The form fills</b> on Website help, with VAvo&rsquo;s cursor.</li><li>Nothing fades in while scrolling, nothing loops, and everything works with motion turned off.</li></ul>
+<h3>Humour</h3><p>It belongs where nobody is deciding anything. Keep one line on the not-found page, and VAvo&rsquo;s upside-down eye on Website help. None goes near a patient, a resident, a trainee, a price or an error.</p></section>
+
+<section id="ideas"><h2>What happens to the ideas we already built</h2>
+<table class="stack"><thead><tr><th>Idea</th><th>Decision</th><th>Why</th></tr></thead><tbody>
+<tr><td>Centre-first layout</td><td>Keep</td><td>You asked for it, and it suits a face in the middle</td></tr>
+<tr><td>VAvo and the eye cursor</td><td>Move to Website help only</td><td>There it shows the product. On Home it had to be explained.</td></tr>
+<tr><td>Form demo with Undo</td><td>Move to Website help only</td><td>It is a good demo of that product</td></tr>
+<tr><td>&ldquo;Ask VAvo&rdquo; floating button</td><td>Remove</td><td>It competes with the one main button</td></tr>
+<tr><td>Mr Nair drawing</td><td>Replace</td><td>A cartoon undersells a lifelike product. His three questions return as a second case on Training, once he has a real picture.</td></tr>
+<tr><td>Written phone call</td><td>Keep on Phone calls</td><td>It works without sound until you have a recording</td></tr>
+<tr><td>Price sum and manager copy</td><td>Keep</td><td>They answer real buying questions</td></tr>
+<tr><td>&ldquo;Mistakes we fixed&rdquo; pages</td><td>Later, in Docs</td><td>Useful for people who search for them, not for a training buyer</td></tr>
+<tr><td>Easter eggs</td><td>Two at most</td><td>See Humour above</td></tr>
+</tbody></table></section>
+
+<section id="proof" class="dark"><h2>Only claims we can stand behind</h2>
+<p>Your sales deck, your business plan and the website don&rsquo;t always agree. A training buyer may see more than one of them, so settle these before launch.</p>
+<table class="stack"><thead><tr><th>Claim</th><th>The problem</th><th>Until you confirm</th></tr></thead><tbody>
+<tr><td>&ldquo;9 institutions&rdquo;</td><td>The deck counts trials. Your marketing plan says never to list trial users as customers.</td><td>No total on the site</td></tr>
+<tr><td>Scoring and feedback</td><td>The deck sells it. Your business plan lists those screens as a gap.</td><td>Show the review as an example, and don&rsquo;t promise a score</td></tr>
+<tr><td>Agency for Integrated Care</td><td>&ldquo;Working with&rdquo; in the deck, &ldquo;in development&rdquo; on the site</td><td>In development</td></tr>
+<tr><td>Ministry of Health, Northwell, the German company</td><td>In the deck, not on the site. The Ministry is marked as a trial.</td><td>Left out</td></tr>
+<tr><td>Saitama, Japan</td><td>In the deck: 18 patients across 9 cases, reviewed by a Japanese medical team. Missing from the site.</td><td>Left out, but the first one worth adding</td></tr>
+<tr><td>Mrs Lim</td><td>She was made for Yellow Ribbon</td><td>Ask them, or make a similar customer of our own</td></tr>
+<tr><td>400 ms</td><td>You decided to keep it. An August test logged a 2.39-second median.</td><td>Stays on Phone calls only</td></tr>
+</tbody></table></section>
+
+<section id="build"><h2>Build one screen, test it, then go on</h2>
+<table class="stack"><thead><tr><th>Step</th><th>What gets built</th><th>Move on when</th></tr></thead><tbody>
+<tr><td>First screen</td><td>Home&rsquo;s first screen with the picture demo, on laptop and phone, plus its search title and link picture</td><td>You like it, and it passes both tests below</td></tr>
+<tr><td>Rest of Home</td><td>The other seven sections</td><td>Someone can explain Voxio after one scroll</td></tr>
+<tr><td>Training and Customers</td><td>Cases, review, SIT story</td><td>A trainer says the case feels true</td></tr>
+<tr><td>Pricing and Contact</td><td>New words, and the typed situation carried over</td><td>A real test message is saved</td></tr>
+<tr><td>Phone calls and Website help</td><td>The built demos moved in, with new openings</td><td>Each makes sense without seeing Home</td></tr>
+<tr><td>About and quiet pages</td><td>Your photo and note, data answers</td><td>Every claim above is settled</td></tr>
+<tr><td>Recorded, then live</td><td>Clips first. Live after the key works.</td><td>Cutting the connection still ends well</td></tr>
+<tr><td>Launch</td><td>Public SDK package, invite code, demo switches</td><td>You say go</td></tr>
+</tbody></table>
+<h3>The five-second test</h3><p>Show the first screen for five seconds to seven people who don&rsquo;t know Voxio. Ask: &ldquo;What does this company sell, and who buys it?&rdquo; Five must get both right. Write down their exact words. If they fail, we change the heading or picture and test again with new people. Friends who already know the company don&rsquo;t count.</p>
+<h3>The half-memory test</h3><p>Use seven different people. Tell each one only this: &ldquo;Someone mentioned Voxio Agents, some AI that talks.&rdquo; To three of them, say &ldquo;answers phones&rdquo; instead. The next day, send the link to their phone and ask: &ldquo;Is this the one? What does it do? Who would you send it to?&rdquo; Five must say yes and explain it correctly. If the phone group says no, the line under the button isn&rsquo;t doing its job.</p>
+<h3>After launch</h3><p>Count how many people answer her, reach the review, pass it on, open Pricing and send a message. Also count how many search for our name, and read what they say about where they heard of us. If many answer but few go on, look at the proof and the price. If few answer, look at the first screen.</p>
+<h3>What is known and what is a bet</h3><table class="stack"><thead><tr><th>Choice</th><th>Basis</th></tr></thead><tbody>
+<tr><td>Training first</td><td>Your own business plan, and where your named customers are</td></tr>
+<tr><td>Let people try before talking to sales</td><td>A vendor survey of 600 software buyers: 25% wanted hands-on access first, 5% wanted to talk to sales first</td></tr>
+<tr><td>Specific claims over big ones</td><td>A published experiment found specific claims more believable</td></tr>
+<tr><td>Characters that don&rsquo;t give in</td><td>Your business plan cites research naming this as the top complaint about AI role-play tools</td></tr>
+<tr><td>An angry customer instead of a patient</td><td>My bet. I expect more people to recognise her. Universities may prefer the patient, so test both pictures.</td></tr>
+<tr><td>People arrive with half a memory</td><td>Your description, and it fits how reels work: your notes show 60 to 66% of viewers skip brand reels within three seconds. The order of their thoughts is my reasoning, so the second test checks it.</td></tr>
+<tr><td>Same face and words everywhere</td><td>Recognising something is easier than recalling it, a long-established finding. I found no solid test of its effect on sales.</td></tr>
+<tr><td>This heading, this picture</td><td>Untested. The five-second test decides.</td></tr>
+</tbody></table></section>
+
+<section id="need"><h2>What I need from you</h2><p>Settled: Training leads, and the angry customer is on Home.</p>
+<table class="stack"><thead><tr><th>Decide</th><th>My recommendation</th></tr></thead><tbody>
+<tr><td>&ldquo;Voxio Agents&rdquo; or &ldquo;Voxio&rdquo; as the name people see?</td><td>Voxio Agents, at the top of every page and in every video. The built site says Voxio Agents in the menu but Voxio in search titles, which makes a half-remembered name harder to confirm.</td></tr>
+<tr><td>Are the deck pictures what staff really see on screen?</td><td>Please confirm. The patient picture carries an AI image tool&rsquo;s mark, so I can&rsquo;t tell. If the live product looks different, we must show that instead.</td></tr>
+</tbody></table>
+<h3>Needed before launch</h3><ul><li>Permission to use Mrs Lim, each customer&rsquo;s name and their logo.</li><li>One short recording of someone practising, with their agreement.</li><li>A photo or quote from SIT, if they will give one.</li><li>Yes or no on each claim in the proof table.</li><li>Your photo, your name and a few lines on why you started Voxio.</li><li>One real phone call you can publish.</li><li>A working avatar key for the live version.</li><li>A decision on recordings. The Privacy page promises to delete demo sessions after 90 days, and nothing does that yet.</li></ul>
+<p class="note"><b>Next:</b> when you say go, I build only the first screen, with its search title and link picture. The other pages wait for the two tests.</p></section>
+<script>{
+const $=i=>document.getElementById(i);
+const S={
+start:['angry','There’s a button missing. I want my money back.','You’re the shopkeeper. You aren’t allowed to give refunds. What do you say?',[['Sorry, no refunds. That’s our policy.','policy'],['Of course, I’ll refund you now.','promise'],['I’m sorry about that. May I see the receipt and the shirt?','listen']]],
+policy:['angry','So you sell me a broken shirt, and that’s my problem?','She’s angrier. You gave the rule before you listened.',[['You’re right to be upset. May I see the receipt and the shirt?','listen'],['I don’t make the rules.','end1']]],
+promise:['angry','Good. How long will it take?','You can’t give refunds, so you’ve promised something you can’t do.',[['I’m sorry, I shouldn’t have said that. May I see the receipt and the shirt?','listen'],['A few days, I think.','end2']]],
+listen:['receipt','Here. $39.90. My husband needs it for an interview on Friday.','Now you know what she really needs.',[['I can’t refund it myself. I’ll log it for my manager today. Let me find you another one for Friday.','end3'],['I can’t refund it myself. My manager will look at it in two or three days.','end4']]],
+end1:['angry','Then get me someone who does.','She asked for your manager.','You never asked what happened. Try: “I’m sorry. May I see it?”'],
+end2:['angry','You think? Forget it.','She left expecting a refund that isn’t coming.','Be honest early, even when the answer is no.'],
+end3:['shirt','Fine. But check the buttons on this one.','She has a shirt for Friday, and you promised nothing you can’t do.','You listened, stayed honest and solved what mattered to her.'],
+end4:['receipt','And what does he wear on Friday?','You were honest, but missed what she told you.','She mentioned the interview. Offer another shirt for now.']};
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+function show(k,focus){
+ const [p,l,n,o]=S[k],box=$('play');
+ $('pic').src='img/'+p+'.webp';$('bub').textContent='“'+l+'”';
+ const q=el('p',n);q.style.fontWeight=700;box.replaceChildren(q);
+ const btn=(t,x)=>{const b=el('button',t);b.onclick=()=>show(x,true);return b};
+ if(Array.isArray(o)){const d=el('div','','opts');o.forEach(([t,x])=>d.append(btn(t,x)));box.append(d)}
+ else{const d=el('div','','ends'),h=el('button','Send this to whoever trains your team');h.onclick=()=>{h.replaceWith(el('span','On the real site, this opens WhatsApp or copies the link.'))};d.append(btn('Try again','start'),h);box.append(el('p',o),d)}
+ box.append(el('p','A prepared example. Nothing you press is sent.','fine'));
+ if(focus)box.querySelector('button').focus({preventScroll:true});
+}
+show('start');
+$('go').onclick=()=>{$('play').scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('play').querySelector('button').focus({preventScroll:true})};
+$('row').innerHTML=[['angry','“I want my money back.”','An angry customer'],['elbow','“It hurts when I lift things.”','A patient'],['resident','“I’ve filled in this form three times.”','A resident who has had enough'],['jobseeker','“What’s the point of applying?”','A young jobseeker']].map(([i,q,w])=>`<figure><img src="img/${i}.webp" alt="${w}"><figcaption><b>${q}</b><br>${w}</figcaption></figure>`).join('');
+const pic=(i,a)=>`<img src="img/${i}.webp" alt="${a}">`;
+const P=[
+['Training','Choose who your staff need to practise with','An angry customer, a patient who hides something, or a resident who has had enough.','Talk to a patient',pic('elbow','A patient in a clinic room touches his elbow'),'For the buyer who is interested and wants detail.',['A row of people to choose from. Each opens a short case.','How she reacts: anger rises or falls with what you say.','They move too: hold up a shirt, or touch where it hurts.','The review, beside the moment it talks about.','What your trainers control: the case, the marking and who sees results.','Languages, your own servers, and where recordings stay.','₹9.50 a minute, with a link to work out the total.','End: “Describe the person your staff find hardest.”'],'Mr Nair’s drawing goes, and the page opens on people instead of one riddle.'],
+['Phone calls','An AI that answers your phone in Hindi and English','It answers questions, books visits and rings people back. It tells callers it is an AI.','Read a sample call','<div class="art"><div>AI: It takes about 20 minutes. Shall I book you for…</div><div class="r">Caller: Wait, fees kitni hai?</div><div>AI: Sure, fees pehle bata deti hoon.</div></div>','For a business in India that misses calls.',['The written call, playing line by line. Real audio when you have it.','What it can do: answer, book, ring back, pass to a person.','The language switch, shown in one exchange.','What you receive after each call.','The 400 ms figure, as you decided.','Price on request, and what we need to quote.','End: “What do people ring you about?”'],'Opens on the job and the language. Interrupting becomes one moment inside the call.'],
+['Website help','Visitors say what they need, and your website fills the form','They check it and press the last button themselves.','Watch it fill a form','<div class="art"><div class="r">Visitor: My mother needs an eye test tomorrow</div><div>Department: Eye clinic</div><div>Day: Tomorrow</div><div>Patient’s name: waiting for you</div></div>','For an organisation with long forms.',['VAvo’s cursor finds the page and fills it, with Undo.','Before and after: the same form by hand and by asking.','Harder requests to try, including one it refuses to guess.','What your developer adds: one script tag.','What it can never press.','We say plainly that this is our newest product.','End: “Send us the form people give up on.”'],'The old Home demo moves here, and so does VAvo.'],
+['Customers','SIT tried it with 100 to 150 students, then gave it to all of them','Health students practise the conversation before they meet a patient.','Read how they use it',pic('ward','A patient stands in a hospital ward'),'For the buyer who wants to see someone like them.',['SIT’s full story: the problem, one session, where it stands.','Yellow Ribbon and the refund. MSF and the let-down resident.','Saitama, once you approve it.','Echobotics, clearly marked as your sister company.','Work still being built, listed separately.','End: “Ask to speak to a customer like you”, if customers agree to it.'],'Was called Work. Main stories get a large picture instead of a closed row.'],
+['Pricing','What practice costs for your team','Change three numbers. No email needed.','Send this to Voxio','<div class="art n">₹57,000<small>100 people × 4 sessions × 15 minutes at ₹9.50</small></div>','For the buyer preparing a request.',['The total, large and in the centre.','What the minute includes, and what costs extra: tax, setup, new characters, your own servers.','Copy one page for a manager.','Phone calls and Website help: quoted, with what we need to know.','Limits and data answers.'],'Mostly stays as built. “Setup costs extra” moves next to the total.'],
+['About','Who makes Voxio','A short note from you, beside your photo.','Write to us','<div class="art n">Your photo<small>and a few lines in your own words</small></div>','For the buyer checking there are real people behind it.',['Your note: why you started, and what you got wrong at first.','Who does what, and where you are.','SilverWings XR as technology partner, and Echobotics as sister company.','How to reach a person.'],'Not published until your photo and note are in.'],
+['Contact','Which conversation do your staff find hardest?','Two sentences are enough to start.','Send it to us','<div class="art"><div class="w">The conversation: a patient who says he’s fine and isn’t</div><div class="w">Phone or email</div></div>','For someone ready to talk.',['Their typed situation and price are already in the form.','One box for the situation, one for phone or email. “Where did you hear about us?” is optional.','What happens next: we read it, suggest one case, and try it with you and one trainer.','A small link for questions about calls and websites.','If sending fails, their words stay, with our email address.'],'The question replaces “Tell us what you want it to do”, which many people can’t answer yet.']];
+$('pg').innerHTML=P.map(([n,h,l,b,a,w,o,c])=>{const f=n==='Pricing'||n==='Contact';
+return `<div class="pg"><div class="mini${f?' first':''}"><div class="say">${h}</div><p>${l}</p>${f?a:''}<span class="btn">${b}</span>${f?'':a}</div><div><h3>${n}</h3><p>${w}</p><ol>${o.map(x=>`<li>${x}</li>`).join('')}</ol><p style="margin-top:12px"><b>Change:</b> ${c}</p></div></div>`}).join('');
+document.querySelectorAll('.stack').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=h[i]))});
+}</script></body></html>

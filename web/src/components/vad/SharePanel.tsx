@@ -6,6 +6,7 @@ import { useState } from 'react'
 
 import Icon from '#/components/dashboard/Icon'
 import { Label } from '#/components/dashboard/controls'
+import { LinkField } from '#/components/dashboard/kit/LinkField'
 import { Toggle } from '#/components/dashboard/ui'
 
 export type Brand = { name?: string; logo?: string; accent?: string; mode?: 'dark' | 'light' }
@@ -30,7 +31,6 @@ const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefin
 export function AccessSection({ target, state, onChange }: { target: Target; state: ShareState; onChange: (s: ShareState) => void }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
   const shared = state.access !== 'private'
   const link = state.slug && typeof window !== 'undefined' ? `${window.location.origin}/v/${state.slug}` : null
   const set = async (patch: { access?: Access; signup?: boolean }) => {
@@ -62,23 +62,7 @@ export function AccessSection({ target, state, onChange }: { target: Target; sta
           <div className="db-knob-ctl"><Toggle on={state.signup} disabled={busy || !shared || state.access === 'public'} onChange={(v) => void set({ signup: v })} /></div>
         </div>
       </div>
-      {shared && link && (
-        <div className="db-btngroup db-lookgroup vad-linkgroup" role="group" aria-label="Link">
-          <span className="db-gfield is-wide">
-            <span className="db-look-cap">Link</span>
-            <input className="db-in" readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
-          </span>
-          <span className="db-btngroup is-icons">
-            <button type="button" className="db-gbtn db-gbtn-tall" aria-label="Copy link"
-              onClick={() => { void navigator.clipboard?.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1200) }}>
-              <Icon name={copied ? 'check' : 'copy'} size={18} /><span className="db-gbtn-label">{copied ? 'Copied' : 'Copy'}</span>
-            </button>
-            <a className="db-gbtn db-gbtn-tall" href={link} target="_blank" rel="noreferrer" aria-label="Open link">
-              <Icon name="eye" size={18} /><span className="db-gbtn-label">Open</span>
-            </a>
-          </span>
-        </div>
-      )}
+      {shared && link && <LinkField url={link} />}
       {err && <p className="db-fhelp vad-err">{err}</p>}
     </section>
   )

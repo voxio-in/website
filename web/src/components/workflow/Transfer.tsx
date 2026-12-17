@@ -63,7 +63,7 @@ function ttsOf(t: unknown): ImportItem['tts'] {
  * Every workflow in a JSON document: a single workflow, a list of them, or a list under
  * `scenarios` / `flows` / `workflows`. Entries without a workflow are skipped.
  */
-export function extractMany(doc: unknown, fallback = 'Imported flow'): ImportItem[] {
+export function extractMany(doc: unknown, fallback = 'Imported agent'): ImportItem[] {
   const d = doc as Record<string, unknown> | null
   const list = Array.isArray(doc) ? doc
     : d && typeof d === 'object' ? (['scenarios', 'flows', 'workflows'].map((k) => d[k]).find(Array.isArray) as unknown[] | undefined) : undefined
@@ -131,38 +131,38 @@ export function MultiImportDialog({ onCreate, onClose, onDone }: {
 
   const run = async () => {
     // Never a greyed-out button: say what is missing.
-    if (!chosen.length) return setErr(rows.length ? 'Tick at least one flow to create.' : 'Add a file or paste JSON first.')
+    if (!chosen.length) return setErr(rows.length ? 'Tick at least one agent to create.' : 'Add a file or paste JSON first.')
     setRunning(true)
     let made = 0
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i]
       if (!r.on || r.state === 'done') continue
       set(i, { state: 'busy', note: undefined })
-      const fail = await onCreate({ name: r.name.trim() || 'Imported flow', workflow: r.workflow, tts: r.tts }).catch((e) => (e as Error).message || 'Something went wrong.')
+      const fail = await onCreate({ name: r.name.trim() || 'Imported agent', workflow: r.workflow, tts: r.tts }).catch((e) => (e as Error).message || 'Something went wrong.')
       if (fail) set(i, { state: 'error', note: fail })
       else { set(i, { state: 'done' }); made++ }
     }
     setRunning(false)
     if (made) {
-      toast.success(`${made} flow${made === 1 ? '' : 's'} created`, '')
+      toast.success(`${made} agent${made === 1 ? '' : 's'} created`, '')
       onDone(made)
     }
   }
 
   const left = rows.filter((r) => r.state === 'error').length
   return (
-    <Dialog title="Import flows" sub="Each workflow in the files becomes a new flow." onClose={running ? () => {} : onClose}>
+    <Dialog title="Import agents" sub="Each workflow in the files becomes a new agent." onClose={running ? () => {} : onClose}>
       <div className="wf-xfer is-import">
         <DropBox multiple pasting={pasting} onPasting={(on) => { setPasting(on); setErr(null) }} text={text} onText={fromText} onFiles={fromFiles} disabled={running} />
         {/* A fixed slot under the box: the list scrolls inside it, so the dialog keeps its size. */}
         <div className="wf-queue">
-          <p className="wf-queue-head">{rows.length ? `${rows.length} flow${rows.length === 1 ? '' : 's'} found` : 'No files yet'}</p>
+          <p className="wf-queue-head">{rows.length ? `${rows.length} agent${rows.length === 1 ? '' : 's'} found` : 'No files yet'}</p>
           {err && <p className="wf-queue-err" role="alert">{err}</p>}
           <ul className="wf-queue-list">
             {rows.map((r, i) => (
               <li key={i} className={`wf-queue-row${r.state ? ` is-${r.state}` : ''}`}>
                 <input type="checkbox" checked={r.on} disabled={running || r.state === 'done'} aria-label={`Import ${r.name}`} onChange={(e) => set(i, { on: e.target.checked })} />
-                <input className="db-in wf-queue-name" value={r.name} disabled={running || r.state === 'done'} aria-label="Flow name" onChange={(e) => set(i, { name: e.target.value })} />
+                <input className="db-in wf-queue-name" value={r.name} disabled={running || r.state === 'done'} aria-label="Agent name" onChange={(e) => set(i, { name: e.target.value })} />
                 <span className="wf-queue-meta">{Object.keys(r.workflow.nodes ?? {}).length} steps{r.tts ? ` · ${r.tts.service}` : ''}</span>
                 <span className="wf-queue-state">
                   {r.state === 'busy' ? 'Creating…' : r.state === 'done' ? <><Icon name="check" size={16} /> Created</> : r.state === 'error' ? r.note : <><Icon name="check" size={16} /> Ready</>}
@@ -174,7 +174,7 @@ export function MultiImportDialog({ onCreate, onClose, onDone }: {
         <div className="db-btngroup db-dialog-split is-two" role="group">
           <button type="button" className="db-gbtn" disabled={running} onClick={onClose}>{rows.some((r) => r.state === 'done') ? 'Close' : 'Cancel'}</button>
           <button type="button" className="db-gbtn is-lead" disabled={running} onClick={run}>
-            {running ? 'Creating…' : left && chosen.length === left ? `Retry ${left}` : chosen.length ? `Create ${chosen.length} flow${chosen.length === 1 ? '' : 's'}` : 'Create flows'}
+            {running ? 'Creating…' : left && chosen.length === left ? `Retry ${left}` : chosen.length ? `Create ${chosen.length} agent${chosen.length === 1 ? '' : 's'}` : 'Create agents'}
           </button>
         </div>
       </div>
@@ -229,7 +229,7 @@ export function ImportDialog({ onImport, onClose, sub = 'Replaces the canvas. No
   const steps = found ? Object.keys(found.nodes ?? {}).length : 0
 
   return (
-    <Dialog title="Import a flow" sub={sub} onClose={onClose}>
+    <Dialog title="Import an agent" sub={sub} onClose={onClose}>
       <div className="wf-xfer is-import">
         <DropBox pasting={pasting} onPasting={(on) => { setPasting(on); clear() }} text={text} onText={fromText} onFiles={fromFiles} />
         {/* One row, always there: what was picked and whether it reads, or why not. */}
@@ -285,7 +285,7 @@ function DropBox({ multiple, pasting, onPasting, text, onText, onFiles, disabled
           onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); onFiles(Array.from(e.dataTransfer.files)) }}>
           <UploadIcon size={40} className="wf-drop2-icon" />
-          <b>{over ? 'Drop it here' : multiple ? 'Add flow files' : 'Add a flow file'}</b>
+          <b>{over ? 'Drop it here' : multiple ? 'Add agent files' : 'Add an agent file'}</b>
           <span>{multiple ? 'Drop .json files here, or click to pick them.' : 'Drop a .json file here, or click to pick one.'}</span>
           <input ref={input} type="file" accept=".json,application/json" multiple={multiple} hidden
             onChange={(e) => { onFiles(Array.from(e.target.files ?? [])); e.target.value = '' }} />

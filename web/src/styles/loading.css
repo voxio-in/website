@@ -9,7 +9,7 @@
   z-index: 400; /* above .grain (100) and the nav; it covers everything */
   display: grid;
   place-items: center;
-  background: #03171c; /* the aurora's ground, so the lift is not a colour cut */
+  background: #f7f4ec; /* the pages' own ground, so the lift is not a colour cut */
   transition: opacity 0.6s ease, visibility 0.6s ease;
 }
 .boot.is-lifting {
@@ -29,7 +29,7 @@
   font-weight: 500;
   letter-spacing: 0.34em; /* the wordmark's own spacing, held open a little */
   text-indent: 0.34em;    /* ...which would otherwise sit the word off-centre */
-  color: rgba(255, 255, 255, 0.9);
+  color: #0a3138;
   animation: boot-word 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes boot-word {
@@ -45,13 +45,13 @@
   width: 132px;
   height: 1px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.12);
+  background: #cfd6cd;
 }
 .boot-run {
   position: absolute;
   inset: 0 auto 0 0;
   width: 42%;
-  background: linear-gradient(90deg, transparent, #0fd6ad, transparent);
+  background: linear-gradient(90deg, transparent, #2f7d84, transparent);
   animation: boot-run 1.15s ease-in-out infinite;
 }
 @keyframes boot-run {
@@ -73,8 +73,7 @@
 }
 .rprog-bar {
   height: 100%;
-  background: linear-gradient(90deg, #006161, #0fd6ad 60%, #7ef2d2);
-  box-shadow: 0 0 10px rgba(15, 214, 173, 0.5);
+  background: #f2bd4f;
   transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
 }
 
@@ -92,9 +91,9 @@
   border-radius: 10px;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.05) 0%,
-    rgba(255, 255, 255, 0.10) 50%,
-    rgba(255, 255, 255, 0.05) 100%
+    color-mix(in srgb, currentColor 5%, transparent) 0%,
+    color-mix(in srgb, currentColor 10%, transparent) 50%,
+    color-mix(in srgb, currentColor 5%, transparent) 100%
   );
   background-size: 300% 100%;
   animation: skel 1.5s ease-in-out infinite;

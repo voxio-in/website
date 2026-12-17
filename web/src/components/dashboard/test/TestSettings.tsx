@@ -61,7 +61,7 @@ export default function TestSettings({ flow, voices, value, onChange, locked, on
           <div className="db-tset-presets">
             <span className="db-flabel">Start from a saved {kind === 'tts' ? 'voice' : 'setup'}</span>
             <div className="db-tset-chips">
-              <button type="button" className={`db-fchip-btn db-tset-chip${!value[kind] ? ' is-on' : ''}`} onClick={() => onChange({ ...value, [kind]: undefined })}>The flow’s own</button>
+              <button type="button" className={`db-fchip-btn db-tset-chip${!value[kind] ? ' is-on' : ''}`} onClick={() => onChange({ ...value, [kind]: undefined })}>The agent’s own</button>
               {saved.map((v) => (
                 <button key={v.id} type="button" className={`db-fchip-btn db-tset-chip${same(value[kind], v.config) ? ' is-on' : ''}`}
                   onClick={() => onChange({ ...value, [kind]: v.config })}>{v.name}</button>
@@ -79,7 +79,7 @@ export default function TestSettings({ flow, voices, value, onChange, locked, on
       <header className="db-tset-head">
         <div>
           <b>Settings for this test</b>
-          <small>{locked ? 'End the call to change these.' : 'Not saved to the flow.'}</small>
+          <small>{locked ? 'End the call to change these.' : 'Not saved to the agent.'}</small>
         </div>
         {changedCount(value) > 0 && (
           <button type="button" className="db-btn db-btn-sm db-btn-icon" disabled={locked} onClick={() => onChange({ knobs: {} })}>

@@ -1,4 +1,4 @@
-// The sidebar's list of saved Ask Voxio chats, below a line under Developers.
+// The saved Ask Voxio chats, beside the open one on the full page.
 // Newest first; click one to open it in the full view. Delete asks once more
 // on the same button. Refreshes when a chat starts (CHATS_EVENT).
 
@@ -34,27 +34,24 @@ export function ChatList() {
 
   if (!chats.length) return null
   return (
-    <div className="db-chats" aria-label="Ask Voxio chats">
-      <div className="db-chats-head">
-        <span>Chats</span>
-        <button type="button" className="db-chats-new" title="New chat" aria-label="New chat"
+    <nav className="as-chats" aria-label="Ask Voxio chats">
+        <button type="button" className="db-btn"
           onClick={() => {
             try { localStorage.setItem('vx-assistant-chat', 'null') } catch { /* private mode */ }
             window.dispatchEvent(new CustomEvent('vx-assistant-sync', { detail: { from: 'list' } }))
             void navigate({ to: '/dashboard/assistant' })
-          }}><PlusIcon size={14} /></button>
-      </div>
+          }}><PlusIcon size={18} />New chat</button>
       <ul>
         {chats.map((c) => (
-          <li key={c.id} className={`db-chat${open === c.id ? ' is-active' : ''}`} onMouseLeave={() => confirm === c.id && setConfirm(null)}>
-            <button type="button" className="db-chat-open" title={c.title} onClick={() => navigate({ to: '/dashboard/assistant', search: { chat: c.id } })}>{c.title}</button>
-            <button type="button" className={`db-chat-del${confirm === c.id ? ' is-confirm' : ''}`} aria-label={confirm === c.id ? `Really delete ${c.title}` : `Delete ${c.title}`}
+          <li key={c.id} className={`as-chat${open === c.id ? ' is-active' : ''}`} onMouseLeave={() => confirm === c.id && setConfirm(null)}>
+            <button type="button" className="as-chat-open" title={c.title} onClick={() => navigate({ to: '/dashboard/assistant', search: { chat: c.id } })}>{c.title}</button>
+            <button type="button" className={`as-chat-del${confirm === c.id ? ' is-confirm' : ''}`} aria-label={confirm === c.id ? `Really delete ${c.title}` : `Delete ${c.title}`}
               title={confirm === c.id ? 'Click again to delete' : 'Delete'} onClick={() => (confirm === c.id ? void remove(c.id) : setConfirm(c.id))}>
-              {confirm === c.id ? 'Delete?' : <Trash2Icon size={13} />}
+              {confirm === c.id ? 'Delete?' : <Trash2Icon size={17} />}
             </button>
           </li>
         ))}
       </ul>
-    </div>
+    </nav>
   )
 }

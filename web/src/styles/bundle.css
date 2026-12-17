@@ -1,13 +1,14 @@
-/* One stylesheet instead of six.
-   Every file below is loaded on every route, so shipping them as separate
-   <link>s bought nothing and cost six round trips on a connection that is
-   still HTTP/1.1. Vite inlines these @imports at build time, so this compiles
-   down to a single request. Order is the old link order and matters: site.css
-   holds the base layer that the others override. */
+/* Loaded on every route as one request. The first part is the base the dashboard and the
+   docs stand on. The site/ files are the public pages, log in and sign up; everything in them starts with vx-. */
+@import './fonts.css';
 @import '../../../site.css';
-@import '../../../nav-icons.css';
-@import './aurora.css';
-@import './glyphs.css';
 @import './home.css';
 @import './loading.css';
 @import './smooth-caret.css';
+@import './site/base.css';
+@import './site/chrome.css';
+@import './site/parts.css';
+@import './site/demos.css';
+@import './site/live.css';
+@import './site/auth.css';
+@import './site/shapes.css';

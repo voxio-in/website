@@ -18,6 +18,12 @@ export const fmtDur = (s: number) => {
   return m ? `${m}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`
 }
 
+/** A talking time as a player shows it: 2:38. */
+export const fmtLength = (seconds: number) => {
+  const t = Math.round(seconds || 0)
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+}
+
 export const maskKey = (k: string) => (k.length > 12 ? `${k.slice(0, 6)}…${k.slice(-4)}` : k)
 
 /** Billed minutes for one session: whole minutes, rounded up (1 s → 1, 59 s → 1, 61 s → 2). */

@@ -52,24 +52,26 @@ function AvatarTab() {
     <div className="db-page db-avatarpage">
       <header className="db-pagehead">
         <div>
-          <h1 className="db-h1">Avatar</h1>
+          <h1 className="db-h1">Face</h1>
+          <p className="db-sub">What people see on video calls.</p>
         </div>
       </header>
 
-      <section className="db-setcard db-facechoice">
-        <span className="db-facechoice-icon"><Icon name="avatar" size={22} /></span>
-        <div className="db-facechoice-text">
-          <b>Show your agent’s face on calls</b>
-          <span>{showFace
-            ? faces.expressions.length ? 'People see your agent talking.' : 'Add a look below, or calls use a default face.'
-            : 'Calls are voice only.'}</span>
+      <section className="db-setcard">
+        <div className="db-knob-row">
+          <div>
+            <b className="db-knob-name">Show your agent’s face on calls</b>
+            <p className="db-sub">{showFace
+              ? faces.expressions.length ? 'People see your agent talking.' : 'Add a look below, or calls use a default face.'
+              : 'Calls are voice only.'}</p>
+          </div>
+          <Toggle on={showFace} onChange={(v) => set('participants', withFace(graph, v))} name="Show your agent’s face on calls" />
         </div>
-        <Toggle on={showFace} onChange={(v) => set('participants', withFace(graph, v))} label="Show your agent’s face on calls" />
       </section>
 
       <section className="db-setcard">
         <div className="db-setcard-head">
-          <h2 className="db-h2"><Label info="Different looks for the same face. The first one is used unless your workflow asks for another.">Looks</Label></h2>
+          <h2 className="db-h2"><Label info="Different looks for the same face. The first one is used unless a step asks for another.">Looks</Label></h2>
           <CopyJson value={faces} />
         </div>
         {!faces.expressions.length && !adding && (
@@ -140,11 +142,11 @@ function AvatarTab() {
               <div className="db-addrows db-addgroup" role="group" aria-label="Add looks">
                 <button className="db-addrow" disabled={!avatars.length} onClick={() => setChoosing(true)}>
                   <Icon name="avatar" size={18} />
-                  <span><b>Choose from your avatars</b><small>{avatars.length ? `Pick any of the ${avatars.length} faces in Avatars` : 'Nothing in Avatars yet'}</small></span>
+                  <span><b>Choose from your faces</b><small>{avatars.length ? `Pick any of the ${avatars.length} in your Library` : 'Nothing in your Library yet'}</small></span>
                 </button>
                 <button className="db-addrow" onClick={() => setAdding(true)}>
                   <Icon name="plus" size={18} />
-                  <span><b>Upload new looks</b><small>Photos or short clips; each file’s name becomes the look’s name. They’re also saved to Avatars.</small></span>
+                  <span><b>Upload new looks</b><small>Photos or short clips; each file’s name becomes the look’s name. They’re also saved to your Library.</small></span>
                 </button>
               </div>
             )}
@@ -241,8 +243,8 @@ function ChooseLooks({ avatars, used, onChoose, onCancel }: {
   return (
     <div className="db-addlook">
       <div className="db-choose-head">
-        <input className="db-in" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search avatars" />
-        <Link to="/dashboard/avatars" className="db-btn db-btn-sm">Manage avatars</Link>
+        <input className="db-in" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search faces" />
+        <Link to="/dashboard/avatars" className="db-btn db-btn-sm">Open the Library</Link>
       </div>
       <ul className="db-choosegrid">
         {shown.map((a) => {
@@ -251,7 +253,7 @@ function ChooseLooks({ avatars, used, onChoose, onCancel }: {
           return (
             <li key={a.uuid}>
               <button className={`db-choosecard${on ? ' is-on' : ''}`} disabled={inUse} aria-pressed={on} onClick={() => toggle(a.uuid)}
-                title={inUse ? 'Already a look on this flow' : a.label}>
+                title={inUse ? 'Already a look on this agent' : a.label}>
                 <span className="db-choosecard-thumb">
                   {a.preview ? <FaceMedia src={a.preview} type={a.previewType} /> : a.label.slice(0, 1).toUpperCase()}
                   {on && <span className="db-choosecard-tick"><Icon name="check" size={14} /></span>}
@@ -262,7 +264,7 @@ function ChooseLooks({ avatars, used, onChoose, onCancel }: {
             </li>
           )
         })}
-        {!shown.length && <li className="db-muted">No avatars match.</li>}
+        {!shown.length && <li className="db-muted">No faces match.</li>}
       </ul>
       <div className="db-addlook-actions">
         <button className="db-btn db-primary db-btn-icon" disabled={!picked.length}

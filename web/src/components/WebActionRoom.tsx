@@ -14,6 +14,7 @@ import { DEFAULT_SURFACE, SURFACES, surfaceById, type SurfaceId } from '#/lib/su
 import AccentPicker from '#/components/AccentPicker'
 import { DEFAULT_ACCENT, type AccentId } from '#/lib/accents'
 import { endRoomSession, startRoomSession, type RoomStart } from '#/server/room'
+import { claim, release, silentMic, typeTo } from '#/lib/live'
 import { proxyFetch } from '#/lib/rtcProxy'
 
 const SURFACE_VIEWS: Record<SurfaceId, () => React.ReactElement> = {
@@ -46,8 +47,10 @@ function PageSize({ stats }: { stats: { elements: number; clickable: number; ids
   )
 }
 
-export default function WebActionRoom() {
-  const [surfaceId, setSurfaceId] = useState<SurfaceId>(DEFAULT_SURFACE)
+/** `fixed` is the public demo: one sample site, with tasks to pick or type, and no pickers. */
+export default function WebActionRoom({ fixed }: { fixed?: { surface: SurfaceId; tasks: { label: string; ask: string }[] } } = {}) {
+  const [surfaceId, setSurfaceId] = useState<SurfaceId>(fixed?.surface ?? DEFAULT_SURFACE)
+  const [caption, setCaption] = useState('')
   const [accent, setAccent] = useState<AccentId>(DEFAULT_ACCENT)
   const surface = surfaceById(surfaceId)
   const Surface = SURFACE_VIEWS[surfaceId]
@@ -58,7 +61,7 @@ export default function WebActionRoom() {
   const [log, setLog] = useState<LogEntry[]>([])
   const [pinned, setPinned] = useState<string | null>(null)
   /* With a face: the avatar voicebot renders a talking face (docs/WEB_NAV_AVATAR_PLAN.md) */
-  const [face, setFace] = useState(true)
+  const [face, setFace] = useState(!fixed)
   const [faceOn, setFaceOn] = useState(false)
   const faceRef = useRef<HTMLVideoElement>(null)
 
@@ -97,6 +100,7 @@ export default function WebActionRoom() {
     setSpeaking(false)
     setLeft(null)
     setPhase(next)
+    release('site')
   }, [])
 
   useEffect(() => () => hangUp('idle'), [hangUp])
@@ -160,7 +164,7 @@ export default function WebActionRoom() {
     heardSpeechRef.current = false
     const stage = stageRef.current
     const status = stage ? await perform(stage, next.action) : 'error'
-    setLog((prev) => prev.map((e) => (e.id === next.id ? { ...e, status } : e)))
+    setLog((prev) => prev.map((e) => (e.id === next.id ? { ...e, status: status === 'ok' ? 'ok' : 'error' } : e)))
     next.ack(status === 'ok' ? 'ok' : 'error')
     runningRef.current = false
   }, [])
@@ -193,16 +197,36 @@ export default function WebActionRoom() {
     [drain],
   )
 
+  const runStep = useCallback(async (action: { action: string }) => {
+    const a = action as unknown as WebAction
+    const id = crypto.randomUUID()
+    setLog((prev) => [...prev, { id, label: describe(a), status: 'pending' }])
+    const stage = stageRef.current
+    const did = stage ? await perform(stage, a) : 'error'
+    setLog((prev) => prev.map((e) => (e.id === id ? { ...e, status: did === 'ok' ? 'ok' : 'error' } : e)))
+    return did === 'ok' ? ({ status: 'ok' } as const) : ({ status: 'error', reason: did === 'handoff' ? 'handoff' : 'not_found' } as const)
+  }, [])
+
   /* The SDK runs the connection, the levels and the data channel. Its own
      action runner is off: the page driver below knows these demo sites. */
   const connect = useCallback(
-    (config: Extract<RoomStart, { ok: true }>) => {
+    (config: Extract<RoomStart, { ok: true }>, typed?: string) => {
       const voxio = createSession({
         flowKey: config.apiKey,
         endpoints: { voice: `https://${config.server}` },
         sessionId: config.sessionId,
         customs: config.customs as Record<string, unknown>,
-        webActions: false,
+        // The public demo runs the way a customer's site does: the agent sees the page, and hears
+        // why a step failed. The sample site's own driver does the clicking.
+        webActions: fixed
+          ? {
+              root: () => stageRef.current ?? document.body,
+              indicator: 'none',
+              siteMap: false,
+              siteKnowledge: false,
+              handlers: Object.fromEntries(['click', 'fill_field', 'focus', 'scroll_to', 'highlight'].map((name) => [name, runStep])),
+            }
+          : false,
         maxRetries: 0,
         // With a face: the graph asks for the agent's video (no camera: the SDK sends a blank track)
         ...(config.proxy
@@ -210,7 +234,9 @@ export default function WebActionRoom() {
               participants: config.participants as unknown as ParticipantsGraph,
               env: { fetch: proxyFetch(config.sessionId) },
             }
-          : {}),
+          : typed
+            ? { env: { getUserMedia: silentMic } }
+            : {}),
       })
       voxioRef.current = voxio
 
@@ -252,6 +278,16 @@ export default function WebActionRoom() {
         setPhase('live')
         setLeft(config.maxSeconds)
       })
+      // The task they picked goes in once the agent asks for input: any sooner is lost.
+      let first = typed
+      voxio.on('inputRequest', () => {
+        if (voxioRef.current !== voxio || !first) return
+        voxio.sendText(first)
+        first = undefined
+      })
+      voxio.on('reply', (r) => {
+        if (voxioRef.current === voxio && r.text.trim()) setCaption(r.text)
+      })
       voxio.on('ended', ({ reason }) => {
         if (voxioRef.current === voxio && reason === 'remote') hangUp('ended')
       })
@@ -268,22 +304,24 @@ export default function WebActionRoom() {
       })
       void voxio.start()
     },
-    [hangUp, onLevel],
+    [hangUp, onLevel, runStep, fixed],
   )
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (typed?: string) => {
     setError(null)
     setLog([])
+    setCaption('')
     setPhase('asking')
+    claim('site', () => hangUp('ended'))
     try {
-      const config = await startRoomSession({ data: { demo: `wa-${surfaceId}`, accent, avatar: face } })
+      const config = await startRoomSession({ data: { demo: `wa-${surfaceId}`, accent, avatar: face, greet: !typed } })
       if (!config.ok) {
         setError(config.reason)
-        setPhase('failed')
+        hangUp('failed')
         return
       }
       setPhase('connecting')
-      connect(config)
+      connect(config, typed)
     } catch (err) {
       const denied =
         err instanceof DOMException &&
@@ -293,15 +331,35 @@ export default function WebActionRoom() {
           ? 'We need your microphone for this one. Allow it and press start again.'
           : 'We could not start the session. Try again in a moment.',
       )
-      setPhase('failed')
+      hangUp('failed')
     }
-  }, [connect, surfaceId, accent, face])
+  }, [connect, hangUp, surfaceId, accent, face])
 
   const busy = phase === 'asking' || phase === 'connecting'
 
   return (
     <div className="wa">
-      {!open ? (
+      {fixed && !open ? (
+        <div className="sheet-box">
+          <h2>{surface.label}, to try</h2>
+          <p>It does the steps while you watch. You press the last button.</p>
+          <img className="shot" src="/assets/sample-hospital.webp" width={1100} height={520} alt="The sample hospital website" />
+          <div className="pick">
+            {fixed.tasks.map((t) => (
+              <button key={t.label} type="button" disabled={busy} onClick={() => void start(t.ask)}>{t.label}</button>
+            ))}
+          </div>
+          <SayBox label="What do you need?" placeholder="Or type what you need" onSay={(text) => void start(text)} disabled={busy} />
+          <div className="act-row">
+            <button type="button" className="act" disabled={busy} onClick={() => void start()}>{busy ? 'Starting…' : 'Talk instead'}</button>
+          </div>
+          <p className="fine" role="status" aria-live="polite">
+            {phase === 'failed' && error ? error : 'A made-up hospital. Use made-up details. We keep a written transcript, not your audio.'}
+          </p>
+        </div>
+      ) : null}
+
+      {!open && !fixed ? (
         <>
           {/* ---------- 1 · which mess ---------- */}
           <div className="dstep">
@@ -438,7 +496,7 @@ export default function WebActionRoom() {
 
           {/* One strip, not two. This is the narration: what it is doing to
               their page, in our voice, where it cannot be missed. */}
-          <div className="wa-dock">
+          <div className={`wa-dock${fixed ? ' wa-dock--type' : ''}`}>
             {/* With a face, the face takes the orb's place once its video arrives; voice comes first */}
             {face ? (
               <span className={`wa-face${faceOn ? ' is-on' : ''}`} aria-hidden="true">
@@ -456,7 +514,9 @@ export default function WebActionRoom() {
               {phase === 'connecting' ? 'Connecting' : speaking ? 'Speaking' : 'Listening'}
             </span>
             <span className="wa-dock-line">
-              {log.length ? (
+              {fixed && caption ? (
+                caption
+              ) : log.length ? (
                 <span className={`wa-dock-act is-${log[log.length - 1]!.status}`}>
                   {log[log.length - 1]!.label}
                 </span>
@@ -466,14 +526,17 @@ export default function WebActionRoom() {
                 </span>
               )}
             </span>
+            {fixed && phase === 'live' ? <SayBox label="Message to the agent" placeholder="Type a reply" onSay={(text) => {
+              if (voxioRef.current) typeTo(voxioRef.current, text)
+            }} /> : null}
           </div>
         </div>
       ) : null}
 
-      {!open ? (
+      {!open && !fixed ? (
         <>
           {/* ---------- 3 · the action ---------- */}
-          <button className="dgo" type="button" onClick={start} disabled={busy}>
+          <button className="dgo" type="button" onClick={() => void start()} disabled={busy}>
             {busy ? 'Starting…' : phase === 'ended' ? 'Start again' : 'Start talking'}
           </button>
 
@@ -494,7 +557,7 @@ export default function WebActionRoom() {
                 className="wachip"
                 onClick={() => {
                   setPinned(ask)
-                  start()
+                  void start()
                 }}
               >
                 {ask}
@@ -504,5 +567,24 @@ export default function WebActionRoom() {
         </>
       ) : null}
     </div>
+  )
+}
+
+function SayBox({ label, placeholder, onSay, disabled }: { label: string; placeholder: string; onSay: (text: string) => void; disabled?: boolean }) {
+  return (
+    <form
+      className="say"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const box = e.currentTarget.elements.namedItem('say') as HTMLInputElement
+        const text = box.value.trim()
+        if (!text) return
+        box.value = ''
+        onSay(text)
+      }}
+    >
+      <input name="say" aria-label={label} placeholder={placeholder} autoComplete="off" maxLength={400} disabled={disabled} />
+      <button type="submit" disabled={disabled}>Send</button>
+    </form>
   )
 }

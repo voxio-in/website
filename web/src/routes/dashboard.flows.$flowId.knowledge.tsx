@@ -27,7 +27,7 @@ function KnowledgeTab() {
       <header className="db-pagehead">
         <div>
           <h1 className="db-h1">Knowledge</h1>
-          <p className="db-sub">Choose what this flow can look things up in. Add content on the <Link to="/dashboard/knowledge" className="db-textlink">Knowledge</Link> page.</p>
+          <p className="db-sub">Choose what this agent can look things up in. Add to it in the <Link to="/dashboard/knowledge" className="db-textlink">Library</Link>.</p>
         </div>
       </header>
 
@@ -56,8 +56,8 @@ function KnowledgeTab() {
         <p className="db-fhelp db-kbnote">
           <Icon name="flows" size={15} />
           {ragNodes.length
-            ? `Your workflow looks things up in ${ragNodes.length} step${ragNodes.length > 1 ? 's' : ''}.`
-            : <>Your workflow doesn’t look anything up yet. Add a Knowledge lookup step in the <Link to="/dashboard/flows/$flowId/workflow" params={{ flowId: flow.key }} className="db-textlink">Workflow</Link>.</>}
+            ? `It looks things up in ${ragNodes.length} step${ragNodes.length > 1 ? 's' : ''}.`
+            : <>It doesn’t look anything up yet. Add a Look up knowledge step in <Link to="/dashboard/flows/$flowId/workflow" params={{ flowId: flow.key }} className="db-textlink">What it says</Link>.</>}
         </p>
       </section>
       <SaveBar dirty={dirty} status={status} onSave={commit} onReset={reset} />

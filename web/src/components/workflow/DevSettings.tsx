@@ -612,7 +612,7 @@ function listenBlocks(k: DevKey, ctx: Ctx): Block[] {
 
   return [
     { title: "The caller's speech", rows: builtIn('user_input', 'What the caller said, as text. Set on every spoken turn.') },
-    { title: 'Dominance check', info: "The flow's dominance setting watches for the caller dominating or derailing the conversation and, when it steps in, sends why as intervention with the turn. It is off unless the flow sets it; the dashboard has no switch for it yet.",
+    { title: 'Dominance check', info: "The agent's dominance setting watches for the caller dominating or derailing the conversation and, when it steps in, sends why as intervention with the turn. It is off unless the agent sets it; the dashboard has no switch for it yet.",
       rows: builtIn('intervention', 'Why the dominance check stepped in, or empty. Only sent while the dominance setting is on.') },
     { title: 'Sent by your page or app', rows: customRows, after: <>{warn}{add}</> },
   ]

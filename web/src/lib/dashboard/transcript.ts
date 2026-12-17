@@ -21,7 +21,7 @@ export function transcript(s: Pick<Session, 'transcription'>): { ai: boolean; te
     : { ai: ai(String(x.role ?? x.speaker ?? '')), text: spoken(x.content ?? x.text), at: at(x) })).filter((x) => x.text)
   if (typeof t === 'string') return t.split('\n').filter(Boolean).map((line) => {
     const m = line.match(/^(\w+):\s*(.*)$/)
-    return m ? { ai: ai(m[1]), text: m[2] } : { ai: false, text: line }
+    return m ? { ai: ai(m[1]), text: spoken(m[2]) } : { ai: false, text: spoken(line) }
   })
   return []
 }

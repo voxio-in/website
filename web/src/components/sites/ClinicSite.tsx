@@ -359,10 +359,10 @@ export function ClinicSite() {
                   <div className="ors-field"><span>District*</span><Dropdown label="District" placeholder="Select District" value={d.district} options={DISTRICTS} onChange={(v) => setD({ ...d, district: v })} /></div>
                   <label>Address<input type="text" aria-label="Address" value={d.address} onChange={(e) => setD({ ...d, address: e.target.value })} /></label>
                   <label className="ors-wide">Chief Complaint (Optional)<textarea aria-label="Chief Complaint" rows={2} value={d.complaint} onChange={(e) => setD({ ...d, complaint: e.target.value })} /></label>
-                  <label className="ors-wide ors-agree"><input type="checkbox" checked={d.agree} onChange={(e) => setD({ ...d, agree: e.target.checked })} /> I hereby declare that the information provided is true and I consent to share it with the hospital for the purpose of this appointment.</label>
+                  <label className="ors-wide ors-agree" data-visitor-only data-voxio-ignore><input type="checkbox" checked={d.agree} onChange={(e) => setD({ ...d, agree: e.target.checked })} /> I hereby declare that the information provided is true and I consent to share it with the hospital for the purpose of this appointment.</label>
                 </div>
                 {errors.length ? <Alert>{errors.map((e) => <p key={e}>{e}</p>)}</Alert> : null}
-                <button type="button" className="ors-go" onClick={book}>Book Appointment</button>
+                <button type="button" className="ors-go" data-visitor-only data-voxio-ignore onClick={book}>Book Appointment</button>
               </>
             ) : null}
 

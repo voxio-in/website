@@ -21,7 +21,7 @@ export type WebAction = {
   selector?: string
 }
 
-export type Outcome = 'ok' | 'error'
+export type Outcome = 'ok' | 'error' | 'handoff'
 
 const CONTROLS = [
   'input:not([type=hidden])',
@@ -367,6 +367,7 @@ export async function perform(stage: HTMLElement, a: WebAction): Promise<Outcome
     case 'fill_field': {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' })
       await sleep(250)
+      if (el.closest('[data-visitor-only]')) return done('handoff', 1200)
       return done(await fill(stage, el, a.value ?? ''), 300)
     }
     case 'click': {
@@ -375,6 +376,8 @@ export async function perform(stage: HTMLElement, a: WebAction): Promise<Outcome
       // A disabled button is pressed and nothing happens — which is what the
       // page does to a person, and the error tells the runtime so.
       if (disabled(el)) return done('error', 300)
+      // The final button is the visitor's. It is shown to them and never pressed for them.
+      if (el.closest('[data-visitor-only]')) return done('handoff', 1200)
       /* A section or menu heading that is already open. The agent cannot see
          that it is, and clicking it again would close what it is about to
          use; nothing it does ever needs a section shut, so leave it open. */

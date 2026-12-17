@@ -113,10 +113,10 @@ export function Dashboard({ id, spec: saved, onSaved, view }: { id: string; spec
     <div className="vad">
       {/* One toolbar, like every list: filters joined on the left, the page's action at the right end. */}
       <div className="db-ltoolbar vad-bar">
-        <div className="db-ltoolbar-cells vad-bar-cells">
+        <div className="db-btngroup" role="radiogroup" aria-label="Dates and channel">
           {RANGES.map((r) => (
             <button key={r.value} type="button" role="radio" aria-checked={range === r.value}
-              className={`vad-cell${range === r.value ? ' is-on' : ''}`} onClick={() => setRange(r.value)}>{r.label}</button>
+              className={`db-gbtn${range === r.value ? ' is-sel' : ''}`} onClick={() => setRange(r.value)}>{r.label}</button>
           ))}
           <TableFilter label="Channel" value={channel} options={CHANNELS} onChange={setChannel} />
         </div>

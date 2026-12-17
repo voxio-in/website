@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
-import { EllipsisIcon } from 'lucide-react'
+import { CopyIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { ThinkingOrb } from 'thinking-orbs'
 
@@ -12,7 +12,7 @@ import { FaceMedia } from '#/components/dashboard/kit/FaceMedia'
 import { FaceUpload } from '#/components/dashboard/kit/FaceUpload'
 import { SegmentTabs } from '#/components/dashboard/kit/SegmentTabs'
 import { VideoPlayer } from '#/components/dashboard/kit/VideoPlayer'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/base-ui/popover'
+import { MenuButton, MenuCopy, MoreMenu } from '#/components/dashboard/MoreMenu'
 import { getFaceLibrary, type FaceLibrary } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/avatars')({
@@ -104,7 +104,7 @@ function Avatars() {
   return (
     <div className="db-page db-avatars">
       <header className="db-pagehead">
-        <div><h1 className="db-h1">Avatars</h1></div>
+        <div><h1 className="db-h1">Faces</h1></div>
         {!empty && (
           <div className="db-pagehead-side">
             {admin && <SegmentTabs label="Whose faces" value={scope} options={SCOPES} onChange={setScope} />}
@@ -122,10 +122,10 @@ function Avatars() {
       {showUpload && (
         <section className="db-upload">
           <div className="db-upload-main">
-            {empty && <p className="db-avatars-lead">Add a photo or short clip of a face. Any flow can then show it talking on video calls.</p>}
+            {empty && <p className="db-avatars-lead">Add a photo or short clip of a face. Any agent can then show it talking on video calls.</p>}
             <FaceUpload onCancel={() => setAdding(false)} onAdded={(added, _shots, close) => {
               if (added.length) {
-                setMsg({ kind: 'ok', text: `${added.length === 1 ? `“${added[0].label}” is` : `${added.length} faces are`} added. Use ${added.length === 1 ? 'it' : 'them'} on a flow’s Avatar tab.` })
+                setMsg({ kind: 'ok', text: `${added.length === 1 ? `“${added[0].label}” is` : `${added.length} faces are`} added. Use ${added.length === 1 ? 'it' : 'them'} on an agent’s Face page.` })
                 void router.invalidate()
               }
               if (close) setAdding(false)
@@ -148,7 +148,7 @@ function Avatars() {
           {inScope.length > SEARCH_FROM && (
             <label className="db-tsearch db-avatars-search">
               <Icon name="search" size={18} />
-              <input placeholder="Search by face or flow" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search faces" />
+              <input placeholder="Search by face or agent" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search faces" />
             </label>
           )}
           {!shown.length && <p className="db-muted db-avatars-none">{needle ? 'No faces match. Try another name.' : 'No faces here yet.'}</p>}
@@ -183,12 +183,12 @@ function Avatars() {
       {confirm && (
         <Dialog title={`Delete “${confirm.label || 'Face'}”?`} onClose={() => setConfirm(null)}>
           <p className="db-confirm-text">
-            {confirm.usedBy!.length === 1 ? 'This flow uses it:' : `These ${confirm.usedBy!.length} flows use it:`}
+            {confirm.usedBy!.length === 1 ? 'This agent uses it:' : `These ${confirm.usedBy!.length} agents use it:`}
           </p>
           <ul className="db-confirm-list">
             {confirm.usedBy!.map((f) => <li key={f.key}><Link to="/dashboard/flows/$flowId/avatar" params={{ flowId: f.key }}>{f.name}</Link></li>)}
           </ul>
-          <p className="db-confirm-text db-muted">Their video calls lose this face until you choose another on their Avatar tab.</p>
+          <p className="db-confirm-text db-muted">Their video calls lose this face until you choose another on their Face page.</p>
           <div className="db-dialog-split is-two">
             <button type="button" className="db-gbtn" onClick={() => setConfirm(null)}>Keep it</button>
             <button type="button" className="db-gbtn is-danger" onClick={() => { const a = confirm; setConfirm(null); remove(a, true) }}>
@@ -227,31 +227,12 @@ function FaceCard({ a, here, busy, onPlay, onDelete }: { a: Avatar; here: string
 }
 
 function FaceMenu({ a, onDelete }: { a: Avatar; onDelete: () => void }) {
-  const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
-  // Open the menu inside the dashboard root so it keeps the dashboard's colours.
-  const [root, setRoot] = useState<HTMLElement | null>(null)
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <span ref={(el) => setRoot((r) => r ?? (el?.closest<HTMLElement>('.db') ?? null))}>
-        <PopoverTrigger asChild>
-          <button type="button" className="db-iconbtn" aria-label={`More for ${a.label || 'face'}`} title="More">
-            <EllipsisIcon size={20} />
-          </button>
-        </PopoverTrigger>
-      </span>
-      <PopoverContent align="end" sideOffset={6} className="db-menu" container={root}>
-        <button type="button" className="db-menu-item" onClick={() => { void navigator.clipboard?.writeText(a.uuid); setCopied(true); setTimeout(() => { setCopied(false); setOpen(false) }, 900) }}>
-          <Icon name={copied ? 'check' : 'copy'} size={18} />{copied ? 'Copied' : 'Copy face ID'}
-        </button>
-        {a.owner ? (
-          <span className="db-menu-item db-menu-note">Only {a.owner} can delete it</span>
-        ) : (
-          <button type="button" className="db-menu-item is-danger" onClick={() => { setOpen(false); onDelete() }}>
-            <Icon name="trash" size={18} />{a.usedBy?.length ? 'Delete…' : 'Delete'}
-          </button>
-        )}
-      </PopoverContent>
-    </Popover>
+    <MoreMenu label={`More for ${a.label || 'face'}`}>
+      <MenuCopy icon={<CopyIcon size={20} />} text={a.uuid}>Copy face ID</MenuCopy>
+      {a.owner
+        ? <span className="db-menu-note">Only {a.owner} can delete it</span>
+        : <MenuButton danger icon={<Trash2Icon size={20} />} onClick={onDelete}>Delete</MenuButton>}
+    </MoreMenu>
   )
 }

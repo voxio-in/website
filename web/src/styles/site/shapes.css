@@ -1,0 +1,247 @@
+/* shapes.css: a composition for each shape of screen, loaded after the other site/ files.
+   The plain desktop window is the default everywhere else; each block below is one shape.
+
+     watch     a wrist: one thing at a time, and round corners to keep clear of
+     cover     the narrow outside screen of a folding phone
+     phone     a phone held upright (the basics are at the end of parts.css)
+     sideways  a phone on its side: very little height, plenty of width
+     tablet    a tablet held upright
+     unfolded  a folding phone opened flat: almost square
+     book      half folded with an upright crease: one page on each side, nothing on the crease
+     laptop    half folded and standing on a table: look at the top, touch the bottom
+     wide      an ultra-wide monitor
+     large     a big screen, where everything grows a little */
+
+/* The line at the very end of the page that knows which shape it is on (SiteFooter.tsx). */
+.vx-foot [data-shape] { display: none; }
+.vx-foot [data-shape="any"] { display: block; }
+/* What stands in for a live demo on a watch (BigScreen.tsx). */
+.vx-wrist { display: none; }
+
+/* ---- cover ---- */
+@media (max-width: 349px) {
+  .vx-scene .vx-group { flex-direction: column; width: 100%; }
+  .vx-scene .vx-group > .vx-btn { border-radius: 10px; }
+  .vx-scene .vx-group > .vx-btn:first-child { border-radius: 28px 28px 10px 10px; }
+  .vx-scene .vx-group > .vx-btn:last-child { border-radius: 10px 10px 28px 28px; }
+  .vx-menu { padding: 0 14px; }
+  .vx-menu-toggle { padding: 0 15px; }
+  .vx-scene-words, .vx-sec { padding-inline: 14px; }
+  .vx-stage { margin-inline: -14px; }
+  .vx-scene h1 { font-size: 37px; }
+  .vx-site h2 { font-size: 31px; }
+  .vx-btn { padding-inline: 24px; }
+  .vx-total { font-size: 50px; }
+  .vx-demo-links { grid-template-columns: 1fr; }
+  .vx-foot [data-shape] { display: none; }
+  .vx-foot [data-shape="cover"] { display: block; }
+}
+
+/* ---- phone ---- */
+@media (max-width: 640px) and (orientation: portrait) {
+  /* The open menu sits at the bottom of the screen, where the thumb is. */
+  .vx-menu-links::before { content: ""; margin-top: auto; }
+  /* The avatars are one row to swipe along; the next name is cut off so you know there is more. */
+  .vx-show .vx-tabs { flex-wrap: nowrap; justify-content: flex-start; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .vx-show .vx-tabs button { flex: none; padding: 0 20px; }
+}
+
+/* ---- sideways ---- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .vx-menu { position: absolute; height: 62px; }
+  .vx-scene--top:not(.vx-scene--form) { min-height: 100svh; justify-content: center; }
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-words { align-items: flex-start; align-self: flex-start; width: 52%; padding: 62px 20px 18px 40px; text-align: left; }
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-go { align-items: flex-start; margin-top: 18px; }
+  .vx-scene h1 { font-size: clamp(32px, 5vw, 46px); }
+  .vx-scene--top .vx-lead { margin-top: 10px; }
+  .vx-scene--top .vx-btn { min-height: 50px; }
+  /* Words on one half, the photo on the other, as on a fold. */
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-art { inset: 0 0 0 52%; }
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-art::after { content: none; }
+  .vx-scene--mid { min-height: 118svh; margin-top: 70px; }
+  .vx-scene--mid .vx-scene-words { padding-top: 46px; }
+  .vx-sec { padding-top: 64px; }
+  /* The avatar fills the height, as on a video call, with the names beside it. */
+  .vx-show { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 22px; margin-top: 22px; scroll-margin: 10px; }
+  .vx-show .vx-stage { width: min(calc((100svh - 20px) * 16 / 9), calc(100vw - 240px)); margin: 0; }
+  .vx-show .vx-tabs { flex-direction: column; align-items: flex-start; margin: 0; }
+  .vx-founder { grid-template-columns: 1fr 1.3fr; padding-top: 80px; gap: 36px; }
+  .vx-portrait { aspect-ratio: 1; }
+  .vx-foot [data-shape] { display: none; }
+  .vx-foot [data-shape="sideways"] { display: block; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 959px) {
+  .vx-menu-links { padding-top: 6px; }
+  :is(.vx-menu-links > a, .vx-menu-products a) { min-height: 44px; font-size: 25px; }
+}
+
+/* ---- tablet ---- */
+@media (min-width: 641px) and (max-width: 1100px) and (orientation: portrait) {
+  .vx-menu { padding: 0 32px; }
+  .vx-scene--top:not(.vx-scene--form) { min-height: 74svh; }
+  .vx-scene--top .vx-scene-words { padding-top: 168px; }
+  .vx-scene--mid { min-height: 820px; }
+  .vx-scene h1 { font-size: clamp(60px, 9.2vw, 92px); max-width: 10em; }
+  .vx-scene .vx-lead { font-size: 21px; }
+  /* The avatar runs edge to edge, and points read as rows: the name, then what it means. */
+  .vx-stage { margin-inline: -24px; max-width: none; }
+  .vx-tabs button { min-height: 52px; font-size: 19px; }
+  .vx-cols { grid-template-columns: 1fr; gap: 34px; }
+  .vx-cols li { display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; }
+  .vx-cols li:not(:has(p)) { grid-template-columns: 1fr; }
+  .vx-cols p { margin-top: 2px; }
+  .vx-story { grid-template-columns: 190px 1fr; gap: 20px 40px; }
+  .vx-foot [data-shape] { display: none; }
+  .vx-foot [data-shape="tablet"] { display: block; }
+}
+
+/* ---- unfolded ---- */
+@media (min-width: 580px) and (max-width: 1100px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) {
+  .vx-scene--top:not(.vx-scene--form) { min-height: 100svh; }
+  .vx-scene--top .vx-scene-words { padding-top: clamp(96px, 16svh, 150px); }
+  .vx-scene h1 { font-size: clamp(48px, 8.4vw, 78px); max-width: 10em; }
+  /* Two columns, like an open notebook. */
+  .vx-split, .vx-founder { grid-template-columns: 1fr 1fr; gap: 34px; }
+  .vx-split .vx-rows dl > div { grid-template-columns: 1fr; gap: 0; }
+  .vx-founder h1 { font-size: 42px; }
+  .vx-portrait { aspect-ratio: 4 / 5; }
+  .vx-cols { grid-template-columns: repeat(2, 1fr); }
+  .vx-cols li { display: block; }
+  .vx-cols li:nth-child(3):last-child { grid-column: 1 / -1; }
+  .vx-foot [data-shape] { display: none; }
+  .vx-foot [data-shape="unfolded"] { display: block; }
+}
+
+/* ---- book ---- */
+@media (horizontal-viewport-segments: 2) {
+  .vx-site {
+    --left: env(viewport-segment-width 0 0);
+    --right: env(viewport-segment-width 1 0);
+    --crease: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+  }
+  /* Words on the left page, the photo on the right one. */
+  .vx-scene--top:not(.vx-scene--form) { min-height: 100svh; justify-content: center; }
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-words { align-self: flex-start; width: var(--left); padding: 90px 28px 40px; }
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-art { inset: 0 0 0 auto; width: var(--right); }
+  /* No words lie on this page, so only the menu above it needs shade. */
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-art::after { inset: 0 -3px; background: linear-gradient(rgba(7, 31, 36, 0.72), transparent 130px); }
+  .vx-nums { flex-direction: column; align-items: center; gap: 16px; }
+  .vx-nums .vx-step { flex: none; width: 100%; max-width: 300px; }
+  .vx-nums i { display: none; }
+  .vx-scene h1 { font-size: clamp(34px, calc(var(--left) * 0.115), 62px); }
+  .vx-scene--mid .vx-scene-words, .vx-scene--form .vx-scene-words { align-self: flex-start; width: var(--left); }
+  .vx-scene--mid h2 { font-size: 38px; }
+  /* Each section opens like a spread: the title stays on the left while the right page moves. */
+  .vx-sec { display: grid; grid-template-columns: var(--left) var(--right); column-gap: var(--crease); max-width: none; padding-inline: 0; align-items: start; }
+  .vx-sec > * { grid-column: 2; min-width: 0; margin: 0 24px 24px; }
+  .vx-sec > .vx-sec-head { grid-column: 1; grid-row: 1 / span 9; position: sticky; top: 100px; margin-inline: 28px; }
+  .vx-sec h2 { font-size: 38px; }
+  .vx-stage { margin-inline: 0; }
+  .vx-show .vx-tabs { flex-wrap: wrap; justify-content: center; margin-inline: 0; overflow: visible; }
+  .vx-split, .vx-cols, .vx-demo-fields { grid-template-columns: 1fr; }
+  .vx-demo-links { grid-template-columns: 1fr 1fr; }
+  .vx-demo-say { flex-direction: column; align-items: flex-start; }
+  .vx-rows dl > div { grid-template-columns: 1fr; }
+  .vx-cols li { display: block; }
+  .vx-cols li:nth-child(3):last-child { grid-column: auto; }
+  .vx-story, .vx-founder { max-width: none; grid-template-columns: calc(var(--left) - 56px) calc(var(--right) - 56px); gap: calc(var(--crease) + 56px); padding-inline: 28px; }
+  .vx-foot nav { display: grid; grid-template-columns: var(--left) var(--right); gap: var(--crease); margin-inline: -24px; }
+  .vx-foot p { width: var(--left); margin-left: -24px; padding-inline: 20px; }
+  .vx-foot [data-shape] { display: none; }
+  .vx-foot [data-shape="book"] { display: block; }
+}
+
+/* ---- laptop ---- */
+@media (vertical-viewport-segments: 2) {
+  .vx-site { --upper: env(viewport-segment-height 0 0); --lower: env(viewport-segment-height 0 1); --crease: calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0)); }
+  /* Read the top half; the button and the dunes lie on the table. */
+  .vx-scene--top:not(.vx-scene--form) { min-height: 100svh; }
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-words { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; height: var(--upper); padding-block: 76px 22px; position: relative; }
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-words h1 { font-size: clamp(34px, calc(var(--upper) * 0.14), 64px); }
+  .vx-scene--top:not(.vx-scene--form) .vx-scene-go { position: absolute; top: calc(100% + var(--crease) + 40px); left: 0; margin: 0; }
+  /* The avatar stands up in the top half and its controls lie flat in the bottom one. */
+  .vx-show { display: grid; grid-template-rows: var(--upper) 1fr; row-gap: var(--crease); min-height: 100svh; margin-top: 30px; scroll-snap-align: start; }
+  .vx-show .vx-stage { display: grid; place-items: center; width: min(100%, calc((var(--upper) - 76px) * 16 / 9)); max-width: none; margin: 76px auto 0; }
+  .vx-show .vx-tabs { flex-flow: row wrap; align-content: center; justify-content: center; margin: 0; overflow: visible; }
+  .vx-show .vx-tabs button { min-height: 60px; padding: 0 28px; font-size: 20px; }
+  html:has(.vx-show) { scroll-snap-type: y proximity; }
+  .vx-foot [data-shape] { display: none; }
+  .vx-foot [data-shape="laptop"] { display: block; }
+}
+
+/* ---- large ---- */
+@media (min-width: 1800px) and (min-height: 800px) {
+  .vx-site { font-size: 20px; }
+  .vx-site .vx-btn { min-height: 66px; padding-inline: 42px; font-size: 20px; }
+  .vx-menu { height: 92px; padding-inline: 64px; font-size: 19px; }
+  .vx-menu[data-moved] { height: 76px; }
+  .vx-scene--top { min-height: min(88svh, 1180px); }
+  .vx-scene--top.vx-scene--tall { min-height: min(100svh, 1300px); }
+  .vx-scene--top .vx-scene-words { padding-top: 19svh; }
+  .vx-scene h1 { font-size: clamp(92px, 5.6vw, 128px); }
+  .vx-scene h2 { font-size: 84px; }
+  .vx-scene .vx-lead { font-size: 24px; }
+  .vx-scene--mid { min-height: 940px; }
+  .vx-sec { max-width: 1400px; padding-top: 160px; }
+  .vx-sec h2 { font-size: 72px; }
+  .vx-stage { max-width: 1280px; }
+}
+
+/* ---- wide ---- */
+@media (min-aspect-ratio: 2/1) and (min-width: 1400px) {
+  /* One line of words over one long horizon. */
+  .vx-scene h1 { max-width: none; }
+  .vx-scene h1 br { display: none; }
+  .vx-scene--top { min-height: 100svh; }
+  .vx-scene--top .vx-scene-words { padding-top: 22svh; }
+  .vx-show { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 48px; margin-top: 38px; }
+  .vx-show .vx-stage { width: 100%; margin: 0; }
+  .vx-show .vx-tabs { flex-direction: column; align-items: flex-start; margin: 0; }
+  .vx-foot [data-shape] { display: none; }
+  .vx-foot [data-shape="wide"] { display: block; }
+}
+
+/* ---- watch ---- */
+@media (max-width: 259px) {
+  .vx-site { font-size: 16px; }
+  /* Only the logo at the top, in the middle, where a round screen is tall enough for it. The links are at the end. */
+  .vx-menu { position: absolute; height: 58px; padding: 8px 0 0; justify-content: center; }
+  .vx-menu-toggle, .vx-menu-links { display: none; }
+  .vx-group { flex-direction: column; width: 100%; }
+  .vx-scene .vx-group > :nth-child(2) { display: none; }
+  .vx-scene .vx-group > .vx-btn:first-child { border-radius: 99px; }
+  .vx-combo-send { flex-direction: column; align-items: stretch; }
+  :is(.vx-combo > .vx-field, .vx-combo-send) { padding: 12px; min-width: 0; }
+  .vx-combo .vx-field { grid-template-columns: minmax(0, 1fr); }
+  :is(.vx-form, .vx-find) { padding: 10px; border-radius: 26px; }
+  .vx-combo-send, .vx-search { flex-direction: column; align-items: stretch; border-radius: 24px; padding: 12px; }
+  .vx-photo { border-radius: 20px; }
+  .vx-scene--top:not(.vx-scene--form) { min-height: max(100svh, 300px); }
+  .vx-scene--top .vx-scene-words { padding: 62px 16px 26px; }
+  .vx-scene h1 { font-size: 23px; letter-spacing: -0.03em; }
+  .vx-scene .vx-scene-go { margin-top: 16px; }
+  .vx-site h2, .vx-scene h2 { font-size: 23px; }
+  .vx-site h3 { font-size: 18px; }
+  .vx-site .vx-lead { font-size: 16px; }
+  /* On the first screen the title and the button are enough. */
+  .vx-scene--top:not(.vx-scene--form) .vx-lead { display: none; }
+  .vx-site .vx-btn { min-height: 46px; padding-inline: 15px; font-size: 16px; }
+  .vx-site :is(.vx-cols, .vx-story, .vx-split) { grid-template-columns: minmax(0, 1fr); }
+  .vx-site :is(h1, h2, h3, p) { overflow-wrap: anywhere; }
+  .vx-story img { max-width: 100%; height: auto; }
+  .vx-phone-top { flex-wrap: wrap; }
+  .vx-sec { padding: 46px 14px 0; }
+  .vx-stage { margin-inline: -14px; }
+  /* Closer to the person: on a wrist a whole room is too small to see. */
+  .vx-stage, .vx-stage :is(img, video) { aspect-ratio: 1; object-fit: cover; }
+  .vx-show .vx-tabs { margin-inline: -14px; padding-inline: 14px; }
+  .vx-show .vx-tabs button { padding: 0 16px; font-size: 16px; }
+  .vx-big { display: none; }
+  .vx-wrist { display: block; margin-top: 18px; text-align: center; }
+  .vx-total { font-size: 34px; }
+  .vx-foot { padding: 34px 12px 48px; }
+  .vx-foot nav > div { flex-direction: column; align-items: center; }
+  .vx-foot [data-shape] { display: none; }
+  .vx-foot [data-shape="watch"] { display: block; }
+}

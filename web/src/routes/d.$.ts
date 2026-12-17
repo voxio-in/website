@@ -23,8 +23,9 @@ async function handle(request: Request): Promise<Response> {
   if (!m) return new Response('Not found', { status: 404 })
   const [, code, rest] = m
   if (rest === undefined) return Response.redirect(`${url.origin}/d/${code}/`, 302)
-  const { liveLink, serveDemoSite, sdkScript, voiceOrigin } = await import('#/server/demo-sites/sites.server')
-  const link = await liveLink(code!)
+  const { serveDemoSite, sdkScript } = await import('#/server/demo-sites/sites.server')
+  const { liveLink, relayVoice } = await import('#/server/links.server')
+  const link = await liveLink(code!, 'site')
   if (!link) return expired()
 
   if (rest === '/__voxio.js') {
@@ -32,21 +33,10 @@ async function handle(request: Request): Promise<Response> {
   }
 
   if (rest.startsWith('/__voice/')) {
-    const path = rest.slice('/__voice'.length)
-    if (!/^\/rtc\/(ice-servers|offer\/audio|offer\/supervisor)$/.test(path)) return new Response('Unknown request', { status: 404 })
-    const base = voiceOrigin()
+    const { voiceOrigin } = await import('#/server/voice/servers')
     const owner = await withDb(() => db.user.findUnique({ where: { id: link.createdById }, select: { apiKey: true } }))
-    if (!base || !owner?.apiKey) return Response.json({ detail: 'The voice server is not connected.' }, { status: 503 })
-    const headers: Record<string, string> = { flow_api_key: link.flowKey, user_api_key: owner.apiKey }
-    const ct = request.headers.get('content-type')
-    if (ct) headers['content-type'] = ct
-    let body: string | undefined
-    if (request.method === 'POST') {
-      body = await request.text()
-      if (body.length > 200_000) return new Response('Too large', { status: 413 })
-    }
-    const res = await fetch(`${base}${path}`, { method: request.method, headers, body, signal: AbortSignal.timeout(20_000) })
-    return new Response(await res.text(), { status: res.status, headers: { 'content-type': res.headers.get('content-type') ?? 'application/json', 'cache-control': 'no-store' } })
+    if (!voiceOrigin() || !owner) return Response.json({ detail: 'The voice server is not connected.' }, { status: 503 })
+    return relayVoice(request, rest.slice('/__voice'.length), { origin: voiceOrigin(), flowKey: link.flowKey, userKey: owner.apiKey })
   }
 
   return serveDemoSite(link, rest, url.search, request.method, url.origin)

@@ -12,13 +12,15 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 
+import { reachProblem } from '#/lib/reach'
 import { db, withDb } from '#/server/db'
 
 export type ContactInput = {
+  /** Empty when they didn't give one. */
   name: string
+  /** A phone number or an email address, whichever they gave. */
+  reach: string
   org: string
-  email: string
-  surface: string
   message: string
 }
 
@@ -29,7 +31,7 @@ const MAX_PER_IP_PER_DAY = Number(process.env.CONTACT_LIMIT_PER_IP_DAY) || 8
 
 /* Long enough for a real enquiry and short enough that the column cannot be
    used as storage. The textarea is the only field anyone writes prose into. */
-const LIMITS = { name: 120, org: 160, email: 200, surface: 80, message: 4000 }
+const LIMITS = { name: 120, org: 160, reach: 200, message: 4000 }
 
 function clientIp(): string | null {
   const h = getRequest().headers
@@ -42,25 +44,15 @@ function clean(value: unknown, max: number): string {
   return typeof value === 'string' ? value.trim().slice(0, max) : ''
 }
 
-/* Deliberately permissive. The browser has already applied type="email", and a
-   stricter pattern here would reject real addresses to prevent a typo the
-   sender is the one who suffers from. */
-function looksLikeEmail(value: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-}
-
 export const submitContact = createServerFn({ method: 'POST' })
   .inputValidator((data: ContactInput) => data)
   .handler(async ({ data }): Promise<ContactResult> => {
     const name = clean(data.name, LIMITS.name)
-    const email = clean(data.email, LIMITS.email)
+    const reach = clean(data.reach, LIMITS.reach)
+    const byEmail = reach.includes('@')
 
-    if (!name || !email) {
-      return { ok: false, reason: 'Please give a name and an email address.' }
-    }
-    if (!looksLikeEmail(email)) {
-      return { ok: false, reason: 'That email address does not look right.' }
-    }
+    const wrong = reachProblem(reach)
+    if (wrong) return { ok: false, reason: wrong }
 
     const ip = clientIp()
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000)
@@ -74,7 +66,7 @@ export const submitContact = createServerFn({ method: 'POST' })
       if (used >= MAX_PER_IP_PER_DAY) {
         return {
           ok: false,
-          reason: 'We already have a few from you today — we will be in touch.',
+          reason: 'We already have a few messages from you today. We’ll be in touch.',
         }
       }
     }
@@ -82,11 +74,11 @@ export const submitContact = createServerFn({ method: 'POST' })
     await withDb(() =>
       db.contactSubmission.create({
         data: {
-          name,
-          email,
+          name: name || reach,
+          // This column is required too, so a phone-only enquiry leaves it empty and puts the number first in the message.
+          email: byEmail ? reach : '',
           org: clean(data.org, LIMITS.org) || null,
-          surface: clean(data.surface, LIMITS.surface) || null,
-          message: clean(data.message, LIMITS.message) || null,
+          message: [!byEmail && `Phone: ${reach}`, clean(data.message, LIMITS.message)].filter(Boolean).join('\n\n') || null,
           ip,
           userAgent: getRequest().headers.get('user-agent'),
         },

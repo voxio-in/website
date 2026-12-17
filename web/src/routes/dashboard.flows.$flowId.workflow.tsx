@@ -54,7 +54,7 @@ function WorkflowPage() {
           const missing = kbsIn(workflow).filter((id) => !have.includes(id))
           const note = await save(missing.length ? { workflow, kbs: [...have, ...missing] } : { workflow })
           const names = missing.map((id) => bases.find((k) => k.id === id)?.name ?? id)
-          const connected = names.length ? `Connected ${names.map((n) => `“${n}”`).join(', ')} to this flow.` : ''
+          const connected = names.length ? `Connected ${names.map((n) => `“${n}”`).join(', ')} to this agent.` : ''
           return { ok: true, reason: [note, connected].filter(Boolean).join(' ') || undefined }
         } catch (e) {
           return { ok: false, reason: (e as Error).message }

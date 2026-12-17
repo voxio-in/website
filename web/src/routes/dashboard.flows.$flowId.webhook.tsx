@@ -33,7 +33,7 @@ function Webhook() {
       <header className="db-pagehead">
         <div>
           <h1 className="db-h1">Webhook</h1>
-          <p className="db-sub">Get notified on your server when things happen on this flow.</p>
+          <p className="db-sub">Get notified on your server when things happen on this agent.</p>
         </div>
       </header>
 

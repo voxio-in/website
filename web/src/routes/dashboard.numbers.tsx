@@ -26,7 +26,7 @@ const SHOW = [
   { value: 'all', label: 'All numbers' },
   { value: 'free', label: 'Not given to anyone' },
   { value: 'owned', label: 'Given, not attached' },
-  { value: 'attached', label: 'Answering a flow' },
+  { value: 'attached', label: 'Answering an agent' },
 ]
 
 type Ask = { kind: 'owner'; n: AdminNumber; userId: string } | { kind: 'remove'; n: AdminNumber }
@@ -103,7 +103,7 @@ function Numbers() {
       <header className="db-pagehead">
         <div>
           <h1 className="db-h1">Numbers</h1>
-          <p className="db-sub">Every number Voxio rents. Give one to a customer, and they can attach it to their flows from Numbers &amp; calls.</p>
+          <p className="db-sub">Every number Voxio rents. Give one to a customer, and they can attach it to their agents on the agent’s Numbers page.</p>
         </div>
       </header>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
@@ -126,12 +126,12 @@ function Numbers() {
       <TableCard
         title="All numbers"
         description={counts.total ? `${counts.total} number${counts.total === 1 ? '' : 's'}, ${counts.free} not given to anyone.` : undefined}
-        search={counts.total ? { value: q, onChange: setQ, placeholder: 'Search by number, owner or flow', count: `${rows.length} of ${counts.total}` } : undefined}
+        search={counts.total ? { value: q, onChange: setQ, placeholder: 'Search by number, owner or agent', count: `${rows.length} of ${counts.total}` } : undefined}
         filters={counts.total ? <TableFilter label="Show" value={show} options={SHOW} onChange={setShow} /> : undefined}
       >
         {!counts.total ? <p className="db-tcard-empty">No numbers yet. Add the first one above.</p>
           : !rows.length ? <p className="db-tcard-empty">No numbers match. Try another search or filter.</p> : (
-          <table className="db-flows db-numtable">
+          <table className="db-table db-numtable">
             <thead>
               <tr><th>Number</th><th>Belongs to</th><th>Answering</th><th>Added</th><th aria-label="Remove" /></tr>
             </thead>
@@ -163,7 +163,7 @@ function Numbers() {
       {data!.legacy.length > 0 && (
         <TableCard title="Attached, but not on the list"
           description="These are attached to an account but aren't on the list of numbers Voxio rents; they were attached before ownership existed. Keep the real ones (they're added to the list, owned by that account, and keep answering). Detach the rest.">
-          <table className="db-flows db-numtable">
+          <table className="db-table db-numtable">
             <thead><tr><th>Number</th><th>Account</th><th>Answering</th><th aria-label="Actions" /></tr></thead>
             <tbody>
               {data!.legacy.map((l) => (
@@ -173,7 +173,7 @@ function Numbers() {
                   <td>{l.flow?.name ?? <span className="db-muted">—</span>}</td>
                   <td className="db-actcell">
                     <span className="db-btngroup" role="group" aria-label={`Actions for ${l.phone_number}`}>
-                      <button type="button" className="db-gbtn" disabled={busy} title={`Add it to the list, owned by ${l.userEmail}. Its flow keeps answering.`}
+                      <button type="button" className="db-gbtn" disabled={busy} title={`Add it to the list, owned by ${l.userEmail}. Its agent keeps answering.`}
                         onClick={() => run(() => addNumber({ data: { phone: l.phone_number, userId: users.find((u) => u.email === l.userEmail)?.id ?? null } }),
                           `${l.phone_number} is on the list, owned by ${l.userEmail}.`)}>
                         <Icon name="check" size={16} />Keep, owned by {l.userEmail.split('@')[0]}
@@ -195,7 +195,7 @@ function Numbers() {
           <p>
             {ask.kind === 'remove'
               ? <>It comes off the list{ask.n.flow ? <> and stops answering <b>{ask.n.flow.name}</b></> : null}. Do this only when Voxio no longer rents it.</>
-              : <>It answers <b>{ask.n.flow!.name}</b> ({ask.n.flow!.ownerEmail}) right now. Changing who owns it detaches it, so that flow stops answering at once.</>}
+              : <>It answers <b>{ask.n.flow!.name}</b> ({ask.n.flow!.ownerEmail}) right now. Changing who owns it detaches it, so that agent stops answering at once.</>}
           </p>
           <div className="db-btngroup db-dialog-split" role="group">
             <button type="button" className="db-gbtn" onClick={() => setAsk(null)}>Cancel</button>

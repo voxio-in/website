@@ -17,7 +17,7 @@ import { ChartTooltip } from '#/components/bklit/tooltip/chart-tooltip'
 import { Markdown } from '#/components/assistant/Markdown'
 import { fieldLabel, type Format, type Range, type Where, type Widget as W, type WidgetResult } from '#/lib/vad/spec'
 
-const COLORS = ['var(--chart-line-primary)', 'var(--chart-line-secondary)', '#c79bff', '#ffc670', '#ff8fa3', '#6fe3a1', '#8fd3ff', '#e0a3ff']
+const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)']
 
 export function fmt(v: number | null | undefined, f: Format = 'number') {
   if (v === null || v === undefined || Number.isNaN(v)) return '—'
@@ -113,8 +113,14 @@ function Spark({ values }: { values: number[] }) {
   return <svg className="vad-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points={pts} fill="none" stroke="var(--chart-line-primary)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" /></svg>
 }
 
+/** "2026-12-04" as "4 Dec", "2026-12" as "Dec 2026". */
+const dayLabel = (l: string) => {
+  const month = l.length === 7, t = new Date(month ? `${l}-01` : l)
+  return Number.isNaN(t.getTime()) ? l : t.toLocaleDateString(undefined, month ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
+}
+
 function Chart({ w, d, width, height }: { w: Extract<W, { type: 'chart' }>; d: Extract<WidgetResult, { kind: 'series' }>; width: number; height: number }) {
-  const rows = d.labels.map((l, i) => ({ label: l, ...(d.time ? { date: new Date(l.length === 7 ? `${l}-01` : l) } : {}), ...Object.fromEntries(d.series.map((s) => [s.key, s.values[i]])) }))
+  const rows = d.labels.map((l, i) => ({ label: d.time ? dayLabel(l) : l, ...(d.time ? { date: new Date(l.length === 7 ? `${l}-01` : l) } : {}), ...Object.fromEntries(d.series.map((s) => [s.key, s.values[i]])) }))
   const tip = (p: Record<string, unknown>) => d.series.map((s, i) => ({ color: COLORS[i], label: s.key === 'value' ? w.title : s.key, value: fmt(Number(p[s.key]), w.format) }))
   if (!rows.length) return <p className="vad-w-note">No sessions in this range.</p>
   return (
@@ -133,7 +139,7 @@ function Chart({ w, d, width, height }: { w: Extract<W, { type: 'chart' }>; d: E
         <BarChart className="vad-plot" data={rows} xDataKey="label" aspectRatio="auto" stacked={!!w.stacked} orientation={w.horizontal ? 'horizontal' : 'vertical'} animationDuration={500}>
           <Grid horizontal={!w.horizontal} />
           {d.series.map((s, i) => <Bar key={s.key} dataKey={s.key} fill={COLORS[i]} />)}
-          {height > 160 && <BarXAxis maxLabels={Math.max(3, Math.floor(width / 70))} />}
+          {height > 160 && <BarXAxis maxLabels={Math.max(3, Math.floor(width / 90))} />}
           <ChartTooltip rows={(p) => tip(p as Record<string, unknown>)} />
         </BarChart>
       )}

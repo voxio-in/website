@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxio site overhaul</title>
+<meta name="claude:search" content="A full redesign plan for the Voxio website, where the site is run by its own web navigation agent and keeps working when the AI, voice or avatar fails. Covers the safety layers, error recovery, a mascot with a face whose yellow eye becomes the cursor, eye movement diagrams, conversation, persuasion, animation, humour and every page. White and dark teal with one highlighter yellow.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;700;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--head:light-dark(#062a30,#1d6d78);--bg:light-dark(#fff,#03191d);--ink:light-dark(#062a30,#ecf6f4);--soft:light-dark(#4b666b,#a3bcbc);--line:light-dark(#c9d8d8,#24474d);--pane:light-dark(#edf4f3,#08272d);--box:light-dark(#fff,#0d343b);--deep:#05343b;--act:#ffc814;--path:light-dark(#d6246e,#ff7fb0);--dim:light-dark(#f1f5f5,#072329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Anek Latin",Figtree,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,52px);font-weight:800}h2{font-size:clamp(30px,4vw,42px);font-weight:800;margin-bottom:14px}h3{font-size:25px;font-weight:700;margin:38px 0 10px}h4{font-size:19px;font-weight:700;margin:22px 0 4px}
+p,li{max-width:70ch}p{margin:0 0 14px}ul,ol{margin:0 0 16px;padding-left:22px}li{margin:5px 0}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.dark{--head:#1d6d78;background:var(--deep);color:#f1faf8;--bg:#05343b;--ink:#f1faf8;--soft:#a9c6c5;--line:#2c5c63;--pane:#0a4048;--box:#0f4a53;--path:#ff8db9;--dim:#083a42}
+.tint{background:var(--pane)}.tint .fig{background:light-dark(#dfeae9,#0c323a)}
+nav{border-bottom:1px solid var(--line);background:var(--bg);padding:0 max(5vw,16px)}
+.scroll{overflow-x:auto}nav .scroll{display:flex;gap:19px;white-space:nowrap}nav a{flex:none;padding:13px 0;text-decoration:none;font-weight:600;font-size:15px}nav a:hover{text-decoration:underline}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:10px 0 20px}th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}th{font-weight:700}td:first-child{font-weight:600}
+figure{margin:20px 0 26px}figcaption{font-size:15px;color:var(--soft);margin-top:8px;max-width:75ch}
+.fig{background:var(--pane);border-radius:10px;padding:12px}.fig svg{display:block;width:100%;height:auto;min-width:640px}.fig.small svg{min-width:0;max-width:330px;margin:auto}
+svg text{font-family:Figtree,system-ui,sans-serif;fill:var(--ink)}
+button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;margin:10px 8px 0 0}button.go{background:var(--act);border-color:var(--act);color:#062a30}:focus-visible{outline:3px solid var(--path);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 44px}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}.sw div{padding:54px 12px 10px;font-size:14px;line-height:1.3}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:18px 0}.faces svg{width:100%;max-width:130px;display:block}.faces b{display:block}.faces span{font-size:14.5px;color:var(--soft);line-height:1.35;display:block}
+.big{font:700 clamp(25px,3.4vw,34px)/1.2 'Anek Latin',sans-serif;max-width:28ch}
+.page{padding-top:34px;margin-top:40px;border-top:2px solid var(--ink)}.page h3{margin-top:0;font-size:32px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.faces{grid-template-columns:repeat(2,minmax(0,1fr))}.sw{grid-template-columns:minmax(0,1fr)}.sw div{padding:14px 12px}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-weight:400}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band dark"><div class="in">
+<h1>The website that uses itself, and can't be broken</h1>
+<p style="font-size:19px;margin-top:16px">You tell the site what you want. VAvo looks at your request, its yellow eye jumps out and becomes the cursor, and the page does the job in front of you. If the AI is slow, wrong or switched off, the site puts things right and carries on.</p>
+<figure><div class="fig scroll" id="hero"></div><button class="go" id="r1">Play it working</button><button id="r2">Play it getting it wrong</button>
+<figcaption>A sketch of the new home page. The second button shows the part that matters most: it picks the wrong option, says so, puts it back and finishes. The hospital form is made up.</figcaption></figure>
+<p><b>The rule behind everything here:</b> the website is complete without the AI. The AI makes it better, and never holds it up.</p>
+<p>This replaces the phone call plan. Web navigation leads, the 3D avatar is the surprise, and calling keeps its own page. The website itself hasn't been touched.</p>
+</div></header>
+
+<nav aria-label="Sections"><div class="scroll in"><a href="#idea">Idea</a><a href="#floors">Never breaks</a><a href="#recover">Recovery</a><a href="#truth">Made-up answers</a><a href="#avatar">Avatar</a><a href="#vavo">VAvo</a><a href="#eye">Eye movement</a><a href="#parts">Look and UI</a><a href="#talk">Conversation</a><a href="#persuade">Persuasion</a><a href="#motion">Animation</a><a href="#fun">Humour</a><a href="#pages">Pages</a><a href="#log">Mistakes page</a><a href="#build">Build</a><a href="#proof">Evidence</a><a href="#decide">Decisions</a></div></nav>
+
+<section class="band" id="idea"><div class="in">
+<h2>The idea: don't explain the agent, let it run the page</h2>
+<p>A visitor to our site is already in the situation we sell to: on a website, wanting something. So our own site is the best demo we have. Other companies claim similar agents, such as <a href="https://audiont.com/voice-agent-vs-chatbot">Audiont</a> and <a href="https://anvevoice.app/best/best-ai-virtual-assistant-business-2026">AnveVoice</a>. Ours stands out by living on it, with a face, in public.</p>
+<h3>The one thought every visitor should leave with</h3>
+<p class="big">"This can do the work on my website. And when it slips, it fixes it."</p>
+<p>The second half matters. Buyers don't only fear a bad demo. They fear what happens to their own customers when it goes wrong. <b>Showing the recovery answers that fear.</b></p>
+<h3>Three things carry the site</h3>
+<table class="stack"><thead><tr><th>Thing</th><th>What it is</th><th>Its job</th></tr></thead><tbody>
+<tr><td>The request box</td><td>One box on every page: "Tell this website what to do"</td><td>The start. A request is already written in it.</td></tr>
+<tr><td>VAvo</td><td>A small head with two eyes. The yellow one jumps out and becomes the cursor.</td><td>Shows who is working and leads the eye.</td></tr>
+<tr><td>The trail</td><td>Yellow numbered marks on whatever VAvo touched, with a short list and an Undo beside each step</td><td>Shows what was done, and lets you take it back.</td></tr></tbody></table>
+<h3>How the three products fit</h3>
+<figure><div class="fig scroll" id="order"></div><figcaption>Web navigation is how the visitor moves. Mr Nair is the moment they tell someone about. Calling catches people who search for it.</figcaption></figure>
+</div></section>
+
+<section class="band tint" id="floors"><div class="in">
+<h2>Five floors: if one gives way, you land on the next</h2>
+<p>Each floor works without the ones above it. When something fails, the visitor drops one floor, keeps everything they've done, and sees one short line about it.</p>
+<figure><div class="fig scroll" id="floorsfig"></div><figcaption>Floors 1 and 2 need no AI and no demo server, so they're the ones we build first.</figcaption></figure>
+<h3>Floor 2 is the secret</h3>
+<p>The suggested requests don't call the AI at all. They're <b>rehearsed</b>: small scripts in the page that move the cursor, open the page and fill the fields. They look and feel like the live agent, run at once and give the same result each time.</p>
+<ul><li>The main demo works even on the day every server is down.</li><li>We say so honestly, in small text: "Rehearsed. Type your own to run it live."</li><li>If a visitor types something close to a rehearsed request, the script runs while the live agent stays free for harder ones.</li></ul>
+<h3>What happens to a request</h3>
+<figure><div class="fig scroll" id="flow"></div><figcaption>Every route ends in something useful. There is no "Something went wrong" box anywhere on the site.</figcaption></figure>
+<h3>Waiting has a limit</h3>
+<table class="stack"><thead><tr><th>Time</th><th>What the visitor sees</th></tr></thead><tbody>
+<tr><td>0 to 1 second</td><td>The eyes look at the request. Nothing else.</td></tr>
+<tr><td>1 to 3 seconds</td><td>The eyes look left, then right. "Looking."</td></tr>
+<tr><td>3 to 6 seconds</td><td>"Still looking. These might be it:" with two links to the likely pages</td></tr>
+<tr><td>After 6 seconds</td><td>VAvo stops waiting. The links stay, and the request is kept in the box to try again.</td></tr></tbody></table>
+<p>These times are our starting guess. We set the final ones from real measurements.</p>
+<h3>What our code does today</h3>
+<div class="two"><div><h4>Already there</h4><ul><li>The menu and buttons are ordinary links.</li><li>The guide can only open pages on a fixed list.</li><li>It can't press Send on the contact form.</li><li>Only one agent runs at a time, always with a Stop button.</li><li>The SDK has its own cursor and can undo the last field it filled.</li></ul></div>
+<div><h4>Missing</h4><ul><li>The rehearsed scripts for our own pages.</li><li>A time limit while the guide connects. I found none in its code.</li><li>Undo for a page change, and for more than one step.</li><li>Picking up again after a dropped connection. The guide has this switched off.</li><li>A check on facts before they're shown.</li></ul></div></div>
+</div></section>
+
+<section class="band" id="recover"><div class="in">
+<h2>Recovery is part of the show</h2>
+<p>You said people forgive mistakes but not a system that can't recover. The research mostly agrees, with one warning.</p>
+<table class="stack"><thead><tr><th>Finding</th><th>What we do with it</th></tr></thead><tbody>
+<tr><td>People liked a robot that made mistakes more than a perfect one (<a href="https://www.frontiersin.org/articles/10.3389/frobt.2017.00021/full">2017</a>). It was a physical robot doing simple tasks.</td><td>VAvo may slip in public. We don't hide it.</td></tr>
+<tr><td>Good recovery can leave people more satisfied than no failure at all. But it showed no effect on buying again or recommending (<a href="https://doi.org/10.1177/1094670507303012">review of studies, 2007</a>).</td><td>Recovery protects the feeling. It isn't a sales trick, so we never plan mistakes.</td></tr>
+<tr><td>People lose trust in software faster than in a person after the same mistake (<a href="https://doi.org/10.1037/xge0000033">2015</a>).</td><td>A second mistake in a row costs far more. After two, VAvo steps back.</td></tr>
+<tr><td>They keep using imperfect software if they can change its result, even slightly (<a href="https://doi.org/10.1287/mnsc.2016.2643">2016</a>).</td><td><b>Undo and Change are on every step.</b></td></tr>
+<tr><td>After a misunderstanding, people generally favoured getting options and an explanation (<a href="https://doi.org/10.1145/3290605.3300484">203 people, 2019</a>).</td><td>VAvo says what it thought, then offers two choices.</td></tr></tbody></table>
+<h3>The four-beat recovery</h3>
+<figure><div class="fig scroll" id="beats"></div><figcaption>The whole thing should feel like someone catching a cup before it lands. One short line, no long apology.</figcaption></figure>
+<h3>Say it before it happens</h3>
+<p>Under the request box, always: <b>"VAvo gets things wrong sometimes. Undo is always here."</b> A mistake then confirms what we said, instead of breaking a promise.</p>
+<h3>Every failure, and what the visitor gets</h3>
+<table class="stack"><thead><tr><th>What goes wrong</th><th>What VAvo says</th><th>What happens</th></tr></thead><tbody id="failT"></tbody></table>
+<h3>Recovery rules</h3>
+<ul><li><b>Never fake a mistake.</b> A staged error that someone spots destroys the trust it was meant to build.</li><li><b>Never lose typed words.</b> Every request and field survives a failure.</li><li><b>Two in a row, then step back.</b> VAvo hands over plain links and says so.</li><li><b>Nothing final without the visitor.</b> Send, call and pay are always their press.</li><li><b>Explain only what helps.</b> "I opened Training because you said nurses", not technical reasons.</li><li><b>No jokes in the first line of a recovery.</b> Fix first. A small joke may follow.</li></ul>
+</div></section>
+
+<section class="band dark" id="truth"><div class="in">
+<h2>When the AI makes something up</h2>
+<p>A wrong click can be undone. A made-up price can't be unheard. So the design gives the AI very few chances to state a fact in its own words.</p>
+<figure><div class="fig scroll" id="truthfig"></div><figcaption>VAvo points at the real line on the real page. The page is written by you, so the page is the answer.</figcaption></figure>
+<table class="stack"><thead><tr><th>Guard</th><th>How it works</th></tr></thead><tbody>
+<tr><td>Point, don't tell</td><td>For prices, clients, dates and speed, VAvo opens the page and highlights the sentence. It doesn't restate it.</td></tr>
+<tr><td>One list of facts</td><td>A short file you approve. The page and VAvo both read from it, so they can't disagree.</td></tr>
+<tr><td>Number check</td><td>A price, percentage or client name that isn't on the list is removed before it's shown or spoken. VAvo says it doesn't know.</td></tr>
+<tr><td>A fixed set of actions</td><td>It can open, scroll, highlight and fill. It can't send, pay, delete or leave the site.</td></tr>
+<tr><td>A source on each answer</td><td>"From Pricing", as a link. No source means it's marked as VAvo's guess.</td></tr>
+<tr><td>A report button</td><td>"That's wrong" saves the exchange for us to read, with the visitor's agreement.</td></tr></tbody></table>
+<p>This makes invented facts much less likely. It doesn't make them impossible, so every week a person reads what was flagged.</p>
+</div></section>
+
+<section class="band" id="avatar"><div class="in">
+<h2>The avatar must feel good even when it isn't live</h2>
+<p>Mr Nair is the most memorable thing we have and the easiest to break. He needs a graphics server, a fast connection and a valid key, and the key is rejected today. So we design him from the bottom up.</p>
+<figure><div class="fig scroll" id="nair"></div><figcaption>Each version is a finished experience, not an apology for the one above it.</figcaption></figure>
+<h3>The recorded version is the main one at first</h3>
+<p>The visitor picks one of three questions. A recorded Mr Nair answers each differently. Then the review shows what they missed.</p>
+<table class="stack"><thead><tr><th>You ask</th><th>He answers</th><th>The review says</th></tr></thead><tbody>
+<tr><td>"Are you taking your tablets?"</td><td>"Yes, yes. All fine." He looks away.</td><td>He avoided the question. A yes or no let him.</td></tr>
+<tr><td>"Why is your sugar so high?"</td><td>"I don't know. You're the doctor."</td><td>He felt blamed, and closed up.</td></tr>
+<tr><td>"Many people find these hard to take daily. How is it for you?"</td><td>A pause. "Honestly? I stopped."</td><td>That's the one. You made it safe to say.</td></tr></tbody></table>
+<p>It takes under a minute, shows the whole product and can't fail in a live way. These lines are my drafts. Your SIT trainers should correct them before filming.</p>
+<h3>How live takes over</h3>
+<ul><li>The recorded one shows first. Live loads quietly behind it only after the visitor asks to speak to him.</li><li>If live is ready in time, the button becomes "Ask him anything".</li><li>If it isn't, nobody is told something failed. The button says "Ask to try him live" and adds it to their request.</li><li>If live drops midway: "We lost him for a moment." The last thing said stays on screen, and the recorded version picks up.</li><li>The label is always honest: <b>Recorded</b> or <b>Live</b>.</li></ul>
+</div></section>
+
+<section class="band tint" id="vavo"><div class="in">
+<h2>VAvo has a face, and its eye is the cursor</h2>
+<p>You were right: two bare letters don't read as eyes. They read as a logo. So VAvo now has a head, whites to its eyes and a blink. V and Λ are still there, as the pupils.</p>
+<figure><div class="fig scroll" id="film"></div><button class="go" id="f1">Watch the eye go and come back</button><button id="f2">Watch it land upside down</button><figcaption>The yellow eye at rest, the cursor and the eye that returns are the same shape and the same yellow all the way. That's what connects them. With motion turned off on your device, this stays still.</figcaption></figure>
+<h3>What joins the eye to the cursor</h3>
+<ol><li><b>It's already the cursor.</b> The pupil is the arrow, sitting in the eye. Nothing swaps.</li><li><b>It warns you.</b> It twists in the socket while the head shakes and squeezes.</li><li><b>It costs something.</b> The head kicks back as it pops out, and an empty socket stays behind.</li><li><b>The other eye watches it</b> the whole way, so you do too.</li><li><b>It comes home hard.</b> It spins back, the head rocks, VAvo blinks twice and smiles.</li></ol>
+<p>Sometimes it lands upside down. Then VAvo has two Vs for eyes, notices, shakes its head and turns it round. It's a small joke about mistakes and putting them right.</p>
+<h3>What we took from Echo, and what stays different</h3>
+<figure><div class="fig scroll" id="why"></div></figure>
+<p>Echo's eyes are also letters: an E split in two. They work because they sit inside a head, blink and look around. VAvo borrows that. It skips Echo's brows, and its eyes sit a little above the middle of the head. It doesn't copy the look.</p>
+<table class="stack"><thead><tr><th></th><th>Echo</th><th>VAvo</th></tr></thead><tbody><tr><td>Head</td><td>Square tile</td><td>Wide and soft</td></tr><tr><td>Eyes</td><td>White lines on dark</td><td>Full white eyes with pupils that move</td></tr><tr><td>Colour</td><td>One colour</td><td>One yellow eye</td></tr><tr><td>Its trick</td><td>Acts out small scenes</td><td>Its eye leaves and does the work</td></tr></tbody></table>
+<h3>From the logo to the face</h3>
+<figure><div class="fig scroll" id="morph"></div><figcaption>The "vo" still falls away, then a head closes around the two letters. VAvo is drawn in the page, so it never depends on an AI or avatar server.</figcaption></figure>
+<div class="faces" id="faces"></div>
+<h3>Who it is</h3>
+<ul><li><b>Quick, and a bit too keen.</b> It sometimes goes before you finish.</li><li><b>Quick to own up.</b> "That was the wrong one" comes before you notice.</li><li><b>Proud of small things.</b> A filled form is a triumph.</li><li><b>Never smart at your expense.</b> If you type nonsense, it assumes it misread.</li></ul>
+<h3>Where it stays away</h3>
+<ul><li>While Mr Nair or a real call is on.</li><li>On legal pages, unless asked.</li><li>When closed. It stays closed for that visit, and the request box still works.</li><li>On customers' own sites. They get the SDK with their own look.</li></ul>
+<p><b>Name check:</b> one web search found no voice AI product called Vavo. Voxi is out, because it's Vodafone's phone brand in the UK and also a shop voice assistant. Do a proper trademark check in India and Singapore before we finish the drawing.</p>
+</div></section>
+
+<section class="band" id="eye"><div class="in">
+<h2>How we move the eye</h2>
+<p>You said you see the left and middle of a page, and hardly the right. Most people do. Nielsen Norman Group found <a href="https://www.nngroup.com/articles/horizontal-attention-leans-left/">80% of eye fixations on the left half</a> of the screen. So everything that matters now runs down the left and middle.</p>
+<table class="stack"><thead><tr><th>Part of the screen</th><th>What goes there</th></tr></thead><tbody>
+<tr><td>Left and middle, about two thirds</td><td>Heading, request box, yellow button, the thing being worked on</td></tr>
+<tr><td>Right third</td><td>Only what can be missed: the list of steps, a side note. On a phone it goes below.</td></tr></tbody></table>
+<h3>Five cues, strongest first by our judgement</h3>
+<table class="stack"><thead><tr><th>Cue</th><th>How we use it</th><th>Limit</th></tr></thead><tbody>
+<tr><td>1. Size</td><td>One thing at least twice as big as the rest</td><td>One per screen</td></tr>
+<tr><td>2. Yellow</td><td>The button, then whatever VAvo touches</td><td>Never decoration. Old marks fade.</td></tr>
+<tr><td>3. The moving cursor</td><td>It travels from the button to the next thing, so the eye goes with it</td><td>One thing moves at a time</td></tr>
+<tr><td>4. VAvo's eyes</td><td>They look at the request, then the work, then the next button</td><td>They look at you only to greet or ask</td></tr>
+<tr><td>5. Empty space</td><td>Nothing sits close to the button</td><td>No badges beside it</td></tr></tbody></table>
+<h3>The cursor is the guide line</h3>
+<p>The telephone cord is gone. The cursor replaces it, and does more: it leaves from the button you pressed, so your eye is already there when it moves. People often miss changes that happen far from where they're looking, so the cursor always gets there before the change does.</p>
+<h3>What you noticed: yellow first, unless there's a big number</h3>
+<p>That's one person's eye, but it fits how size and contrast work, so the plan now uses it on purpose.</p>
+<ul><li><b>The yellow button must make sense alone.</b> If it's read first, "Do it" says nothing. On Home it now says "Watch it book".</li><li><b>One giant number on Pricing and Work, right above the button.</b> The eye lands on ₹57,000, drops to yellow, then goes back up for the details.</li><li><b>No big number on Home.</b> It would beat the button, and we have none worth that yet.</li><li><b>Only real numbers.</b> A sample is labelled as a sample.</li></ul>
+<h3>Scrolling Home</h3>
+<figure><div class="fig scroll" id="scrollfig"></div><figcaption>One straight path down the left and middle. Each section ends with one thing to do, and each uses the product instead of describing it.</figcaption></figure>
+<h3>On a phone</h3>
+<figure><div class="fig small" id="phonefig"></div><figcaption>The request box is the first thing under the heading, and the work happens straight below it. After scrolling, the box waits at the bottom of the screen with VAvo's eyes in it.</figcaption></figure>
+<p><b>In the page diagrams</b>, numbers are the order we want the eye to follow, and the shaded third is the part people look at least. On Home, Pricing and Work they follow what you told me: number or yellow first, heading after. These are intended paths. Nobody has measured them yet.</p>
+</div></section>
+
+<section class="band dark" id="parts"><div class="in">
+<h2>The look and the UI elements</h2>
+<p>The phone booth is gone. The new world is <b>a page being marked up by someone working on it</b>: clean paper, dark ink, one highlighter.</p>
+<div class="sw"><div style="background:#fff;color:#062a30"><b>White</b><br>The page</div><div style="background:#03191d"><b>Dark ink</b><br>Text, VAvo's eyes</div><div style="background:#0f5963"><b>Teal</b><br>One stage a page, for Mr Nair, a call or a clip</div><div style="background:#ffc814;color:#062a30"><b>Highlighter yellow</b><br>"Look here": the button and the trail</div></div>
+<p>Headings in Anek, which has matching Hindi and English. Body in Figtree, at least 17 px. Square corners for pictures and pages, full pills for buttons. No aurora, no glass and no glowing edges.</p>
+<h3>Ten elements, each with a working state and a failed state</h3>
+<table class="stack"><thead><tr><th>Element</th><th>Working</th><th>When something fails</th></tr></thead><tbody id="partsT"></tbody></table>
+<p>An element isn't finished until both columns are built. That's the main difference from the last plan.</p>
+</div></section>
+
+<section class="band" id="talk"><div class="in">
+<h2>The conversation</h2>
+<p>VAvo talks while it works and stays quiet when it has nothing to add. Text first. Voice only when someone chooses it.</p>
+<h3>The first request</h3>
+<figure><div class="fig scroll" id="convo"></div><figcaption>The visitor presses twice: once to start, once to finish. The last press is always theirs, because that's how the product really works.</figcaption></figure>
+<h3>What VAvo says</h3>
+<table class="stack"><thead><tr><th>Moment</th><th>Line</th></tr></thead><tbody id="linesT"></tbody></table>
+<h3>Rules for every line</h3>
+<ul><li>Under 14 words. One idea. Then act or wait.</li><li>Say what it's doing, not what it is.</li><li>It's an AI, and it says so when it starts a live chat and whenever asked.</li><li>It never opens, speaks or plays sound by itself.</li><li>After a no, it doesn't ask again on that visit.</li><li>It replies in Hindi or English, whichever the visitor used.</li></ul>
+</div></section>
+
+<section class="band tint" id="persuade"><div class="in">
+<h2>Persuasion: turn eight mindsets into one</h2>
+<p>We still use the Echobotics method: don't design for every mindset, turn each into the one you want. Now the product itself does the turning.</p>
+<table class="stack"><thead><tr><th>They arrive thinking</th><th>What turns them</th><th>They now think</th></tr></thead><tbody id="mindT"></tbody></table>
+<h3>Where each lever sits</h3>
+<table class="stack"><thead><tr><th>Lever</th><th>On the site</th><th>How sure we are</th></tr></thead><tbody id="leverT"></tbody></table>
+<h3>The small steps</h3>
+<figure><div class="fig scroll" id="steps"></div><figcaption>The yellow button always names the next small step. What visitors do along the way fills the contact form, with their agreement.</figcaption></figure>
+<h3>The line we don't cross</h3>
+<ul><li>No fake mistakes, fake urgency or fake visitor numbers.</li><li>Rehearsed, recorded and live are always labelled.</li><li>Pilots and unbuilt work are never shown as customers.</li><li>Price and limits can be reached from every page.</li><li>"No thanks" is written plainly and respected.</li></ul>
+</div></section>
+
+<section class="band dark" id="motion"><div class="in">
+<h2>The animation plan</h2>
+<p>Motion has one main job now: <b>show the work</b>. The eye follows the cursor because the cursor is doing something.</p>
+<h3>The first request, frame by frame</h3>
+<figure><div class="fig scroll" id="story"></div><figcaption>About six seconds, and only after the visitor presses. On arrival, the only movement is the "vo" dropping away and one blink.</figcaption></figure>
+<h3>Every animation</h3>
+<table class="stack"><thead><tr><th>Animation</th><th>What happens</th><th>Length</th><th>Why</th></tr></thead><tbody id="animT"></tbody></table>
+<h3>VAvo's small scenes</h3>
+<p>Each is a tiny story with an ending. All are drawn in the page, so they also play when the AI is down.</p>
+<table class="stack"><thead><tr><th>Scene</th><th>The story</th><th>When</th></tr></thead><tbody id="sceneT"></tbody></table>
+<h3>Motion rules</h3>
+<ul><li>Pressing anything, scrolling or typing stops VAvo at once. The visitor always wins.</li><li>The cursor takes 300 to 600 ms between points, never faster than you can follow.</li><li>Anything that starts by itself and lasts over 5 seconds gets a pause button, as <a href="https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide">accessibility rules</a> require.</li><li>With motion turned off, VAvo jumps between steps and the trail shows what it did.</li><li>Every change is also written as text for screen readers.</li></ul>
+</div></section>
+
+<section class="band" id="fun"><div class="in">
+<h2>Humour and easter eggs</h2>
+<p>The subject is now websites, and everyone has suffered those. Jokes are written by people and stored in the page. The AI never improvises them.</p>
+<h3>In plain sight, one per page</h3>
+<table class="stack"><thead><tr><th>Page</th><th>Line</th></tr></thead><tbody id="jokeT"></tbody></table>
+<h3>Hidden</h3>
+<table class="stack"><thead><tr><th>The visitor</th><th>What happens</th><th>What it gives them</th></tr></thead><tbody id="eggT"></tbody></table>
+<h3>The best joke is also the best proof</h3>
+<p><b>"Try to break it."</b> Halfway down Home, we invite people to confuse VAvo. If it copes, it looks good. If it fails, it recovers, and they came to see exactly that. Either way they've used the product for a minute.</p>
+<h3>Rules</h3>
+<ul><li>Laugh at websites and at VAvo, never at the visitor.</li><li>No jokes beside prices, form errors or a patient's story.</li><li>You approve every line.</li><li>The page works fully for someone who finds none of them.</li></ul>
+</div></section>
+
+<section class="band tint" id="pages"><div class="in">
+<h2>Every page</h2>
+<p>Menu: <b>Website, Training, Calls, Work, Pricing, About, Contact</b>. Always visible and always ordinary links. Docs and Log in sit in the footer and the phone menu.</p>
+<div id="pagesOut"></div>
+<div class="page"><h3>Quiet pages</h3><table class="stack"><thead><tr><th>Page</th><th>Change</th></tr></thead><tbody><tr><td>Docs</td><td>New colours and type. The request box searches the docs when the AI is off.</td></tr><tr><td>Log in, Sign up</td><td>One form. "By invitation" is said before the form.</td></tr><tr><td>Privacy, Terms, Data</td><td>Plain text, with a short summary on top. The Data page says what VAvo keeps.</td></tr><tr><td>Old addresses</td><td>All current redirects stay.</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band" id="log"><div class="in">
+<h2>"What VAvo got wrong": a page no rival will copy</h2>
+<p>Your Echobotics idea was to turn our own mistakes into pages people find and trust. Here the mistakes come from the website itself.</p>
+<figure><div class="fig scroll" id="logfig"></div><figcaption>Each entry is a real one, chosen and checked by a person.</figcaption></figure>
+<table class="stack"><thead><tr><th>Possible page</th><th>Answers a search like</th></tr></thead><tbody>
+<tr><td>It clicked the wrong button of two with the same name</td><td>Why does my AI agent click the wrong element?</td></tr>
+<tr><td>It said "done" when the page hadn't changed</td><td>How do I check that an AI action really worked?</td></tr>
+<tr><td>It lost its place when a new page loaded</td><td>How do I keep a voice agent running across page loads?</td></tr>
+<tr><td>It misread Hindi words with vowel signs</td><td>Why does text matching fail in Hindi?</td></tr>
+<tr><td>It answered Hinglish in English</td><td>Why does my voice agent switch language?</td></tr></tbody></table>
+<p>The first four match problems our own engineering notes describe. The last still needs a real example from you. Publish only what's fixed, and nothing a visitor typed without permission.</p>
+<p><b>Expect few visitors, but useful ones:</b> people building or comparing agents. In one study of 2 million new pages, about 6% reached Google's top 10 within a year. Make the page title the question itself. Start with three.</p>
+</div></section>
+
+<section class="band tint" id="build"><div class="in">
+<h2>Build from the bottom floor up</h2>
+<p>The usual way is to build the AI demo, then add error messages. We build the version with no AI first, until it's already good.</p>
+<table class="stack"><thead><tr><th>Step</th><th>What gets built</th><th>Move on when</th></tr></thead><tbody>
+<tr><td>1. First screen, no AI</td><td>Look, VAvo's eyes, request box, one rehearsed request, trail and Undo</td><td>You like it with every demo server switched off</td></tr>
+<tr><td>2. All pages, no AI</td><td>Every page, menu, forms, pricing sums, rehearsed requests, the local page finder</td><td>It passes the unplug test below</td></tr>
+<tr><td>3. Recorded Mr Nair</td><td>Three questions, three answers, the review</td><td>A trainer says it's true to life</td></tr>
+<tr><td>4. Live typing</td><td>VAvo understands free requests, with fact checks, time limits and recovery</td><td>It passes the 100-request test</td></tr>
+<tr><td>5. Voice</td><td>The same, spoken. Drops to typing if it fails.</td><td>Works on a budget phone on mobile data</td></tr>
+<tr><td>6. Live Mr Nair and the call demo</td><td>On top of the recorded ones</td><td>Cutting the connection midway still ends well</td></tr>
+<tr><td>7. Humour and mistakes page</td><td>Scenes, hidden jokes, the first three real mistakes</td><td>You've approved every line</td></tr>
+<tr><td>8. Launch</td><td>Old styles removed, public SDK package, alerts when a floor is down</td><td>You say go</td></tr></tbody></table>
+<p>The site could launch after step 3. Everything after that makes it better.</p>
+<h3>The unplug test</h3>
+<p>We switch off one thing at a time. A visitor must still understand us, see a demo, get a price and contact us.</p>
+<table class="stack"><thead><tr><th>Switched off</th><th>Must still work</th></tr></thead><tbody>
+<tr><td>Avatar server</td><td>Recorded Mr Nair and his review</td></tr>
+<tr><td>Voice server</td><td>Typing and rehearsed requests</td></tr>
+<tr><td>AI model</td><td>Rehearsed requests and the page finder</td></tr>
+<tr><td>Call service</td><td>A recorded call with its transcript</td></tr>
+<tr><td>Microphone refused</td><td>Everything, by typing</td></tr>
+<tr><td>Connection cut midway</td><td>Typed words and filled fields are still there</td></tr>
+<tr><td>Scripts blocked</td><td>All text, links, recordings and the contact form</td></tr></tbody></table>
+<h3>The 100-request test</h3>
+<p>Write 100 requests nobody used while building: clear, vague, misspelled, Hinglish, rude and off-topic. Fix the pass marks before running it.</p>
+<table class="stack"><thead><tr><th>Measure</th><th>Our starting pass mark</th></tr></thead><tbody>
+<tr><td>Right result, or a fair question back</td><td>90 of 100</td></tr>
+<tr><td>Wrong, then recovered within one step</td><td>All of the rest</td></tr>
+<tr><td>Invented price, client or promise</td><td>0</td></tr>
+<tr><td>Dead end</td><td>0</td></tr></tbody></table>
+<p>The contact form needs its own safety net: if sending fails, the message stays on screen with a Copy button, our email address and Try again.</p>
+<h3>Then real people</h3>
+<ul><li>Seven outsiders, five seconds on Home: what does this company do?</li><li>Ask what they noticed first, second and third. Compare with the diagrams.</li><li>Show some of them a real mistake and recovery. Ask if they'd put this on their own website.</li><li>After launch, count requests tried, undone, recovered and abandoned, and messages sent.</li></ul>
+</div></section>
+
+<section class="band" id="proof"><div class="in">
+<h2>What is research and what is our bet</h2>
+<table class="stack"><thead><tr><th>Part of the plan</th><th>Basis</th></tr></thead><tbody>
+<tr><td>Important things on the left and middle</td><td><b>Backed.</b> Eye-tracking by Nielsen Norman Group.</td></tr>
+<tr><td>Undo and Change on every step</td><td><b>Backed.</b> Some control keeps people using imperfect software. <a href="https://www.microsoft.com/en-us/research/blog/guidelines-for-human-ai-interaction-design">Microsoft's AI design guidelines</a> also ask for easy correction.</td></tr>
+<tr><td>Options and a short explanation after a mistake</td><td><b>Backed</b>, by one study that used described situations</td></tr>
+<tr><td>One request already written, easy first step</td><td><b>Backed.</b> Ease is the strongest lever in our persuasion research.</td></tr>
+<tr><td>People like a system that slips and recovers</td><td><b>Partly.</b> True for liking and satisfaction. Not shown for buying.</td></tr>
+<tr><td>VAvo's eyes guide attention</td><td><b>Stretched.</b> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5454066/">Shown for human faces in ads</a>, not for a drawn face like this.</td></tr>
+<tr><td>Step back after two mistakes</td><td><b>Our bet</b>, based on how fast trust in software falls</td></tr>
+<tr><td>The website that uses itself, VAvo's face, the cursor eye, the trail, "Try to break it"</td><td><b>Our bet.</b> The creative core is untested.</td></tr>
+<tr><td>Colours, timings, pass marks, the eight mindsets, the numbered eye paths</td><td><b>Our judgement</b></td></tr>
+<tr><td>Mindset steering, scenes and easter eggs</td><td><b>From Echobotics.</b> You saw it work. Their notes say it wasn't measured.</td></tr></tbody></table>
+<p>For the studies linked here I read abstracts or search summaries, not the full papers. Our own research also found no visible public demand for web navigation. It can make people remember us, but the Calls page still has to catch those who are already searching.</p>
+</div></section>
+
+<section class="band dark" id="decide"><div class="in">
+<h2>What I need from you</h2>
+<h3>Decide now</h3>
+<table class="stack"><thead><tr><th>Question</th><th>My recommendation</th></tr></thead><tbody>
+<tr><td>Web navigation leads, Mr Nair is the surprise, calling has its own page?</td><td>Yes</td></tr>
+<tr><td>Are rehearsed requests fine if we label them?</td><td>Yes. This is what makes the site unbreakable.</td></tr>
+<tr><td>Recorded Mr Nair first, live later?</td><td>Yes. It removes the biggest risk.</td></tr>
+<tr><td>Do we show real mistakes in public?</td><td>Yes, once fixed and checked by you</td></tr>
+<tr><td>VAvo as the name?</td><td>Yes, after a trademark check</td></tr></tbody></table>
+<h3>Needed before launch</h3>
+<table class="stack"><thead><tr><th>Item</th><th>If it's missing</th></tr></thead><tbody>
+<tr><td>Mr Nair's three recorded answers</td><td>The same scene as a still picture with text</td></tr>
+<tr><td>A list of facts you approve</td><td>VAvo only points at pages and never answers</td></tr>
+<tr><td>One real call with permission</td><td>A clearly labelled sample call</td></tr>
+<tr><td>Your photo, name and a short video</td><td>About isn't ready</td></tr>
+<tr><td>Permission for each client story</td><td>That story comes off</td></tr>
+<tr><td>Calling price per minute</td><td>"Ask for a price"</td></tr>
+<tr><td>A valid avatar key</td><td>Nothing visible. Recorded Mr Nair stays.</td></tr></tbody></table>
+<p>The 400 ms figure stays on the Calls page, as you decided. An August browser test logged a 2.39-second median, so VAvo's own waiting design assumes replies can be slow.</p>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tx=(x,y,t,o={})=>String(t).split('|').map((l,i)=>`<text x="${x}" y="${y+i*(o.lh||19)}" font-size="${o.s||15}" font-weight="${o.w||400}" text-anchor="${o.a||'start'}" ${o.f?`style="fill:${o.f}"`:''}>${l}</text>`).join('');
+const btn=(x,y,w,t,h=44)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="#ffc814"/>`+tx(x+w/2,y+h/2+5,t,{a:'middle',w:700,f:'#062a30'});
+const svg=(w,h,b,l)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${b}</svg>`;
+// VAvo: a head with two real eyes. The pupils are one shape: pointing down it is V, pointing up it is Λ, and the Λ is also the cursor.
+const DART='M0 -7.5L6.6 6.5L0 1.6L-6.6 6.5z',mix=(a,b,k)=>a+(b-a)*k;
+const head=(o={})=>{const q={lx:0,ly:0,blink:0,wide:1,arot:0,vrot:180,mode:'',out:0,...o},line=(d,w=3.2)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ey=(x,rot,fill,ink,gone)=>{const b=Math.max(.06,(1-q.blink)*(x>0?1:1-(q.squint||0)));return `<ellipse cx="${x}" cy="-2" rx="${9.4*q.wide}" ry="${10.4*q.wide*b}" fill="${gone?'#0b1d21':'#fff'}" ${gone?'stroke="#7fa3a6" stroke-width="1"':''}/>`+(gone?'':`<g transform="translate(${x+q.lx*2.6} ${-2+q.ly*2.8}) scale(.7 ${.7*b}) rotate(${rot})"><path d="${DART}" fill="${fill}" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/></g>`)};
+
+return `<rect x="-27" y="-22" width="54" height="44" rx="17" style="fill:var(--head)"/>`+(q.mode=='smile'?line('M-18 2L-11.5 -6L-5 2',4)+line('M5 2L11.5 -6L18 2',4):q.mode=='sleep'?line('M-17 0h11',3.4)+line('M6 0h11',3.4):ey(-11.5,q.vrot,'#062a30','#062a30',0)+ey(11.5,q.arot,'#ffc814','#03191d',q.out))};
+const M={hi:{},happy:{mode:'smile'},calm:{ly:.9,blink:.22},sleep:{mode:'sleep'},wide:{wide:1.15},away:{out:1,lx:.9,ly:-.2},doubt:{lx:.5,squint:.5},sorry:{ly:.35,lx:-.6,blink:.36}};
+const eyes=(x,y,s=1,m='hi',lx=0,ly=0,c='',id='')=>`<g transform="translate(${x} ${y}) scale(${s})" ${id?`id="${id}"`:''}>${head({...M[m],...(lx?{lx:lx/5}:{}),...(ly?{ly:ly/3}:{})})}</g>`;
+const cur=(x,y,s=1,id='')=>`<g transform="translate(${x} ${y}) scale(${s*1.7}) rotate(-28) translate(0 7.5)" ${id?`id="${id}"`:''}><path d="${DART}" fill="#ffc814" stroke="#03191d" stroke-width="1.7" stroke-linejoin="round"/></g>`;
+// One clock for every VAvo film. K: {key:[[ms,value,ease]...]}
+const EZ={io:t=>t<.5?2*t*t:1-(2-2*t)**2/2,out:t=>1-(1-t)**3,back:t=>1+2.7*(t-1)**3+1.7*(t-1)**2,lin:t=>t,cut:t=>t<1?0:1};
+const val=(a,t)=>{if(t<=a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(t<a[i][0]){const p=a[i-1],q=a[i];if(typeof q[1]!='number'||q[2]=='cut')return p[1];return mix(p[1],q[1],EZ[q[2]||'io']((t-p[0])/(q[0]-p[0])))}return a.at(-1)[1]};
+const actor=(gh,gc,X,Y,S)=>{let raf=0;const draw=o=>{const cx=o.cx,cy=o.cy;if(o.out){const dx=cx-X,dy=cy-Y,d=Math.hypot(dx,dy)||1;o.lx=dx/d*1.05;o.ly=dy/d*1.05}
+gh.setAttribute('transform',`translate(${X+(o.hx||0)} ${Y+(o.hy||0)}) rotate(${o.hr||0}) scale(${S*(o.sx||1)} ${S*(o.sy||1)})`);gh.innerHTML=head(o);gc.setAttribute('opacity',o.out?1:0);gc.setAttribute('transform',`translate(${cx} ${cy}) scale(${o.cs}) rotate(${o.cr})`)};
+return{draw,stop:()=>cancelAnimationFrame(raf),play:(K,T,each)=>{cancelAnimationFrame(raf);const t0=performance.now(),f=n=>{const t=Math.min(T,n-t0),o={};for(const k in K)o[k]=val(K[k],t);draw(o);each&&each(t);if(t<T)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}}};
+// Leaving and coming home, shared by the opening sketch and the big film. a = the moment it pops out, z = the moment it lands.
+const trip=(X,Y,S,a,z,pts,cs,flip)=>{const ex=X+11.5*S,ey=Y-2*S,p=.7*S,e=z+(flip?1900:0);return{
+hx:[[0,0],[a-90,0],[a+60,-3*S,'out'],[a+420,0],[z-40,0],[z+90,3.2*S,'out'],[z+480,0,'back'],...(flip?[[z+900,0],[z+980,-2*S],[z+1060,2*S],[z+1140,-2*S],[z+1220,0]]:[])],
+hy:[[0,0],[a-320,0],[a-90,1.4*S],[a+60,-1.6*S,'out'],[a+420,0]],
+hr:[[0,0],[a-650,0],[a-540,4],[a-430,-4],[a-320,4],[a-200,0],[a+60,-7,'out'],[a+500,3],[z-40,3],[z+90,9,'out'],[z+480,0,'back']],
+sx:[[0,1],[a-320,1],[a-90,1.07],[a+60,.95,'out'],[a+320,1],[z,1],[z+90,1.06],[z+360,1,'back']],
+sy:[[0,1],[a-320,1],[a-90,.9],[a+60,1.08,'out'],[a+320,1],[z,1],[z+90,.93],[z+360,1,'back']],
+arot:[[0,0],[a-650,0],[a-540,-24],[a-430,26],[a-320,-30],[a-200,20],[a-90,0],[z,flip?180:0,'cut'],...(flip?[[e-560,180],[e-100,360,'back']]:[])],
+lx:[[0,0],[a-1100,0],[a-900,.9],[a-300,.9],[a-90,.3],[z,0,'cut'],...(flip?[[z+500,0],[z+640,-.7],[z+860,.8],[z+1100,0]]:[])],
+ly:[[0,0],[a-1100,0],[a-900,-.3],[a-90,0]],
+blink:[[0,0],[200,0],[280,1],[370,0],[z+60,0],[z+140,1],[z+230,0],[z+330,0],[z+400,1],[z+480,0]],
+wide:[[0,1],[a-90,1],[a+40,1.12],[a+400,1],[z-260,1],[z-40,1.14],[z+160,1],...(flip?[[z+520,1],[z+620,1.15],[e-560,1.15],[e-300,1]]:[])],
+out:[[0,0],[a,1,'cut'],[z,0,'cut']],mode:[[0,''],[e+650,'smile','cut']],
+cx:[[0,ex],[a,ex],...pts.map(q=>[q[0],q[1],q[4]]),[z,ex]],cy:[[0,ey],[a,ey],...pts.map(q=>[q[0],q[2],q[4]]),[z,ey]],
+cs:[[0,p],[a,p],[pts[0][0],cs,'out'],...pts.flatMap(q=>q[3]?[[q[0]+60,cs],[q[0]+130,cs*.78],[q[0]+240,cs]]:[]),[z-420,cs],[z,p]],
+cr:[[0,0],[a,0],[pts[0][0],332,'out'],[z-420,332],[z,flip?540:720,'out']]}};
+const mark=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="11" fill="#ffc814"/>`+tx(x,y+5,n,{a:'middle',s:13,w:700,f:'#062a30'});
+const arrow=(x1,y1,x2,y2,bend=0,gap=15,c='var(--path)')=>{const a=Math.atan2(y2-y1,x2-x1),sx=x1+Math.cos(a)*gap,sy=y1+Math.sin(a)*gap,ex=x2-Math.cos(a)*gap,ey=y2-Math.sin(a)*gap,mx=(sx+ex)/2-Math.sin(a)*bend,my=(sy+ey)/2+Math.cos(a)*bend,t=Math.atan2(ey-my,ex-mx),p=d=>`${ex-10*Math.cos(t+d)} ${ey-10*Math.sin(t+d)}`;return `<path class="seg" d="M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="2.6"/><path d="M${ex} ${ey}L${p(.45)}L${p(-.45)}z" fill="${c}"/>`};
+const path=p=>p.slice(1).map((q,i)=>{const f=p[q[3]??i];return arrow(f[0],f[1],q[0],q[1],q[2]||0)}).join('')+p.map((q,i)=>`<g class="stop"><circle cx="${q[0]}" cy="${q[1]}" r="14" fill="var(--path)"/>${tx(q[0],q[1]+5,i+1,{a:'middle',w:700,f:'var(--bg)'})}</g>`).join('');
+const card=(x,y,w,h,t='',sub='',f='var(--box)',c='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="var(--line)" stroke-width="1.5"/>`+tx(x+14,y+27,t,{w:700,f:c})+(sub?tx(x+14,y+51,sub,{s:14.5,lh:21,f:c}):'');
+const pill=(x,y,w,t,h=38)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>`+tx(x+w/2,y+h/2+5,t,{a:'middle',s:14.5,w:600});
+const ask=(x,y,w,t,h=54)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+eyes(x+34,y+h/2,.85)+tx(x+68,y+h/2+6,t,{s:17});
+const fld=(x,y,w,l,v,n)=>`<rect x="${x}" y="${y}" width="${w}" height="42" rx="4" fill="${n?'#fff3c4':'var(--bg)'}" stroke="var(--line)" stroke-width="1.5"/>`+tx(x+12,y+26,l+(v?': '+v:''),{f:n?'#062a30':''})+(n?mark(x+w,y+2,n):'');
+const rows=(id,a)=>$(id).innerHTML=a.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+
+// ---- opening sketch
+$('hero').innerHTML=svg(980,620,`<rect width="980" height="620" rx="8" fill="#fff"/><g style="--ink:#062a30;--bg:#fff;--line:#b9c9ca;--box:#fff;--head:#062a30">`+tx(40,42,'Voxio',{w:700,s:17})+tx(40,110,'Tell this website what to do.',{s:46,w:800})+
+`<rect x="40" y="136" width="600" height="58" rx="8" fill="#fff" stroke="#062a30" stroke-width="2"/>`+`<g id="hv"></g>`+tx(114,171,'Book me an eye check-up',{s:18})+
+btn(40,210,190,'Watch it book',52)+pill(246,217,126,'Train my staff')+pill(382,217,184,'Cost for 100 people?')+pill(576,217,148,'Answer my calls')+
+tx(40,290,'VAvo gets things wrong sometimes. Undo is always here.',{s:14.5})+
+`<rect x="40" y="310" width="640" height="290" rx="6" fill="#f4f8f8" stroke="#b9c9ca"/>`+tx(60,340,'Sample hospital: book a visit',{w:700})+
+[['Department','Eye clinic'],['Doctor','First available'],['Time','Tuesday, 4 pm']].map(([l,v],i)=>{const y=356+i*56;return `<rect x="60" y="${y}" width="420" height="44" rx="4" fill="#fff" stroke="#b9c9ca"/><g class="hf"><rect x="60" y="${y}" width="420" height="44" rx="4" fill="#fff3c4" stroke="#e0bf4a"/>${mark(480,y,i+1)}</g>`+tx(76,y+27,l,{f:'#4b666b'})+`<g class="hf2">${tx(190,y+27,v,{w:600})}</g>`}).join('')+
+`<g id="hw">${tx(190,383,'Skin clinic',{w:600,f:'#b3261e'})}</g>`+
+`<rect x="60" y="532" width="230" height="48" rx="24" fill="#fff" stroke="#062a30" stroke-width="2"/>`+tx(175,561,'Confirm (your press)',{a:'middle',w:600})+
+tx(716,336,'What VAvo did',{w:700})+['Chose Eye clinic','Chose first doctor','Chose Tuesday, 4 pm','Stopped for you'].map((t,i)=>`<g class="hl">${tx(716,366+i*30,(i+1)+'. '+t,{s:14.5})}${i<3?tx(944,366+i*30,'Undo',{s:14.5,a:'end',w:600}):''}</g>`).join('')+
+`<g id="hs"><rect x="506" y="352" width="164" height="76" rx="8" fill="#062a30"/>${tx(520,376,'Wrong one. You said|eye, I chose skin.|Changing it.',{s:14.5,lh:20,f:'#fff'})}</g><g id="hg"><rect x="506" y="528" width="160" height="56" rx="8" fill="#062a30"/>${tx(520,551,'All yours. Press|Confirm.',{s:14.5,lh:20,f:'#fff'})}</g>`+cur(89,168,.9,'hcur')+'</g>','Home page sketch: a request box, a yellow button, and a sample form filled by a cursor, with a list of steps and Undo');
+{const q=s=>[...$('hero').querySelectorAll(s)],me=actor($('hv'),$('hcur'),78,165,.95);let an=[];
+const rest=()=>me.draw({...M.happy,cx:89,cy:163,cs:.8,cr:0});rest();$('hw').style.opacity=0;$('hs').style.opacity=0;
+const fade=(e,on,t,d=180)=>an.push(e.animate([{opacity:on?0:1},{opacity:on?1:0}],{duration:d,delay:t,fill:'both',easing:'ease-out'}));
+const run=wrong=>{an.forEach(a=>a.cancel());an=[];me.stop();rest();$('hs').style.opacity=calm&&wrong?1:0;if(calm)return;
+const d=wrong?2000:0,P=[[1800,160,238,1],[2600,330,388,1],...(wrong?[[2600+d,330,388,1]]:[]),[3300+d,330,444,1],[4000+d,330,500,1],[4700+d,300,562],[5300+d,300,562]],z=6100+d,K=trip(78,165,.95,1300,z,P,1.6);
+if(wrong){K.wide.splice(4,0,[2850,1],[2950,1.16],[3900,1.16],[4050,1]);}
+me.play(K,z+900);
+const f=[2700+d,3400+d,4100+d],end=4750+d;
+q('.hf').forEach((e,i)=>fade(e,1,i==0&&wrong?2700:f[i]));q('.hf2').forEach((e,i)=>fade(e,1,f[i]));q('.hl').forEach((e,i)=>fade(e,1,i<3?f[i]+120:end));fade($('hg'),1,end);
+if(wrong)for(const[e,t,l]of[[$('hw'),2700,2000],[$('hs'),3100,2600]])an.push(e.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.92},{opacity:0}],{duration:l,delay:t,fill:'both'}))};
+$('r1').onclick=()=>run(false);$('r2').onclick=()=>run(true)}
+
+// ---- the big film
+$('film').innerHTML=svg(1000,400,`<g style="--head:#062a30;--ink:#062a30"><rect width="1000" height="400" rx="8" fill="#fff"/>`+tx(600,82,'Department',{s:16})+`<rect x="600" y="96" width="340" height="62" rx="5" fill="#fff" stroke="#b9c9ca" stroke-width="2"/><g id="ff"><rect x="600" y="96" width="340" height="62" rx="5" fill="#ffc814"/>${tx(622,135,'Eye clinic',{s:22,w:700})}</g><rect x="600" y="250" width="230" height="62" rx="31" fill="#fff" stroke="#062a30" stroke-width="2"/>`+tx(715,288,'Confirm (your press)',{a:'middle',w:600,s:17})+`<g id="fh"></g><g id="fc"><path d="${DART}" fill="#ffc814" stroke="#03191d" stroke-width="1.9" stroke-linejoin="round"/></g></g>`,'VAvo, a head with two eyes. Its yellow eye pops out, spins into the cursor, fills a field, flies back and drops into place');
+{const X=220,Y=205,S=5,me=actor($('fh'),$('fc'),X,Y,S),still=()=>me.draw({cx:X+57,cy:Y-10,cs:3.5,cr:0});still();let an;
+const run=flip=>{an&&an.cancel();me.stop();still();if(calm)return;const z=5000;me.play(trip(X,Y,S,1600,z,[[2350,800,140,1],[2900,800,140],[3500,770,310],[4150,770,310]],2.9,flip),z+(flip?2900:1300));an=$('ff').animate([{opacity:0},{opacity:1}],{duration:160,delay:2450,fill:'both'})};
+$('f1').onclick=()=>run(false);$('f2').onclick=()=>run(true);
+const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();run(false)}},{threshold:.7});io.observe($('film'))}
+$('why').innerHTML=svg(1000,210,card(10,14,300,182)+`<g transform="translate(160 84) scale(3)" fill="none" stroke="var(--ink)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-18 -8L-11 8L-4 -8M4 8L11 -8L18 8"/></g>`+tx(160,174,'Before: two letters',{a:'middle',w:600})+arrow(310,105,352,105,0,4)+card(352,14,300,182)+eyes(502,82,2.5,'hi',4)+tx(502,174,'Now: someone looking at you',{a:'middle',w:600})+card(690,14,300,182)+eyes(748,92,1.4)+eyes(822,92,.9)+eyes(876,92,.6)+eyes(916,92,.42)+tx(840,174,'Still a face when small',{a:'middle',w:600}),'Two bare letters compared with the new head and eyes, and the head at small sizes');
+
+$('order').innerHTML=svg(1000,200,[['Website','How you move','You ask. The page does it.'],['Training','The surprise','VAvo steps aside. Mr Nair looks up.'],['Calls','The one people search for','Hear a call. Try one if it is on.']].map(([a,b,c],i)=>{const x=10+i*336;return card(x,20,290,160,'','',i==1?'#0f5963':'var(--box)')+tx(x+20,62,a,{s:26,w:800,f:i==1?'#fff':''})+tx(x+20,92,b,{w:600,f:i==1?'#fff':''})+tx(x+20,150,c,{s:14.5,f:i==1?'#d9efec':''})+(i==0?eyes(x+240,56,1):'')+(i<2?arrow(x+290,100,x+336,100,0,5):'')}).join(''),'Website leads, then Training as the surprise, then Calls');
+$('floorsfig').innerHTML=svg(1000,520,[['5','Face','Live Mr Nair on screen','Graphics server and key','Recorded Mr Nair'],['4','Voice','Speak to VAvo','Voice server and microphone','Type the same thing'],['3','Live typing','Any request, understood','AI model','The page finder and rehearsed requests'],['2','Rehearsed','Suggested requests run by script','Only the page itself','Ordinary links'],['1','The page','Text, pictures, menu, recordings, form','Nothing else','']].map(([n,a,b,c,d],i)=>{const y=34+i*96,x=10+(4-i)*0;return `<rect x="10" y="${y}" width="980" height="78" rx="6" fill="${i==3?'#ffc814':i==4?'#0f5963':'var(--box)'}" stroke="var(--line)"/>`+tx(34,y+50,n,{s:34,w:800,f:i==4?'#fff':i==3?'#062a30':''})+tx(80,y+34,a,{s:20,w:700,f:i==4?'#fff':i==3?'#062a30':''})+tx(80,y+58,b,{f:i==4?'#d9efec':i==3?'#062a30':''})+tx(400,y+34,'Needs',{s:13.5,f:i==4?'#d9efec':i==3?'#062a30':'var(--soft)'})+tx(400,y+58,c,{w:600,f:i==4?'#fff':i==3?'#062a30':''})+(d?tx(660,y+34,'If it fails, you get',{s:13.5,f:i==3?'#062a30':'var(--soft)'})+tx(660,y+58,d,{w:600,f:i==3?'#062a30':''}):tx(660,y+46,'Always standing',{w:700,f:'#fff'}))}).join('')+[0,1,2,3].map(i=>arrow(966,34+i*96+50,966,34+i*96+112,0,4)).join(''),'Five floors from the plain page up to the live face, with what each falls back to');
+$('flow').innerHTML=svg(1000,330,card(10,120,150,80,'Request','Typed, tapped|or spoken')+[['Matches a rehearsed one','Script runs at once'],['AI understands it','VAvo does it live'],['AI unsure','Two choices to tap'],['AI slow or off','Page finder shows links']].map(([a,b],i)=>{const y=8+i*80;return card(270,y,300,66,a,b)+arrow(160,160,270,y+33,0,4)+arrow(570,y+33,690,y<120?120+i*26:132+i*18,0,4)}).join('')+`<rect x="690" y="90" width="300" height="140" rx="6" fill="#ffc814"/>`+tx(710,126,'Something useful happened',{s:18,w:700,f:'#062a30'})+tx(710,154,'A page opened, a field filled|or a link to press.|Undo is there for any of it.',{f:'#062a30',lh:21}),'A request takes one of four routes and all end in something useful');
+$('beats').innerHTML=svg(1000,220,[['Notice','Eyes go wide. The cursor stops.','wide'],['Own it','"Wrong one. I opened|Training."','sorry'],['Put it back','The step reverses. The mark goes.','calm'],['Offer two ways','"Pricing, or Contact?"','doubt']].map(([a,b,m],i)=>{const x=10+i*252;return card(x,14,216,190)+eyes(x+108,66,1.7,m)+tx(x+108,132,a,{a:'middle',w:700,s:18})+tx(x+108,158,b.replace('stops.','stops.').replace('. The','.|The'),{a:'middle',s:14.5})+(i<3?arrow(x+216,108,x+252,108,0,4):'')}).join(''),'Recovery in four beats: notice, own it, put it back, offer two ways');
+rows('failT',[
+['Opens the wrong page','"Wrong page. Taking you back."','Returns to where you were, then offers two pages.'],
+['Fills the wrong thing','"I put that in the wrong box."','The old value comes back. The right box lights up.'],
+['Mishears a name or number','"I heard 98, then 41. Right?"','Shows it as text to correct by hand.'],
+['Can\'t find the button','"I can\'t find that. It may be one of these."','Highlights the two closest.'],
+['Doesn\'t know','"I don\'t know that. I can ask the team."','Adds the question to your message.'],
+['Made something up','"That isn\'t on our site, so ignore it."','Removes the answer and shows the real line.'],
+['Is slow','"Still looking. These might be it."','Links appear while it keeps trying.'],
+['Connection drops','"Lost the line. Your words are safe."','Goes back to typing, with everything kept.'],
+['AI is off','Nothing. It isn\'t the visitor\'s problem.','Rehearsed requests and the page finder carry on.'],
+['Microphone blocked','"No microphone? Typing works just as well."','The box is ready to type in.'],
+['Avatar fails','"We lost him for a moment."','Recorded Mr Nair continues.'],
+['You interrupt','It just stops.','The cursor stays put until you ask again.'],
+['Wrong twice running','"I\'m not getting this. Here are the pages."','Plain links, and VAvo waits.']]);
+$('truthfig').innerHTML=svg(1000,230,card(10,30,200,150,'You ask','"How much for|100 people?"')+arrow(210,105,262,105,0,4)+card(262,30,210,150,'','',)+eyes(367,78,1.5,'hi',4,0)+tx(367,128,'Doesn\'t answer.|Goes to look.',{a:'middle',lh:20})+arrow(472,105,524,105,0,4)+card(524,30,466,150,'Pricing page','')+`<rect x="538" y="72" width="330" height="32" fill="#ffc814"/>`+tx(548,94,'₹9.50 a minute, everything included',{w:600,f:'#062a30'})+tx(538,130,'100 people, 4 sessions, 15 minutes: ₹57,000',{w:700})+tx(538,158,'"It\'s this line. Change the numbers if you like."',{s:14.5})+tx(10,214,'The words came from you, on a page you wrote. VAvo only found them.',{w:600}),'Asked for a price, VAvo opens Pricing and highlights the real line');
+$('nair').innerHTML=svg(1000,250,[['Live','He hears you and|answers anything','Best. Needs the server.'],['Recorded','Three questions,|three real answers','The one most people see'],['Picture and voice','His face, still.|His voice, recorded','Slow connection'],['Words','The same scene|as a short script','Scripts or sound off']].map(([a,b,c],i)=>{const x=10+i*252,y=10+i*14;return card(x,y,216,178,'','',i==1?'#0f5963':'var(--box)')+`<circle cx="${x+44}" cy="${y+48}" r="24" fill="${i==3?'none':'#c58f66'}" stroke="var(--line)"/>`+(i<3?`<path d="M${x+20} ${y+44}q2-24 24-24t24 24q-8-11-24-11t-24 11z" fill="#dfe5e5"/><circle cx="${x+37}" cy="${y+50}" r="2.5" fill="#03191d"/><circle cx="${x+53}" cy="${y+50}" r="2.5" fill="#03191d"/>`:tx(x+44,y+54,'Aa',{a:'middle',w:700,s:18}))+tx(x+80,y+55,a,{w:700,s:a.length>10?15:19,f:i==1?'#fff':''})+tx(x+16,y+100,b,{f:i==1?'#fff':'',lh:21})+tx(x+16,y+160,c,{s:13.5,f:i==1?'#d9efec':'var(--soft)'})+(i<3?arrow(x+216,y+95,x+252,y+109,0,4):'')}).join(''),'Mr Nair in four versions from live to words');
+$('morph').innerHTML=svg(1000,200,[['The logo',x=>tx(x+84,96,'VΛvo',{s:46,w:800,a:'middle'})],['"vo" drops away',x=>tx(x+52,96,'VΛ',{s:46,w:800,a:'middle'})+`<g transform="rotate(24 ${x+120} 118)" opacity=".4">${tx(x+116,124,'vo',{s:40,w:800,a:'middle'})}</g>`],['They become eyes',x=>eyes(x+84,82,1.9)],['Λ becomes the cursor',x=>eyes(x+56,86,1.6,'away')+cur(x+134,40,1.4)],['Back, job done',x=>eyes(x+84,82,1.9,'happy')]].map(([t,f],i)=>{const x=12+i*203;return card(x,14,168,172)+f(x)+tx(x+84,166,t,{a:'middle',w:600,s:14.5})+(i<4?arrow(x+168,96,x+203,96,0,4):'')}).join(''),'The word VAvo loses vo, the letters become eyes, and the second eye becomes the cursor');
+$('faces').innerHTML=[['hi','Ready','Looks at you, then at the box'],['away','Working','One eye is out, the other watches it'],['happy','Done','Both eyes smile'],['doubt','Not sure','One eye narrows, then it asks'],['wide','Oops','Eyes wide, cursor stops'],['sorry','Sorry','Looks down, then fixes it'],['calm','Waiting','Relaxed, looking down at the box'],['sleep','Asleep','After a minute of nothing']].map(([m,a,b])=>`<div>${svg(100,70,eyes(m=='away'?34:44,38,1.2,m)+(m=='away'?cur(84,14,.95):''),a)}<b>${a}</b><span>${b}</span></div>`).join('');
+$('scrollfig').innerHTML=svg(900,1130,[['1. Tell this website what to do','Request box with one already written, then the work just below','Watch it book'],['2. Now it\'s this site\'s turn','VAvo opens, scrolls and fills our own pages, not a sample','Show me the price'],['3. Try to break it','A box, three awkward requests to start you off, and Undo','Confuse it'],['4. Mr Nair says he\'s fine','His face on the one teal stage. Three questions to pick from.','Ask him'],['5. Who uses it','The SIT story: one picture, one number, one quote',''],['6. What it can\'t do yet','Three honest limits, the price and the mistakes page',''],['7. Your request, ready to send','What you tried and asked, already filled in. You press Send.','Put this on my site']].map(([a,b,d],i)=>{const y=10+i*160,f=i==3;return `<rect x="10" y="${y}" width="880" height="146" rx="8" fill="${f?'#0f5963':'var(--bg)'}" stroke="var(--line)" stroke-width="1.5"/>`+tx(70,y+40,a,{s:22,w:700,f:f?'#fff':''})+tx(70,y+66,b,{s:14.5,f:f?'#d9efec':''})+(d?btn(70,y+86,200,d):'')}).join('')+[0,1,2,3,4,5].map(i=>arrow(42,10+i*160+108,42,10+i*160+186,0,2)).join('')+cur(292,1080,1.3),'Seven sections of Home read straight down the left side');
+$('phonefig').innerHTML=svg(330,660,`<rect x="2" y="2" width="326" height="656" rx="30" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`+tx(24,46,'Voxio',{w:700})+tx(306,46,'Menu',{a:'end'})+tx(24,98,'Tell this website|what to do.',{s:31,w:800,lh:34})+`<rect x="24" y="152" width="282" height="72" rx="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+eyes(54,188,.85)+tx(86,183,'Book me an|eye check-up',{s:16,lh:21})+btn(24,238,282,'Watch it book',52)+pill(24,302,124,'Train my staff',34)+pill(156,302,150,'Answer my calls',34)+tx(24,364,'It slips sometimes. Undo is always here.',{s:13.5})+`<rect x="24" y="382" width="282" height="252" rx="6" fill="var(--pane)" stroke="var(--line)"/>`+tx(40,410,'Sample hospital',{w:700})+fld(40,424,236,'Eye clinic','',1)+fld(40,478,236,'Tuesday, 4 pm','',2)+pill(40,540,190,'Confirm (you)',42)+tx(40,612,'Undo last step',{w:600,s:14.5})+path([[316,90],[316,188],[316,264],[316,445],[244,561,-14]]),'Phone layout: heading, request box, button, then the work straight below');
+rows('partsT',[
+['Request box','Takes typing, taps or voice. One request is already written.','Becomes a page finder. It never goes grey.'],
+['Yellow button','Names the next small step','Always does something, even if only opening a page'],
+['Suggested requests','Three short pills that run at once','Rehearsed, so they don\'t depend on the AI'],
+['VAvo','Eyes in the box, Λ as the cursor','Eyes stay. They\'re drawn by the page.'],
+['The trail','Yellow marks and a list of steps with Undo','Marks go as steps are undone'],
+['Stage','Teal frame for Mr Nair, a call or a clip','Recorded version, labelled'],
+['Choice of two','Two buttons when VAvo is unsure','This is itself the recovery'],
+['Speech line','VAvo\'s words, always as text','Voice fails, the text remains'],
+['Live sum','Price changes as numbers change','Calculated in the page. No server.'],
+['Your request','What you tried, ready to send','Stays on your device, with Copy']]);
+$('convo').innerHTML=svg(1000,210,[['You','Press the|yellow button','c'],['VAvo','"Booking a pretend|eye check-up."','away'],['The page','Three boxes fill,|one at a time',''],['VAvo','"All yours. Press|Confirm."','hi'],['You','Press Confirm','c'],['VAvo','"That could be|your website."','happy']].map(([a,b,m],i)=>{const x=8+i*167;return card(x,14,138,180,'','',m=='c'?'#ffc814':'var(--box)')+(m&&m!='c'?eyes(x+(m=='away'?50:69),58,1.15,m)+(m=='away'?cur(x+104,32,.9):''):m=='c'?tx(x+69,66,'You',{a:'middle',s:26,w:800,f:'#062a30'}):[0,1,2].map(k=>`<rect x="${x+34}" y="${36+k*16}" width="70" height="10" fill="#ffc814" stroke="#b98f00"/>`).join(''))+tx(x+69,112,m=='c'?'':a,{a:'middle',w:700})+tx(x+69,138,b,{a:'middle',s:14,lh:18,f:m=='c'?'#062a30':''})+(i<5?arrow(x+138,104,x+167,104,0,2):'')}).join(''),'The first request in six turns between you and VAvo');
+rows('linesT',[
+['Waiting in the box','"Tell me what you want. I\'ll find it."'],
+['Rehearsed request ends','"That one was rehearsed. Type anything to try me live."'],
+['Opens a page','"Here. This bit." Then it highlights the line.'],
+['Unclear request','"Do you mean training staff, or training the agent?"'],
+['"Are you human?"','"No, I\'m an AI. A person reads the contact form."'],
+['"Will this work on my site?"','"Often. Send the page where people get stuck, and we\'ll check."'],
+['"What if it clicks the wrong thing?"','"It will sometimes. Try it here and press Undo."'],
+['Going to Mr Nair','"I\'ll leave you two alone. Good luck."'],
+['Coming back','"He\'s a tough one. Want this for your team?"'],
+['Said no, or closed','"No problem." Then it stops asking.'],
+['At the form','"I filled what I know. Check it, then press Send."'],
+['Message failed to send','"It didn\'t send. Nothing is lost. Try again, or copy it."']]);
+rows('mindT',[
+['"Another AI company"','The page moves when they press a button','"I haven\'t seen that before"'],
+['"It\'s a chatbot"','It acts on the page instead of chatting','"It does the work"'],
+['"It\'s a canned demo"','"Type your own" and "Try to break it"','"It\'s real"'],
+['"It will click the wrong thing"','They see a slip, and the Undo','"I can trust it with my customers"'],
+['"It will invent things"','It points at the real line','"It only says what we wrote"'],
+['"It\'s hard to add"','One script tag, shown with a copy button','"My developer can try it"'],
+['"Only techies need this"','Mr Nair avoids a question','"I know someone like him"'],
+['"I\'ll look later"','Their request is already half written','"I may as well send it"']]);
+rows('leverT',[
+['Make it easy','A request is already in the box. One press.','Strong evidence'],
+['Give control','Undo, Change and Stop on everything','Good evidence'],
+['Let them do it','They use the product before reading about it','Our judgement'],
+['Say the limit first','"Gets things wrong sometimes"','Sensible, untested here'],
+['Small steps','Watch, type your own, meet Mr Nair, send','Real but small effect'],
+['Similar people','Stories name the job and the problem','Moderate'],
+['Freedom to say no','Close VAvo for the visit in one press','Pushing is known to backfire']]);
+$('steps').innerHTML=svg(1000,150,[['Watch it book','Watch one'],['Try my own words','Type one'],['Ask Mr Nair','Meet him'],['Put this on my site','Send it']].map(([a,b],i)=>{const x=14+i*252;return btn(x,34,204,a,52)+tx(x+102,116,b,{a:'middle'})+(i<3?arrow(x+204,60,x+252,60,0,5):'')}).join(''),'Four button labels from Do it to Put this on my site');
+$('story').innerHTML=svg(1010,400,[['Press','The Λ leaves the box|from where you pressed',0],['0.5 s','It reaches the first field.|Your eye came along.',1],['1.5 s','Filled and marked 1',2],['2.5 s','Second field, mark 2.|The first one fades.',3],['4 s','Stops at Confirm.|It won\'t press it.',4],['5 s','Λ goes home. Both|eyes look at Confirm.',5]].map(([t,c,k],i)=>{const x=8+(i%3)*338,y=8+Math.floor(i/3)*198,F=(n,w)=>`<rect x="${x+14}" y="${y+60+n*26}" width="150" height="20" fill="${w==2?'#ffc814':w==1?'#fff3c4':'#fff'}" stroke="#b9c9ca"/>`;return `<rect x="${x}" y="${y}" width="318" height="184" rx="8" fill="#fff"/><g style="--ink:#062a30;--head:#062a30">`+tx(x+14,y+26,t,{w:700,s:17})+`<rect x="${x+190}" y="${y+12}" width="112" height="34" rx="6" fill="none" stroke="#062a30" stroke-width="1.6"/>`+eyes(x+216,y+29,.7,k==5?'calm':'away',k==5?-4:0,0,'#062a30')+F(0,k>2?1:k==2?2:0)+F(1,k==3?2:k>3?1:0)+`<rect x="${x+14}" y="${y+114}" width="100" height="22" rx="11" fill="${k>3?'#ffc814':'#fff'}" stroke="#062a30"/>`+tx(x+64,y+130,'Confirm',{a:'middle',s:13})+(k<5?cur(...[[x+228,y+44],[x+120,y+66],[x+120,y+66],[x+120,y+92],[x+96,y+120]][k],.8):'')+tx(x+14,y+157,c,{s:14,lh:17})+'</g>'+(i%3<2?arrow(x+318,y+92,x+338,y+92,0,1):'')}).join(''),'Six frames of the cursor leaving, filling fields, stopping at Confirm and going home');
+rows('animT',[
+['Wake up','"vo" drops away, one blink','0.8 s','Says hello once a visit'],
+['Eye to cursor','It twists, the head squeezes, it pops out and spins. The head kicks back.','0.7 s','Takes your eye with it'],
+['Eye comes home','Spins back in, the head rocks, two blinks, a smile','0.8 s','Joins the cursor to VAvo again'],
+['Lands upside down','Two Vs. It notices, shakes its head and turns the eye round.','1.9 s','A rare joke, never after a real mistake'],
+['Travel','Cursor glides to the next thing','0.3 to 0.6 s','Arrives before the change'],
+['Mark','Yellow fills behind what was touched','0.2 s','Shows what changed'],
+['Mark fades','Older marks go pale','0.4 s','Keeps one bright spot'],
+['Page change','Old page slides left, the trail stays put','0.3 s','You keep your place'],
+['Undo','The same movement, backwards','0.3 s','Shows it really went back'],
+['Oops','Cursor stops short, eyes go wide','0.3 s','Shows it noticed'],
+['Asking','Eyes look at one choice, then the other','0.5 s','Points at the two buttons'],
+['Still looking','Eyes check left, then right','Until found, or 6 s','Fills the wait'],
+['To Mr Nair','Eyes close, stage grows, he looks up','0.6 s','One star at a time'],
+['Price','Numbers roll to the new total','0.3 s','Links cause and result'],
+['Sent','The form folds once and the eyes smile','0.6 s','Confirms it'] ]);
+rows('sceneT',[
+['The pop-up','A pretend pop-up covers VAvo. It hunts for the tiny X, misses, then lifts the corner and shakes it off.','Website page, once'],
+['Loading','It spins a loading circle like a hula hoop, drops it, and looks around to see who noticed.','Long waits'],
+['Two eyes, one job','Both eyes try to be the cursor and bump. The V goes back, a bit hurt.','After several requests'],
+['Wet paint','It leans on a new yellow mark and gets yellow on its own edge.','Now and then'],
+['Night','Eyes half closed. A request arrives and they snap open.','Late visitors'],
+['Left alone','It falls asleep, the cursor slides down the page, and it runs to fetch it.','After a minute idle']]);
+rows('jokeT',[
+['Home','"It reads the whole menu, so someone finally has."'],
+['Website','"Fills 14 fields without sighing once."'],
+['Training','"He says he\'s fine. He has never been fine."'],
+['Calls','"Your call is important to us." Said for 40 minutes.'],
+['Work','"They said we could say this. We asked twice."'],
+['Pricing','"No asterisk. We looked for one."'],
+['About','"Our first version clicked Delete with great confidence."*'],
+['Contact','"Three boxes. We had nine. We\'re sorry about the nine."*'],
+['Sent','"You are number 1 in the queue. There is no queue."']]);
+$('jokeT').parentNode.insertAdjacentHTML('afterend','<p style="font-size:15px;color:var(--soft)">* Use only if it really happened. Otherwise swap in your own.</p>');
+rows('eggT',[
+['Types "make me a sandwich"','"I have a pointer. No hands."','Shows what it can do'],
+['Types "click here"','It clicks the word "here", then waits proudly.','A smile'],
+['Presses Undo with nothing to undo','VAvo undoes its own blink.','A smile'],
+['Keeps pressing Undo','It drops back to "VAvo", then to a blank box. Then: "Too far."','Everything returns'],
+['Drags VAvo away','It walks back. The third time, it stays where you put it.','You really can move it'],
+['Types "are you stuck?"','"A little." Then it offers two choices.','The recovery, on request'],
+['Right-clicks the logo','"Taking our logo? Here\'s the good one."','Logo files'],
+['Goes to a wrong address','"This page doesn\'t exist. I checked twice."','The page finder, ready']]);
+
+// ---- pages
+const frame=(w,h)=>`<rect x="1" y="1" width="${w-2}" height="${h-2}" rx="8" fill="var(--bg)"/><path d="M676 54H${w-1}V${h-9}q0 8-8 8H676z" fill="var(--dim)"/><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="8" fill="none" stroke="var(--line)" stroke-width="2"/>`+tx(28,35,'Voxio',{w:700})+tx(w-28,35,'Website &#160; Training &#160; Calls &#160; Work &#160; Pricing &#160; About &#160; Contact',{a:'end',s:14})+`<path d="M1 54H${w-1}" stroke="var(--line)"/>`+tx(w-16,h-14,'Looked at least',{a:'end',s:13,f:'var(--soft)'});
+const H=(x,y,t,s=38)=>tx(x,y,t,{s,w:800,lh:s*1.08});
+const nair=(x,y,w,h)=>card(x,y,w,h,'Mr Nair','', '#0f5963','#fff')+`<g transform="translate(${x+w/2} ${y+h*.44})"><circle r="66" fill="#c58f66"/><path d="M-68 -8q4-66 68-66t68 66q-22-32-68-32t-68 32z" fill="#dfe5e5"/><path d="M-36 -10h24M14 -10h24" stroke="#6b4a33" stroke-width="4" stroke-linecap="round"/><circle cx="-18" cy="4" r="5.5" fill="#03191d"/><circle cx="32" cy="4" r="5.5" fill="#03191d"/><path d="M-12 38q16 -6 32 0" fill="none" stroke="#03191d" stroke-width="4" stroke-linecap="round"/><path d="M-110 ${h*.56-1}q8-118 110-118t110 118z" fill="#2c7a82"/></g>`;
+const did=(y,a)=>tx(700,y,'What VAvo did',{w:700})+a.map((t,i)=>tx(700,y+30+i*28,`${i+1}. ${t}`,{s:14.5})+tx(936,y+30+i*28,'Undo',{s:14.5,w:600,a:'end'})).join('');
+const P=[
+{n:'Home',job:'Get one request done in front of them.',h:'Tell this website what to do.',l:'Voxio puts an agent on your website. It opens the page, fills the form and stops before the last button. Try it on ours.',
+d:H(36,112,'Tell this website what to do.',40)+ask(36,136,560,'Book me an eye check-up')+btn(36,206,190,'Watch it book',52)+pill(242,213,126,'Train my staff')+pill(378,213,166,'Cost for 100 people?')+pill(554,213,106,'My calls')+tx(36,284,'VAvo gets things wrong sometimes. Undo is always here.',{s:14.5})+card(36,304,624,192,'Sample hospital: book a visit')+fld(56,346,380,'Department','Eye clinic',1)+fld(56,398,380,'Time','Tuesday, 4 pm',2)+pill(56,450,190,'Confirm (your press)',36)+did(330,['Chose Eye clinic','Chose the time']),
+p:[[18,232],[18,98],[18,367,0,0],[18,468]],
+g:'The work begins right under the button. No page change, nothing to find.',f:'The first request is rehearsed, so it works with every demo server off.'},
+{n:'Website',job:'Let them try their own words.',h:'Say it. The website does it.',l:'For the form people give up on and the page nobody can find.',
+d:H(36,112,'Say it. The website does it.',40)+ask(36,136,440,'Book me an eye check-up')+btn(492,137,160,'Run it live',52)+card(36,212,624,284,'A whole sample hospital website')+fld(56,256,400,'Patient','Me',1)+fld(56,310,400,'Department','Eye clinic',2)+fld(56,364,400,'Doctor','First available',3)+pill(56,424,220,'Confirm (your press)',42)+did(240,['Opened Book a visit','Chose Eye clinic','Chose a doctor']),
+p:[[620,98],[448,163],[572,208],[490,290,-30],[490,386],[300,446]],
+g:'Below: "Make it fail" with three awkward requests, then the script tag to copy, then "Send us the page where people give up".',f:'AI off: the two rehearsed bookings still run, and the button says "Watch it run".'},
+{n:'Training',job:'Get them to ask Mr Nair one question.',h:'He says he\'s fine. Is he?',l:'A patient who holds something back. Your people practise on him first.',
+d:nair(36,78,350,418)+H(418,124,'He says he\'s|fine. Is he?',38)+tx(418,202,'Pick a question.',{s:16})+card(418,218,242,50,'Are you taking them?')+card(418,278,242,50,'Why is it so high?')+card(418,338,242,50,'How is it, honestly?')+btn(418,410,242,'Ask him',54)+tx(700,110,'What you missed',{w:700})+tx(700,138,'He looked away.|A yes or no let him|avoid it.',{s:14.5,lh:21})+tx(700,226,'Recorded. Ask to try him live.',{s:14}),
+p:[[300,250],[402,118],[402,303],[402,437]],
+g:'Below: the trainer\'s review, two harder characters, the SIT story, then ₹9.50 a minute worked out for a class.',f:'This is the recorded version. Live is added on top when it\'s ready. VAvo isn\'t on this screen.'},
+{n:'Calls',job:'Get them to hear or try a call.',h:'Call it. Interrupt it.',l:'It answers, books and calls back. First word in about 400 ms. It says it\'s an AI.',
+d:H(36,112,'Call it. Interrupt it.',40)+card(36,136,624,176,'A call: booking a visit','Caller: Kitna time lagega?|Agent: About 20 minutes.|Caller: And the fees?|Agent: I don\'t have that. I\'ll ask and call you back.','#0f5963','#fff')+btn(36,332,200,'Hear this call',54)+tx(36,424,'Or try it: we ring you once.',{w:600})+card(36,438,300,50,'Your phone number')+pill(350,442,130,'Call me',42)+tx(700,160,'Your team gets',{w:700})+tx(700,188,'Agreed: Tuesday, 4 pm|Not known: the fee|Next: call back today',{s:14.5,lh:22}),
+p:[[18,98],[18,224],[18,359],[18,463]],
+g:'Below: what your team gets, where it still struggles, the price, and the mistakes page.',f:'Call service off: the number box goes, and a second recording takes its place.'},
+{n:'Work',job:'Help them find someone like them.',h:'They could name the disease. Then a patient spoke.',l:'What each team needed, what we did, and where it stands.',
+d:H(36,108,'They could name the disease.|Then a patient spoke.',36)+card(36,176,300,316,'Session photo or clip','', '#0f5963','#fff')+tx(364,222,'150',{s:76,w:800})+tx(364,252,'Up to 150 SIT students went first.|Then every student got it.',{s:16,lh:23})+btn(364,310,220,'Meet their patient',54)+card(364,388,296,48,'Echobotics: first interviews')+card(364,446,296,48,'More stories'),
+p:[[348,200],[348,337],[18,330],[18,98]],
+g:'Rows open in place. "Not live yet" work is kept apart. The button leads to Mr Nair.',f:'Nothing here depends on a server.'},
+{n:'Pricing',job:'Let them see their own number.',h:'Type your numbers. See the bill.',l:'The sum happens in the page, so it always works.',
+d:H(36,112,'Type your numbers. See the bill.',38)+fld(36,140,190,'People','100',1)+fld(250,140,190,'Sessions','4',2)+fld(464,140,190,'Minutes','15',3)+card(36,214,624,164,'Practice avatars, sample sum','6,000 minutes at ₹9.50 a minute')+tx(50,350,'₹57,000',{s:80,w:800})+tx(400,330,'Tax and setup are written|in your quote.',{s:14.5})+btn(36,402,220,'Keep this number',54)+tx(700,170,'Website agents',{w:700})+tx(700,196,'Priced after we|see your page',{s:14.5,lh:20})+tx(700,260,'Calls',{w:700})+tx(700,286,'Ask for a price',{s:14.5}),
+p:[[18,322],[18,429],[18,161,0,0],[18,98]],
+g:'Ask VAvo "cost for 100 people" from any page and it opens this, fills the boxes and highlights the total.',f:'Nothing here depends on the AI.'},
+{n:'About',job:'Show that real people made this.',h:'We got a lot wrong first.',l:'Who we are, and what the mistakes taught us.',
+d:card(36,78,300,418,'You, at your desk','Short video', '#0f5963','#fff')+H(364,118,'We got a lot|wrong first.',38)+card(364,186,296,72,'Then','It clicked the wrong button')+card(364,272,296,72,'Now','It asks which one you mean')+btn(364,368,240,'See the mistakes',54)+tx(364,456,'Singapore and India.|Echobotics is our sister company.',{s:14.5}),
+p:[[186,280],[348,116],[348,222],[348,308],[348,395]],
+g:'Below: how we work, in three lines, then where we are and how to reach a person.',f:'Nothing here depends on a server.'},
+{n:'Contact',job:'Finish a message that\'s already started.',h:'Check this, then press Send.',l:'VAvo filled what it knows. Change anything.',
+d:H(36,112,'Check this, then press Send.',40)+fld(36,140,600,'What you want','An agent on my website',1)+fld(36,198,600,'You tried','Form filling, Mr Nair',2)+fld(36,256,600,'Your name')+fld(36,314,600,'Phone or email')+btn(36,382,200,'Send',54)+tx(36,468,'A person reads this and replies.',{s:15})+tx(700,166,'Clear what VAvo filled',{w:600,s:14.5})+eyes(800,380,2,'calm',-5,2),
+p:[[18,98],[18,161],[18,277],[18,335],[18,409]],
+g:'Only name, and phone or email, are required. What they tried is included only if they leave it in.',f:'If sending fails: the text stays, with Try again, Copy and our email address.'},
+{n:'Wrong address',job:'Make getting lost the demo.',h:'This page doesn\'t exist. I checked twice.',l:'Tell me what you were after.',
+d:H(36,130,'This page doesn\'t exist.|I checked twice.',40)+ask(36,210,560,'Tell me what you were after')+btn(36,282,150,'Find it',52)+pill(36,360,130,'Website')+pill(178,360,130,'Training')+pill(320,360,130,'Calls')+pill(462,360,130,'Home')+eyes(810,250,3,'sorry',-3,2),
+p:[[18,118],[18,237],[18,308],[18,379]],
+g:'A lost visitor is the exact person our product is for.',f:'The box becomes the page finder, and the four links are plain links.'}];
+$('pagesOut').innerHTML=P.map((g,i)=>`<div class="page" id="p-${i}"><h3>${g.n}</h3><p><b>One job:</b> ${g.job}</p><figure><div class="fig scroll">${svg(960,520,frame(960,520)+g.d+path(g.p),`${g.n} page first screen with a numbered eye path down the left and middle`)}</div><button class="pl">Play the eye path</button></figure>
+<div class="two"><div><h4>Words on the first screen</h4><p><b>${g.h}</b><br>${g.l}</p></div><div><h4>Going down</h4><p>${g.g}</p><h4>When something is off</h4><p>${g.f}</p></div></div></div>`).join('');
+document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{if(calm)return;const f=b.parentNode.querySelector('svg'),st=[...f.querySelectorAll('.stop')],sg=[...f.querySelectorAll('.seg')];
+sg.forEach((s,i)=>{const n=s.getTotalLength();s.style.strokeDasharray=n;s.animate([{strokeDashoffset:n},{strokeDashoffset:0}],{duration:420,delay:300+i*750,fill:'backwards'});s.nextElementSibling.animate([{opacity:0},{opacity:1}],{duration:80,delay:690+i*750,fill:'backwards'})});
+st.forEach((s,i)=>s.animate([{opacity:0},{opacity:1}],{duration:160,delay:i*750,fill:'backwards'}))});
+$('logfig').innerHTML=svg(1000,170,[['What you asked','"Show me the price"'],['What it did','Opened Docs'],['Why','Two links said "Price"'],['What we changed','It now asks which one'],['Try it now']].map(([a,b],i)=>{const x=12+i*202;return (i==4?btn(x,56,168,a,56):card(x,30,168,108)+tx(x+84,78,a,{a:'middle',w:700,s:16.5})+tx(x+84,104,b,{a:'middle',s:14}))+(i<4?arrow(x+168,84,x+202,84,0,4):'')}).join('')+tx(12,162,'Example layout, not a real entry.',{s:13.5}),'Layout of one mistake entry');
+}</script></body></html>

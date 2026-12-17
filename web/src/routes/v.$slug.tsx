@@ -10,12 +10,7 @@ import type { Brand } from '#/components/vad/SharePanel'
 import type { Spec } from '#/lib/vad/spec'
 
 import '#/styles/bklit.css'
-import '#/styles/dashboard.css'
-import '#/styles/dashboard-ui.css'
-import '#/styles/dashboard-theme.css'
-import '#/styles/dashboard-controls.css'
-import '#/styles/dashboard-pages.css'
-import '#/styles/dashboard-m3.css'
+import '#/styles/dash/index.css'
 import '#/styles/vad.css'
 
 export const Route = createFileRoute('/v/$slug')({

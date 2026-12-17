@@ -1,9 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 
-import SiteFooter from '#/components/SiteFooter'
-import { useReveal } from '#/components/useReveal'
-
-import '#/styles/legal.css'
+import { Page, PlainTop } from '#/components/site/Page'
 
 /* These terms cover this website and its demos only. Everything about a paid
    engagement — scope, uptime, IP in what we build, indemnities — lives in the
@@ -12,7 +9,7 @@ import '#/styles/legal.css'
 export const Route = createFileRoute('/terms')({
   head: () => ({
     meta: [
-      { title: 'Terms of Service — Voxio Agents' },
+      { title: 'Terms of Service | Voxio Agents' },
       {
         name: 'description',
         content:
@@ -25,23 +22,10 @@ export const Route = createFileRoute('/terms')({
 })
 
 function Terms() {
-  useReveal()
-
   return (
-    <div className="scroll">
-
-      <div className="masthead rise">
-        <span className="eyebrow">Legal</span>
-        <h1>Terms of <em>Service</em>.</h1>
-        <p className="section-lede">
-          The rules for this website and the demos on it. A paid engagement is governed by its
-          own signed agreement, not by this page.
-        </p>
-      </div>
-
-      <section className="section">
-        <div className="legal rise">
-          <p className="legal-updated">Last updated 30 August 2026.</p>
+    <Page top={<PlainTop title="Terms of Service" lead={<>The rules for this website and the demos on it. A paid engagement is governed by its own signed agreement, not by this page.</>} />}>
+        <div className="vx-legal">
+          <p className="vx-fine">Last updated 16 December 2026.</p>
 
           <h2>1. Who these terms are between</h2>
 
@@ -54,9 +38,9 @@ function Terms() {
           <h2>2. What the demos are</h2>
 
           <p>
-            The calling, 3D avatar and website-navigation demos are illustrations. They run real
+            The calling, avatar and website demos are illustrations. They run real
             agents on real infrastructure, which is the point of them, but they are configured
-            to show what the product does &mdash; not to serve as a working system for your
+            to show what the product does, not to serve as a working system for your
             business.
           </p>
 
@@ -146,7 +130,7 @@ function Terms() {
 
           <p>
             If we build and deploy an agent for you, that engagement is governed by the
-            agreement we sign for it &mdash; covering scope, timelines, service levels,
+            agreement we sign for it, covering scope, timelines, service levels,
             confidentiality, data protection, and who owns what. Where that agreement and this
             page disagree, that agreement wins.
           </p>
@@ -172,9 +156,6 @@ function Terms() {
             <Link to="/contact">contact form</Link>.
           </p>
         </div>
-      </section>
-
-      <SiteFooter />
-    </div>
+    </Page>
   )
 }

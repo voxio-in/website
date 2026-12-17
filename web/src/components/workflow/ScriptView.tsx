@@ -55,12 +55,12 @@ export function ScriptView({ nodes, edges, issues, onParams, onShow }: {
   return (
     <div className="wf-script">
       <div className="wf-script-inner">
-        <p className="wf-script-lead">What your agent says and is told, in the order a conversation goes. Edit any of it here; the boxes and lines are under Flow.</p>
+        <p className="wf-script-lead">What your agent says and is told, in the order a conversation goes. Edit any of it here; the boxes and lines are under Map.</p>
         {list.map(({ node, back }) => item(node, back))}
         {unreached.length > 0 && (
           <>
             <h2 className="wf-script-h">Not connected yet</h2>
-            <p className="wf-script-note">Nothing leads to these steps, so they never run. Connect them under Flow, or delete them.</p>
+            <p className="wf-script-note">Nothing leads to these steps, so they never run. Connect them under Map, or delete them.</p>
             {unreached.map((n) => item(n))}
           </>
         )}
@@ -95,7 +95,7 @@ function ScriptItem({ n, edges, back, issues, onParams, onShow }: {
     <div className="wf-script-quiet" style={{ '--c': spec.color } as React.CSSProperties}>
       <span className="wf-tile"><Icon name={spec.icon} size={16} /></span>
       <span>{text}</span>
-      <button type="button" className="wf-script-show" onClick={onShow}>Show in Flow</button>
+      <button type="button" className="wf-script-show" onClick={onShow}>Show on the map</button>
       {loop}
     </div>
   )
@@ -123,7 +123,7 @@ function ScriptItem({ n, edges, back, issues, onParams, onShow }: {
           <b>{ai ? 'Told' : filler ? 'Fills the silence with' : (p.out_dict as { hangup?: unknown } | undefined)?.hangup ? 'Says, then hangs up' : 'Says'}</b>
           <span>{prettyName(n.id)} · {spec.label}</span>
         </span>
-        <button type="button" className="wf-script-show" onClick={onShow}>Show in Flow</button>
+        <button type="button" className="wf-script-show" onClick={onShow}>Show on the map</button>
       </header>
       {issues.length > 0 && (
         <ul className="wf-script-issues">{issues.map((i, k) => <li key={k} className={`is-${i.level}`}>{i.message}</li>)}</ul>

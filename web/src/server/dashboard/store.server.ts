@@ -356,7 +356,7 @@ export async function markFlowDeleted(ownerId: string, key: string) {
   forget(ownerId)
   await withDb(async () => {
     const f = await db.flow.findFirst({ where: { apiKey: key, userId: ownerId }, select: { id: true, runtime: true } })
-    if (!f) throw new Error('Flow not found.')
+    if (!f) throw new Error('Agent not found.')
     const runtime = { ...((f.runtime as Record<string, unknown> | null) ?? {}), deleted_at: new Date().toISOString() }
     await db.$transaction([
       db.flow.update({ where: { id: f.id }, data: { runtime: json(runtime) } }),
@@ -582,7 +582,12 @@ export async function hasLabs(user: AuthUser): Promise<boolean> {
   return role === 'admin' || role === 'reseller'
 }
 
-export type FlowAccess = { flowId: string; ownerId: string; own: boolean; deleted: boolean }
+export type FlowAccess = {
+  flowId: string; ownerId: string; own: boolean; deleted: boolean
+  /** Copied from the backend's Mongo by scripts/migrate-mongo.mjs: its id is the Mongo _id, 24 hex. */
+  imported: boolean
+}
+const isImported = (flowId: string) => /^[0-9a-f]{24}$/.test(flowId)
 
 /** Who may reach this flow key: its owner or an admin. Null for anyone else, or no such flow. */
 export async function flowAccess(user: AuthUser, key: string): Promise<FlowAccess | null> {
@@ -590,7 +595,7 @@ export async function flowAccess(user: AuthUser, key: string): Promise<FlowAcces
   if (!row) return null
   const own = row.userId === user.id
   if (!own && !(await isAdmin(user))) return null
-  return { flowId: row.id, ownerId: row.userId, own, deleted: !!(row.runtime as { deleted_at?: string } | null)?.deleted_at }
+  return { flowId: row.id, ownerId: row.userId, own, imported: isImported(row.id), deleted: !!(row.runtime as { deleted_at?: string } | null)?.deleted_at }
 }
 
 /** One flow as the dashboard sees it, or null when this user may not see it. */
@@ -602,7 +607,7 @@ export async function loadFlow(user: AuthUser, key: string): Promise<{ doc: Flow
   if (!own && !(await isAdmin(user))) return null
   const deleted = !!(row.runtime as { deleted_at?: string } | null)?.deleted_at
   if (deleted) return null
-  return { doc: flowDocOf(row), access: { flowId: row.id, ownerId: row.userId, own, deleted } }
+  return { doc: flowDocOf(row), access: { flowId: row.id, ownerId: row.userId, own, deleted, imported: isImported(row.id) } }
 }
 
 /** The database service refuses a workflow without a start_node that is one of its nodes; so do we. */
@@ -623,7 +628,7 @@ export function requireStartNode(wf: FlowDoc['workflow']) {
  */
 export async function mutateFlow<T>(user: AuthUser, key: string, fn: (f: FlowDoc) => T): Promise<T> {
   const loaded = await loadFlow(user, key)
-  if (!loaded) throw new Error('Flow not found.')
+  if (!loaded) throw new Error('Agent not found.')
   const { doc: before, access } = loaded
   const after = structuredClone(before)
   const out = fn(after)

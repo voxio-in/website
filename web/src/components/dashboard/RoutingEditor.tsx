@@ -36,9 +36,9 @@ export function ActionEditor({ value, onChange, flows, inFallback = false, depth
 
       {value.do === 'flow' && (
         <div className="db-knob-row">
-          <Label info="The AI on this flow takes the call.">Flow</Label>
+          <Label info="The AI on this agent takes the call.">Agent</Label>
           <div className="db-knob-ctl">
-            <Dropdown value={value.flow?.flow_uuid ?? ''} placeholder="Choose a flow" aria-label="Flow"
+            <Dropdown value={value.flow?.flow_uuid ?? ''} placeholder="Choose an agent" aria-label="Agent"
               options={flows.map((f) => ({ value: f.id, label: f.name }))}
               onChange={(id) => onChange({ ...value, flow: { flow_uuid: id } })} />
           </div>
@@ -149,7 +149,7 @@ function FallbackEditor({ value, onChange, flows, depth }: { value: Action; onCh
   return (
     <div className="db-route-fallback">
       <div className="db-knob-row">
-        <Label info="Nobody picks up, the line is busy, no key is pressed, the call drops, the flow is gone…">If it doesn’t work</Label>
+        <Label info="Nobody picks up, the line is busy, no key is pressed, the call drops, the agent is gone…">If it doesn’t work</Label>
         <div className="db-knob-ctl">
           <div className="db-pills">
             <button className={mode === 'none' ? 'is-on' : ''} onClick={() => setMode('none')}>Default</button>

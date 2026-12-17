@@ -9,7 +9,8 @@ import { extname, join, normalize } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { db, withDb } from '#/server/db'
-import { SERVERS } from '#/server/voice/servers'
+import type { Link } from '#/server/links.server'
+import { voiceOrigin } from '#/server/voice/servers'
 
 /** Every demo link runs the web-nav lab flow (as visit.mts does); resellers use it too, for now. */
 const LAB_FLOW_ID = 'cmw6nmkat0000vhcov9bi8cuj'
@@ -25,37 +26,10 @@ export const isDemoSite = (s: string): s is DemoSiteId => DEMO_SITES.some((d) =>
 
 const ROOT = join(process.cwd(), 'demo-sites')
 
-/** The voice server's origin (VX_VOICEBOT), as the dashboard's Test tab uses it. */
-export function voiceOrigin(): string {
-  const h = SERVERS.voicebot
-  return !h ? '' : /^(localhost|127\.|\d+\.\d+\.\d+\.\d+)/.test(h) ? `http://${h}` : `https://${h}`
-}
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.xml': 'application/xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
-}
-
-/* ------------------------------------------------------------------ links */
-
-export type DemoLinkRow = {
-  code: string; site: string; flowKey: string; look: unknown; createdById: string
-  expiresAt: Date; revokedAt: Date | null; createdAt: Date
-}
-/** The DemoLink table (prisma/schema.prisma). Typed here until the Prisma client is regenerated. */
-export const demoLinks = () => (db as unknown as { demoLink: {
-  findUnique(a: { where: { code: string } }): Promise<DemoLinkRow | null>
-  findMany(a: { where?: object; orderBy?: object; take?: number }): Promise<DemoLinkRow[]>
-  create(a: { data: Omit<DemoLinkRow, 'createdAt' | 'revokedAt'> }): Promise<DemoLinkRow>
-  update(a: { where: { code: string }; data: Partial<DemoLinkRow> }): Promise<DemoLinkRow>
-} }).demoLink
-
-/** The link, if it is still live. */
-export async function liveLink(code: string): Promise<DemoLinkRow | null> {
-  if (!/^[a-z0-9]{4,16}$/i.test(code)) return null
-  const row = await withDb(() => demoLinks().findUnique({ where: { code } })).catch(() => null)
-  if (!row || row.revokedAt || row.expiresAt.getTime() <= Date.now()) return null
-  return row
 }
 
 /* ------------------------------------------------------------------ serving */
@@ -117,7 +91,7 @@ function rewrite(text: string, type: string, prefix: string, base: string): stri
 
 
 /** The demo note and the voice button, added to every page. */
-function inject(html: string, site: (typeof DEMO_SITES)[number], link: DemoLinkRow, origin: string, prefix: string, customs: unknown): string {
+function inject(html: string, site: (typeof DEMO_SITES)[number], link: Link, origin: string, prefix: string, customs: unknown): string {
   // The SDK only takes a voxio.in voice origin, so it gets the real one; its fetch sends those requests to this
   // link's relay (/__voice), which adds the account key. Media still goes browser <-> voice server.
   const voice = voiceOrigin()
@@ -140,7 +114,7 @@ function inject(html: string, site: (typeof DEMO_SITES)[number], link: DemoLinkR
 }
 
 /** One request to a demo site under its link. `path` is what follows /d/<code>. */
-export async function serveDemoSite(link: DemoLinkRow, path: string, search: string, method: string, origin: string): Promise<Response> {
+export async function serveDemoSite(link: Link, path: string, search: string, method: string, origin: string): Promise<Response> {
   const site = DEMO_SITES.find((s) => s.id === link.site)
   if (!site) return new Response('Unknown site', { status: 404 })
   const prefix = `/d/${link.code}`

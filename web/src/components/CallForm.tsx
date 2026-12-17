@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import CallLive from '#/components/CallLive'
+import { claim, release } from '#/lib/live'
 import { DEFAULT_DESK, DESKS, deskById, type DeskId } from '#/lib/desks'
 import { requestDemoCall } from '#/server/calling'
 
@@ -14,8 +15,9 @@ type State =
 
 const DEFAULT_CC = '+91'
 
-export default function CallForm() {
-  const [deskId, setDeskId] = useState<DeskId>(DEFAULT_DESK)
+/** `only` is the public demo: one desk, the number, and the button. */
+export default function CallForm({ only }: { only?: DeskId } = {}) {
+  const [deskId, setDeskId] = useState<DeskId>(only ?? DEFAULT_DESK)
   const [cc, setCc] = useState(DEFAULT_CC)
   const [phone, setPhone] = useState('')
   const [org, setOrg] = useState('')
@@ -28,6 +30,7 @@ export default function CallForm() {
     e.preventDefault()
     if (busy) return
     setState({ phase: 'calling' })
+    claim('call', () => {})
     try {
       const full = `${cc.trim()} ${phone.trim()}`.trim()
       const result = await requestDemoCall({ data: { phone: full, org, desk: deskId } })
@@ -36,7 +39,9 @@ export default function CallForm() {
           ? { phase: 'ringing', dialing: result.dialing, callId: result.callId }
           : { phase: 'failed', reason: result.reason },
       )
+      if (!result.ok) release('call')
     } catch {
+      release('call')
       setState({
         phase: 'failed',
         reason: 'Something went wrong on our side. Try again in a moment.',
@@ -50,8 +55,29 @@ export default function CallForm() {
         dialing={state.dialing}
         callId={state.callId}
         desk={desk}
-        onReset={() => setState({ phase: 'idle' })}
+        onDone={() => release('call')}
+        onReset={() => {
+          release('call')
+          setState({ phase: 'idle' })
+        }}
       />
+    )
+  }
+
+  if (only) {
+    return (
+      <form className="sheet-box" onSubmit={onSubmit} noValidate>
+        <h2>Let it call you</h2>
+        <p>You will talk to a demo admissions desk, in Hindi or English. Ask about courses and fees.</p>
+        <div className="numrow" style={{ marginTop: 16 }}>
+          <input className="numcc" aria-label="Country code" value={cc} onChange={(e) => setCc(e.target.value)} inputMode="tel" size={4} />
+          <input aria-label="Your phone number" className="numin" name="phone" type="tel" autoComplete="tel-national" placeholder="Your phone number" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+        </div>
+        {/* data-voxio-ignore: an agent may fill this in, but only the visitor places the call. */}
+        <button className="dgo" type="submit" disabled={busy} data-voxio-ignore>{busy ? 'Calling…' : 'Call me'}</button>
+        <p role="status" aria-live="polite">{state.phase === 'failed' ? state.reason : null}</p>
+        <p className="fine">Enter only your own number. We ring it once. We keep a written transcript, not the audio.</p>
+      </form>
     )
   }
 

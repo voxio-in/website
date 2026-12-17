@@ -1,0 +1,62 @@
+/* demos.css: the two prepared examples, the form that fills itself (FormDemo) and the written
+   call (CallScript), and the recordings. */
+
+.vx-demo { position: relative; margin-top: 44px; text-align: left; }
+.vx-demo-say { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 92px; padding-left: 34px; scroll-margin-top: 90px; }
+.vx-demo-line { margin-top: 5px; font-size: 21px; letter-spacing: -0.02em; line-height: 1.35; }
+.vx-demo-say .vx-btn { flex: none; }
+.vx-demo-page { margin-top: 14px; border: 1px solid var(--edge); background: var(--paper); }
+.vx-demo-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 28px; background: var(--ink); color: var(--ivory); }
+.vx-demo-bar strong { font-weight: 400; }
+.vx-demo-bar span { font-size: 16px; color: #c4d3cf; }
+.vx-demo-in { display: flex; flex-direction: column; align-items: center; min-height: 400px; padding: 34px 32px 40px; }
+.vx-demo-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; margin-top: 24px; }
+.vx-demo-links button { width: 100%; min-height: 58px; padding: 6px 12px; border: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: 17px; cursor: pointer; transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease); }
+.vx-demo-links button:hover { border-color: var(--ink); }
+.vx-demo-links button[data-hot] { background: var(--gold); border-color: var(--gold); }
+.vx-demo-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin: 20px 0 26px; }
+.vx-demo-field { padding: 8px 12px 14px; transition: background-color 0.35s var(--ease); }
+.vx-demo-field[data-filled] { background: var(--pale); }
+.vx-demo-field[data-hot] { background: var(--gold); }
+.vx-demo-field > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; font-size: 16px; }
+.vx-demo-field > div:first-child button { min-height: 34px; padding: 0 4px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; animation: vx-fade 0.25s var(--ease) both; }
+.vx-demo-field :is(input, select), .vx-demo-choices button { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; font-size: 17px; }
+.vx-demo-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.vx-demo-choices button { flex: 1 1 auto; width: auto; padding: 4px 10px; cursor: pointer; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
+.vx-demo-choices button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.vx-demo-choices button:disabled { border-style: dashed; color: var(--soft); background: none; cursor: default; }
+.vx-demo > .vx-fine { margin-top: 14px; }
+.vx-demo-more { margin-top: 44px; text-align: center; }
+.vx-demo-more .vx-btn { margin: 14px 5px 0; }
+.vx-demo-pointer { position: absolute; top: 0; left: 0; z-index: 5; opacity: 0; pointer-events: none; transition: opacity 0.2s var(--ease); }
+
+.vx-call { max-width: 620px; margin: 44px auto 0; text-align: left; }
+.vx-phone { border: 1px solid var(--edge); border-radius: 26px; overflow: hidden; background: var(--paper); }
+.vx-phone-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 16px 24px; border-bottom: 1px solid var(--line); }
+.vx-phone-top :is(strong, span) { display: block; line-height: 1.35; }
+.vx-phone-top strong { font-weight: 400; font-size: 20px; }
+.vx-phone-top span { font-size: 16px; color: var(--soft); }
+.vx-phone ol { display: flex; flex-direction: column; gap: 10px; padding: 22px; }
+.vx-phone li { max-width: 84%; transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
+.vx-phone li[data-wait] { opacity: 0; transform: translateY(10px); }
+.vx-phone li p { padding: 12px 18px; border-radius: 18px 18px 18px 4px; background: var(--ink); color: var(--ivory); }
+.vx-phone li[data-who="caller"] { align-self: flex-end; }
+.vx-phone li[data-who="caller"] p { border-radius: 18px 18px 4px; background: var(--pale); color: var(--ink); }
+.vx-phone small { display: block; margin-top: 5px; font-size: 16px; color: var(--soft); }
+.vx-call .vx-fine { margin-top: 14px; text-align: center; }
+
+.vx-recs { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 44px; margin-top: 44px; text-align: left; }
+.vx-recs > div { flex: 0 1 340px; }
+.vx-recs p { margin: 4px 0 12px; }
+.vx-recs audio { width: 100%; }
+
+@media (max-width: 900px) { .vx-demo-fields { grid-template-columns: 1fr 1fr; } .vx-demo-links { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) {
+  .vx-demo-say { flex-direction: column; align-items: flex-start; gap: 14px; min-height: 250px; padding-left: 30px; }
+  .vx-demo-line { font-size: 18px; }
+  .vx-demo-bar { flex-direction: column; gap: 0; padding: 12px 16px; }
+  .vx-demo-in { padding: 24px 14px 28px; }
+  .vx-demo-links { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vx-demo-fields { grid-template-columns: 1fr; }
+  .vx-demo-more .vx-btn { width: 100%; margin-inline: 0; }
+}

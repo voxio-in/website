@@ -1,59 +1,32 @@
-/* codeblock.css — the code block (src/components/CodeBlock.tsx), after Cult
-   UI's Code Block, in Voxio's colours: a rounded frame with a 2px inner gap,
-   tabs with a sliding underline, a floating copy button, and syntax colours
-   from the brand palette (teal #5ee6c8, blue #7aa9ff, violet #c79bff).
-   Every colour is a variable; the dashboard's light theme swaps the set. */
+/* codeblock.css: the code block (src/components/CodeBlock.tsx) on the website, the
+   docs and the dashboard. Ink ground in both themes, code in cream, cyan and gold. */
 
 .cb {
-  --cb-frame: rgba(255, 255, 255, 0.045);
-  --cb-bg: rgba(6, 12, 22, 0.72);
-  --cb-edge: rgba(255, 255, 255, 0.1);
-  --cb-hair: rgba(255, 255, 255, 0.08);
-  --cb-accent: #5ee6c8;
-  --cb-tab: rgba(255, 255, 255, 0.5);
-  --cb-tab-on: #ffffff;
-  --cb-tab-hover: rgba(255, 255, 255, 0.07);
-  --cb-btn: rgba(10, 18, 30, 0.82);
-  --cb-ln: rgba(255, 255, 255, 0.22);
-  --cb-text: #e6edf0;
-  --cb-comment: rgba(230, 237, 240, 0.42);
-  --cb-keyword: #c79bff;
-  --cb-string: #5ee6c8;
-  --cb-function: #7aa9ff;
-  --cb-name: #9ad8ff;
-  --cb-number: #f5c56b;
-  --cb-punct: rgba(230, 237, 240, 0.6);
+  --cb-frame: #0a3138;
+  --cb-bg: #072a31;
+  --cb-hair: transparent;
+  --cb-accent: #f2bd4f;
+  --cb-tab: #a9c0bf;
+  --cb-tab-on: #f7f4ec;
+  --cb-tab-hover: rgba(247, 244, 236, 0.08);
+  --cb-btn: #0d3a42;
+  --cb-ln: #6f8f92;
+  --cb-text: #f7f4ec;
+  --cb-comment: #8aa5a6;
+  --cb-keyword: #8fd3cf;
+  --cb-string: #f2cf86;
+  --cb-function: #a9dcd8;
+  --cb-name: #8fd3cf;
+  --cb-number: #f2cf86;
+  --cb-punct: #a9c0bf;
 
   position: relative;
-  margin: 0 0 22px;
-  padding: 2px;
-  border-radius: 16px;
+  margin: 20px 0;
+  padding: 3px;
+  border-radius: 24px;
   overflow: hidden;
   background: var(--cb-frame);
-  border: 1px solid var(--cb-edge);
   text-align: left;
-}
-
-/* Dashboard, light theme: same palette, deepened to read on white. */
-.db[data-theme="light"] .cb {
-  --cb-frame: #eef4f5;
-  --cb-bg: #ffffff;
-  --cb-edge: rgba(3, 30, 36, 0.1);
-  --cb-hair: rgba(3, 30, 36, 0.08);
-  --cb-accent: #0f9e86;
-  --cb-tab: rgba(3, 30, 36, 0.5);
-  --cb-tab-on: #031e24;
-  --cb-tab-hover: rgba(3, 30, 36, 0.06);
-  --cb-btn: rgba(255, 255, 255, 0.85);
-  --cb-ln: rgba(3, 30, 36, 0.28);
-  --cb-text: #10292e;
-  --cb-comment: rgba(16, 41, 46, 0.48);
-  --cb-keyword: #7a3fd1;
-  --cb-string: #0b8a74;
-  --cb-function: #2f62d6;
-  --cb-name: #0e6d9c;
-  --cb-number: #a35f00;
-  --cb-punct: rgba(16, 41, 46, 0.6);
 }
 
 /* ---- tabs ---- */
@@ -82,12 +55,12 @@
 }
 
 .cb-tab {
-  padding: 2px 7px;
+  padding: 9px 12px;
   border: 0;
   border-radius: 8px;
   background: none;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
@@ -114,7 +87,7 @@
 .cb-body {
   position: relative;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 21px;
   background: var(--cb-bg);
 }
 
@@ -124,8 +97,8 @@
   overflow-x: auto;
   background: transparent !important;
   font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .cb-pre code {
@@ -160,7 +133,7 @@
   background: var(--cb-btn);
   backdrop-filter: blur(6px);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--cb-tab);
   cursor: pointer;

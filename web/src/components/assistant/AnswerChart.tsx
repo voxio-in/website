@@ -22,7 +22,7 @@ import { ChartTooltip } from '#/components/bklit/tooltip/chart-tooltip'
 
 type Spec = { type?: 'bar' | 'stacked' | 'area'; title?: string; unit?: string; data: Record<string, unknown>[]; series?: { key: string; label?: string }[] }
 
-const COLORS = ['var(--chart-line-primary)', 'var(--chart-line-secondary)', '#c79bff', '#ffc670', '#ff8fa3', '#6fe3a1']
+const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)']
 
 function parse(src: string): Spec | null {
   try {

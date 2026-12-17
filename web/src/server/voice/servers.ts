@@ -29,5 +29,11 @@ export const SERVERS = {
 
 export type ServerName = keyof typeof SERVERS
 
+/** The voice server's origin (VX_VOICEBOT), for browser calls without a face. */
+export function voiceOrigin(): string {
+  const h = SERVERS.voicebot
+  return !h ? '' : /^(localhost|127\.|\d+\.\d+\.\d+\.\d+)/.test(h) ? `http://${h}` : `https://${h}`
+}
+
 /** Flows with a face (lip-synced avatar) always run here. */
 export const AVATAR_VOICEBOT = 'gpu.voice.voxio.in'

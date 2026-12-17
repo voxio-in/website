@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import Icon from '../Icon'
 import type { TestTurn } from '#/lib/dashboard/types'
+import { extraOf, packetsOf } from '#/lib/dashboard/result'
 import LivePanel, { type Line, type LiveState } from './LivePanel'
 import { loggingFetch, type WireLog } from './wire'
 
@@ -31,6 +32,8 @@ export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDo
   const [reply, setReply] = useState<'none' | 'waiting' | 'streaming'>('none')
   const [err, setErr] = useState<string | null>(null)
   const [startedAt, setStartedAt] = useState<number | null>(null)
+  /** What the latest reply carried besides its words. */
+  const extras = useRef<Promise<Record<string, unknown>[]>>(Promise.resolve([]))
   const linesRef = useRef(lines)
   linesRef.current = lines
 
@@ -46,7 +49,12 @@ export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDo
     // Every request (start_session, process_input and its streamed reply) is logged.
     // The GPU agent server reads the flow key from a flow_api_key header (the SDK puts it in the body).
     const logged = loggingFetch(log)
-    const withKey: typeof fetch = (input, init) => logged(input, { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), flow_api_key: flowKey } })
+    const withKey: typeof fetch = async (input, init) => {
+      const res = await logged(input, { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), flow_api_key: flowKey } })
+      // The SDK hands over only the words; a score, feedback or other data is read from a copy of the reply.
+      extras.current = res.clone().text().then((t) => packetsOf(t).map((p) => extraOf((p as { out?: unknown }).out)).filter((x) => x !== null), () => [])
+      return res
+    }
     const l = new ChatbotLogic({ baseUrl: chatUrl, fetch: withKey })
     // A fresh conversation every time, not the one this tab used last.
     l.clearStorage()
@@ -56,7 +64,7 @@ export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDo
     if (!(await l.connect(null))) {
       setPhase('idle')
       logic.current = null
-      setErr('Couldn’t start a chat with this flow. Check that its workflow is set up, then try again.')
+      setErr('Couldn’t start a chat with this agent. Check that its workflow is set up, then try again.')
       return
     }
     setStartedAt(Date.now())
@@ -71,13 +79,14 @@ export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDo
     void l.sendMessage(null, text, (tok) => {
       setReply('streaming')
       setLines((ls) => [...ls.slice(0, -1), { ...ls[ls.length - 1], text: ls[ls.length - 1].text + tok }])
-    }).then((res) => {
+    }).then(async (res) => {
+      const data = (await extras.current).map((x): Line => ({ role: 'agent', text: JSON.stringify(x, null, 2), final: true, data: true }))
       setReply('none')
       setLines((ls) => {
         const last = ls[ls.length - 1]
         const text = last.text || res.text || ''
         // Nothing came back: drop the empty bubble and say so.
-        return text ? [...ls.slice(0, -1), { ...last, text, final: true }] : ls.slice(0, -1)
+        return [...ls.slice(0, -1), ...(text ? [{ ...last, text, final: true }] : []), ...data]
       })
       if (!res.success) setErr('The agent didn’t answer. Try again.')
     })
@@ -99,7 +108,7 @@ export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDo
       startTime: new Date(startedAt ?? Date.now()).toISOString(),
       seconds,
       status: 'completed',
-      transcript: linesRef.current.filter((x) => x.final && x.text.trim()).map((x) => ({ role: x.role === 'agent' ? 'assistant' : 'user', content: x.text })),
+      transcript: linesRef.current.filter((x) => x.final && x.text.trim()).map((x) => ({ role: x.role === 'agent' ? 'assistant' : 'user', content: x.text, ...(x.data ? { data: true } : {}) })),
     })
   }
 

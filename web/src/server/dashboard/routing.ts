@@ -33,8 +33,8 @@ export const checkFlowsOwned = createServerOnlyFn(async (userId: string, flows: 
   const rows = await withDb(() => db.flow.findMany({ where: { id: { in: [...flows] } }, select: { id: true, userId: true } }))
   for (const id of flows) {
     const r = rows.find((x) => x.id === id)
-    if (!r) return 'A chosen flow no longer exists. Pick it again.'
-    if (r.userId !== userId) return 'A chosen flow belongs to another account.'
+    if (!r) return 'A chosen agent no longer exists. Pick it again.'
+    if (r.userId !== userId) return 'A chosen agent belongs to another account.'
   }
   return null
 })
@@ -82,7 +82,7 @@ export const getHandoffFlows = createServerFn({ method: 'GET' })
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
     const flow = await withDb(() => db.flow.findUnique({ where: { apiKey: data.key }, select: { userId: true } }))
-    if (!flow || (flow.userId !== me.id && !(await isAdmin(me)))) return fail('Flow not found.')
+    if (!flow || (flow.userId !== me.id && !(await isAdmin(me)))) return fail('Agent not found.')
     const flows = await ownerFlows(flow.userId)
     return wire<{ id: string; name: string }[]>({ ok: true, data: flows.map((f) => ({ id: f.id, name: f.flowName })) })
   })
@@ -91,7 +91,7 @@ export const getHandoffFlows = createServerFn({ method: 'GET' })
 export const checkHandoffs = createServerOnlyFn(async (flowKey: string, patch: Record<string, unknown>): Promise<string | null> => {
   if (!('handoffs' in patch) && !('handoff_keys' in patch)) return null
   const flow = await withDb(() => db.flow.findUnique({ where: { apiKey: flowKey }, select: { userId: true, runtime: true } }))
-  if (!flow) return 'Flow not found.'
+  if (!flow) return 'Agent not found.'
   const runtime = (flow.runtime ?? {}) as Record<string, unknown>
   const handoffs = ('handoffs' in patch ? patch.handoffs : runtime.handoffs) as Record<string, Action> | null | undefined
   const keys = ('handoff_keys' in patch ? patch.handoff_keys : runtime.handoff_keys) as Record<string, string> | null | undefined

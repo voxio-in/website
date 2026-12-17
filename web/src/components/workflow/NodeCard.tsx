@@ -46,7 +46,7 @@ function QuickAdd({ from, handle, type, onPath, className }: { from: string; han
     </button>
   )
   const itemRow = (x: AddItem, i: number) => {
-    if (x.kind === 'loop') return row(x, `loop${i}`, 'back', '#7aa9ff', `Back to ${prettyName(back!)}`)
+    if (x.kind === 'loop') return row(x, `loop${i}`, 'back', 'var(--chart-5)', `Back to ${prettyName(back!)}`)
     if (x.kind === 'move') { const m = moveById(x.id)!; return row(x, m.id, m.icon, m.color, m.label) }
     const s = specFor(x.type)
     return row(x, s.type, s.icon, s.color, s.label)

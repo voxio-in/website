@@ -159,6 +159,7 @@ export function buildNimcCustoms({
 
     stt_id: {
       service: "soniox",
+      model: "stt-rt-v4",
       language: ["hi", "en"],
       "enable-speaker-diarization": true,
       "max-speakers": 1,

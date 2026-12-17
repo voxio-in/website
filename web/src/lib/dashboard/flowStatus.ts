@@ -1,7 +1,7 @@
-// One answer to "is this agent working?", shared by the Flows list and a flow's Overview
-// (mindsets/voxio-users.md, Flows list and Flow overview).
+// One answer to "is this agent working?", shared by Home, the Agents list and an agent's Overview
+// (mindsets/voxio-users.md).
 
-import type { Connection, FlowDoc, Session } from './types'
+import type { Connection, FlowDoc } from './types'
 
 const DAY = 86_400_000
 export const LIVE_DAYS = 7
@@ -22,21 +22,22 @@ export function ago(iso: string) {
 }
 
 
+const daysSince = (iso: string) => Math.floor((Date.now() - Date.parse(iso)) / DAY)
+
 export function statusOf(f: StatusInput): FlowStatus {
-  if (f.lastAt && Date.now() - Date.parse(f.lastAt) < LIVE_DAYS * DAY) return { id: 'live', label: 'Live', why: `Sessions in the last ${LIVE_DAYS} days` }
-  if (f.sessions) return { id: 'quiet', label: 'Quiet', why: f.lastAt ? `Last session ${ago(f.lastAt)}` : 'No recent sessions' }
-  return { id: 'new', label: 'Not tried', why: 'Try it in Test first.' }
+  if (f.lastAt && Date.now() - Date.parse(f.lastAt) < LIVE_DAYS * DAY) return { id: 'live', label: 'Live', why: `Last one ${ago(f.lastAt)}` }
+  if (f.sessions) return { id: 'quiet', label: 'Quiet', why: f.lastAt ? `Quiet for ${daysSince(f.lastAt)} days` : 'Quiet' }
+  return { id: 'new', label: 'Not tried', why: 'Nobody has talked to it yet' }
 }
 
-/** The one step that moves a flow on: `to` is the flow tab, '' for Overview. */
-export type NextStepInfo = { to: '' | 'test' | 'numbers'; icon: 'play' | 'phone' | 'list'; label: string }
+/** The one step that moves an agent on: try it, see the last conversation, or open it. */
+export type NextStepInfo = { to: 'test' | 'last' | ''; label: string }
 
-/** Not tried → try it; quiet → see what happened last; live → test a change. */
 export function nextStepOf(f: StatusInput): NextStepInfo {
   const st = statusOf(f)
-  if (st.id === 'new') return { to: 'test', icon: 'play', label: 'Try it' }
-  if (st.id === 'quiet') return { to: '', icon: 'list', label: 'Last session' }
-  return { to: 'test', icon: 'play', label: 'Test' }
+  if (st.id === 'new') return { to: 'test', label: 'Talk to it' }
+  if (st.id === 'quiet') return { to: 'last', label: 'See the last one' }
+  return { to: '', label: 'Open' }
 }
 
 /** Where a flow is reachable from, as the Flows list reads it on the server. */
@@ -47,11 +48,4 @@ export function connectionsOf(f: FlowDoc): Connection[] {
     ...(f['webhook-url'] ? [{ kind: 'webhook' as const, label: 'Webhook' }] : []),
     ...(f['web-actions']?.length ? [{ kind: 'web' as const, label: 'Website' }] : []),
   ]
-}
-
-/** A flow's session count and its last session. */
-export function countSessions(sessions: Session[]): Pick<StatusInput, 'sessions' | 'lastAt'> {
-  let lastAt: string | undefined
-  for (const s of sessions) if (!lastAt || s.startTime > lastAt) lastAt = s.startTime
-  return { sessions: sessions.length, lastAt }
 }

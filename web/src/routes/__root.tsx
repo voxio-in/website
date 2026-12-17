@@ -1,7 +1,6 @@
-// The stylesheets are imported straight from the repo root rather than copied
-// into web/. The static pages still read the same two files, so the design
-// cannot drift between the two versions while the port runs.
+// The document every route is drawn in, and the menu the public pages share.
 
+import { useEffect, useState } from 'react'
 import {
   HeadContent,
   Scripts,
@@ -12,21 +11,18 @@ import {
 
 import bundleCss from '#/styles/bundle.css?url'
 
-import AuroraBackdrop from '#/components/AuroraBackdrop'
 import BootVeil from '#/components/BootVeil'
 import PerfTier from '#/components/PerfTier'
 import RouteProgress from '#/components/RouteProgress'
 import { SmoothCaret } from '#/components/SmoothCaret'
-import Navbar from '#/components/Navbar'
-import PullToHome from '#/components/PullToHome'
+import SiteMenu from '#/components/site/SiteMenu'
+import { liveDemos } from '#/server/demos'
+import NotFound from '#/components/NotFound'
 
 // Where the site is served from. Link previews are fetched by a scraper with no
 // page context, so og:image and og:url have to be absolute — a leading slash
 // resolves against the scraper, not against us.
 const SITE = 'https://voxio.in'
-
-const FONTS =
-  'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Instrument+Serif:ital@1&display=swap'
 
 const LD = {
   '@context': 'https://schema.org',
@@ -42,7 +38,7 @@ const LD = {
       url: SITE,
       logo: `${SITE}/apple-touch-icon.png`,
       description:
-        'Voice agents that hold a real conversation and work the system while they talk — on the phone, behind a 3D face, and driving a website.',
+        '3D avatars that can be anyone you need. People talk to them out loud, and they answer like a person would.',
       areaServed: ['Singapore', 'India'],
     },
     {
@@ -63,16 +59,16 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       /* The browser chrome on mobile picks this up, so the address bar sits in
          the same world as the page instead of a white band above it. */
-      { name: 'theme-color', content: '#03171c' },
+      { name: 'theme-color', content: '#f7f4ec' },
       /* The title names the category first and the products second, because
          the category is what anyone is searching for and the products are what
          separates us once they are looking. Kept under sixty characters so it
          survives a search result without being cut mid-word. */
-      { title: 'Voxio: AI Calling Agents, 3D Avatars & Website Agents' },
+      { title: 'Voxio: 3D Avatars People Can Talk To' },
       {
         name: 'description',
         content:
-          'AI agents that answer your calls, train your staff with 3D role-play avatars, and guide visitors through your website. One engine. Book a demo.',
+          '3D avatars that can be anyone you need. People talk to them out loud, and they answer like a person would.',
       },
 
       /* Open Graph and Twitter, which the site had none of. Without them Slack,
@@ -83,24 +79,24 @@ export const Route = createRootRoute({
          scrapers fetches it out of context. */
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: 'Voxio Agents' },
-      { property: 'og:title', content: 'Voice agents that sell, train and drive the page.' },
+      { property: 'og:title', content: '3D avatars that can be anyone you need' },
       {
         property: 'og:description',
         content:
-          'Calling agents, 3D avatar agents and website navigation on one engine — voice AI that books and closes, trains your people, and drives the page while it talks.',
+          'People talk to them out loud, and they answer like a person would.',
       },
       { property: 'og:image', content: `${SITE}/assets/og-card.png` },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
-      { property: 'og:image:alt', content: 'Voxio Agents — voice agents that sell, train and drive the page.' },
+      { property: 'og:image:alt', content: 'Voxio: 3D avatars that can be anyone you need' },
       { property: 'og:url', content: SITE },
 
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:title', content: 'Voice agents that sell, train and drive the page.' },
+      { name: 'twitter:title', content: '3D avatars that can be anyone you need' },
       {
         name: 'twitter:description',
         content:
-          'A caller that books and closes, a 3D avatar that trains your people, and an agent that drives your website while it talks.',
+          'People talk to them out loud, and they answer like a person would.',
       },
       { name: 'twitter:image', content: `${SITE}/assets/og-card.png` },
     ],
@@ -117,50 +113,36 @@ export const Route = createRootRoute({
          report the site as having no favicon at all without it. */
       { rel: 'shortcut icon', href: '/favicon.ico', sizes: '48x48' },
 
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      {
-        rel: 'preconnect',
-        href: 'https://fonts.gstatic.com',
-        crossOrigin: 'anonymous',
-      },
-      /* Fetched early but NOT render-blocking. As a plain stylesheet this was
-         a third-party request standing between the browser and the first
-         pixel, on a document that already has six local sheets to parse — it
-         was most of a 3.3s first contentful paint. `as="style"` starts the
-         download at the same moment it would have started anyway; the inline
-         script below promotes it to a stylesheet once it lands. The swap it
-         causes is the reason BootVeil exists, and BootVeil already waits on
-         document.fonts.ready, so nothing flashes. */
-      {
-        rel: 'preload',
-        as: 'style',
-        href: FONTS,
-        fetchpriority: 'high',
-      },
+      /* The faces pages open with: Geologica on the public ones, Figtree elsewhere. The rest load when text needs them. */
+      { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/figtree-normal-latin.woff2', crossOrigin: 'anonymous' },
+      { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/geologica-latin.woff2', crossOrigin: 'anonymous' },
       { rel: 'stylesheet', href: bundleCss },
     ],
   }),
   shellComponent: RootDocument,
+  notFoundComponent: NotFound,
+  // Which live demos are on. It can't change while someone browses, so it is asked once.
+  loader: async () => ({ demos: await liveDemos() }),
+  staleTime: Infinity,
 })
 
-/** The marketing site's backdrop and nav: every route but the dashboard, shared VADs (/v/…) and the web-nav lab (/lab/…); the docs get the nav alone. */
+const app = (path: string) => path.startsWith('/dashboard') || path.startsWith('/v/') || path.startsWith('/talk/') || path.startsWith('/lab/')
+/** Pages without the public menu: the app, the docs, which have their own, and log in and sign up, which need only the logo. */
+const bare = (path: string) => app(path) || /^\/docs(\/|$)/.test(path) || path === '/login' || path === '/signup'
+
 function SiteChrome() {
-  const pathname = useRouterState({ select: (st) => st.location.pathname })
-  if (pathname.startsWith('/dashboard') || pathname.startsWith('/v/') || pathname.startsWith('/lab/') || pathname === '/login' || pathname === '/signup') return null
-  // The docs keep the nav but not the backdrop: they are read, not browsed.
-  if (pathname.startsWith('/docs')) return <Navbar />
-  return (
-    <>
-      {/* The site background, for every route. Here rather than per page:
-          the component was four chances for them to drift apart. */}
-      <AuroraBackdrop />
-      <div className="grain" aria-hidden="true" />
-      <Navbar />
-      {/* Deliberately pulling up at the top of any page goes back to the
-          home page. Stands itself out on "/", where there is nothing above. */}
-      <PullToHome />
-    </>
-  )
+  const outside = useRouterState({ select: (st) => bare(st.location.pathname) })
+  useEffect(() => {
+    if (!outside) console.info('Reading the code? The docs are at /docs.')
+  }, [outside])
+  return outside ? null : <SiteMenu />
+}
+
+/** The veil covers the first second when the dashboard is the first page opened. Public pages draw at once, and coming from one needs no veil. */
+function Veil() {
+  const first = useRouterState({ select: (st) => st.location.pathname })
+  const [veiled] = useState(() => app(first))
+  return veiled ? <BootVeil /> : null
 }
 
 function RootDocument() {
@@ -176,32 +158,17 @@ function RootDocument() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(LD) }}
         />
-        {/* Paint the backdrop's ground before anything external can arrive. */}
-        <style>{`html,body{background:#03171c;color:#fff}`}</style>
-        {/* Turns the preloaded font sheet into a real stylesheet once it has
-            arrived, and leaves a <noscript> copy for the crawlers and the
-            handful of people with scripting off. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              `(function(){var l=document.querySelector('link[rel="preload"][as="style"]');` +
-              `if(l){l.addEventListener('load',function(){l.rel='stylesheet'});` +
-              `if(l.sheet)l.rel='stylesheet'}})()`,
-          }}
-        />
-        <noscript>
-          <link rel="stylesheet" href={FONTS} />
-        </noscript>
+        {/* Paint the ground before anything external can arrive: ivory everywhere, dark once the dashboard is in its dark colours. */}
+        <style>{`html,body{background:#f7f4ec;color:#0a3138}html:has(.db[data-theme=dark]),html:has(.db[data-theme=dark]) body{background:#071f24;color:#eef1e8}`}</style>
       </head>
       <body>
         {/* Measures the browser and stands the costly effects down if it
             cannot hold frame rate. Must mount before anything animates. */}
         <PerfTier />
-        <BootVeil />
+        <Veil />
         <RouteProgress />
         <SmoothCaret />
         <SiteChrome />
-        {/* TEMPORARY — applies the hero tuner's saved value on every route. */}
         <Outlet />
         <Scripts />
       </body>

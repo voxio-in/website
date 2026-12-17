@@ -20,6 +20,9 @@ import { ThinkingOrb } from 'thinking-orbs'
 import { VoiceBeam } from 'voice-glow'
 
 import Icon from '../Icon'
+import { takeResult } from '#/lib/dashboard/result'
+import { ResultCard } from '../kit/ResultCard'
+import { SegmentTabs } from '../kit/SegmentTabs'
 import { ThemeCtx } from '../ui'
 
 export type LiveState = 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking' | 'ringing' | 'in-call' | 'ended' | 'error'
@@ -72,7 +75,7 @@ const stored = <T,>(key: string, fallback: T): T => {
 const keep = (key: string, v: unknown) => { try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* private window */ } }
 
 export default function LivePanel({
-  state: rawState, labels, startedAt, lines: allLines, showData = true, actions, userLevel, agentStream, selfStream, voice, muted, onMute, talk, onTalk, agentVolume, onAgentVolume, onEnd, endLabel = 'End', onSend,
+  state: rawState, labels, startedAt, lines: given, showData = true, actions, userLevel, agentStream, selfStream, voice, muted, onMute, talk, onTalk, agentVolume, onAgentVolume, onEnd, endLabel = 'End', onSend,
 }: {
   state: LiveState
   /** Replace the words for some states, e.g. "Your turn" in a chat. */
@@ -80,7 +83,7 @@ export default function LivePanel({
   /** When the call connected, for the timer. */
   startedAt: number | null
   lines: Line[]
-  /** False hides the agent's extra data bubbles (the flow's "Show extra data" setting). */
+  /** False hides the agent's extra data bubbles (the flow's "Show extra data" setting). A score and feedback always show. */
   showData?: boolean
   actions?: PageAction[]
   /** Microphone level getter, 0–1, sampled every frame by the glow. */
@@ -107,6 +110,7 @@ export default function LivePanel({
   // Starts from the flow's setting; the Data button flips it for this test only.
   const [dataOn, setDataOn] = useState(showData)
   useEffect(() => setDataOn(showData), [showData])
+  const { turns: allLines, result } = takeResult(given)
   const hasData = allLines.some((l) => l.data)
   const lines = dataOn ? allLines : allLines.filter((l) => !l.data)
   const theme = useContext(ThemeCtx)
@@ -123,7 +127,8 @@ export default function LivePanel({
   const seconds = startedAt ? Math.max(0, Math.round((now - startedAt) / 1000)) : 0
 
   // Which arrangements fit this call, and the chosen one (kept per kind of call).
-  const mode: Mode | null = !voice ? null : agentStream && selfStream ? 'duo' : agentStream ? 'face' : 'voice'
+  // Once it is over there is nobody to see or hear: what was said takes the whole space.
+  const mode: Mode | null = !voice || !live ? null : agentStream && selfStream ? 'duo' : agentStream ? 'face' : 'voice'
   const [picked, setPicked] = useState<Record<string, string>>(() => stored('vx-test-layout-v2', {}))
   const options = mode ? LAYOUTS[mode] : []
   const layout = mode ? (options.find((o) => o.id === (picked[mode] ?? DEFAULT_LAYOUT[mode])) ?? options[0]).id : 'chat'
@@ -243,7 +248,7 @@ export default function LivePanel({
   if (how === 'side') {
     const [a, b] = arr.swap ? [second, main] : [main, second]
     stage = (
-      <div className="db-live-split" style={{ gridTemplateColumns: `minmax(0, ${arr.ratio}fr) 16px minmax(0, ${1 - arr.ratio}fr)` }}>
+      <div className="db-live-split" style={{ '--split': `minmax(0, ${arr.ratio}fr) 16px minmax(0, ${1 - arr.ratio}fr)` } as React.CSSProperties}>
         <AnimatePresence mode="popLayout">{a}</AnimatePresence>
         <Divider stage={stageRef} onRatio={(ratio) => arrange({ ratio })} onSwap={() => arrange({ swap: !arr.swap })} />
         <AnimatePresence mode="popLayout">{b}</AnimatePresence>
@@ -270,17 +275,11 @@ export default function LivePanel({
             </span>
             <span className="db-live-ctl">
               {mode && live && (
-                <span className="m3-seg db-live-layouts" role="radiogroup" aria-label="Layout">
-                  {options.map((o) => (
-                    <button key={o.id} type="button" role="radio" aria-checked={o.id === layout} className={`m3-seg-btn${o.id === layout ? ' is-on' : ''}`} onClick={() => pick(o.id)}>
-                      <span className="m3-seg-check" aria-hidden><Icon name="check" size={16} /></span>{o.label}
-                    </button>
-                  ))}
-                </span>
+                <SegmentTabs label="Layout" value={layout} options={options.map((o) => ({ value: o.id, label: o.label }))} onChange={pick} />
               )}
               {hasData && (
                 <button type="button" className={`db-gbtn${dataOn ? ' is-on' : ''}`} aria-pressed={dataOn} onClick={() => setDataOn(!dataOn)}
-                  title="Show or hide the agent's extra data in this test. To change it for the flow, use Behaviour.">
+                  title="Show or hide the agent's extra data in this test. To change it for the agent, use Behaviour.">
                   <Icon name="code" size={18} />{dataOn ? 'Hide data' : 'Show data'}
                 </button>
               )}
@@ -311,6 +310,9 @@ export default function LivePanel({
           </div>
         </VoiceBeam>
 
+        {result && (
+          <motion.div ref={showMe} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={SPRING}><ResultCard result={result} /></motion.div>
+        )}
         <motion.div ref={stageRef} className="db-live-stage" data-how={how} layout transition={SPRING}>{stage}</motion.div>
 
         {actions && actions.length > 0 && (
@@ -324,6 +326,11 @@ export default function LivePanel({
       </section>
     </LayoutGroup>
   )
+}
+
+/** Brings the result into view when it arrives; on a phone it starts below the buttons. */
+const showMe = (el: HTMLDivElement | null) => {
+  el?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
 
 type Flight = { text: string; from: { x: number; y: number }; after: number }

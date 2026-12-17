@@ -7,6 +7,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 
 import { Dropdown, Label, NumberUnit } from '#/components/dashboard/controls'
+import { LinkLife, lifeOk, timeLeft } from '#/components/dashboard/kit/LinkLife'
 import { SegmentTabs } from '#/components/dashboard/kit/SegmentTabs'
 import { Card, Notice, Page, Toggle } from '#/components/dashboard/ui'
 import { unwire } from '#/lib/dashboard/client'
@@ -190,7 +191,7 @@ function WebNavLab() {
           <Row stack label="On a site she doesn’t know">
             <Dropdown aria-label="On a site she doesn’t know" value={look.explore} onChange={(v) => setLook({ explore: v as Look['explore'] })}
               options={[
-                { value: 'flow', label: 'The flow’s setting' },
+                { value: 'flow', label: 'The agent’s setting' },
                 { value: 'together', label: 'Walks through it with you', hint: 'asks each step' },
                 { value: 'narrate', label: 'Looks, saying each step' },
                 { value: 'quiet', label: 'Looks quietly', hint: 'speaks when found' },
@@ -219,7 +220,7 @@ function Section({ title, sub, children }: { title: string; sub?: string; childr
 }
 function Row({ label, info, children }: { label: string; info?: string; children: React.ReactNode; stack?: boolean }) {
   return (
-    <div className="db-knob-row db-lab-stack">
+    <div className="db-knob-row is-block">
       <Label info={info}>{label}</Label>
       <div className="db-knob-ctl">{children}</div>
     </div>
@@ -391,18 +392,6 @@ function OpenWebsite() {
   )
 }
 
-const TTLS = [
-  { value: '60', label: '1 hour' }, { value: '1440', label: '1 day' }, { value: '10080', label: '7 days' },
-  { value: '43200', label: '30 days' }, { value: 'custom', label: 'Custom' },
-]
-const UNITS = { minutes: 1, hours: 60, days: 1440 } as const
-
-/** How long until it expires, in words. */
-function left(iso: string) {
-  const m = Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 60_000))
-  return m < 60 ? `${m} min left` : m < 2880 ? `${Math.round(m / 60)} h left` : `${Math.round(m / 1440)} days left`
-}
-
 /**
  * A public short link to one of the sample sites, with the agent on it, for anyone (no login) until it expires.
  * It takes the look set below as it is now; the call runs on the chosen flow, signed with your account key on the server.
@@ -411,9 +400,7 @@ function DemoLinks({ look }: { look: Look }) {
   const [sites, setSites] = useState<DemoSite[]>([])
   const [links, setLinks] = useState<DemoLinkView[]>([])
   const [site, setSite] = useState('haatbox')
-  const [ttl, setTtl] = useState('1440')
-  const [custom, setCustom] = useState(2)
-  const [unit, setUnit] = useState<keyof typeof UNITS>('hours')
+  const [minutes, setMinutes] = useState(1440)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [made, setMade] = useState<DemoLinkView | null>(null)
@@ -426,7 +413,6 @@ function DemoLinks({ look }: { look: Look }) {
   }
   useEffect(() => { void refresh() }, [])
 
-  const minutes = ttl === 'custom' ? Math.round(custom * UNITS[unit]) : Number(ttl)
   const create = async () => {
     setBusy(true)
     setErr('')
@@ -450,20 +436,11 @@ function DemoLinks({ look }: { look: Look }) {
             options={(sites.length ? sites : [{ id: 'haatbox', name: 'Haatbox' }, { id: 'tripnest', name: 'TripNest' }, { id: 'jnu-jaipur', name: 'JNU Jaipur' }]).map((s) => ({ value: s.id, label: s.name }))} />
         </Row>
         <Row label="Link lasts" info="After this the link shows “expired”. You can revoke it sooner.">
-          <SegmentTabs label="Link lasts" value={ttl} onChange={(v) => setTtl(v)} options={TTLS} />
+          <LinkLife onChange={setMinutes} />
         </Row>
-        {ttl === 'custom' && (
-          <Row label="Custom length" info="From 5 minutes to 30 days.">
-            <span className="db-lab-pair">
-              <NumberUnit value={custom} unit="" min={1} step={1} onChange={(v) => setCustom(Math.max(1, v || 1))} />
-              <SegmentTabs label="Unit" value={unit} onChange={(v) => setUnit(v as keyof typeof UNITS)}
-                options={[{ value: 'minutes', label: 'Minutes' }, { value: 'hours', label: 'Hours' }, { value: 'days', label: 'Days' }]} />
-            </span>
-          </Row>
-        )}
       </div>
       <div className="db-lab-open">
-        <button type="button" className="db-btn db-primary" disabled={busy || !(minutes >= 5 && minutes <= 43200)} onClick={() => void create()}>
+        <button type="button" className="db-btn db-primary" disabled={busy || !lifeOk(minutes)} onClick={() => void create()}>
           {busy ? 'Making…' : 'Make public link'}
         </button>
       </div>
@@ -484,7 +461,7 @@ function DemoLinks({ look }: { look: Look }) {
                 <tr key={l.code}>
                   <td><a href={l.url} target="_blank" rel="noreferrer"><code>/d/{l.code}</code></a></td>
                   <td>{l.siteName}</td>
-                  <td title={new Date(l.expiresAt).toLocaleString()}>{left(l.expiresAt)}</td>
+                  <td title={new Date(l.expiresAt).toLocaleString()}>{timeLeft(l.expiresAt)}</td>
                   <td className="db-lab-acts"><CopyBtn small label="Copy" get={() => l.url} /> <button type="button" className="db-lab-linecopy" onClick={() => void revoke(l.code)}>Revoke</button></td>
                 </tr>
               ))}

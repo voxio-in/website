@@ -59,7 +59,7 @@ function Voices() {
       <header className="db-pagehead">
         <div>
           <h1 className="db-h1">Voices</h1>
-          <p className="db-sub">Set a voice up once and use it in any flow. Changing it updates every flow that uses it.</p>
+          <p className="db-sub">Set a voice up once and use it in any agent. Changing it updates every agent that uses it.</p>
         </div>
       </header>
       {err && <Notice kind="err">{err}</Notice>}
@@ -68,13 +68,12 @@ function Voices() {
         const list = voices.filter((v) => v.kind === sec.kind)
         return (
           <section key={sec.kind} className={`db-voicesec is-${sec.kind}`}>
-            <div className="db-voicesec-head">
-              <span className="db-voicesec-icon"><Icon name={sec.icon} size={22} /></span>
-              <div className="db-voicesec-title">
+            <div className="db-sechead">
+              <div>
                 <h2 className="db-h2">{sec.title}</h2>
-                <span>{sec.sub}</span>
+                <p className="db-sub">{sec.sub}</p>
               </div>
-              <div className="db-voicesec-actions">
+              <div>
                 <button className="db-btn db-btn-icon" onClick={() => setEdit(blank(sec.kind))}><Icon name="plus" size={17} />{sec.add}</button>
               </div>
             </div>
@@ -98,13 +97,13 @@ function Voices() {
                   <div key={v.id} className="db-voicecard" {...rowLink(() => setEdit(structuredClone(v)))}>
                     <div className="db-voicecard-top">
                       <b>{v.name}</b>
-                      <span className="db-chip">{v.used_by.length ? `${v.used_by.length} flow${v.used_by.length > 1 ? 's' : ''}` : 'Not used'}</span>
+                      <span className="db-chip">{v.used_by.length ? `${v.used_by.length} agent${v.used_by.length > 1 ? 's' : ''}` : 'Not used'}</span>
                     </div>
                     <span className="db-muted">{describe(v.config)}</span>
                     <div className="db-voicecard-actions">
                       <CopyJson value={v.config} label="Copy config" />
                       <button className="db-iconbtn" aria-label="Edit" title="Edit" onClick={() => setEdit(structuredClone(v))}><Icon name="edit" size={17} /></button>
-                      <button className="db-iconbtn is-danger" aria-label="Delete" title={v.used_by.length ? 'In use by a flow' : 'Delete'} disabled={v.used_by.length > 0}
+                      <button className="db-iconbtn is-danger" aria-label="Delete" title={v.used_by.length ? 'In use by an agent' : 'Delete'} disabled={v.used_by.length > 0}
                         onClick={() => run({ op: 'voice.delete', id: v.id })}><Icon name="trash" size={17} /></button>
                     </div>
                   </div>
@@ -117,7 +116,7 @@ function Voices() {
 
       {edit && (
         <Dialog wide title={edit.id ? edit.name || 'Edit voice' : edit.kind === 'tts' ? 'New speaking voice' : 'New listening setup'}
-          sub={edit.used_by.length ? `Used by ${edit.used_by.length} flow${edit.used_by.length > 1 ? 's' : ''}. Saving updates all of them.` : undefined}
+          sub={edit.used_by.length ? `Used by ${edit.used_by.length} agent${edit.used_by.length > 1 ? 's' : ''}. Saving updates all of them.` : undefined}
           onClose={() => setEdit(null)}>
           <label className="db-field">
             <span className="db-flabel">Name</span>

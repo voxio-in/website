@@ -36,7 +36,7 @@ function Integrations() {
   }
 
   return (
-    <Page title="Integrations" sub="Connect a service once, then enable it per flow.">
+    <Page title="Integrations" sub="Connect a service once, then enable it per agent.">
       {err && <Notice kind="err">{err}</Notice>}
       <Card title={<>Shopify <Mock why="The real flow is OAuth through the agent service (/auth → /auth/callback), which needs a return URL to this dashboard; here the store is recorded in the mock store." /></>}
         help="Answer questions from your catalog and show product cards.">
@@ -45,11 +45,11 @@ function Integrations() {
           <button className="db-btn db-primary" disabled={!/\.myshopify\.com$/.test(shop.trim().replace(/\/$/, ''))} onClick={() => run({ op: 'integration.connect', shop: shop.trim() })}>Connect</button>
         </div>
         {!list.length ? <Empty>No stores connected.</Empty> : (
-          <div className="db-list">
+          <div className="db-knobs">
             {list.map((i) => (
-              <div key={i.id} className="db-row db-row-num">
+              <div key={i.id} className="db-knob-row db-store">
                 <b>{i.name}</b>
-                <span className={`db-status ${i.status === 'connected' ? 'is-ok' : 'is-err'}`}>{i.status}</span>
+                <span className={`db-status ${i.status === 'connected' ? 'is-ok' : 'is-err'}`}>{i.status === 'connected' ? 'Connected' : i.status}</span>
                 <span className="db-muted">since {fmtDate(i.connected_at)}</span>
                 <button className="db-btn db-danger" onClick={() => run({ op: 'integration.disconnect', id: i.id })}>Disconnect</button>
               </div>

@@ -33,7 +33,7 @@ export default function TestCard({ test }: { test: TestSpec }) {
       if (!live) return
       const s = unwire<TestSetup>(r)
       if (!s.ok) setErr(s.reason)
-      else if (!s.data.testable || !s.data.flowKey) setErr(s.data.reason ?? 'This flow can’t be tested yet.')
+      else if (!s.data.testable || !s.data.flowKey) setErr(s.data.reason ?? 'This agent can’t be tested yet.')
       else if (test.how === 'chat' && !s.data.chatUrl) setErr('No chat server is configured.')
       else setSetup(s.data)
     })
@@ -64,7 +64,7 @@ export default function TestCard({ test }: { test: TestSpec }) {
       {saved && (
         <div className="as-test-foot">
           <span className={saved.ok ? 'db-muted' : 'as-err'}>{saved.text}</span>
-          <Link to="/dashboard/flows/$flowId" params={{ flowId: test.flow }} className="db-textlink">Open the flow</Link>
+          <Link to="/dashboard/flows/$flowId" params={{ flowId: test.flow }} className="db-textlink">Open the agent</Link>
           <button type="button" className="db-btn db-btn-sm db-btn-icon" onClick={() => { setSaved(null); wire.clear(); setRun(run + 1) }}><Icon name="rotate" size={15} />Test again</button>
         </div>
       )}

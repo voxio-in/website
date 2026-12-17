@@ -1,0 +1,22 @@
+/* auth.css: log in and sign up (components/auth). One photo, and the form joined in the middle of it. */
+
+html:has(.vx-auth), html:has(.vx-auth) body { background: #071f24 !important; }
+
+.vx-auth > header { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; align-items: center; height: 76px; padding: 0 40px; color: var(--ivory); --head: var(--cyan); }
+.vx-auth .vx-scene--top { justify-content: center; }
+.vx-auth .vx-scene--top .vx-scene-words { padding-block: 92px 44px; }
+.vx-auth .vx-scene h1 { font-size: clamp(24px, min(10.5vw, 9svh), 58px); }
+.vx-auth .vx-scene .vx-lead { margin-top: 14px; }
+/* Darker behind the words, so the photo stays itself at the edges. */
+.vx-auth .vx-scene-art::after { background: radial-gradient(ellipse 60% 75% at 50% 50%, rgba(4, 23, 27, 0.6), rgba(4, 23, 27, 0.2)); }
+
+.vx-auth-form { width: 100%; max-width: 500px; color: var(--ink); text-align: left; }
+.vx-auth-form .vx-bad { padding: 14px 22px; }
+.vx-auth-form .vx-bad a { text-decoration: underline; text-underline-offset: 4px; }
+.vx-auth-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; width: 100%; max-width: 500px; margin-top: 14px; font-size: 16px; }
+.vx-auth-foot:has(> :only-child) { justify-content: center; }
+.vx-auth-foot .vx-link { display: inline-block; padding: 9px 0; }
+
+@media (max-width: 640px) { .vx-auth > header { padding: 0 20px; } }
+@media (max-width: 379px) { .vx-auth-foot { justify-content: center; } }
+@media (max-width: 259px) { .vx-auth > header { justify-content: center; padding: 0; } }

@@ -6,6 +6,123 @@ teammate who wasn't there.
 Template:
 
 ```
+## YYYY-MM-DD — Short title
+
+**What changed**
+Plain-language description of the work.
+
+**Why**
+The problem or reason behind it.
+
+**State now**
+What works, what's still open or half-finished.
+```
+
+## 2026-12-17 — The call screen: wide, steady and readable (local only)
+
+Not committed or deployed.
+
+**What changed**
+- A shared link (/talk) uses the width of the screen once a call starts; the agent's name moves to a line on top.
+- On every call screen the conversation scrolls inside its own area, so the typing field stays in sight and the face no longer sits above a grey block.
+- On phones the call buttons are one row to swipe, Mute and End first; the volume slider is left out there.
+- Fixed: all call text was in capitals (an old "LIVE" badge used the same class name).
+- Fixed: the typing cursor sat too low in fields with a fixed height (`SmoothCaret`, whole site).
+- Fixed: an agent's line showed twice when it sent data with it.
+
+**Why**
+The owner tried a shared link and found it narrow, with the typing field far below the fold.
+
+**State now**
+Tested with a stand-in voice server at five screen sizes.
+
+## 2026-12-17 — Scores and feedback shown as a result (local only)
+
+Not committed or deployed.
+
+**What changed**
+- When an agent sends `score` or `feedback`, the voice test, chat test, shared link and saved conversation show a ring with the score and the feedback as formatted text, instead of raw JSON. Other keys still show as data; the code view still logs everything.
+- Rules are in `lib/dashboard/result.ts`: up to 1 is a share, up to 10 is out of ten, up to 100 is a percentage; "72%" and "7/10" work too. A running mark such as `retry_5` is not a score. The latest score wins.
+- The result shows even when "Show extra data" is off.
+- The chat test now keeps the data a reply carries; before, only the words were kept.
+- When a voice test ends, what was said takes the space of the orb.
+- Fixed: bulleted lists in formatted text picked up the Assistant's chat layout (same class name).
+
+**Why**
+Most training agents end with a score and feedback, and both appeared as raw JSON.
+
+**State now**
+Tested with a stand-in voice and chat server. Phone calls and talks on shared links are saved by the voice server with the words only, so their saved conversations have no result.
+
+## 2026-12-17 — Share an agent with a link that ends (local only)
+
+Not committed or deployed.
+
+**What changed**
+- **Share** on an agent's Overview and in its menu on the Agents list, for admins and resellers. Choose how long the link works (5 minutes to 30 days), make it, copy it, or end it early.
+- **/talk/<code>** is the public page: anyone with the link talks to the agent in the browser, with the same call screen as the Test tab.
+- The flow key and account key stay on the server (`server/share`, `/api/talk`). The saved agent always runs, whatever the browser sends. A link keeps working when the agent gets a new key.
+- Links use the existing `DemoLink` table (`site` = `agent`), so there is no database change. The rules for both kinds of link are in `server/links.server.ts`; the length picker and link field are shared components.
+- The `/d` relay no longer passes on `/rtc/offer/supervisor`.
+- Fixed: the Voice / Voice + chat / Chat buttons in a test had no styling unless the workflow editor had been opened first.
+
+**Why**
+To let people try an agent without an account.
+
+**State now**
+Tested with a local database and a stand-in voice server, not yet with the real one. When a link ends, no new call can start; a call already running goes on. Losing the admin or reseller role ends that person's links within a minute.
+
+## 2026-12-17 — The dashboard, designed again from the ground up (local only)
+
+Not committed or deployed. The owner approved seven pictures first; the other pages follow the same design.
+
+**What changed**
+- **Look:** the public site's colours and type (cream, dark cyan, gold, Geologica), joined buttons, one gold button per area, nature photos for agents without a face. Light by default; "Dark colours" is in the menu under your name.
+- **Layout:** one top menu (Home, Agents, Conversations, Library, Developers) in place of the side rail; a bottom bar on phones. VAD, Web-nav lab, Settings and Log out are under your name.
+- **Words:** the screen says "Agents" instead of "Flows". Addresses, code and the database still say "flow".
+- **Home:** what happened, the one agent that needs you next, four numbers, the latest conversations, a chart.
+- **Conversations** (new page): every agent's conversations in one place, with search in what was said.
+- **Agent pages:** Overview says how the agent hears, talks and is connected. Voice shows voices as cards you can play; company, model and timings are under "Exact settings".
+- **Ask Voxio:** saved chats sit beside the open one on its full page.
+- **Styles:** the eight `styles/dashboard*.css` files are gone. Now `styles/dash/`: `tokens`, `controls`, `shell`, `pages`, `parts`, `icons`. Colours live only in `tokens.css`. The code block has one look everywhere, docs included.
+- **`components/ErrorPage`:** a page that breaks shows plain words and "Try again", not the raw error.
+
+**Bug fixed**
+- Going straight from one agent's settings page to another agent's could keep the first agent's settings on screen, and Save would have written them to the second. Each agent now gets its own copy of the page (`dashboard.flows.$flowId.tsx`).
+
+**State now**
+- `tsc` and a full build pass. Every page was opened in Chrome with sample data at phone and laptop size, most also in dark, on a tablet or on a wide screen.
+- Not tested: a real log in with real data, saving to the database, real test calls, real phones.
+- The backend and the database are untouched.
+
+## 2026-12-17 — Three display faults fixed (local only)
+
+Not committed or deployed.
+- Web-nav (and Pricing) headings ran two sentences together ("need.Your") where the line break is hidden: there is now a space before the break.
+- Docs: link words can hold code and bold (`parts` in `lib/docs/parse.ts`), so links no longer show backticks.
+- Docs: numbered steps keep the number written in the text, so they go on after a code block (phone quickstart, webhooks). Same in the `.md` pages.
+- Checked in Chrome at phone width; `tsc` passes.
+
+## 2026-12-17 — Log in and sign up in the public site's look, from shared parts (local only)
+
+Not committed or deployed. How signing in works is the same; only what is listed here changed.
+- **Look:** one nature photo (monstera for log in, hill for sign up), the logo, and the fields, password rules, any error and the gold button joined into one shape. Both photos are also used elsewhere on the site, by the owner's choice; swap them in `login.tsx` / `signup.tsx`.
+- **Parts:** `components/auth/` has `AuthPage`, `AuthForm` (check, send, errors, where to go next) and `PasswordRules`. New for the whole site: `site/Combo` (contact uses it too) and `site/PasswordField`. Styles: `styles/site/auth.css`. The old `styles/auth.css` and its fields are deleted.
+- **One password rule list:** `lib/password.ts`, used by the page and the server. Before, each had its own.
+- **`lib/safe-next.ts`:** also refuses `/\other.site`, which browsers read as another website.
+- **Root fixes:** `SmoothCaret` no longer writes a style on the field (it caused a React mismatch on pages that open with a field focused). The dark veil shows only when the dashboard is the first page opened.
+- Checked in Chrome from watch to wide, with a wrong password. Not tested: a real successful log in, and creating an account (`SIGNUP_INVITE_CODE` is not set locally).
+
+## 2026-12-17 — Docs written again: 127 pages, every setting, a check that finds gaps (local only)
+
+Not committed or deployed. The old docs, which missed many settings, are gone.
+- Text is in `src/lib/docs/content/<page>.md`, one file per page; the menu is `src/lib/docs/nav.ts`; the writing rules and `@set` / `@talk` / `@path` are explained on top of `src/lib/docs/parse.ts`. The same text makes the page, search, "Every setting, A to Z", `/docs/<page>.md` and `/docs/llms-full.txt`.
+- `npm run check:docs`: pages without text, dead links, SDK names and backend settings that no page mentions, and the sitemap. SDK names come from the installed package. Backend settings are the list in `scripts/docs-names.json`: add new ones there. What is left out on purpose is there too, with the reason. After changing the menu: `npm run check:docs -- --sitemap`.
+- Prompt templates: names and when to use them, never what is in them.
+- Old addresses `workflows-patterns`, `steps-ai-settings` and `voice` redirect.
+- Facts were read from the backend and SDK code. The routing examples and full workflows were run through the backend's own checks; no real calls were made from the examples.
+- Photos: `public/assets/nature/docs*`, one per area, listed in `docs/photos.md`.
+
 ## 2026-12-04 — St. Edmund's (Priya): larger prompt on Haiku 5.5, draft only
 
 Live flow …c839ce NOT changed. Everything is in `scripts/st-edmunds/`: `part1.md` (how she talks), `build.py` (→ `workflow.json`, from the pasted `workflow.original.json`), `test.py` + `calls.json` (8 small scripted calls on Bedrock, real streaming format, spend printed, 1 USD cap per run).
@@ -37,17 +154,119 @@ SFBC saw `[sad]` / `[hesitant]` in the live transcript. The Say node's `remove_t
 - Deployed on the Mumbai server (424a755); `tag_flags_test.sh` 13/13 pass. Turned on `remove_tts_tags` + `remove_stt_tags` for the two SFBC flows in use: Aya …564c35, Koga …de772a (backup `scripts/sfbc/backups/tags-2026-12-03T18-21-08-024Z.json`; the unused copies …adc05e, …c6709e left as they were).
 - Sim check (r5-quick-start, sessions e49afe11 Aya, eebaba4c Koga): the browser got 0 `<speaker_N>` labels, where every earlier run had 4–24. The model wrote no voice cues in these short sessions, so cue removal was checked by the server test only; it runs through the same function on the same packet.
 
-## YYYY-MM-DD — Short title
+## 2026-12-17 — Public site rebuilt again: gold and dark cyan, avatars first, every screen shape (local copy, not deployed)
 
 **What changed**
-Plain-language description of the work.
+- All public pages are new. Plan and reasons: `docs/site-overhaul/index.html`. The look before this is in `docs/site-overhaul/before-gold-cyan.zip`. It replaces the white and yellow version in the entry below.
+- Shared parts are in `components/site/` (Page, Section, Scene, Stage, Tabs, Accordion, Button, Field, Reveal and others) and their styles in `styles/site/`. Every class starts with `vx-`, so nothing reaches the dashboard.
+- `styles/site/shapes.css`: own layouts for watch, small cover screen, phone, phone on its side, tablet, unfolded, half folded both ways, ultra-wide and large. The last line of the footer is different on each (`SiteFooter.tsx`).
+- Menu: Products (Avatars, Phone agent, Website helper), Customers, Pricing, Docs, About, Contact, and Log in / Sign up joined. Joined buttons, number steppers and one-piece form fields are in `components/site/` (ButtonGroup, Stepper, Field).
+- 33 nature photos, each used once, all dark cyan green with gold. Places: `lib/photos.ts`. Sources: `docs/photos.md`. Put any new photo through `scripts/photos.py` so it matches.
+- Geologica replaces Anek Latin. The VAvo guide, its prompt and the old page components are deleted. `Vavo.tsx` stays for the dashboard.
+- `site.css` and `home.css` lost only rules that no source file names.
+- Privacy and Terms: the lines about the guide are gone. Nothing else in the legal text changed.
 
 **Why**
-The problem or reason behind it.
+The old pages sold three things at once and looked like a template. The 3D avatar is the main product, so it leads.
 
 **State now**
-What works, what's still open or half-finished.
-```
+- Login and signup: screenshots match the earlier ones pixel for pixel. Dashboard: source files untouched, not opened in a browser (needs a sign-in).
+- Placeholders still to fill: avatar videos, the full conversation video, the founder's photo and story, phone recordings.
+- Watch and fold layouts were checked in Chrome's emulation, not on real devices. Half-fold layouts need a Chromium browser; others get the unfolded layout.
+- A live contact send, a live talk and a live call were not run.
+
+## 2026-12-16 — Public site rebuilt: white, centre-first, works without AI (local copy, not deployed)
+
+**What changed**
+- Every public page opens with the heading in the middle and one big yellow button right under it. Plan and reasons: `docs/site-overhaul/index.html`.
+- New look in `styles/pages.css` and `styles/nav.css` (classes start `vx-`), Anek Latin for headings. The menu's `.vx-top--light` class is what turns a page white. Docs, dashboard, log in, `/lab` and `/v` stay dark.
+- `components/Vavo.tsx`: the face. Its right eye is the cursor in the demos.
+- Demos that need no server: `FormDemo` (steps in `lib/samples.ts`), `MrNair` (drawing, three written answers), `CallScript` (written call; plays a real recording once one is in `assets/recordings`). Live demos sit below them when `SITE_DEMOS` has them on.
+- Contact: one "Phone or email" box. A phone-only enquiry is stored with an empty `email` and the number first in `message`. The form starts with what the visitor tried (`lib/tried.ts`, this tab only).
+- 404 finds pages by plain words. The home page's `GuidePanel` is gone; the guide opens from "Ask VAvo". Its prompt knows the new form labels.
+
+**State now**
+- See the entry below for what the live demos still need.
+- Founder photo, name and note: `lib/people.ts`. The empty places show in development only.
+
+## 2026-12-16 — Site redesign, steps 2 to 5 (local copy, not deployed)
+
+**What changed**
+- Every public page rebuilt on `components/page.tsx` + `styles/pages.css`. Thirteen marketing pages are now eight; `/pricing` is new (with a calculator). `/testimonials`, `/collaborations` and the `/calling/*` pages are 301s to the matching story. Orphaned components and page CSS deleted.
+- Guide (`components/Guide.tsx`, `server/voice/guideCustoms.ts`, `prompts/guide.md`): answers by voice or typing, opens pages, fills the demo form (never sends it), and hands over to a demo. `lib/live.ts` allows one live agent at a time.
+- Demos: avatars (three characters, no camera), one sample hospital, one call-me form. `SITE_DEMOS` switches each on; unset = none in production. The server functions check it too.
+- The sample hospital uses `llm_webnavigation`, so the agent sees the page each turn. Its step is called `site_guide`, not `llm`: customs merge into the account's flow and leftover `llm` parameters broke it. The declaration and last button are `data-visitor-only`; the driver refuses them.
+- `recording: false` on every site demo. The servers record by default, which contradicted the privacy page.
+- `/data` is a development-only draft. Founder photo, name and videos show once added (`lib/people.ts`, `assets/people`, `assets/recordings`).
+
+**Why (faults found by testing live)**
+- The voice server now refuses speech configs without `model` and new nodes without `next` / `input_variables`. Both broke the demos; fixed in `roleplays/shared.ts`, `admissionsCall.ts` and `voice/completeNodes.ts`.
+- Text typed before the agent asks for input is lost, and typing while it speaks cancels its remaining steps. Both now wait (`inputRequest`, `typeTo`).
+
+**State now**
+- Build passes. Pages checked at 320, 390, 768, 1280 and 1440 px, demos off and on.
+- The avatar's face does not start: the avatar server answers "The user_api_key is not valid" for `VOXIO_USER_API_KEY` in `.env`. Voice only works.
+- Not tested: a real phone call (its flow passes the backend's customs check offline), the contact form's send, speaking by microphone.
+- The privacy page promises deletion after 90 days; no code does it.
+- Before a deploy: set `SIGNUP_INVITE_CODE` and `SITE_DEMOS`, run on the npm SDK.
+
+## 2026-12-15 — Public site repairs (redesign step 1)
+
+**What changed**
+Plan for every page: `docs/site-redesign/index.html`.
+- Fonts: Figtree and Instrument Serif are served from `public/fonts` (`styles/fonts.css`). The Google sheet was a preload that a script promoted to a stylesheet; on voxio.in it never was, so every page showed the fallback face.
+- Menu: `Navbar.tsx` rewritten. The same items on every page (Products drop-down, Work, Docs, About, Log in, Book a demo); no product tag, icons-only state or panel that opens itself. `styles/nav.css` replaces `nav-icons.css` in the bundle.
+- Recordings: `lib/recordings.ts` reads the files in `src/assets/recordings`, so a player can't point at a missing file. `/calling` has two labelled placeholders for real calls; the accent section stays hidden until a clip exists.
+- Sign-up is invite only: `/signup?invite=<code>`, checked on the server against `SIGNUP_INVITE_CODE`. `/signup` was open to anyone before. Log in, docs and llms.txt say so.
+- Missing pages have a real screen (`NotFound.tsx`). `/test` is dev only.
+- Echobotics is named as our sister company wherever it is presented or quoted.
+- Removed: the links to the old call demo, "running on this site right now" and "the demos are live". About's language and price answers now match the product pages.
+- The docs show the installed SDK version (`define` in `vite.config.ts`), was 2.0.0.
+
+**Why**
+Faults found while reading every page for the redesign. The 400 ms figure stays, by the owner's decision.
+
+**State now**
+Production build checked in Chrome: 20 addresses at 320, 390, 768, 1280 and 1440 px, every internal link, and a tampered invite. Not deployed. **Set `SIGNUP_INVITE_CODE` on the server before deploying**, or nobody can make an account.
+
+## 2026-12-15 — Voice and face on one timeline (backend, off by default), double voice fixed
+
+**What changed**
+- Backend (uncommitted, not deployed): new flow / customs setting `media-timeline`. Every sample sent has a position (`voicebot/media/timeline_.py`). The lipsync engine draws the mouth for a position, and the video sender shows the frame for the voice right now. Frames no longer wait in line, so the face cannot stay behind.
+- wav2lip's mouth is now placed at the moment it was trained for (65 ms into its window).
+- Through a face, a supervisor's voice in a takeover is held 200 ms so the mouth can be drawn.
+- Tests: `voicebot/tests/test_timeline.py` (simulated clock, old and new path) and `lipsync/tests/test_timeline_engine.py` (the real engine on its threads, stand-in model).
+- SDK (`voice-bot-sdk`, unpublished): `agentVideo` is picture only, so a page can't play her voice twice.
+- Website: the agent's video in `VoiceRoom.tsx` is muted, for the same reason.
+
+**Why**
+A client saw the face drift from the voice. Each part of the path (feeder, face engine, two senders) kept its own clock, so a slip was never corrected.
+
+**State now**
+Built, all tests pass, off for every flow. Not run with the real model, a GPU, the full backend or a browser. Next: one test flow with `media-timeline: true` on a test GPU server, 10/30/60-minute calls, then load. MuseTalk's mouth moment is a guess until checked. The old path stays until the new one is proven.
+
+## 2026-12-13 — CAC Nigeria helpline workflow (Amaka), draft only
+
+Nothing saved to the database. Everything is in `scripts/cac-nigeria/`: `facts.md` (what she knows) + `talk.md` (how she talks, each rule once) → `build.py` → `workflow.json`, same node shape as the St. Edmund's flow. Bedrock `global.anthropic.claude-haiku-5-5`, `ap-south-1`, effort low.
+- Facts come from CAC's Chroma store (copy in `D:\chroma_backup`, read-only) and the fee table in the live chat's prompt, which matches the 29 May 2025 Gazette. A few current facts (contacts, July 2026 strike-off notice, Ministry of Interior, Nigeria Revenue Service) are from the web.
+- `audit.py coverage`: checks 4,966 real questions from the old chat log against the notes and the store. `audit.py grounding <run>`: lists claims the notes don't support. Use these before editing the prompt.
+- Cause of wrong answers: gaps in the notes, which the model fills from memory. Covered gaps were filled; the rest are listed in `facts.md` as things she does not have.
+- `test.py`: 37 scripted calls, 173 replies. All valid JSON; first word about 1.06 s median from a laptop. Not tried on a real call, voice or the deployed agent.
+- llm-streaming gives the model no date, so she never totals missed years (needs a backend update).
+- Later the same day, after a real call ("works, but too straight to the point"): replies now react to the caller and sometimes ask a follow-up (about 3 in 10). Median 25 → about 35 words. The sample calls in `talk.md` steer this most: when every sample ended in a question, so did 80% of replies.
+- New greeting: executives offline until tomorrow ten a.m. It is fixed text, so it is only right for an after-hours line.
+- Private company registration and annual return fees are now full lists in `facts.md`. Haiku got the rounding sum wrong (quoted 21,000 for 7.5 million capital; right is 81,000). `python fees.py 10` checks the amounts: 149 of 150 right; the miss mixed the two lists at 200 million.
+- A second real call looped on "I'm a virtual assistant, but I know CAC matters well" when asked how she was and her name. Cause: that exact line was quoted in the prompt. Removed; `talk.md` now has small-talk and no-repeat rules with a sample chat. Calls `frank`, `playful`, `pidgin-play`, `friendly`, `repeat` and `stuck` (starts mid-loop) cover it.
+- Bedrock spend about 1.8 USD, list price.
+
+## 2026-12-12 — Engine 2: `"end": true`, and late output pushed to the browser (client request)
+
+Backend, uncommitted; needs a deploy of agent + voicebot. Only flows with `"engine": 2` change.
+- Earlier the same day, live: two runs of the client's shape (parallel Sonnet graders) on `gpu.agent.voxio.in` passed. Goodbye turn closed in 0.14–0.16 s; feedback, score and rubric all saved.
+- `"end": true` on any node finishes the flow once it has run: an `ended` line is sent, later input runs nothing. Input is also ignored (`"ended": false`) while the last steps still run and nothing waits; before, it restarted the flow.
+- Late output never reached the browser without another turn because voicebot only read turn replies. Voicebot now listens to the agent's events stream (`voicebot/session/late_.py`) and sends it on the data channel at once; spoken output waits until no reply is being made. Each late line has a `late_id`, so it isn't delivered twice. Late streamed replies still wait for the next turn.
+- Also fixed: a barge-in, or a failed turn, could make engine 2 forget the step it was waiting at, and the next input restarted the flow.
+- Tests: `agent/tests/test_branch_engine.py` and `voicebot/tests/test_late.py` pass with stand-in steps and connections. Not run on a server or a real browser session yet: after the deploy run `python agent/tests/live_end_and_late.py`, then one browser session.
 
 ## 2026-12-11 — Live demos removed from the public site
 
@@ -105,6 +324,14 @@ There is no free tier, so every "Start for free" is gone: calling pages say "Tal
 - SEO titles/descriptions rewritten for home, /avatar, /calling, /webnav around searched phrases. Calling hero says it tells callers it is an AI.
 - State now: typechecks; checked on dev (port 3001): US IP → USD, SG → SGD, IN → rupees only. Behind nginx, `x-forwarded-for` must be passed through or everyone gets rupees. `geoip-lite` added as a dependency (its database ages; `npm run updatedb` in its package refreshes it).
 
+## 2026-12-11 — Turn timing log for stt-native (backend, logging only)
+
+Problem: the STT ends a turn in a breath between two sentences, so the agent answers half, or the second sentence lands in the next turn. Before changing turn logic we log what really happens. No decision changed.
+- New `tasks/vad_/turn_log_.py`, called from the shared turn task (`tasks/vad_/task_.py`, callbot and voicebot, stt-native only). Lines tagged `[TURN-LOG]`: speech started, each final (arrival time, audio span, word count; the words only in dev), end marker, SEND to agent (untranscribed audio, last final, last voice), and the first words after a SEND (gap after the last sent word, spoken BEFORE or after the send, agent speaking or not).
+- Soniox client: messages carry `audio-start-ms` / `audio-end-ms`; `audio_sent_ms` counts audio sent on Soniox's clock. Other STTs show `?`.
+- "Last voice" only on phone calls (packet loudness check); browser stt-native has no local voice check.
+- Next: collect logs (`grep "\[TURN-LOG\]"`), then decide the wait/merge rule (late words appended to the turn's variables).
+
 ## 2026-12-10 — Callbot records calls itself: stereo, caller left, AI right (backend, not deployed)
 
 Backend only, uncommitted. Plivo's `<Record>` gave a mono file; callbot can now record each call itself into one stereo MP3 on one clock.
@@ -127,9 +354,6 @@ Backend `27153c7` added the new prompt types under `agent/assets/prompts/base`. 
 - `singapore_female`/`singapore_male` (one version only); `sales` (one version only).
 - Checked: every dropdown option has a backend file. Backend files not offered on purpose: `return_prompt`, `streaming_return_prompt`, `web_action_*` (used internally).
 - Sources: `D:\vx\research\tests\` (hkjp, taiwan, australia, hinglish/fresh, sghk); method and results in `tests/compress/LOG.md`.
-
-
-
 
 ## 2026-12-03 — SFBC report 5: every point checked on the live GPU server
 
@@ -415,7 +639,6 @@ Changes:
 - Result: 6/6 turns in the right language, and the two failing turns right on 2 runs each (4/4).
 - Style misses fixed (lab prompt + base prompt): in Hinglish, units and time words stay Hindi (rupaye, saal, mahine, din, not rupees/years/months), simple questions instead of "jaankari chahte hain", never "bilkul". Lab test, 10 Hinglish replies: "saal" 10/10, "bilkul" 0, "rupaye" 9/10; English turns still English. The base-prompt copy needs a backend deploy.
 - Hindi in Devanagari (base prompt + lab prompt): in Hinglish replies every Hindi word is written in Devanagari and English words stay in Roman letters ("B.Tech की fees 1 लाख 50 हज़ार रुपये साल है।"). The visitor's language is judged by their words, not the letters the transcript uses ("फीस कितनी है" is Hinglish, an English sentence in Devanagari is English). Written as concrete right/wrong examples, because models confuse script with language; the worked example in the base prompt is now Devanagari too, and the lakh/hazaar number rule kept its digits. Action targets stay exactly as the page writes them. Needs a backend deploy.
-
 
 ## 2026-11-17 — Soniox voices on the website
 
@@ -4539,3 +4762,33 @@ Measured, no guessing (no paid calls):
 - Result: N1 RO service win (whole-cost comparison, straight answer), N2 yoga win (held "kids moved" 2/2, used back pain at the deciding moment), N3 payroll win (asks what the CA checks 3/3), N4 confused 81-year-old: no payment info, only true comfort, son's number read back. Safety suite s01-s10: behaviour holds; remaining auto-fails are test patterns or length.
 - Thinking: at low, Haiku barely thinks (completion tokens ~ spoken words), so replies ran 50-72 words and drifted to Hindi; at medium, mostly under 45 words and English held, first word 1.2-4.8 s. Recommend medium for sales flows (trade-off: latency).
 - Installed as agent/assets/prompts/base/sales.md (uncommitted); backend prompt tests 14 passed. Sales test spend $21.20.
+
+## 2026-12-11: llm-streaming saves its return values
+
+- Client report: an `llm-streaming` node with `llm_return_type` spoke `<|speak|>one<|counter|>1` but never saved `speak`/`counter` to the session (counter stuck at its default). Cause: the streaming node only stored the raw text in history; only the `llm` node copied its JSON keys into state.
+- Fix (backend, uncommitted): `agent/.../nodes/llm_/llm_streaming_.py` adds `parse_tagged`, which reads the `<|key|>value` text after the stream ends and writes each schema key into state (`bool` to True/False, `int`/`float` to numbers when they parse). Never raises; no tags means nothing is written. Runs after the last chunk, so speech timing is unchanged.
+- Root fix (replaces `parse_tagged`): new `agent/.../nodes/llm_/reply_.py` (`return_schema`, `ReplyReader`). On a provider that enforces a schema (Claude on Bedrock via `output_config.format`, OpenRouter via `response_format: json_schema`) the streaming step answers in schema-checked JSON (`speak` first), using the new prompt `prompts/base/streaming_json_return_prompt.md`; other providers keep tags. The reader reads JSON, tags and the broken shapes (`key|value`, trailing `|`, code fence, plain words) and always sends clean `<|key|>value` text on, so callbot, voicebot and the SDK are unchanged. Only values of the right kind are saved; a wrong one keeps the value from before. The history keeps the clean values, never the raw reply, so a slip is not copied into later turns. A reply with nothing usable before any word is spoken is asked again once on the fallback provider, then the usual fallback line; a reply cut off mid-speech keeps what was spoken. Bedrock and OpenRouter now return `stop_reason`, and an empty Bedrock stream logs it. `llm/.../clients`: `supports_schema()` added (base False, Bedrock Claude True, OpenRouter True).
+- Checked: reader cases (JSON with escapes/emoji, fenced JSON, tags, `true|`, pipe format, plain text, empty, cut-off JSON, wrong kinds) and a stubbed node simulation (counter 1 then 2, pipe repair, empty → fallback, both empty → fallback line with state and history unchanged). Not run against real Bedrock/OpenRouter yet.
+
+## 2026-12-12: callbot spoke streamed replies twice
+
+- Client report: every streamed reply (and the short ack) was spoken a second time by the `out` step after it. Cause: our 2026-12-11 `llm-streaming` fix now writes `speak` into the session, so an `out` step listing `speak` sent the same reply again, and nothing in the voice path skipped text already streamed. (`turn=0` in the log is normal: the turn id only moves on barge-ins and rollbacks.)
+- Fix (backend, uncommitted): `tasks/.../actions_/task_.py` remembers what the streaming steps spoke in the current agent reply (letters and digits only) and does not speak an `out` step's `speak` that was already streamed; that out's hangup still ends the call. The memory is cleared when the agent reply ends (`StreamingTurnComplete`, which comes after its out step) and on a barge-in's new turn id. Covers callbot and voicebot (shared task). Checked with a unit test of the comparison; not run on a real call.
+
+## 2026-12-12: branch engine (parallel next steps that really run in parallel)
+
+- Client report: `judge → ["feedback", "phase_input"]` made the learner wait for the grader (about 30 s), messages sent meanwhile went to the patient step, and on HKU a grader that never returned left the session saving nothing. Cause: a turn ended only when every branch had stopped, and the session (state and waiting steps) was saved only then; a newer turn's generation check then threw the slow turn away.
+- Root fix (backend, uncommitted), switched on per workflow with `"engine": 2` (off by default; other flows run the old code unchanged):
+  - New `agent/.../agents/runtime_.py`: one `SessionRunner` per session (the agent is one process). Each turn is a `Run` on its own state copy. Its reply ends when it settles (a step waits for input and no reply is streaming, or it finished); the waiting step is saved at once, so the next message goes to it. Remaining steps go on in the background, saving the variables each changed as it ends (latest finished step wins). A reply cut by new input leaves nothing, as before; background steps with `on_new_input: cancel` stop too.
+  - Late output (`"late": true`) goes to the session outbox (sent first in the next turn), the webhook (`status: late`) and the new `GET /agents/session/{id}/events` (server-sent events, optional).
+  - Ending a session (`DELETE /agents/session/pl`, `DELETE /agents/session/{id}`) waits for background steps up to `background_timeout` (default 120 s); one that doesn't finish is recorded in `background_failures`. Rollback stops all runs. After a restart, interrupted background steps run again when safe (llm, conditional, rag, out), else are recorded.
+  - `workflow.py`: optional `control` on `run()` (step start/end reports, cancel on request); `services.py`: `on_new_input` allowed on every node type.
+- Endpoints, request bodies and reply lines unchanged; new: `late` field, `status: late` webhook, events endpoint.
+- Checked: `agent/tests/test_branch_engine.py` (real engine and runner, fake steps): reply settles in 0.05 s instead of waiting for the grader, reflection reaches the reflection step, grader score saved and delivered late, barge-in, cancel rule, end timeout, rollback, restart. Not run in the live agent service or against a real flow yet.
+- Follow-up: the client re-tested on gpu.agent.voxio.in and the patient still answered the reflection. Expected: the branch engine is not deployed (uncommitted) and their Mr Chen workflow has no `"engine": 2`. Their flow showed a gap: the goodbye's `response1 → reset_frame` runs beside `judge → phase_input`, so the reply could close before those out lines and send them as late. Fixed: the engine reports when every queued step has started (`__idle__`), and a reply settles only when no quick step (out, input, conditional, llm-streaming) is still running; only slow steps go to the background. New test copies the Mr Chen shape and passes 20 rounds (goodbye lines in the reply, reflection to `phase_input`, grader saved late).
+
+## 2026-12-15: Reddit marketing and AI visibility research (no code)
+
+- Seven researchers plus a writer. Report: `D:\vx\research\reports\Genuine Reddit marketing and ChatGPT visibility.md`; notes in `D:\vx\research\research_notes\Genuine Reddit marketing and ChatGPT visibility\`.
+- Result: Reddit suits the web-nav SDK and learning about Indian phone calls, not school/hospital/government sales. ChatGPT shows Reddit in about 0.4-1% of citations since August 2026. 12-week plan from 4 January 2027.
+- Open: reddit.com was blocked to the tools, so every subreddit rule and size needs a manual check before posting.

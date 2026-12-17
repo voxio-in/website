@@ -30,6 +30,7 @@ export function buildMarciaCustoms(_userName: string, accent?: AccentId) {
           feedback: { type: 'str' },
           score: { type: 'float' },
           diagnosis_conversation_history: { type: 'list', default: [] },
+          feedback_conversation_history: { type: 'list', default: [] },
           speak: { type: 'str' },
           node_type: { type: 'str' },
           feedback_questions: { type: 'str', value: FEEDBACK_QUESTIONS },

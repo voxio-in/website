@@ -12,11 +12,13 @@ export default function CallLive({
   callId,
   desk,
   onReset,
+  onDone,
 }: {
   dialing: string
   callId: string
   desk: Desk
   onReset: () => void
+  onDone?: () => void
 }) {
   const [turns, setTurns] = useState<CallTurn[]>([])
   const [status, setStatus] = useState('dialing')
@@ -25,6 +27,10 @@ export default function CallLive({
   const feedRef = useRef<HTMLDivElement>(null)
 
   const done = status === 'completed'
+  useEffect(() => {
+    if (done) onDone?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the call ends
+  }, [done])
 
   useEffect(() => {
     let alive = true

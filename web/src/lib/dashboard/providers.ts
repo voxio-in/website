@@ -263,3 +263,29 @@ export function languagesOf(config: ProviderConfig | null | undefined): string[]
   const list = Array.isArray(v) ? v.map(String) : v ? [String(v)] : []
   return list.filter((l) => l && l !== 'unknown' && l !== 'multi').map((l) => l.toLowerCase().split('-')[0])
 }
+
+const named = (code: string) => {
+  try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code } catch { return code }
+}
+/** "Hindi and English": the languages a config is set to, in words. Empty when it listens for any. */
+export function languageNames(config: ProviderConfig | null | undefined): string {
+  if (config?.language === 'multi') return 'Several languages mixed'
+  const list = [...new Set(languagesOf(config).map(named))]
+  return list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0] ?? ''
+}
+
+/** The field that picks a provider's voice: Deepgram's is its model, Google's a name. */
+export const voiceFieldOf = (p: Provider, cfg: ProviderConfig) =>
+  activeFields(p, cfg).find((f) => f.label === 'Voice' || f.label === 'Voice ID')
+
+/** The voice of a speaking config, as people know it. */
+export function voiceOf(config: ProviderConfig | null | undefined): { name: string; about: string } | undefined {
+  if (!config) return undefined
+  const p = providerFor('tts', config.service)
+  if (!p) return { name: 'A custom voice', about: config.service }
+  const f = voiceFieldOf(p, config)
+  const v = String((f && config[f.key]) ?? f?.default ?? '')
+  const o = f?.options?.find((x) => x.value === v)
+  const about = [o?.info ?? o?.hint, languageNames(config)].filter(Boolean).join(', ') || p.label
+  return { name: o?.label ?? (v ? 'Your own voice' : 'No voice chosen'), about: about.charAt(0).toUpperCase() + about.slice(1) }
+}

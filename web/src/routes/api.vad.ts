@@ -140,7 +140,7 @@ export const Route = createFileRoute('/api/vad')({
 
         if (body.create) {
           const flow = await withDb(() => db.flow.findFirst({ where: { userId: me.id, apiKey: body.create!.flow }, select: { apiKey: true, flowName: true } }))
-          if (!flow) return json({ ok: false, reason: 'Flow not found.' }, 404)
+          if (!flow) return json({ ok: false, reason: 'Agent not found.' }, 404)
           const spec = starter(body.create.title?.trim() || `${flow.flowName} dashboard`, flow.apiKey)
           const d = await withDb(() => db.dashboard.create({ data: { userId: me.id, title: spec.title, spec } }))
           return json({ ok: true, data: { id: d.id } })

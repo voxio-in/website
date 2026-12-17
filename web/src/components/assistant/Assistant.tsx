@@ -10,9 +10,8 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, u
 import { ThinkingOrb } from 'thinking-orbs'
 import { useRouter } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpIcon, AtSignIcon, ArrowUpRightIcon, ChevronRightIcon, Maximize2Icon, Minimize2Icon, MoveHorizontalIcon, PaperclipIcon, PlusIcon, SparklesIcon, SquareIcon, XIcon } from 'lucide-react'
+import { ArrowUpIcon, AtSignIcon, ArrowUpRightIcon, ChevronRightIcon, Maximize2Icon, Minimize2Icon, MoveHorizontalIcon, PaperclipIcon, PlusIcon, SquareIcon, XIcon } from 'lucide-react'
 
-import { AsciiAssembly } from '#/components/AsciiAssembly'
 import '#/styles/ascii-assembly.css'
 
 import { Markdown, OpenRef } from './Markdown'
@@ -35,7 +34,7 @@ const CHAT = 'vx-assistant-chat'
 /** Fired when the chat list changes (a chat started, renamed or deleted), for the sidebar. */
 export const CHATS_EVENT = 'vx-assistant-chats'
 const MODEL = 'vx-assistant-model'
-const KIND_LABEL: Record<Mention['kind'], string> = { flow: 'Flow', step: 'Step', session: 'Session', face: 'Face', voice: 'Voice', number: 'Number', knowledge: 'Knowledge', file: 'File' }
+const KIND_LABEL: Record<Mention['kind'], string> = { flow: 'Agent', step: 'Step', session: 'Session', face: 'Face', voice: 'Voice', number: 'Number', knowledge: 'Knowledge', file: 'File' }
 // What can be attached (the server checks again): PDF, images, Word.
 const ACCEPT = '.pdf,.png,.jpg,.jpeg,.webp,.gif,.docx,application/pdf,image/png,image/jpeg,image/webp,image/gif,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const MAX_FILES = 3
@@ -47,7 +46,7 @@ const readFile = (f: File) => new Promise<Upload>((ok, fail) => {
   rd.onerror = () => fail(rd.error)
   rd.readAsDataURL(f)
 })
-const SUGGEST = ['How are my calls going this week?', 'Explain this flow’s workflow step by step', 'Find calls where the caller sounded unhappy', 'Which settings make replies faster?']
+const SUGGEST = ['How are my calls going this week?', 'Explain this agent’s workflow step by step', 'Find calls where the caller sounded unhappy', 'Which settings make replies faster?']
 
 const load = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d } catch { return d } }
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* full or private */ } }
@@ -150,7 +149,7 @@ export function Assistant({ open, onClose, ctx, variant = 'panel', chat: chatPro
   }, [variant, open])
   useEffect(() => {
     const el = scroller()
-    if (el && atBottom.current) el.scrollTop = el.scrollHeight
+    if (el && items.length && atBottom.current) el.scrollTop = el.scrollHeight
   }, [items, variant])
   const chosen = models.find((m) => m.id === model) ?? models[0]
 
@@ -292,7 +291,6 @@ export function Assistant({ open, onClose, ctx, variant = 'panel', chat: chatPro
         <OpenRef.Provider value={openRef}>
         <Shell {...shellProps}>
           <header className="as-head">
-            <span className="as-logo"><SparklesIcon size={16} /></span>
             <div className="as-title"><b>{NAME}</b>{where && <small>{where}</small>}</div>
             <button type="button" className="db-iconbtn" title="New conversation" aria-label="New conversation" disabled={busy} onClick={newChat}><PlusIcon size={18} /></button>
             {page && (
@@ -310,16 +308,15 @@ export function Assistant({ open, onClose, ctx, variant = 'panel', chat: chatPro
           <div className="as-list" ref={list}>
             {loadErr && <p className="as-err">{loadErr}</p>}
             {!items.length && (page ? (
-              // The full view greets you like the sign-in page: the name, assembled in ASCII.
-              <div className="as-hero">
-                <AsciiAssembly lines={['ASK', 'VOXIO']} className="as-hero-art" caption="Ask anything about your agents, calls and settings." />
-                <div className="as-suggest is-grid">{SUGGEST.map((s) => <button key={s} type="button" onClick={() => void send(s)}>{s}</button>)}</div>
+              <div className="as-empty">
+                <b>What do you want to know?</b>
+                <span>It reads your agents, their settings and their conversations to answer. Type <kbd>@</kbd> to point at one.</span>
+                <div className="as-suggest">{SUGGEST.map((s) => <button key={s} type="button" onClick={() => void send(s)}>{s}</button>)}</div>
               </div>
             ) : (
               <div className="as-empty">
-                <span className="as-empty-logo"><SparklesIcon size={22} /></span>
                 <b>Ask about your agents</b>
-                <span>It reads your flows, workflows, settings and sessions to answer. Type <kbd>@</kbd> to point at something.</span>
+                <span>It reads your agents, their settings and their conversations to answer. Type <kbd>@</kbd> to point at one.</span>
                 <div className="as-suggest">{SUGGEST.map((s) => <button key={s} type="button" onClick={() => void send(s)}>{s}</button>)}</div>
               </div>
             ))}
@@ -385,7 +382,7 @@ export function Assistant({ open, onClose, ctx, variant = 'panel', chat: chatPro
               </div>
             )}
             <div className="as-box">
-              <textarea ref={box} rows={1} value={text} placeholder="Ask anything, or type @ to mention a flow, session…"
+              <textarea ref={box} rows={1} value={text} placeholder="Ask about your agents"
                 onChange={(e) => onType(e.target.value, e.target.selectionStart)} onKeyDown={onKey} />
               <div className="as-box-bar">
                 <button type="button" className="db-iconbtn" title="Mention" aria-label="Mention" onClick={() => { const v = `${text}${text && !text.endsWith(' ') ? ' ' : ''}@`; setText(v); setMq(''); box.current?.focus() }}><AtSignIcon size={16} /></button>
@@ -555,8 +552,8 @@ function ChangeCard({ card, chat, onCard }: { card: Card; chat: string | null; o
         <>
           <p className="as-vad-say">
             {card.vad.isNew
-              ? <>Apply creates a new VAD called <b>{card.vad.title}</b> for {card.flow}, laid out like this. Your flow and calls don’t change. You can edit or delete it later.</>
-              : <>Apply changes the VAD <b>{card.vad.title}</b> to look like this. Your flow and calls don’t change. Undo puts it back.</>}
+              ? <>Apply creates a new VAD called <b>{card.vad.title}</b> for {card.flow}, laid out like this. Your agent and calls don’t change. You can edit or delete it later.</>
+              : <>Apply changes the VAD <b>{card.vad.title}</b> to look like this. Your agent and calls don’t change. Undo puts it back.</>}
           </p>
           <VadPreview boxes={card.vad.boxes} />
         </>
@@ -578,7 +575,7 @@ function ChangeCard({ card, chat, onCard }: { card: Card; chat: string | null; o
           {card.lines.map((l, i) => <li key={i}><span className="as-change-what">{l.what}</span><span className="as-change-diff">{show(l.from) && <del>{show(l.from)}</del>}{show(l.to) && <ins>{show(l.to)}</ins>}</span></li>)}
         </ul>
       )}
-      {card.status === 'stale' && <p className="as-change-note">The flow was saved after this was proposed, so it can't be applied as it is. Ask again for a fresh proposal.</p>}
+      {card.status === 'stale' && <p className="as-change-note">The agent was saved after this was proposed, so it can't be applied as it is. Ask again for a fresh proposal.</p>}
       {err && <p className="as-err">{err}</p>}
       <div className="as-change-actions">
         {card.status === 'pending' && <>

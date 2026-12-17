@@ -6,6 +6,9 @@ import { getRequest } from '@tanstack/react-start/server'
 import { accentById, DEFAULT_ACCENT, type AccentId } from '#/lib/accents'
 import { demoById, type DemoId } from '#/lib/demos'
 import { db, withDb } from '#/server/db'
+import { demoOn } from '#/server/demos'
+import { completeNodes } from '#/server/voice/completeNodes'
+import { buildSampleSiteCustoms } from '#/server/voice/webActionCustoms'
 import { buildRoomCustoms } from '#/server/voice/roomCustoms'
 import { AVATAR_VOICEBOT, SERVERS } from '#/server/voice/servers'
 import type { SceneBeat } from '#/server/voice/webhookPayload'
@@ -46,16 +49,19 @@ function clientIp(): string | null {
 
 
 export const startRoomSession = createServerFn({ method: 'POST' })
-  .inputValidator((data: { demo: string; accent?: string; avatar?: boolean }) => data)
+  .inputValidator((data: { demo: string; accent?: string; avatar?: boolean; greet?: boolean }) => data)
   .handler(async ({ data }): Promise<RoomStart> => {
     const id = data.demo || ''
     // Round-tripped through accentById so an unknown id from the wire falls
     // back to the default rather than reaching the graph builders.
     const accent: AccentId = accentById(data.accent ?? DEFAULT_ACCENT).id
     const isPageDriver = id.startsWith('wa-')
+    if (!demoOn(isPageDriver ? 'site' : 'avatar')) {
+      return { ok: false, reason: 'This demo is switched off right now. Book a demo and we will show you.' }
+    }
     const demo = isPageDriver ? null : demoById(id)
     // A web-nav demo with a face (docs/WEB_NAV_AVATAR_PLAN.md): the avatar voicebot, through the proxy
-    const video = isPageDriver ? data.avatar === true : demo?.video ?? false
+    const video = isPageDriver ? data.avatar === true : data.avatar !== false && (demo?.video ?? false)
     const server = video ? AVATAR_VOICEBOT : SERVERS.voicebot
 
     if (!(video ? HAS_AVATAR_KEY : FLOW_API_KEY) || !server) {
@@ -102,14 +108,30 @@ export const startRoomSession = createServerFn({ method: 'POST' })
       server,
       apiKey: video ? PROXIED : FLOW_API_KEY,
       proxy: video,
-      customs: withFace(
-        buildRoomCustoms((isPageDriver ? id : demo!.id) as DemoId, webhookUrl, accent) as Record<string, unknown>,
-        isPageDriver && video,
-      ) as Json,
+      customs: completeNodes({
+        ...withFace(
+          opened(
+            (id === 'wa-clinic' && data.avatar === false
+              ? buildSampleSiteCustoms(webhookUrl)
+              : buildRoomCustoms((isPageDriver ? id : demo!.id) as DemoId, webhookUrl, accent)) as Record<string, unknown>,
+            data.greet !== false,
+          ),
+          isPageDriver && video,
+        ),
+        // The privacy page says demo audio isn't stored. The voice server records unless told not to.
+        recording: false,
+      }) as Json,
       participants: participantsFor(video) as Json,
       maxSeconds: ROOM_MAX_SECONDS,
     }
   })
+
+/** Someone who starts with a question gets the answer, not the greeting first. */
+function opened(customs: Record<string, unknown>, greet: boolean) {
+  const flow = customs.agent_id as { workflow?: { start_node?: string; nodes?: Record<string, unknown> } } | undefined
+  if (!greet && flow?.workflow?.nodes?.ask_for_input) flow.workflow.start_node = 'ask_for_input'
+  return customs
+}
 
 function withFace(customs: Record<string, unknown>, face: boolean) {
   return face ? webnavAvatarCustoms(customs) : customs

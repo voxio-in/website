@@ -3,7 +3,7 @@
 // Like the site's card glyphs, each icon is drawn in parts so it can act out
 // what it does while its button or link is hovered: the gear turns, the trash
 // lid lifts, the copy sheet slides out, the bars grow. The scenes live in
-// styles/dashboard-motion.css, keyed on data-icon and the part classes below.
+// styles/dash/icons.css, keyed on data-icon and the part classes below.
 
 const ICONS = {
   home: <>

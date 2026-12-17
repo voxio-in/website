@@ -47,7 +47,7 @@ type ListRow = {
 
 /**
  * Sessions of these flows as list rows, newest first, each labelled (minutes, estimated)
- * by the rules above. No whole transcripts travel: the spoken words for search (cut short),
+ * by the rules above. No whole transcripts travel: the spoken words for search, a line a turn (cut at 6,000 characters),
  * the first turns for the caller's first words, and the full text only of text-only sessions,
  * to estimate their minutes.
  */
@@ -63,8 +63,8 @@ export async function listSessions(flowIds: string[], o: ListOptions = {}): Prom
            s.status, s."from", s."to",
            ${o.light ? Prisma.sql`NULL` : Prisma.sql`LEFT(CASE jsonb_typeof(s.transcription)
                   WHEN 'string' THEN s.transcription #>> '{}'
-                  WHEN 'array' THEN (SELECT string_agg(coalesce(e->>'content', e->>'text', ''), ' ') FROM jsonb_array_elements(s.transcription) e)
-                  ELSE '' END, 1500)`} AS said,
+                  WHEN 'array' THEN (SELECT string_agg(coalesce(e->>'content', e->>'text', ''), E'\n') FROM jsonb_array_elements(s.transcription) e)
+                  ELSE '' END, 6000)`} AS said,
            ${o.light ? Prisma.sql`NULL` : Prisma.sql`CASE jsonb_typeof(s.transcription) WHEN 'array' THEN jsonb_path_query_array(s.transcription, '$[0 to 5]') ELSE s.transcription END`} AS head,
            CASE WHEN jsonb_array_length(CASE jsonb_typeof(s.extra->'web_actions') WHEN 'array' THEN s.extra->'web_actions' ELSE '[]'::jsonb END) > 0 THEN 'steps'
                 WHEN s."recordingUrl" IS NOT NULL OR s.extra ? 'avatarVideoUrl' THEN 'play' END AS replay,
@@ -91,19 +91,29 @@ export async function listSessions(flowIds: string[], o: ListOptions = {}): Prom
 
 // ------------------------------------------------------------------ totals
 
-export type FlowTotals = { sessions: number; minutes: number; completed: number; lastAt?: string }
+/** `days`: sessions in each of the last 14 spans of 24 hours, oldest first, so it reads the same in every time zone. */
+export type FlowTotals = { sessions: number; minutes: number; completed: number; lastAt?: string; days: number[] }
+export const TOTAL_DAYS = 14
 
-/** Per flow: sessions, billed minutes, completed sessions, the last session. */
-export async function totalsOf(flowIds: string[], o: Pick<ListOptions, 'from' | 'to'> = {}): Promise<Map<string, FlowTotals>> {
-  const out = new Map<string, FlowTotals>(flowIds.map((id) => [id, { sessions: 0, minutes: 0, completed: 0 }]))
-  for (const s of await listSessions(flowIds, { ...o, light: true })) {
-    const t = out.get(s.flowId)!
+/** The same totals from rows already in hand. */
+export function addUp(rows: Pick<Session, 'startTime' | 'minutes' | 'status'>[]): FlowTotals {
+  const t: FlowTotals = { sessions: 0, minutes: 0, completed: 0, days: Array(TOTAL_DAYS).fill(0) }
+  for (const s of rows) {
     t.sessions++
     t.minutes += s.minutes ?? 0
     if (isCompleted(s)) t.completed++
     if (!t.lastAt || s.startTime > t.lastAt) t.lastAt = s.startTime
+    const ago = Math.floor((Date.now() - Date.parse(s.startTime)) / 864e5)
+    if (ago >= 0 && ago < TOTAL_DAYS) t.days[TOTAL_DAYS - 1 - ago]!++
   }
-  return out
+  return t
+}
+
+/** Per flow: sessions, billed minutes, completed sessions, the last session. */
+export async function totalsOf(flowIds: string[], o: Pick<ListOptions, 'from' | 'to'> = {}): Promise<Map<string, FlowTotals>> {
+  const by = new Map<string, Session[]>(flowIds.map((id) => [id, []]))
+  for (const s of await listSessions(flowIds, { ...o, light: true })) by.get(s.flowId)!.push(s)
+  return new Map([...by].map(([id, rows]) => [id, addUp(rows)]))
 }
 
 // ------------------------------------------------------------------ one session

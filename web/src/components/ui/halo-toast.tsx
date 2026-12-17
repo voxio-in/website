@@ -18,9 +18,9 @@ export type RimVariant = 'default' | 'success' | 'destructive'
 /* Rim colours. Default uses the brand palette (teal, blue, violet). */
 const RIM: Record<RimVariant, { a: string; b: string; c: string; trail: string; glow: string }> = {
   default: {
-    a: 'linear-gradient(90deg, #5ee6c8, #7aa9ff, #c79bff, #5ee6c8)',
-    b: 'linear-gradient(90deg, #7aa9ff, #5ee6c8, #9ad8ff)',
-    c: 'linear-gradient(90deg, #c79bff, #7aa9ff, #5ee6c8)',
+    a: 'linear-gradient(90deg, #2f7d84, #8fccc9, #f2bd4f, #2f7d84)',
+    b: 'linear-gradient(90deg, #8fccc9, #2f7d84, #f2bd4f)',
+    c: 'linear-gradient(90deg, #f2bd4f, #8fccc9, #2f7d84)',
     trail: 'linear-gradient(90deg, transparent 0%, rgba(94,230,200,0.75) 20%, rgba(154,216,255,0.95) 50%, rgba(199,155,255,0.8) 80%, transparent 100%)',
     glow: '0 0 14px rgba(94,230,200,0.4), 0 0 28px rgba(122,169,255,0.32)',
   },

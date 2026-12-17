@@ -1,0 +1,78 @@
+/* chrome.css: the menu and the footer. */
+
+.vx-menu {
+  position: fixed; inset: 0 0 auto; z-index: 60; display: flex; align-items: center; justify-content: space-between; height: 76px; padding: 0 40px;
+  font-size: 17px; transition: background-color 0.3s var(--ease), color 0.3s var(--ease), height 0.3s var(--ease);
+}
+/* On a dark opening photo, until the page moves or the list opens. */
+html:has(.vx-scene--top[data-tone="dark"]) .vx-menu:not([data-moved], [data-open]), html:has(.docs) .vx-menu:not([data-open]) { color: var(--ivory); --head: #2f7d84; }
+.vx-menu[data-moved] { height: 66px; background: var(--ivory); }
+html:has(.docs) .vx-menu:not([data-open]) { height: 68px; background: var(--dark); }
+body.wa-open .vx-menu { display: none; }
+
+.vx-brand { position: relative; }
+.vx-brand > a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 25px; font-weight: 500; letter-spacing: -0.05em; }
+.vx-brand-mark rect { transition: fill 0.3s var(--ease); }
+.vx-brand-files { position: absolute; top: calc(100% + 8px); left: 0; width: 290px; padding: 18px 20px 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; animation: vx-rise 0.25s var(--ease) both; }
+.vx-brand-files p { margin-bottom: 6px; }
+.vx-brand-files a { display: block; padding: 8px 0; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+.vx-menu-links { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+:is(.vx-menu-links > a, .vx-menu-products a, .vx-products > button) { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; }
+:is(.vx-menu-links > a, .vx-menu-products a, .vx-products > button)::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 7px; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.25s var(--ease); }
+:is(.vx-menu-links > a, .vx-menu-products a):is(:hover, [aria-current])::after, .vx-products > button:is(:hover, [data-here], [aria-expanded="true"])::after { transform: scaleX(1); }
+.vx-menu-products, .vx-menu-toggle, .vx-menu-links .vx-account { display: none; }
+
+.vx-products { position: relative; }
+.vx-products > button { gap: 9px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.vx-products > button::before { content: ""; order: 2; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.25s var(--ease), margin 0.25s var(--ease); }
+.vx-products > button[aria-expanded="true"]::before { margin-top: 4px; transform: rotate(225deg); }
+.vx-products > div { position: absolute; top: calc(100% + 8px); left: 0; display: grid; gap: 3px; width: 330px; border-radius: 26px; background: var(--line); animation: vx-rise 0.22s var(--ease) both; }
+.vx-products > div[hidden] { display: none; }
+.vx-products > div a { display: grid; gap: 1px; padding: 15px 22px; border-radius: 10px; background: var(--paper); color: var(--ink); transition: background-color 0.2s var(--ease), border-radius 0.25s var(--ease); }
+.vx-products > div a:first-child { border-start-start-radius: 26px; border-start-end-radius: 26px; }
+.vx-products > div a:last-child { border-end-start-radius: 26px; border-end-end-radius: 26px; }
+.vx-products > div a:is(:hover, :focus-visible, [aria-current]) { border-radius: 26px; background: var(--pale); }
+.vx-products b { font-weight: 400; font-size: 19px; letter-spacing: -0.02em; }
+.vx-products span { font-size: 16px; color: var(--soft); }
+
+.vx-account { margin-left: 16px; }
+.vx-account .vx-btn { padding-inline: 20px; white-space: nowrap; }
+/* On a dark photo the main one is gold. */
+html:has(.vx-scene--top[data-tone="dark"]) .vx-menu:not([data-moved], [data-open]) .vx-account .vx-btn--ink, html:has(.docs) .vx-menu:not([data-open]) .vx-account .vx-btn--ink { background: var(--gold); color: var(--ink); }
+
+@media (max-width: 959px) {
+  .vx-menu { height: 68px; padding: 0 20px; }
+  .vx-menu-toggle { display: block; min-height: 44px; padding: 0 20px; border: 1px solid currentColor; border-radius: 99px; background: none; color: inherit; font: inherit; cursor: pointer; transition: transform 0.1s var(--ease); }
+  .vx-menu-toggle:active { transform: scale(0.97); }
+  .vx-menu[data-open] { background: var(--ivory); }
+  /* Closed, it is hidden from sight, touch and screen readers, and still able to fade. */
+  .vx-menu-links { position: fixed; inset: 68px 0 0; flex-direction: column; align-items: flex-start; gap: 0; padding: 18px 26px 30px; background: var(--ivory); color: var(--ink); overflow-y: auto; visibility: hidden; opacity: 0; transform: translateY(-10px); transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s 0.2s; }
+  .vx-menu[data-open] .vx-menu-links { visibility: visible; opacity: 1; transform: none; transition: opacity 0.25s var(--ease), transform 0.25s var(--ease); }
+  .vx-menu[data-moved] .vx-menu-links { inset-block-start: 66px; }
+  :is(.vx-menu-links > a, .vx-menu-products a) { min-height: 56px; padding: 0; font-size: 33px; font-weight: 300; letter-spacing: -0.045em; }
+  :is(.vx-menu-links > a, .vx-menu-products a)::after { left: 0; right: 0; }
+  .vx-products { display: none; }
+  .vx-menu-products { display: grid; justify-items: start; width: 100%; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .vx-menu-links .vx-account { display: flex; width: 100%; margin: 22px 0 0; }
+  .vx-menu-links .vx-account .vx-btn { flex: 1; min-height: 58px; font-size: 18px; }
+  .vx-menu > .vx-account { margin: 0 12px 0 auto; }
+  .vx-menu[data-open] .vx-menu-links > * { animation: vx-rise 0.35s var(--ease) both; }
+  .vx-menu[data-open] .vx-menu-links > :nth-child(n + 3) { animation-delay: 0.04s; }
+  .vx-menu[data-open] .vx-menu-links > :nth-child(n + 5) { animation-delay: 0.08s; }
+  .vx-menu[data-open] .vx-menu-links > :nth-child(n + 7) { animation-delay: 0.12s; }
+  body.menu-open { overflow: hidden; }
+}
+
+/* On a phone the two buttons are inside the list. */
+@media (max-width: 640px) { .vx-menu > .vx-account { display: none; } }
+
+.vx-foot { padding: 56px 24px 40px; border-top: 1px solid var(--line); text-align: center; font-size: 17px; }
+.vx-foot nav > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; }
+.vx-foot a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; }
+.vx-foot a::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 8px; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.25s var(--ease); }
+.vx-foot a:hover::after { transform: scaleX(1); }
+.vx-foot p { margin-top: 18px; font-size: 16px; color: var(--soft); }
+.vx-foot p span { display: block; text-wrap: balance; }
+.vx-scene .vx-foot { position: relative; width: 100%; margin-top: auto; border: 0; }
+.vx-scene[data-tone="dark"] .vx-foot p { color: #c4d3cf; }

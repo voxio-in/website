@@ -120,7 +120,7 @@ export const setNumberOwner = createServerFn({ method: 'POST' })
       return (await tx.phoneNumber.deleteMany({ where: { phoneNumber: data.phone } })).count
     }))
     forgetAllAccounts()
-    return wire({ ok: true, data: null, note: detached ? 'It was detached from its flow.' : undefined })
+    return wire({ ok: true, data: null, note: detached ? 'It was detached from its agent.' : undefined })
   })
 
 /** Removes a number from the list entirely (Voxio no longer rents it), with its attachment. */

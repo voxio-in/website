@@ -12,68 +12,48 @@
 @source "../components/dashboard/kit";
 
 /* bklit's dark: variants follow the dashboard theme. */
-@custom-variant dark (&:where(.db:not([data-theme="light"]), .db:not([data-theme="light"]) *));
+@custom-variant dark (&:where(.db[data-theme="dark"], .db[data-theme="dark"] *));
 
+/* Chart colours, checked for colour-blind readers on each ground; a series keeps its place in the order.
+   The --chart and --foreground names are bklit's own. */
 .db {
-  --foreground: #e8f3f4;
-  --muted-foreground: rgba(232, 243, 244, 0.55);
-  --border: rgba(255, 255, 255, 0.1);
-
-  --chart-background: #072830;
-  --chart-foreground: #e8f3f4;
-  --chart-foreground-muted: rgba(232, 243, 244, 0.55);
-  --chart-label: rgba(232, 243, 244, 0.6);
-  --chart-line-primary: #5ee6c8;
-  --chart-line-secondary: #7aa9ff;
-  --chart-grid: rgba(255, 255, 255, 0.07);
-  --chart-crosshair: rgba(94, 230, 200, 0.6);
-  --chart-indicator-color: #e8f3f4;
-  --chart-indicator-secondary-color: #7aa9ff;
-  --chart-tooltip-background: #0b3640;
-  --chart-tooltip-foreground: #e8f3f4;
-  --chart-marker-background: #072830;
-  --chart-marker-border: #5ee6c8;
-  --chart-marker-foreground: #e8f3f4;
-  --chart-marker-badge-background: #5ee6c8;
-  --chart-marker-badge-foreground: #03171c;
-  --chart-segment-background: rgba(94, 230, 200, 0.08);
-  --chart-segment-line: rgba(94, 230, 200, 0.4);
-  --chart-brush-border: rgba(255, 255, 255, 0.2);
-  --chart-1: #5ee6c8;
-  --chart-2: #7aa9ff;
-  --chart-3: #c79bff;
-  --chart-4: #ffc670;
-  --chart-5: #ff8fa3;
+  --foreground: var(--db-text);
+  --muted-foreground: var(--db-muted);
+  --border: var(--db-line);
+  --chart-background: var(--db-card);
+  --chart-foreground: var(--db-text);
+  --chart-foreground-muted: var(--db-muted);
+  --chart-label: var(--db-muted);
+  --chart-line-primary: var(--db-bar);
+  --chart-line-secondary: var(--chart-2);
+  --chart-grid: var(--db-line);
+  --chart-crosshair: var(--db-edge);
+  --chart-indicator-color: var(--db-text);
+  --chart-indicator-secondary-color: var(--chart-2);
+  --chart-tooltip-background: var(--db-pop);
+  --chart-tooltip-foreground: var(--db-text);
+  --chart-marker-background: var(--db-card);
+  --chart-marker-border: var(--db-bar);
+  --chart-marker-foreground: var(--db-text);
+  --chart-marker-badge-background: var(--db-solid);
+  --chart-marker-badge-foreground: var(--db-solid-text);
+  --chart-segment-background: var(--db-mist);
+  --chart-segment-line: var(--db-edge);
+  --chart-brush-border: var(--db-edge);
+  --chart-1: #008c9a;
+  --chart-2: #c07f0c;
+  --chart-3: #7a50b0;
+  --chart-4: #bb5530;
+  --chart-5: #3f7fc4;
+  --chart-6: #5f8f2a;
 }
-.db[data-theme="light"] {
-  --foreground: #0c2a30;
-  --muted-foreground: rgba(12, 42, 48, 0.6);
-  --border: rgba(3, 30, 36, 0.12);
-  --chart-background: #ffffff;
-  --chart-foreground: #0c2a30;
-  --chart-foreground-muted: rgba(12, 42, 48, 0.6);
-  --chart-label: rgba(12, 42, 48, 0.65);
-  --chart-line-primary: #0f9e83;
-  --chart-line-secondary: #4a7fe0;
-  --chart-grid: rgba(3, 30, 36, 0.08);
-  --chart-crosshair: rgba(15, 158, 131, 0.6);
-  --chart-indicator-color: #0c2a30;
-  --chart-indicator-secondary-color: #4a7fe0;
-  --chart-tooltip-background: #ffffff;
-  --chart-tooltip-foreground: #0c2a30;
-  --chart-marker-background: #ffffff;
-  --chart-marker-border: #0f9e83;
-  --chart-marker-foreground: #0c2a30;
-  --chart-marker-badge-background: #0f9e83;
-  --chart-marker-badge-foreground: #ffffff;
-  --chart-segment-background: rgba(15, 158, 131, 0.08);
-  --chart-segment-line: rgba(15, 158, 131, 0.4);
-  --chart-brush-border: rgba(3, 30, 36, 0.2);
-  --chart-1: #0f9e83;
-  --chart-2: #4a7fe0;
-  --chart-3: #9b6ae0;
-  --chart-4: #d9982c;
-  --chart-5: #e0587a;
+.db[data-theme="dark"] {
+  --chart-1: #12a0aa;
+  --chart-2: #c08a1e;
+  --chart-3: #9a78d0;
+  --chart-4: #cf6a45;
+  --chart-5: #5a94d8;
+  --chart-6: #74a03a;
 }
 
 /* The tooltip's text utilities aren't in Tailwind's theme; map them here so
@@ -83,13 +63,13 @@
 
 /* Chart hover card: room to breathe on every side. */
 .db .bk-tip { padding: 12px 16px; min-width: 168px; }
-.db .bk-tip-title { margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--chart-tooltip-foreground); }
+.db .bk-tip-title { margin-bottom: 8px; font-size: 16px; font-weight: 600; color: var(--chart-tooltip-foreground); }
 .db .bk-tip-rows { display: flex; flex-direction: column; gap: 6px; }
 .db .bk-tip-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .db .bk-tip-key { display: flex; align-items: center; gap: 8px; }
 .db .bk-tip-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-.db .bk-tip-label { font-size: 14px; color: var(--chart-foreground-muted); }
-.db .bk-tip-value { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--chart-tooltip-foreground); }
+.db .bk-tip-label { font-size: 16px; color: var(--chart-foreground-muted); }
+.db .bk-tip-value { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--chart-tooltip-foreground); }
 
 /* ---------- shadcn / watermelon components (src/components/base-ui) ----------
    Their colours are Tailwind tokens (bg-popover, bg-primary…). The site already
@@ -123,36 +103,36 @@
 }
 
 :root {
-  --sh-background: #072830;
-  --sh-foreground: #e8f3f4;
-  --sh-card: #072830;
-  --sh-popover: #0b3640;
-  --sh-primary: #5ee6c8;
-  --sh-primary-foreground: #02201a;
-  --sh-secondary: #0a3038;
-  --sh-muted: rgba(255, 255, 255, 0.06);
-  --sh-muted-foreground: rgba(232, 243, 244, 0.58);
-  --sh-accent: rgba(94, 230, 200, 0.12);
-  --sh-destructive: #ff7a7a;
-  --sh-border: rgba(255, 255, 255, 0.1);
-  --sh-input: rgba(255, 255, 255, 0.14);
-  --sh-ring: rgba(94, 230, 200, 0.6);
+  --sh-background: #fffdf7;
+  --sh-foreground: #0a3138;
+  --sh-card: #fffdf7;
+  --sh-popover: #fffdf7;
+  --sh-primary: #0a3138;
+  --sh-primary-foreground: #f7f4ec;
+  --sh-secondary: #e3ebe4;
+  --sh-muted: #e3ebe4;
+  --sh-muted-foreground: #41636a;
+  --sh-accent: #e3ebe4;
+  --sh-destructive: #8c1a10;
+  --sh-border: #cfd6cd;
+  --sh-input: #8aa0a1;
+  --sh-ring: #2f7d84;
 }
-:root:has(.db[data-theme="light"]) {
-  --sh-background: #ffffff;
-  --sh-foreground: #0c2a30;
-  --sh-card: #ffffff;
-  --sh-popover: #ffffff;
-  --sh-primary: #0f9e83;
-  --sh-primary-foreground: #ffffff;
-  --sh-secondary: #f3f7f7;
-  --sh-muted: rgba(3, 30, 36, 0.05);
-  --sh-muted-foreground: rgba(12, 42, 48, 0.6);
-  --sh-accent: rgba(15, 158, 131, 0.1);
-  --sh-destructive: #d64545;
-  --sh-border: rgba(3, 30, 36, 0.12);
-  --sh-input: rgba(3, 30, 36, 0.16);
-  --sh-ring: rgba(15, 158, 131, 0.5);
+:root:has(.db[data-theme="dark"]) {
+  --sh-background: #0d2d33;
+  --sh-foreground: #eef1e8;
+  --sh-card: #0d2d33;
+  --sh-popover: #123f46;
+  --sh-primary: #eef1e8;
+  --sh-primary-foreground: #0a3138;
+  --sh-secondary: #15393f;
+  --sh-muted: #1d474e;
+  --sh-muted-foreground: #a5bfc0;
+  --sh-accent: #1d474e;
+  --sh-destructive: #f3a899;
+  --sh-border: #2a545b;
+  --sh-input: #56787c;
+  --sh-ring: #8fccc9;
 }
 
 /* No preflight here, so give the components the resets they assume — in the

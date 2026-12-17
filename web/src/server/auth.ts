@@ -3,8 +3,11 @@
 // table lives in session.server.ts and is only used inside the handlers, so it
 // never reaches the browser bundle.
 
+import { createHash, timingSafeEqual } from 'node:crypto'
+
 import { createServerFn } from '@tanstack/react-start'
 
+import { passwordProblem } from '#/lib/password'
 import { db, withDb } from '#/server/db'
 import { currentUser, decoyHash, endSession, forgetSessions, hashPassword, isBcrypt, startSession, verifyPassword, type AuthUser } from '#/server/session.server'
 import { newKey, primeRole } from '#/server/dashboard/store.server'
@@ -15,26 +18,32 @@ export type AuthResult = { ok: true; user: AuthUser } | { ok: false; reason: str
 const normEmail = (e: string) => e.trim().toLowerCase()
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-function checkPassword(pw: string): string | null {
-  if (pw.length < 8) return 'Use at least 8 characters.'
-  if (pw.length > 200) return 'That password is too long.'
-  if (!/[a-zA-Z]/.test(pw) || !/[0-9]/.test(pw)) return 'Use at least one letter and one number.'
-  return null
+/**
+ * Accounts are by invitation: /signup?invite=<code>, where the code is SIGNUP_INVITE_CODE in
+ * .env. With no code set nobody can sign up. Change the code to cancel links already sent.
+ */
+function invited(code: unknown): boolean {
+  const want = process.env.SIGNUP_INVITE_CODE?.trim()
+  if (!want || typeof code !== 'string') return false
+  const hash = (s: string) => createHash('sha256').update(s).digest()
+  return timingSafeEqual(hash(code), hash(want))
 }
 
-const SIGNUP_OFF: boolean = false
+/** Whether an invite link is good, so the page can show the form or say sign-up is by invitation. */
+export const checkInvite = createServerFn({ method: 'GET' })
+  .inputValidator((d: { invite: string }) => d)
+  .handler(async ({ data }): Promise<boolean> => invited(data.invite))
 
 export const signUp = createServerFn({ method: 'POST' })
-  .inputValidator((d: { name: string; email: string; password: string }) => d)
+  .inputValidator((d: { name: string; email: string; password: string; invite: string }) => d)
   .handler(async ({ data }): Promise<AuthResult> => {
-    // Sign-up is off for now; set SIGNUP_OFF to false to bring it back.
-    if (SIGNUP_OFF) return { ok: false, reason: 'Sign-up is closed. Ask your admin for an account.' }
-    const name =String(data.name ?? '').trim().slice(0, 80)
+    if (!invited(data.invite)) return { ok: false, reason: 'This invite link no longer works. Ask us for a new one.' }
+    const name = String(data.name ?? '').trim().slice(0, 80)
     const email = normEmail(String(data.email ?? ''))
     const password = String(data.password ?? '')
     if (!name) return { ok: false, reason: 'Tell us your name.', field: 'name' }
     if (!EMAIL.test(email)) return { ok: false, reason: 'That email doesn’t look right.', field: 'email' }
-    const weak = checkPassword(password)
+    const weak = passwordProblem(password)
     if (weak) return { ok: false, reason: weak, field: 'password' }
 
     const exists = await withDb(() => db.user.findUnique({ where: { email }, select: { id: true } }))
@@ -70,7 +79,7 @@ export const logIn = createServerFn({ method: 'POST' })
       : login ? await findByUsername(login) : null
     // Always run a hash check so response time doesn't reveal whether the account exists.
     const ok = await verifyPassword(password, user?.password ?? (await decoyHash()))
-    if (!user || !ok) return { ok: false, reason: 'That login and password don’t match.' }
+    if (!user || !ok) return { ok: false, reason: 'That email and password don’t match.', field: 'password' }
     // Upgrade an imported bcrypt hash to scrypt now that we have the password. In the
     // background: the person is signed in either way, and the next login retries if it fails.
     if (isBcrypt(user.password)) {

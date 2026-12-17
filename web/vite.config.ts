@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -13,6 +14,11 @@ import tailwindcss from '@tailwindcss/vite'
 //    so the design cannot drift between the two while the port runs.
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
 
+// The docs show the SDK version the site itself runs, so the two cannot drift.
+const sdkVersion: string = JSON.parse(
+  readFileSync(new URL('./node_modules/voxioagent/package.json', import.meta.url), 'utf8'),
+).version
+
 export default defineConfig(({ mode }) => {
   // The gateway posts a call's transcript back to PUBLIC_URL. In dev that is a
   // tunnel, and Vite refuses requests whose Host header it does not recognise —
@@ -22,6 +28,7 @@ export default defineConfig(({ mode }) => {
   const publicHost = env.PUBLIC_URL ? new URL(env.PUBLIC_URL).hostname : null
 
   return {
+    define: { __SDK_VERSION__: JSON.stringify(sdkVersion) },
     // @voxio/* resolve to a stand-in (src/lib/voxio-sdk-off.ts) via tsconfig
     // paths. When the real SDK comes back from a linked checkout with its own
     // React, dedupe keeps the site's copy: two Reacts break every hook.

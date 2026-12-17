@@ -1,156 +1,71 @@
-// Turns a docs page into Markdown, and reads its outline, by walking the
-// element tree its body returns. No DOM and no rendering: the docs parts are
-// recognised by identity, plain elements by tag. Used for /docs/<page>.md,
-// /docs/llms-full.txt and the "On this page" outline.
+// Docs pages as plain Markdown, for "Copy page", /docs/<page>.md and AI tools.
 
-import { Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { pageText } from './content'
+import { DOCS_URL, PAGES, TREE, type DocPage } from './nav'
+import { hrefOf, inline, parse, type Block, type Inline } from './parse'
+import { SDK_VERSION } from './version'
 
-import { BeforeYouBegin, C, Code, DocLink, H2, H3, NextSteps, Note, Params, Replace, Steps, Table, Tabs, type Param, type Tab } from '#/components/docs/parts'
+const mdUrl = (slug: string) => `${DOCS_URL}/${slug}.md`
 
-import { pageBySlug, PAGES, SDK_VERSION, type DocPage } from './pages'
-
-export const SITE = 'https://voxio.in'
-export const pageUrl = (slug: string) => `${SITE}${slug === 'introduction' ? '/docs' : `/docs/${slug}`}`
-export const mdUrl = (slug: string) => `${SITE}/docs/${slug}.md`
-
-type El = ReactElement<Record<string, unknown> & { children?: ReactNode }>
-
-/** Components whose output is plain elements: expand them and walk the result. */
-const EXPAND = new Set<unknown>([Replace, BeforeYouBegin, NextSteps])
-
-const tidy = (s: string) => s.replace(/^\n/, '').replace(/\s+$/, '')
-
-function fence(lang: string, code: string, title?: string) {
-  return `${title ? `${title}:\n\n` : ''}\`\`\`${lang}\n${tidy(code)}\n\`\`\``
+function address(to: string) {
+  const href = hrefOf(to)
+  if (href.startsWith('/docs/')) return href.replace(/^\/docs\/([\w-]+)/, (_, slug: string) => mdUrl(slug))
+  return href.startsWith('/') ? `https://voxio.in${href}` : href
 }
 
-/** Inline text: everything inside a paragraph, list item or cell. */
-function inline(node: ReactNode): string {
-  if (node == null || typeof node === 'boolean') return ''
-  if (typeof node === 'string' || typeof node === 'number') return String(node)
-  if (Array.isArray(node)) return node.map(inline).join('')
-  if (!isValidElement(node)) return ''
-  const el = node as El
-  const kids = el.props.children
-  if (el.type === Fragment) return inline(kids)
-  if (el.type === C) return `\`${inline(kids)}\``
-  if (el.type === DocLink) {
-    const to = String(el.props.to)
-    const hash = el.props.hash ? `#${el.props.hash}` : ''
-    return `[${inline(kids)}](${mdUrl(to)}${hash})`
-  }
-  switch (el.type) {
-    case 'strong': case 'b': return `**${inline(kids)}**`
-    case 'em': case 'i': return `*${inline(kids)}*`
-    case 'code': return `\`${inline(kids)}\``
-    case 'br': return '\n'
-    case 'a': {
-      const href = String(el.props.href ?? '')
-      return `[${inline(kids)}](${href.startsWith('/') ? SITE + href : href})`
+const line = (text: string) => written(inline(text))
+const written = (parts: Inline[]): string => parts.map((x) => {
+  if (x.kind === 'bold') return `**${x.text}**`
+  if (x.kind === 'code') return `\`${x.text}\``
+  return x.kind === 'link' ? `[${written(x.parts)}](${address(x.to)})` : x.text
+}).join('')
+
+const row = (cells: string[]) => `| ${cells.map((c) => line(c).replace(/\|/g, '\\|')).join(' | ')} |`
+
+function write(blocks: Block[], page: DocPage): string[] {
+  return blocks.flatMap((b): string[] => {
+    switch (b.kind) {
+      case 'h2': return [`## ${line(b.text)}`]
+      case 'h3': return [`### ${line(b.text)}`]
+      case 'p': return [line(b.text)]
+      case 'list': return [b.items.map((t, i) => `${b.ordered ? `${b.from + i}.` : '-'} ${line(t)}`).join('\n')]
+      case 'code': return b.fences.map((f) => `${f.tab ? `${f.tab}:\n\n` : ''}\`\`\`${f.lang}\n${f.code}\n\`\`\``)
+      case 'table': return [[row(b.head), `|${b.head.map(() => '---').join('|')}|`, ...b.rows.map(row)].join('\n')]
+      case 'note': return [`> **${b.warn ? 'Careful' : 'Tip'}:** ${line(b.text)}`]
+      case 'talk': return [b.lines.map((l) => `> **${l.who}:** ${line(l.text)}`).join('\n>\n')]
+      case 'path': return [b.steps.map((s) => (s.subject ? `**${s.text}**` : s.text)).join(' → ')]
+      case 'pages': return [page.pages.map((p) => `- [${p.title}](${mdUrl(p.slug)}): ${p.summary}`).join('\n')]
+      case 'preview': return []
+      case 'settings': return b.items.flatMap((s) => [
+        `### ${s.name} (\`${s.key}\`)`,
+        ...(s.line ? [line(s.line)] : []),
+        ...(s.type || s.fallback ? [[s.type && `Type: ${line(s.type)}.`, s.fallback && `If you leave it out: ${line(s.fallback)}.`].filter(Boolean).join(' ')] : []),
+        ...write(s.body, page),
+      ])
     }
-    default: return inline(kids)
-  }
+  })
 }
 
-const cell = (n: ReactNode) => inline(n).replace(/\|/g, '\\|').replace(/\n/g, ' ')
-
-/** Block content: headings, paragraphs, lists, code, tables. */
-function blocks(node: ReactNode): string[] {
-  if (node == null || typeof node === 'boolean') return []
-  if (typeof node === 'string' || typeof node === 'number') return String(node).trim() ? [String(node).trim()] : []
-  if (Array.isArray(node)) return node.flatMap(blocks)
-  if (!isValidElement(node)) return []
-  const el = node as El
-  const p = el.props
-  const kids = p.children
-
-  if (el.type === Fragment) return blocks(kids)
-  if (EXPAND.has(el.type)) return blocks((el.type as (props: unknown) => ReactNode)(p))
-  if (el.type === H2) return [`## ${inline(kids)}`]
-  if (el.type === H3) return [`### ${inline(kids)}`]
-  if (el.type === Code) return [fence(String(p.lang), String(kids), p.title as string | undefined)]
-  if (el.type === Tabs) return (p.items as Tab[]).map((t) => fence(t.lang, t.code, t.title ? `${t.label} (${t.title})` : t.label))
-  if (el.type === Note) {
-    const head = p.kind === 'warn' ? 'Warning' : p.kind === 'tip' ? 'Tip' : 'Note'
-    return [`> **${head}${p.title ? `: ${String(p.title)}` : ''}**\n>\n> ${inline(kids)}`]
-  }
-  if (el.type === Table) {
-    const head = p.head as ReactNode[]
-    const rows = p.rows as ReactNode[][]
-    return [[
-      `| ${head.map(cell).join(' | ')} |`,
-      `| ${head.map(() => '---').join(' | ')} |`,
-      ...rows.map((r) => `| ${r.map(cell).join(' | ')} |`),
-    ].join('\n')]
-  }
-  if (el.type === Params) {
-    return [(p.items as Param[]).map((it) =>
-      `- \`${it.name}\`${it.type ? ` (${it.type}${it.required ? ', required' : ''})` : it.required ? ' (required)' : ''}: ${inline(it.children)}`,
-    ).join('\n')]
-  }
-  if (el.type === Steps) return [listItems(kids).map((t, i) => `${i + 1}. ${t}`).join('\n')]
-
-  switch (el.type) {
-    case 'p': return [inline(kids)]
-    case 'ul': return [listItems(kids).map((t) => `- ${t}`).join('\n')]
-    case 'ol': return [listItems(kids).map((t, i) => `${i + 1}. ${t}`).join('\n')]
-    default: return blocks(kids)
-  }
-}
-
-function listItems(node: ReactNode): string[] {
-  const out: string[] = []
-  const visit = (n: ReactNode) => {
-    if (Array.isArray(n)) return n.forEach(visit)
-    if (!isValidElement(n)) return
-    const el = n as El
-    if (el.type === Fragment) return visit(el.props.children)
-    if (el.type === 'li') out.push(inline(el.props.children))
-  }
-  visit(node)
-  return out
-}
-
-/** The page's sections, for the "On this page" outline: every H2, in order. */
-export function outline(page: DocPage): { id: string; label: string }[] {
-  const out: { id: string; label: string }[] = []
-  const visit = (n: ReactNode) => {
-    if (Array.isArray(n)) return n.forEach(visit)
-    if (!isValidElement(n)) return
-    const el = n as El
-    if (el.type === H2) return void out.push({ id: String(el.props.id), label: inline(el.props.children) })
-    if (EXPAND.has(el.type)) return visit((el.type as (props: unknown) => ReactNode)(el.props))
-    if (el.type === Fragment || typeof el.type === 'string') visit(el.props.children)
-  }
-  visit(page.body())
-  return out
-}
-
-/** One page as Markdown, with a header pointing agents at the index. */
-export function pageMarkdown(page: DocPage): string {
+export async function pageMarkdown(page: DocPage): Promise<string> {
   return [
     `# ${page.title}`,
     `> ${page.summary}`,
-    `Source: ${pageUrl(page.slug)} · voxioagent ${SDK_VERSION} · Index: ${SITE}/docs/llms.txt`,
-    ...blocks(page.body()),
+    `Source: ${DOCS_URL}/${page.slug} · voxioagent ${SDK_VERSION} · Index: ${DOCS_URL}/llms.txt`,
+    ...write(parse(await pageText(page.slug)), page),
   ].join('\n\n') + '\n'
 }
 
 /** /docs/llms.txt: the index, in the llmstxt.org format. */
 export function llmsTxt(): string {
-  const groups = new Map<string, DocPage[]>()
-  for (const p of PAGES) groups.set(p.group, [...(groups.get(p.group) ?? []), p])
+  const list = (pages: DocPage[], depth = 0): string[] =>
+    pages.flatMap((p) => [`${'  '.repeat(depth)}- [${p.title}](${mdUrl(p.slug)}): ${p.summary}`, ...list(p.pages, depth + 1)])
   return [
     '# Voxio',
-    `> Voxio runs voice agents. The voxioagent package (${SDK_VERSION}) puts a flow (one agent) on a web page as a voice button, talking avatar or chat window, runs headless voice sessions over WebRTC, and manages flows, sessions and usage from a server.`,
-    'Browser code uses the flow key (`flowKey`). Server code uses the account key (`secretKey`) and must never run in a browser. Every page below is plain Markdown; the whole set is in one file at ' + `${SITE}/docs/llms-full.txt.`,
-    ...[...groups].map(([g, ps]) => `## ${g}\n\n${ps.map((p) => `- [${p.title}](${mdUrl(p.slug)}): ${p.summary}`).join('\n')}`),
+    `> Voxio runs voice agents: on phone numbers, and on websites as a button, a talking face or a chat. The npm package is voxioagent (${SDK_VERSION}).`,
+    `Browser code uses the flow key (\`flowKey\`). Server code uses the account key (\`secretKey\`), which must never be in a browser. Every page is plain Markdown, and all of them are in one file at ${DOCS_URL}/llms-full.txt.`,
+    ...TREE.map(({ area, pages }) => `## ${area.title}\n\n${list(pages).join('\n')}`),
   ].join('\n\n') + '\n'
 }
 
-/** /docs/llms-full.txt: every page, in order, in one file. */
-export function llmsFullTxt(): string {
-  return PAGES.map(pageMarkdown).join('\n---\n\n')
-}
-
-export { pageBySlug }
+/** /docs/llms-full.txt: every page in one file. */
+export const llmsFullTxt = async () => (await Promise.all(PAGES.map(pageMarkdown))).join('\n---\n\n')

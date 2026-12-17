@@ -90,7 +90,7 @@ function Knowledge() {
       <header className="db-pagehead">
         <div>
           <h1 className="db-h1">Knowledge</h1>
-          <p className="db-sub">PDFs your agent can look things up in. Search one with a “Look up knowledge” step in a workflow; saving the workflow connects it to the flow.</p>
+          <p className="db-sub">PDFs your agent can look things up in. Add a “Look up knowledge” step to what an agent says, and saving connects the two.</p>
         </div>
         {kbs.length > 0 && <button className="db-btn db-primary db-btn-icon" onClick={() => setDlg({ kind: 'create' })}><Icon name="plus" size={17} />New knowledge base</button>}
       </header>
@@ -166,7 +166,7 @@ function Knowledge() {
       {dlg?.kind === 'settings' && <SettingsDialog kb={dlg.kb} onClose={close}
         onSave={async (settings) => { if (await run({ op: 'settings', id: dlg.kb.id, settings })) close() }} />}
       {dlg?.kind === 'delete' && (
-        <Confirm title={`Delete ${dlg.kb.name}?`} text="Its documents and passages are removed, and every flow that uses it loses it. This can’t be undone." onClose={close}
+        <Confirm title={`Delete ${dlg.kb.name}?`} text="Its documents and passages are removed, and every agent that uses it loses it. This can’t be undone." onClose={close}
           onConfirm={async () => { if (await run({ op: 'delete', id: dlg.kb.id })) { close(); setMsg({ kind: 'ok', text: `Deleted “${dlg.kb.name}”.` }) } }} />
       )}
       {dlg?.kind === 'deleteDoc' && (

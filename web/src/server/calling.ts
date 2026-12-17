@@ -7,8 +7,10 @@ import { getRequest } from "@tanstack/react-start/server";
 import { CallStatus } from "@prisma/client";
 
 import { db, withDb } from "#/server/db";
+import { demoOn } from "#/server/demos";
 import { SERVERS } from "#/server/voice/servers";
 import { DESKS, deskById, type DeskId } from "#/lib/desks";
+import { completeNodes } from "#/server/voice/completeNodes";
 import { buildNimcCustoms } from "#/server/voice/admissionsCall";
 
 const GATEWAY = SERVERS.callbot;
@@ -63,6 +65,9 @@ function clientIp(): string | null {
 export const requestDemoCall = createServerFn({ method: "POST" })
   .inputValidator((data: { phone: string; org: string; desk: string }) => data)
   .handler(async ({ data }): Promise<CallResult> => {
+    if (!demoOn("call")) {
+      return { ok: false, reason: "This demo is switched off right now. Book a demo and we will ring you." };
+    }
     const phone = normalise(data.phone || "");
     const desk = deskById(data.desk || "");
     const org = (data.org || "").trim().slice(0, 120);
@@ -138,7 +143,8 @@ export const requestDemoCall = createServerFn({ method: "POST" })
           "from-number": FROM_NUMBER,
           "to-number": phone,
           session_id: record.id,
-          customs: buildNimcCustoms({ desk: desk.id, brand: org || desk.defaultBrand }),
+          // The privacy page says demo audio isn't stored; the call server records unless told not to.
+          customs: completeNodes({ ...buildNimcCustoms({ desk: desk.id, brand: org || desk.defaultBrand }), recording: false }),
         }),
         signal: AbortSignal.timeout(15_000),
       });

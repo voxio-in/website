@@ -1,16 +1,19 @@
 // One VAD, for its owner. Its sections (Dashboard, Users, Settings) and Ask Voxio are in the
-// side menu (dashboard.tsx, like a flow's); the open one is ?tab.
+// menu beside it, like an agent's; the open one is ?tab.
 
-import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
+import { ArrowLeftIcon, ChartNoAxesColumnIcon, SettingsIcon, SparklesIcon, UsersIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Dashboard } from '#/components/vad/Dashboard'
 import { AccessSection, LookSection, UsersSection, type ShareState } from '#/components/vad/SharePanel'
+import { askVoxio } from '#/components/dashboard/Shell'
+import { SideMenu } from '#/components/dashboard/SideMenu'
 import { Notice } from '#/components/dashboard/ui'
 import type { Spec } from '#/lib/vad/spec'
 import '#/styles/vad.css'
 
-import { DASHBOARDS_ON } from '#/lib/features'
+import { ASSISTANT_ON, DASHBOARDS_ON } from '#/lib/features'
 
 type Tab = 'dashboard' | 'users' | 'settings'
 
@@ -19,6 +22,12 @@ export const Route = createFileRoute('/dashboard/dashboards/$dashId')({
   beforeLoad: ({ context }) => { if (!DASHBOARDS_ON || !context.labs) throw redirect({ to: '/dashboard' }) },
   component: DashboardPage,
 })
+
+const TABS = [
+  { id: 'dashboard', label: 'Dashboard', Icon: ChartNoAxesColumnIcon },
+  { id: 'users', label: 'Users', Icon: UsersIcon },
+  { id: 'settings', label: 'Settings', Icon: SettingsIcon },
+] as const
 
 const SUB: Record<Tab, string> = {
   dashboard: 'Ask Voxio adds widgets for you, or press Edit to add, drag and resize them.',
@@ -57,8 +66,20 @@ function DashboardPage() {
   const status = !share ? '' : share.access === 'private' ? 'Not shared' : share.access === 'public' ? 'Shared · public' : 'Shared · sign-in'
 
   return (
+    <div className="db-agent">
+      <div className="db-agent-top"><Link to="/dashboard/dashboards" className="db-crumb"><ArrowLeftIcon size={20} />VAD</Link></div>
+      <SideMenu label={`${spec?.title ?? 'VAD'}: pages`} at={tab} groups={[{
+        items: [
+          ...TABS.map((t) => (
+            <Link key={t.id} to="/dashboard/dashboards/$dashId" params={{ dashId }} search={t.id === 'dashboard' ? {} : { tab: t.id }}
+              className={`db-side-item${tab === t.id ? ' is-active' : ''}`} aria-current={tab === t.id ? 'page' : undefined}><t.Icon size={20} /><span>{t.label}</span></Link>
+          )),
+          ...(ASSISTANT_ON ? [<button key="ask" type="button" className="db-side-item" onClick={askVoxio}><SparklesIcon size={20} /><span>Ask Voxio</span></button>] : []),
+        ],
+      }]} />
+      <div className="db-agent-page">
     <div className="db-page vad-page">
-      <div className="db-head">
+      <div className="db-pagehead">
         <div>
           <h1 className="db-h1">{tab === 'dashboard' ? spec?.title ?? 'VAD' : tab === 'users' ? 'Users' : 'Settings'}</h1>
           <p className="db-sub">{SUB[tab]}</p>
@@ -88,6 +109,8 @@ function DashboardPage() {
           </section>
         </>
       )}
+    </div>
+      </div>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { ChevronDownIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -45,7 +45,6 @@ const byKey = new Map(KNOBS.map((k) => [k.key, k]))
 const knobsOf = (keys: string[]) => keys.map((k) => byKey.get(k)).filter((k): k is Knob => !!k)
 
 function Behaviour() {
-  const { flowId } = Route.useParams()
   const keys = SECTIONS.flatMap((s) => s.keys)
   const { draft, set, dirty, commit, reset, status } = useDraft(keys as (keyof FlowDoc)[])
   // "Show extra data" takes effect the moment it's flipped: saved straight away, not through the Save bar.
@@ -86,7 +85,6 @@ function Behaviour() {
           <p className="db-sub">When your agent answers, when it stops, and what it does when nobody talks.</p>
         </div>
         <div className="db-pagehead-side">
-          <Link to="/dashboard/flows/$flowId/test" params={{ flowId }} className="db-btn db-btn-icon">Try it in Test</Link>
           <CopySettingsMenu settings={Object.fromEntries(keys.map((k) => [k, valueOf(k)]))} />
         </div>
       </header>
@@ -117,19 +115,19 @@ function Behaviour() {
           <div className="db-setcard-head">
             <div>
               <h2 className="db-h2">What the conversation shows</h2>
-              <p className="db-setcard-sub">In tests and session replays, for everyone who opens this flow.</p>
+              <p className="db-setcard-sub">In tests and conversations, for everyone who opens this agent.</p>
             </div>
           </div>
           <div className="db-knobs">
             <div className="db-knob-row">
-              <Label info="Anything a step sends besides its words, such as a frame, a score or feedback, shown as “Agent · data”. Turn it off to show only what was said, for example in a demo. The data is still saved, so turning it back on shows it again.">Show extra data</Label>
+              <Label info="Anything a step sends besides its words, such as a frame, shown as “Agent · data”. A final “score” and “feedback” always show as a result. Turn it off to show only what was said, for example in a demo. The data is still saved, so turning it back on shows it again.">Show extra data</Label>
               <div className="db-knob-ctl"><Toggle on={showData} onChange={flipShowData} /></div>
             </div>
           </div>
           {dataNote && <p className="db-fhelp">Couldn’t save: {dataNote}</p>}
         </section>
       </div>
-      <SaveBar dirty={dirty} status={status} onSave={commit} onReset={reset} />
+      <SaveBar dirty={dirty} status={status} what="You changed how it behaves" onSave={commit} onReset={reset} />
     </div>
   )
 }

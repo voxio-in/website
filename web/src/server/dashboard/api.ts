@@ -6,12 +6,13 @@
 
 import { DEFAULT_XML } from '#/lib/dashboard/callXml'
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
+import type { Prisma } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
 
-import { getSession, keepTestDetails, listSessions, totalsOf } from '#/server/sessions.server'
+import { addUp, getSession, keepTestDetails, listSessions, totalsOf, type FlowTotals } from '#/server/sessions.server'
 import { db, withDb } from '#/server/db'
 import { playableUrl } from '#/server/r2.server'
-import { AVATAR_VOICEBOT, SERVERS } from '#/server/voice/servers'
+import { AVATAR_VOICEBOT, SERVERS, voiceOrigin } from '#/server/voice/servers'
 import { currentUser } from '#/server/session.server'
 import type { Account, Delivery, FlowDoc, FlowSummary, Result, Session, TestCall, TestSetup, TestTurn } from '#/lib/dashboard/types'
 import { TEMPLATES } from '#/lib/workflow/templates'
@@ -21,6 +22,8 @@ import { faceIdsOf } from '#/lib/dashboard/faces'
 import { blankFlow, createFlowRow, flowAccess, flowKey, isAdmin, load, loadFlow, forgetAllAccounts, markFlowDeleted, mutate, mutateFlow, newKey, rekeyFlow } from './store.server'
 import { VoxioServerError } from 'voxioagent/server'
 
+import { facesOf } from './faces.server'
+import { moveLinks } from '#/server/links.server'
 import { accountClient, sessionRecordOf } from './flows.server'
 import { checkHandoffs } from './routing'
 import { cancelTestCall as sdkCancelCall, getSessionRecord, getTestCall, placeTestCall, sdkErrorText, sdkServerReady } from './test.server'
@@ -70,44 +73,54 @@ function signed(s: Session): Session {
 /** A flow this user may see (own, or any for an admin), as the dashboard shows it. */
 async function getFlowDoc(me: AuthUser, key: string): Promise<FlowDoc> {
   const loaded = await loadFlow(me, key)
-  if (!loaded) throw new Error('Flow not found')
+  if (!loaded) throw new Error('Agent not found')
   const { doc, access } = loaded
-  // An admin on someone else's flow sees whose it is, as on the Flows list.
+  // An admin on someone else's flow sees whose it is, as on the Agents list.
   const owner = access.own ? undefined : (await withDb(() => db.user.findUnique({ where: { id: access.ownerId }, select: { name: true } })))?.name
-  return { ...doc, source: access.own ? 'mock' : 'live', mock: access.own ? ['*'] : [], ...(owner ? { owner } : {}) }
+  const [flowId, faces] = await Promise.all([flowIdOf(key), facesOf([doc])])
+  const last = flowId ? await withDb(() => db.callSession.findFirst({ where: { flowId }, orderBy: { startTime: 'desc' }, select: { startTime: true } })) : null
+  return {
+    ...doc, source: access.own ? 'mock' : 'live', mock: access.own ? ['*'] : [], ...(owner ? { owner } : {}),
+    ...(last ? { lastAt: last.startTime.toISOString() } : {}), face: faces.get(faceIdsOf(doc.faces)[0] ?? ''),
+  }
 }
 
 // ---------------------------------------------------------------- flows
 
-export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
-  const me = await currentUser()
-  if (!me) return fail('Please log in again.')
-  // Only what the table shows: no workflows, transcripts or deliveries.
+/** What the Agents list and Home read of a flow: no workflows, transcripts or deliveries. */
+const SUMMARY = {
+  id: true, apiKey: true, flowName: true, createdAt: true, userId: true, runtime: true, faces: true,
+  user: { select: { name: true } },
+  agent: { select: { webhookUrl: true } },
+  numbers: { select: { phoneNumber: true }, orderBy: { phoneNumber: 'asc' } },
+} as const
+
+/** The flows this user's lists include, newest first (deleted ones too: callers decide). */
+async function listedFlows(me: AuthUser) {
   const extra = await extraKeys(me)
-  const [rows, user] = await Promise.all([
-    withDb(() => db.flow.findMany({
-      where: { OR: [{ userId: me.id }, ...(extra.length ? [{ apiKey: { in: extra } }] : [])] },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true, apiKey: true, flowName: true, createdAt: true, userId: true, runtime: true, faces: true,
-        user: { select: { name: true } },
-        agent: { select: { webhookUrl: true } },
-        numbers: { select: { phoneNumber: true }, orderBy: { phoneNumber: 'asc' } },
-      },
-    })),
+  return withDb(() => db.flow.findMany({
+    where: { OR: [{ userId: me.id }, ...(extra.length ? [{ apiKey: { in: extra } }] : [])] },
+    orderBy: { createdAt: 'desc' },
+    select: SUMMARY,
+  }))
+}
+// Typed from the columns, not from the function: naming the function here would keep it in the browser bundle.
+type ListedFlow = Prisma.FlowGetPayload<{ select: typeof SUMMARY }>
+const deletedAt = (f: ListedFlow) => (f.runtime as { deleted_at?: string } | null)?.deleted_at
+
+/** Flows as the lists show them. Totals come from the caller, which may already hold the sessions. */
+async function summariesOf(me: AuthUser, rows: ListedFlow[], totals: Map<string, FlowTotals>): Promise<FlowSummary[]> {
+  const [user, faces] = await Promise.all([
     withDb(() => db.user.findUnique({ where: { id: me.id }, select: { integrations: true } })),
+    facesOf(rows),
   ])
-  // Sessions, minutes and the last session: the same rules as every other page.
-  const byFlow = await totalsOf(rows.map((f) => f.id))
   const shops = new Map(((user?.integrations ?? []) as Account['integrations']).map((x) => [x.id, x.name]))
-  const flows: FlowSummary[] = []
-  for (const f of rows) {
-    const runtime = (f.runtime ?? {}) as { deleted_at?: string; integrations?: string[]; 'web-actions'?: unknown[] }
-    if (runtime.deleted_at) continue
-    const c = byFlow.get(f.id)
+  return rows.map((f) => {
+    const runtime = (f.runtime ?? {}) as { integrations?: string[]; 'web-actions'?: unknown[] }
+    const c = totals.get(f.id)
     const own = f.userId === me.id
-    const faces = (f.faces ?? {}) as { expressions?: unknown[] }
-    flows.push({
+    const looks = (f.faces ?? {}) as { expressions?: unknown[] }
+    return {
       key: f.apiKey,
       name: f.flowName,
       createdAt: f.createdAt.toISOString(),
@@ -115,7 +128,9 @@ export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Pro
       sessions: c?.sessions ?? 0,
       lastAt: c?.lastAt,
       minutes: c?.minutes ?? 0,
-      kind: faces.expressions?.length ? 'avatar' : f.numbers.length ? 'phone' : 'voice',
+      days: c?.days ?? [],
+      face: faces.get(faceIdsOf(f.faces)[0] ?? ''),
+      kind: looks.expressions?.length ? 'avatar' : f.numbers.length ? 'phone' : 'voice',
       owner: own ? undefined : f.user.name,
       connections: [
         ...f.numbers.map((n) => ({ kind: 'number' as const, label: n.phoneNumber })),
@@ -123,9 +138,16 @@ export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Pro
         ...(f.agent.webhookUrl ? [{ kind: 'webhook' as const, label: 'Webhook' }] : []),
         ...(runtime['web-actions']?.length ? [{ kind: 'web' as const, label: 'Website' }] : []),
       ],
-    })
-  }
-  return wire({ ok: true, data: flows })
+    }
+  })
+}
+
+export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
+  const me = await currentUser()
+  if (!me) return fail('Please log in again.')
+  const rows = (await listedFlows(me)).filter((f) => !deletedAt(f))
+  // Sessions, minutes and the last session: the same rules as every other page.
+  return wire({ ok: true, data: await summariesOf(me, rows, await totalsOf(rows.map((f) => f.id))) })
 })
 
 export const getFlow = createServerFn({ method: 'GET' })
@@ -133,7 +155,7 @@ export const getFlow = createServerFn({ method: 'GET' })
   .handler(async ({ data }): Promise<string> => {
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
-    try { return wire({ ok: true, data: await getFlowDoc(me, data.key) }) } catch (e) { return fail(`Couldn’t load this flow: ${errMsg(e)}`) }
+    try { return wire({ ok: true, data: await getFlowDoc(me, data.key) }) } catch (e) { return fail(`Couldn’t load this agent: ${errMsg(e)}`) }
   })
 
 /** Patch a flow. `patch` is JSON of a Partial<FlowDoc>. */
@@ -166,7 +188,7 @@ export const applyFlowPatch = createServerOnlyFn(async (me: AuthUser, key: strin
   try {
     await mutateFlow(me, key, (f) => { Object.assign(f, patch) })
     return { ok: true, data: await getFlowDoc(me, key) }
-  } catch (e) { return { ok: false, reason: errMsg(e) === 'Flow not found.' ? 'Flow not found.' : `Save failed: ${errMsg(e)}` } }
+  } catch (e) { return { ok: false, reason: errMsg(e) === 'Agent not found.' ? 'Agent not found.' : `Save failed: ${errMsg(e)}` } }
 })
 
 export const createFlow = createServerFn({ method: 'POST' })
@@ -182,7 +204,7 @@ export const createFlow = createServerFn({ method: 'POST' })
     // An imported workflow (JSON) wins over the template.
     const imported = data.workflow ? extractWorkflow(JSON.parse(data.workflow)) : null
     if (data.workflow && !imported) return fail('The imported JSON has no workflow in it.')
-    const draft = blankFlow('pending', data.name.trim() || 'Untitled flow', withStart(imported ?? structuredClone(tpl.workflow)))
+    const draft = blankFlow('pending', data.name.trim() || 'Untitled agent', withStart(imported ?? structuredClone(tpl.workflow)))
     if (tts) draft.tts = tts
     // Written straight to Neon; the voice servers read the same tables, so it can take calls at once.
     const flow: FlowDoc = { ...draft, key: flowKey() }
@@ -202,13 +224,13 @@ export const deleteFlow = createServerFn({ method: 'POST' })
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
     const access = await flowAccess(me, data.key)
-    if (!access || access.deleted) return fail('Flow not found.')
+    if (!access || access.deleted) return fail('Agent not found.')
     const dead = flowKey()
     try {
       await rekeyFlow(access.ownerId, data.key, dead)
       await markFlowDeleted(access.ownerId, dead)
     } catch (e) {
-      return fail(`The flow couldn’t be deleted: ${errMsg(e)}`)
+      return fail(`The agent couldn’t be deleted: ${errMsg(e)}`)
     }
     return wire({ ok: true, data: null })
   })
@@ -220,10 +242,11 @@ export const rotateFlowKey = createServerFn({ method: 'POST' })
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
     const access = await flowAccess(me, data.key)
-    if (!access || access.deleted) return fail('Flow not found.')
+    if (!access || access.deleted) return fail('Agent not found.')
     const next = flowKey()
     try {
       await rekeyFlow(access.ownerId, data.key, next)
+      await moveLinks(data.key, next)
       await mutateFlow(me, next, (f) => { f.key_rotated_at = new Date().toISOString() })
     } catch (e) { return fail(`The key couldn’t be changed: ${errMsg(e)}`) }
     return wire({ ok: true, data: next })
@@ -238,7 +261,7 @@ export const sendTestWebhook = createServerFn({ method: 'POST' })
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
     const flow = await getFlowDoc(me, data.key).catch(() => null)
-    if (!flow) return fail('Flow not found.')
+    if (!flow) return fail('Agent not found.')
     const url = flow['webhook-url']
     if (!url) return fail('Set a webhook URL first.')
     const request = {
@@ -298,17 +321,17 @@ export const placeCall = createServerFn({ method: 'POST' })
     const to = withCountryCode(data.to)
     if (!/^\+\d{8,15}$/.test(to)) return fail('Enter a 10-digit Indian number, or another country’s with its code, e.g. +1…')
     const access = await flowAccess(me, data.key)
-    if (!access || access.deleted) return fail('Flow not found.')
+    if (!access || access.deleted) return fail('Agent not found.')
 
     // Calls go out from a number attached to this flow that the caller owns, as callbot
     // requires (docs/NUMBER_OWNERSHIP.md). Admins own every number and may use VOXIO_FROM_NUMBER.
     const admin = await isAdmin(me)
     const attached = (await withDb(() => db.phoneNumber.findMany({ where: { flowApiKey: data.key }, select: { phoneNumber: true } }))).map((n) => n.phoneNumber)
     const from = data.from || attached[0] || (admin ? FROM_NUMBER : '') || ''
-    if (!from) return fail('Attach a number to this flow first: calls go out from it.')
+    if (!from) return fail('Attach a number to this agent first: calls go out from it.')
     if (!admin) {
       const owned = new Set(((await load(me)).account.numbers ?? []).map((n) => n.phone_number))
-      if (!attached.includes(from) || !owned.has(from)) return fail('That number isn’t on your account, or isn’t attached to this flow.')
+      if (!attached.includes(from) || !owned.has(from)) return fail('That number isn’t on your account, or isn’t attached to this agent.')
     }
 
     try {
@@ -449,7 +472,7 @@ export const accountOp = createServerFn({ method: 'POST' })
           }
           case 'voice.delete': {
             const used = [...Object.values(s.flows), ...Object.values(s.overlays)].some((f: any) => f.stt_ref === a.id || f.tts_ref === a.id)
-            if (used) throw new Error('This voice is used by a flow. Switch those flows first.')
+            if (used) throw new Error('This voice is used by an agent. Switch those agents first.')
             acct.voices = acct.voices.filter((v) => v.id !== a.id)
             break
           }
@@ -477,29 +500,18 @@ export const accountOp = createServerFn({ method: 'POST' })
 
 // ---------------------------------------------------------------- overview
 
-export type OverviewFlow = { key: string; name: string; source: 'live' | 'mock'; sessions: Session[]; deleted?: boolean }
+/** A flow with every session it had. Deleted flows' sessions still count, labelled as such. */
+export type OverviewFlow = Omit<FlowSummary, 'sessions'> & { sessions: Session[]; deleted?: boolean }
 
-/** Every flow with its sessions, for account-wide usage. Transcripts come as one short string, for search. */
+/** Home and Conversations: every session of every listed flow, newest first. */
 export const getOverview = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
   const me = await currentUser()
   if (!me) return fail('Please log in again.')
-  const extra = await extraKeys(me)
-  const rows = await withDb(() => db.flow.findMany({
-    where: { OR: [{ userId: me.id }, ...(extra.length ? [{ apiKey: { in: extra } }] : [])] },
-    select: { id: true, apiKey: true, flowName: true, userId: true, runtime: true },
-  }))
-  const byFlow = new Map<string, Session[]>()
-  for (const { flowId, ...x } of await listSessions(rows.map((f) => f.id))) {
-    const list = byFlow.get(flowId) ?? []
-    list.push(x as Session)
-    byFlow.set(flowId, list)
-  }
-  // Deleted flows' sessions still count, labelled as such.
-  const flows: OverviewFlow[] = rows.map((f) => ({
-    key: f.apiKey, name: f.flowName, source: f.userId === me.id ? 'mock' : 'live',
-    sessions: byFlow.get(f.id) ?? [],
-    ...((f.runtime as { deleted_at?: string } | null)?.deleted_at ? { deleted: true } : {}),
-  }))
+  const rows = await listedFlows(me)
+  const byFlow = new Map<string, Session[]>(rows.map((f) => [f.id, []]))
+  for (const { flowId, ...x } of await listSessions(rows.map((f) => f.id))) byFlow.get(flowId)!.push(x as Session)
+  const cards = await summariesOf(me, rows, new Map([...byFlow].map(([id, list]) => [id, addUp(list)])))
+  const flows: OverviewFlow[] = cards.map((c, i) => ({ ...c, sessions: byFlow.get(rows[i]!.id)!, ...(deletedAt(rows[i]!) ? { deleted: true } : {}) }))
   return wire({ ok: true, data: flows })
 })
 
@@ -521,7 +533,7 @@ export const setFlowNumber = createServerFn({ method: 'POST' })
     // The flow must be this account's, as the database service's POST /number requires; admins may use any flow.
     if (data.attach) {
       const access = await flowAccess(me, data.key)
-      if (!access || access.deleted || (!access.own && !admin)) return fail('Flow not found.')
+      if (!access || access.deleted || (!access.own && !admin)) return fail('Agent not found.')
     }
     // Through the SDK, so the data service applies its own ownership checks too.
     try {
@@ -588,7 +600,7 @@ export const duplicateFlow = createServerFn({ method: 'POST' })
 // run are testable: live ones, imported ones, and ones created or duplicated
 // here (flows.server.ts creates those on the backend).
 
-const NOT_ON_SERVERS = 'This flow isn’t on the voice servers yet, so it can’t take calls. It will be once your account is connected.'
+const NOT_ON_SERVERS = 'This agent isn’t on the voice servers yet, so it can’t take calls. It will be once your account is connected.'
 
 /** Customs arrive from the browser as JSON; only an object is accepted. */
 function parseCustoms(raw?: string): Record<string, unknown> | undefined {
@@ -606,14 +618,12 @@ async function canSee(me: AuthUser, key: string) {
 
 /**
  * Whether the voice servers can run this flow for this user. They read the
- * same Neon tables, so every flow the user may reach can run. `imported` marks
- * flows copied from the backend's Mongo by scripts/migrate-mongo.mjs (their id
- * is the Mongo _id, 24 hex).
+ * same Neon tables, so every flow the user may reach can run.
  */
 async function onVoiceServers(me: AuthUser, key: string): Promise<{ ok: boolean; imported: boolean }> {
   const access = await flowAccess(me, key)
   if (!access || access.deleted) return { ok: false, imported: false }
-  return { ok: true, imported: /^[0-9a-f]{24}$/.test(access.flowId) }
+  return { ok: true, imported: access.imported }
 }
 
 export const getTestSetup = createServerFn({ method: 'GET' })
@@ -621,9 +631,9 @@ export const getTestSetup = createServerFn({ method: 'GET' })
   .handler(async ({ data }): Promise<string> => {
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
-    if (!(await canSee(me, data.key))) return fail('Flow not found.')
+    if (!(await canSee(me, data.key))) return fail('Agent not found.')
     const { ok: testable, imported } = await onVoiceServers(me, data.key)
-    const baseUrl = urlOf(SERVERS.voicebot) ?? ''
+    const baseUrl = voiceOrigin()
     // The tester's account key goes with the flow key (as user_api_key). It is
     // their own, on their own dashboard: Developers shows it anyway.
     const account = testable
@@ -657,9 +667,9 @@ export const startTestCall = createServerFn({ method: 'POST' })
     // Only a number attached to this flow may ring out for it.
     const flow = await getFlowDoc(me, data.key).catch(() => null)
     // Admins skip both checks : they may call from any number on any flow.
-    if (!flow) return fail('Flow not found.')
+    if (!flow) return fail('Agent not found.')
     if (!(await isAdmin(me))) {
-      if (!flow.numbers.some((n) => n.phone_number === data.from)) return fail('Pick one of this flow’s numbers to call from.')
+      if (!flow.numbers.some((n) => n.phone_number === data.from)) return fail('Pick one of this agent’s numbers to call from.')
       if (!((await load(me)).account.numbers ?? []).some((n) => n.phone_number === data.from)) return fail('That number isn’t on your account.')
     }
     try {
@@ -711,7 +721,7 @@ export const getSessionDetail = createServerFn({ method: 'GET' })
   .handler(async ({ data }): Promise<string> => {
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
-    if (!(await canSee(me, data.key))) return fail('Flow not found.')
+    if (!(await canSee(me, data.key))) return fail('Agent not found.')
     const flow = await withDb(() => db.flow.findUnique({ where: { apiKey: data.key }, select: { id: true, runtime: true } }))
     const found = flow && (await getSession(flow.id, data.id))
     if (!found) return fail('Session not found.')
@@ -724,7 +734,7 @@ export const getFlowSessions = createServerFn({ method: 'GET' })
   .handler(async ({ data }): Promise<string> => {
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
-    if (!(await canSee(me, data.key))) return fail('Flow not found.')
+    if (!(await canSee(me, data.key))) return fail('Agent not found.')
     const flowId = await flowIdOf(data.key)
     return wire({ ok: true, data: flowId ? (await listSessions([flowId])).map(({ flowId: _f, ...x }) => x as Session) : [] })
   })
@@ -751,7 +761,7 @@ export const saveTestSession = createServerFn({ method: 'POST' })
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
     const input = JSON.parse(data.session) as { sessionId: string; type: string; startTime: string; seconds: number; status: string; transcript: TestTurn[]; to?: string; actions?: Session['actions']; wire?: Session['wire'] }
-    if (!(await canSee(me, data.key))) return fail('Flow not found.')
+    if (!(await canSee(me, data.key))) return fail('Agent not found.')
     const seconds = Math.max(0, Math.round(input.seconds || 0))
     const s: Session = {
       sessionId: input.sessionId, type: input.type, startTime: input.startTime,

@@ -8,6 +8,7 @@ import { demoById, type DemoId } from '#/lib/demos'
 import { toneOf } from '#/lib/sceneProps'
 import ScenePanel, { EMPTY_SCENE, type Scene } from '#/components/ScenePanel'
 import { endRoomSession, roomScene, startRoomSession, type RoomStart } from '#/server/room'
+import { claim, release } from '#/lib/live'
 import { proxyFetch } from '#/lib/rtcProxy'
 
 type Phase = 'idle' | 'asking' | 'connecting' | 'live' | 'ended' | 'failed'
@@ -20,6 +21,8 @@ export default function VoiceRoom({
   demoId,
   accent = DEFAULT_ACCENT,
   idleFace,
+  simple = false,
+  startLabel = 'Start talking',
   children,
 }: {
   demoId: DemoId
@@ -27,6 +30,9 @@ export default function VoiceRoom({
   accent?: AccentId
   /** What fills the stage before a session starts. See IdleFace. */
   idleFace?: React.ReactNode
+  /** The public page: no camera is asked for, so only the agent's face shows. */
+  simple?: boolean
+  startLabel?: string
   children?: React.ReactNode
 }) {
   const demo = demoById(demoId)
@@ -36,7 +42,9 @@ export default function VoiceRoom({
   const [agentSpeaking, setAgentSpeaking] = useState(false)
   const [muted, setMuted] = useState(false)
   const [left, setLeft] = useState<number | null>(null)
-  const [layout, setLayout] = useState<Layout>('focus')
+  const [layout, setLayout] = useState<Layout>(simple ? 'agent' : 'focus')
+  const [voiceOnly, setVoiceOnly] = useState(false)
+  const video = demo.video && !voiceOnly
   const [hasAgentVideo, setHasAgentVideo] = useState(false)
   const [hasOwnVideo, setHasOwnVideo] = useState(false)
   /* The roleplays do not greet you — they wait, and a face waiting in silence
@@ -83,6 +91,7 @@ export default function VoiceRoom({
     setCueReady(false)
     setLeft(null)
     setPhase(next)
+    release('avatar')
   }, [])
 
   useEffect(() => () => hangUp('idle'), [hangUp])
@@ -107,7 +116,7 @@ export default function VoiceRoom({
         sessionId: config.sessionId,
         customs: config.customs as Record<string, unknown>,
         participants: config.participants as unknown as ParticipantsGraph,
-        media: { audio: true, video: demo.video, camera },
+        media: { audio: true, video, camera },
         webActions: false,
         maxRetries: MAX_RECONNECTS,
         env: config.proxy ? { fetch: proxyFetch(config.sessionId) } : undefined,
@@ -163,21 +172,22 @@ export default function VoiceRoom({
       })
       void voxio.start()
     },
-    [demo.video, hangUp],
+    [video, hangUp],
   )
 
   const start = useCallback(async () => {
     setError(null)
     setPhase('asking')
+    claim('avatar', () => hangUp('ended'))
     try {
-      const config = await startRoomSession({ data: { demo: demoId, accent } })
+      const config = await startRoomSession({ data: { demo: demoId, accent, ...(video ? {} : { avatar: false }) } })
       if (!config.ok) {
         setError(config.reason)
-        setPhase('failed')
+        hangUp('failed')
         return
       }
       setPhase('connecting')
-      connect(config, demo.video)
+      connect(config, video && !simple)
     } catch (err) {
       const denied =
         err instanceof DOMException &&
@@ -187,9 +197,9 @@ export default function VoiceRoom({
           ? 'We need your microphone for this one. Allow it and press start again.'
           : 'We could not start the session. Try again in a moment.',
       )
-      setPhase('failed')
+      hangUp('failed')
     }
-  }, [connect, demoId, accent])
+  }, [connect, hangUp, demoId, accent, video, simple])
 
   const toggleMute = () => {
     const voxio = voxioRef.current
@@ -273,18 +283,19 @@ export default function VoiceRoom({
 
   return (
     <div className="room">
-      <div className={`room-stage${demo.video ? ' room-stage--video' : ''}`}>
-        {demo.video ? (
+      <div className={`room-stage${video ? ' room-stage--video' : ''}`}>
+        {video && (live || busy || !simple) ? (
           <div className={`stage stage--${layout}`}>
             {/* Both panes are always mounted — see the note on Layout. */}
             <div className="pane pane--agent">
-              <video ref={agentVideoRef} playsInline autoPlay />
+              {/* Muted: the SDK already plays her voice, and this stream carries it too. */}
+              <video ref={agentVideoRef} playsInline autoPlay muted />
               {!hasAgentVideo ? (
                 <span className="pane-empty">{live ? 'Waiting for the face…' : demo.role}</span>
               ) : null}
               <span className="pane-tag">{demo.role}</span>
             </div>
-            <div className="pane pane--you">
+            <div className="pane pane--you" hidden={simple}>
               <video ref={ownVideoRef} playsInline autoPlay muted />
               {!hasOwnVideo ? <span className="pane-empty">Camera off</span> : null}
               <span className="pane-tag">You</span>
@@ -306,7 +317,7 @@ export default function VoiceRoom({
           </div>
         ) : null}
         <p className="room-state" role="status" aria-live="polite">
-          {phase === 'idle' && `${demo.role} — press start and talk.`}
+          {phase === 'idle' && (simple ? null : `${demo.role} — press start and talk.`)}
           {phase === 'asking' && 'Asking for your microphone…'}
           {phase === 'connecting' && 'Connecting…'}
           {live &&
@@ -336,7 +347,7 @@ export default function VoiceRoom({
         />
       ) : null}
 
-      {demo.video && live ? (
+      {video && live && !simple ? (
         <div className="layouts" role="group" aria-label="Layout">
           {(['split', 'focus', 'agent', 'you'] as const).map((mode) => (
             <button
@@ -379,10 +390,13 @@ export default function VoiceRoom({
           </>
         ) : (
           <button className="btn btn-solid" type="button" onClick={start} disabled={busy}>
-            {busy ? 'Starting…' : phase === 'ended' ? 'Start again' : 'Start talking'}
+            {busy ? 'Starting…' : phase === 'ended' ? 'Start again' : startLabel}
           </button>
         )}
-        {phase === 'failed' && error ? <span className="form-note">{error}</span> : null}
+        {phase === 'failed' && error && !simple ? <span className="form-note">{error}</span> : null}
+        {phase === 'failed' && simple && video ? (
+          <button className="btn btn-ghost" type="button" onClick={() => setVoiceOnly(true)}>Use voice only</button>
+        ) : null}
       </div>
     </div>
   )

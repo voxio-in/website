@@ -62,6 +62,8 @@ export type TestSetup = {
   flowKey?: string
   /** The tester's own account key, sent alongside the flow key as user_api_key. */
   userKey?: string
+  /** On a shared link: call setup goes to this address on our site, which adds the keys. */
+  relay?: string
   /** Voice server for avatar (face) tests. */
   avatarUrl: string
   /** Copied from the old backend: the voice servers run their own copy of it. */
@@ -151,17 +153,26 @@ export type FlowDoc = {
   numbers: NumberDoc[]
   deliveries: Delivery[]
 
+  /** Added on the way out, never saved: when its last session started, and its face. */
+  lastAt?: string
+  face?: AgentFace
+
   /** Runtime knobs (pre-fire, inactivity, process-type, …) — see lib/dashboard/knobs. */
   [knob: string]: unknown
 }
 
 export type Connection = { kind: 'number' | 'integration' | 'webhook' | 'web'; label: string }
+/** The picture an agent shows as: its own face's preview. Agents without one get a nature tile (AgentPic). */
+export type AgentFace = { src: string; type?: 'image' | 'video' }
 export type FlowSummary = {
   key: string; name: string; createdAt?: string; source: Source
   sessions: number
   /** When the last session started (ISO), if any. */
   lastAt?: string
   minutes: number; connections: Connection[]
+  /** Sessions in each of the last 14 spans of 24 hours, oldest first. */
+  days: number[]
+  face?: AgentFace
   /** What the agent is: a face on the web, a phone line, or voice only. */
   kind: 'avatar' | 'phone' | 'voice'
   /** The owner's name, for an admin looking at someone else's flow. */

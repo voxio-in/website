@@ -53,19 +53,19 @@ export const LISTEN_STEPS: MoveStep[] = [
 
 export const MOVES: Move[] = [
   {
-    id: 'greeting', label: 'Greeting', blurb: 'Says hello, then waits for the caller to answer.', icon: 'voice', color: '#5ee6c8',
+    id: 'greeting', label: 'Greeting', blurb: 'Says hello, then waits for the caller to answer.', icon: 'voice', color: 'var(--chart-1)',
     steps: [{ key: 'hi', name: 'greeting', type: 'out', params: say('Hi! Thanks for calling. How can I help?') }, ...LISTEN_STEPS],
     edges: [{ from: 'hi', to: 'listen' }, { from: 'listen', to: 'words' }],
     exit: 'listen',
   },
   {
-    id: 'ask', label: 'Ask a question', blurb: 'Asks something, then waits for the answer.', icon: 'phone', color: '#7aa9ff',
+    id: 'ask', label: 'Ask a question', blurb: 'Asks something, then waits for the answer.', icon: 'phone', color: 'var(--chart-5)',
     steps: [{ key: 'q', name: 'question', type: 'out', params: say('') }, ...LISTEN_STEPS.map((s) => ({ ...s, name: s.key === 'listen' ? 'answer' : s.name }))],
     edges: [{ from: 'q', to: 'listen' }, { from: 'listen', to: 'words' }],
     exit: 'listen',
   },
   {
-    id: 'converse', label: 'AI conversation', blurb: 'The AI answers out loud, then listens again. Goes after a Listen.', icon: 'bolt', color: '#c79bff',
+    id: 'converse', label: 'AI conversation', blurb: 'The AI answers out loud, then listens again. Goes after a Listen.', icon: 'bolt', color: 'var(--chart-3)',
     needsListen: true,
     steps: [
       { key: 'ai', name: 'ai_answers', type: 'llm-streaming', params: ai('You are a friendly, concise voice assistant. Keep replies to one or two sentences.') },
@@ -75,7 +75,7 @@ export const MOVES: Move[] = [
     exit: 'ai',
   },
   {
-    id: 'ends', label: 'AI decides when to end', blurb: 'The AI talks until the conversation is over, then says goodbye and hangs up.', icon: 'check', color: '#e0a3ff',
+    id: 'ends', label: 'AI decides when to end', blurb: 'The AI talks until the conversation is over, then says goodbye and hangs up.', icon: 'check', color: 'var(--chart-3)',
     needsListen: true,
     steps: [
       { key: 'ai', name: 'ai_thinks', type: 'llm', params: ai('Have a short, friendly conversation. Set hangup to true once it is over.') },
@@ -87,12 +87,12 @@ export const MOVES: Move[] = [
     exit: 'bye',
   },
   {
-    id: 'goodbye', label: 'Goodbye and hang up', blurb: 'Says goodbye and ends the call.', icon: 'close', color: '#5ee6c8',
+    id: 'goodbye', label: 'Goodbye and hang up', blurb: 'Says goodbye and ends the call.', icon: 'close', color: 'var(--chart-1)',
     steps: [{ key: 'bye', name: 'goodbye', type: 'out', params: say('Thanks for calling. Goodbye!', { hangup: true }) }],
     edges: [],
   },
   {
-    id: 'moment', label: 'One moment…', blurb: 'Fills a silence while a slow step works.', icon: 'list', color: '#8fd3ff',
+    id: 'moment', label: 'One moment…', blurb: 'Fills a silence while a slow step works.', icon: 'list', color: 'var(--chart-1)',
     steps: [{ key: 'f', name: 'one_moment', type: 'random-speak-out', params: { phrases: ['One moment…', 'Let me check that.'], variance: 1.0 } }],
     edges: [],
   },
@@ -100,7 +100,7 @@ export const MOVES: Move[] = [
 
 /** An AI that thinks silently is never added alone: the Say that speaks its reply comes with it. */
 export const SILENT_AI: Move = {
-  id: 'silent', label: 'AI thinks (silent)', blurb: '', icon: 'check', color: '#e0a3ff',
+  id: 'silent', label: 'AI thinks (silent)', blurb: '', icon: 'check', color: 'var(--chart-3)',
   steps: [
     { key: 'ai', name: 'ai_thinks', type: 'llm', params: ai('') },
     { key: 'reply', name: 'reply', type: 'out', params: passOn(['speak', 'hangup'], 'full') },

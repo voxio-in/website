@@ -33,7 +33,6 @@ function caretCoords(el: Field, mirror: HTMLDivElement, pos: number) {
   for (const k of COPY) (mirror.style as unknown as Record<string, string>)[k] = cs[k] as string
   mirror.style.whiteSpace = area ? 'pre-wrap' : 'pre'
   mirror.style.overflowWrap = area ? 'break-word' : 'normal'
-  if (!area) mirror.style.lineHeight = `${el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)}px`
   let text = el.value.slice(0, pos)
   if (el instanceof HTMLInputElement && el.type === 'password') text = '•'.repeat(text.length)
   mirror.textContent = text
@@ -41,10 +40,14 @@ function caretCoords(el: Field, mirror: HTMLDivElement, pos: number) {
   mark.textContent = el.value.slice(pos) || '.'
   mirror.appendChild(mark)
   const lineH = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25
+  const h = Math.min(lineH, parseFloat(cs.fontSize) * 1.35)
   return {
     x: mark.offsetLeft + parseFloat(cs.borderLeftWidth) - el.scrollLeft,
-    y: mark.offsetTop + parseFloat(cs.borderTopWidth) - el.scrollTop + (area ? 0 : (el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - lineH) / 2),
-    h: Math.min(lineH, parseFloat(cs.fontSize) * 1.35),
+    // A one-line field centres its text in the space inside its padding.
+    y: parseFloat(cs.borderTopWidth) + (area
+      ? mark.offsetTop - el.scrollTop
+      : parseFloat(cs.paddingTop) + (el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - h) / 2),
+    h,
   }
 }
 
@@ -104,11 +107,14 @@ export function SmoothCaret() {
     }
 
     const attach = (el: Field) => {
+      detach()
       field = el
       placed = false
       const cs = getComputedStyle(el)
       restore = cs.caretColor !== 'auto' ? cs.caretColor : ''
-      el.style.caretColor = 'transparent'
+      // A class on the page, not a style on the field: a field focused as the page loads is
+      // not React's yet, and changing it would no longer match what the server sent.
+      document.documentElement.classList.add('has-smooth-caret')
       caret.style.display = 'block'
       place()
       last = ''
@@ -116,7 +122,7 @@ export function SmoothCaret() {
       frame = requestAnimationFrame(watch)
     }
     const detach = () => {
-      if (field) field.style.caretColor = restore
+      document.documentElement.classList.remove('has-smooth-caret')
       field = null
       caret.style.display = 'none'
       clearTimeout(idle)

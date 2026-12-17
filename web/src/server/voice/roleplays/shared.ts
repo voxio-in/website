@@ -29,6 +29,7 @@ export function buildVoiceCustoms(settings: VoiceSettings = {}) {
       ? sttSoniox(accent.sttHints)
       : {
           service: 'deepgram-streaming',
+          model: settings.sttModel ?? 'nova-3',
           'model-name': settings.sttModel ?? 'nova-3',
           language: settings.sttLanguage ?? 'en-IN',
         },
@@ -63,6 +64,8 @@ export function sttSoniox(
 ) {
   return {
     service: 'soniox',
+    // Required: the voice server refuses a config without it (422).
+    model: 'stt-rt-v4',
     'language-hints': [...hints],
     'language-hints-strict': strict,
     'enable-speaker-diarization': true,

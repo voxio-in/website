@@ -47,20 +47,20 @@ function Dashboards() {
 
   return (
     <div className="db-page">
-      <div className="db-head"><div><h1 className="db-h1">VAD</h1><p className="db-sub">Dashboards you build in Voxio and share with your clients.</p></div></div>
+      <div className="db-pagehead"><div><h1 className="db-h1">VAD</h1><p className="db-sub">Dashboards you build in Voxio and share with your clients.</p></div></div>
       {err && <Notice kind="err">{err}</Notice>}
 
       <section className="db-setcard">
         <div className="db-setcard-head">
           <div>
             <h2 className="db-h2">New VAD</h2>
-            <p className="db-setcard-sub">Starts with the essentials for one flow. Ask Voxio can then add widgets for a goal.</p>
+            <p className="db-setcard-sub">Starts with the essentials for one agent. Ask Voxio can then add widgets for a goal.</p>
           </div>
         </div>
         <div className="db-btngroup db-lookgroup vad-newgroup" role="group" aria-label="New VAD">
           <span className="db-gfield is-wide vad-ddfield">
-            <span className="db-look-cap">Flow</span>
-            <Dropdown value={flow} placeholder="Choose a flow" aria-label="Flow" options={flows.map((f) => ({ value: f.key, label: f.name }))} onChange={setFlow} />
+            <span className="db-look-cap">Agent</span>
+            <Dropdown value={flow} placeholder="Choose an agent" aria-label="Agent" options={flows.map((f) => ({ value: f.key, label: f.name }))} onChange={setFlow} />
           </span>
           <button type="button" className="db-gbtn db-gbtn-tall is-lead" disabled={!flow || busy} onClick={() => void create()}>
             <Icon name="plus" size={18} />{busy ? 'Creating…' : 'Create'}

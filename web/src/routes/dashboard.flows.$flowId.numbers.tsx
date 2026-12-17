@@ -52,7 +52,7 @@ function CallXml() {
     setBusy(true)
     const err = await save({ xml: value }).then(() => null, (e: Error) => e.message)
     setBusy(false)
-    setMsg(err ? { kind: 'err', text: err } : { kind: 'ok', text: 'Saved. The next call to this flow’s numbers uses it.' })
+    setMsg(err ? { kind: 'err', text: err } : { kind: 'ok', text: 'Saved. The next call to this agent’s numbers uses it.' })
   }
 
   return (
@@ -60,10 +60,10 @@ function CallXml() {
       <div className="db-setcard-head">
         <div>
           <h2 className="db-h2">Call XML</h2>
-          <p className="db-setcard-sub">What the carrier is told to do when a call to this flow’s numbers connects: record it, and stream audio to the agent. </p>
+          <p className="db-setcard-sub">What the carrier is told to do when a call to this agent’s numbers connects: record it, and stream audio to the agent. </p>
         </div>
       </div>
-      {!saved && <Notice kind="err">This flow has no call XML saved, so calls to its numbers fail. Check the XML below and save it.</Notice>}
+      {!saved && <Notice kind="err">This agent has no call XML saved, so calls to its numbers fail. Check the XML below and save it.</Notice>}
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       <textarea className="db-in db-mono db-xml" rows={22} spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setMsg(null) }} aria-label="Call XML" />
       {bad && <p className="db-xml-err">{bad}</p>}
@@ -113,10 +113,10 @@ function NumberRouting({ number, flowKey }: { number: string; flowKey: string })
   return (
     <div className="db-route-card">
       <div className="db-knob-row">
-        <Label info="A key-press menu can send callers to this flow, another flow or a person.">When someone calls</Label>
+        <Label info="A key-press menu can send callers to this agent, another agent or a person.">When someone calls</Label>
         <div className="db-knob-ctl">
           <div className="db-pills">
-            <button className={!draft ? 'is-on' : ''} onClick={() => { setDraft(null); setMsg(null) }}>This flow answers</button>
+            <button className={!draft ? 'is-on' : ''} onClick={() => { setDraft(null); setMsg(null) }}>This agent answers</button>
             <button className={draft ? 'is-on' : ''} onClick={() => { setDraft(draft ?? starter); setMsg(null) }}>Custom</button>
           </div>
         </div>
@@ -190,8 +190,8 @@ function Handoffs() {
         <div>
           <h2 className="db-h2">Hand-offs</h2>
           <p className="db-setcard-sub">
-            Where the AI can send a caller: a person or another flow. The workflow returns <code>transfer</code> with a
-            hand-off name (true picks the first) and can add a note in <code>transfer_info</code>. A flow that takes the
+            Where the AI can send a caller: a person or another agent. The workflow returns <code>transfer</code> with a
+            hand-off name (true picks the first) and can add a note in <code>transfer_info</code>. An agent that takes the
             call reads the note from its <code>transferred_info</code> variable. A key lets the caller jump there any time.
           </p>
         </div>
@@ -240,7 +240,7 @@ function Numbers() {
     const r = unwire(await setFlowNumber({ data: { key: flow.key, number, attach } }))
     if (!r.ok) return setMsg({ kind: 'err', text: r.reason })
     setPick('')
-    setMsg({ kind: 'ok', text: attach ? `${number} now answers with this flow.` : `${number} detached.` })
+    setMsg({ kind: 'ok', text: attach ? `${number} now answers with this agent.` : `${number} detached.` })
     await Promise.all([router.invalidate(), reload()])
   }
 
@@ -257,7 +257,7 @@ function Numbers() {
       <header className="db-pagehead">
         <div>
           <h1 className="db-h1">Numbers & calls</h1>
-          <p className="db-sub">The phone numbers this flow answers, and calls it can make.</p>
+          <p className="db-sub">The phone numbers this agent answers, and calls it can make.</p>
         </div>
       </header>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
@@ -270,19 +270,19 @@ function Numbers() {
               <div key={n.phone_number} className="db-numrow">
                 <span className="db-numicon"><Icon name="phone" size={18} /></span>
                 <span className="db-numtext"><b>{n.phone_number}</b><span>Answering since {fmtDate(n.added_at)}</span></span>
-                <button className="db-iconbtn is-danger" title="Detach from this flow" aria-label={`Detach ${n.phone_number}`} onClick={() => change(n.phone_number, false)}>
+                <button className="db-iconbtn is-danger" title="Detach from this agent" aria-label={`Detach ${n.phone_number}`} onClick={() => change(n.phone_number, false)}>
                   <Icon name="close" size={18} />
                 </button>
               </div>
             ))}
           </div>
         ) : (
-          <p className="db-muted">No number on this flow yet.</p>
+          <p className="db-muted">No number on this agent yet.</p>
         )}
 
         {others.length > 0 && (
           <div className="db-attach">
-            <Label info="Moves the number here. If another flow was using it, that flow stops answering it.">Attach a number</Label>
+            <Label info="Moves the number here. If another agent was using it, that agent stops answering it.">Attach a number</Label>
             <div className="db-attach-row">
               <Dropdown value={pick} placeholder="Choose one of your numbers" onChange={setPick} aria-label="Your numbers"
                 options={others.map((n) => ({ value: n.phone_number, label: n.phone_number, hint: n.flow ? `on ${n.flow.name}` : 'Free' }))} />
@@ -341,7 +341,7 @@ function Numbers() {
           <div className="db-setcard-head">
             <div>
               <h2 className="db-h2">Calls to {n.phone_number}</h2>
-              <p className="db-setcard-sub">Answer with this flow, or put a key-press menu first. Each key can go to an AI flow or ring a person, and you choose what happens if nobody picks up.</p>
+              <p className="db-setcard-sub">Answer with this agent, or put a key-press menu first. Each key can go to an AI agent or ring a person, and you choose what happens if nobody picks up.</p>
             </div>
           </div>
           <NumberRouting number={n.phone_number} flowKey={flow.key} />

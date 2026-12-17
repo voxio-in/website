@@ -1,9 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 
-import SiteFooter from '#/components/SiteFooter'
-import { useReveal } from '#/components/useReveal'
-
-import '#/styles/legal.css'
+import { Page, PlainTop } from '#/components/site/Page'
 
 /* Written against what the code actually stores rather than from a template.
    The three Prisma models — ContactSubmission, CallRequest and RoomSession —
@@ -12,7 +9,7 @@ import '#/styles/legal.css'
 export const Route = createFileRoute('/privacy')({
   head: () => ({
     meta: [
-      { title: 'Privacy Policy — Voxio Agents' },
+      { title: 'Privacy Policy | Voxio Agents' },
       {
         name: 'description',
         content:
@@ -25,36 +22,23 @@ export const Route = createFileRoute('/privacy')({
 })
 
 function Privacy() {
-  useReveal()
-
   return (
-    <div className="scroll">
-
-      <div className="masthead rise">
-        <span className="eyebrow">Legal</span>
-        <h1>Privacy <em>Policy</em>.</h1>
-        <p className="section-lede">
-          This site runs live demos, so it records more than a brochure would. Everything
-          it keeps is listed below, in the order you would meet it.
-        </p>
-      </div>
-
-      <section className="section">
-        <div className="legal rise">
-          <p className="legal-updated">Last updated 30 August 2026.</p>
+    <Page top={<PlainTop title="Privacy Policy" lead={<>This site runs live demos, so it records more than a brochure would. Everything it keeps is listed below, in the order you would meet it.</>} />}>
+        <div className="vx-legal">
+          <p className="vx-fine">Last updated 16 December 2026.</p>
 
           <p>
             Voxio Agents (&ldquo;we&rdquo;, &ldquo;us&rdquo;) builds voice and conversational
             agents. This policy covers <strong>voxio.in</strong> and the demos on it. It does
-            not cover agents we have built and deployed for a customer &mdash; when you speak
+            not cover agents we have built and deployed for a customer, when you speak
             to one of those, the customer operating it is the controller of that conversation
             and their own policy applies.
           </p>
 
           <h2>What we collect</h2>
 
-          <div className="legal-scroll">
-            <table className="legal-table">
+          <div className="vx-legal-scroll">
+            <table className="vx-table">
               <thead>
                 <tr>
                   <th>What</th>
@@ -64,7 +48,7 @@ function Privacy() {
               </thead>
               <tbody>
                 <tr>
-                  <td>Name, work email, organisation, the product you picked, and your message</td>
+                  <td>Name, work email, phone number if you give it, organisation, what you need, and your message</td>
                   <td>You submit the contact form</td>
                   <td>To reply to you</td>
                 </tr>
@@ -75,7 +59,7 @@ function Privacy() {
                 </tr>
                 <tr>
                   <td>Transcript of the demo conversation, its duration, and the scored outcome</td>
-                  <td>You run a calling, avatar or navigation demo</td>
+                  <td>You run a calling, avatar or website demo</td>
                   <td>To show you the result, and to debug the agent</td>
                 </tr>
                 <tr>
@@ -98,7 +82,7 @@ function Privacy() {
           <p>
             A demo needs your microphone to work. The audio is streamed to the voice service
             that runs the agent and is processed to produce the transcript you see in the
-            room. <strong>We do not store the audio.</strong> What is written to our database
+            room. <strong>We do not store the audio.</strong> You can type instead in the website demo. What is written to our database
             is the text transcript, the duration, and the scene beats the roleplay produced.
           </p>
 
@@ -111,14 +95,14 @@ function Privacy() {
 
           <ul>
             <li>
-              <strong>Contact submissions</strong> &mdash; for as long as the conversation is
+              <strong>Contact submissions</strong>: for as long as the conversation is
               live, and up to 24 months afterwards so we can pick a thread back up.
             </li>
             <li>
-              <strong>Demo sessions and transcripts</strong> &mdash; 90 days, then deleted.
+              <strong>Demo sessions and transcripts</strong>: 90 days, then deleted.
             </li>
             <li>
-              <strong>IP addresses</strong> &mdash; kept with the record they belong to and
+              <strong>IP addresses</strong>: kept with the record they belong to and
               deleted with it.
             </li>
           </ul>
@@ -148,8 +132,8 @@ function Privacy() {
           <h2>Your rights</h2>
 
           <p>
-            Depending on where you live &mdash; including under Singapore&rsquo;s PDPA,
-            India&rsquo;s DPDP Act and the GDPR &mdash; you can ask us for a copy of what we
+            Depending on where you live, including under Singapore&rsquo;s PDPA,
+            India&rsquo;s DPDP Act and the GDPR, you can ask us for a copy of what we
             hold about you, ask us to correct it, ask us to delete it, or withdraw consent you
             have given.
           </p>
@@ -195,9 +179,6 @@ function Privacy() {
             See also our <Link to="/terms">Terms of Service</Link>.
           </p>
         </div>
-      </section>
-
-      <SiteFooter />
-    </div>
+    </Page>
   )
 }

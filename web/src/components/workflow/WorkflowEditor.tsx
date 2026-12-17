@@ -643,8 +643,8 @@ function Editor(props: Props) {
       setSavedJson(JSON.stringify(toWorkflow(graph, { withUi: false })))
       setSavedLines(lineKey)
       setStatus({ kind: 'ok' })
-      toast.success('Workflow saved', res.reason ?? undefined)
-    } else { setStatus({ kind: 'err' }); toast.error('Couldn’t save the workflow', res.reason ?? undefined) }
+      toast.success('Saved', res.reason ?? undefined)
+    } else { setStatus({ kind: 'err' }); toast.error('Couldn’t save', res.reason ?? undefined) }
     return res.ok
   }
 
@@ -665,14 +665,14 @@ function Editor(props: Props) {
     <div className="wf">
       <header className="wf-bar">
         <div className="wf-title">
-          <strong>{title}</strong>
+          <strong>What it says</strong>
           {dev && <span className="wf-devbadge">Developer mode</span>}
           <span className={`wf-state${dirty ? ' is-dirty' : ''}`}>{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
         </div>
-        {/* Script: the words; Flow: the boxes and lines. */}
+        {/* Script: the words; Map: the boxes and lines. */}
         <div className="db-pills wf-modes" role="tablist" aria-label="View">
           <button role="tab" aria-selected={mode === 'script'} className={mode === 'script' ? 'is-on' : ''} onClick={() => setMode('script')}>Script</button>
-          <button role="tab" aria-selected={mode !== 'script'} className={mode !== 'script' ? 'is-on' : ''} onClick={() => setMode('canvas')}>Flow</button>
+          <button role="tab" aria-selected={mode !== 'script'} className={mode !== 'script' ? 'is-on' : ''} onClick={() => setMode('canvas')}>Map</button>
         </div>
         <div className="wf-tools">
           {/* Every tool as an icon in one combination; hovering one opens its label. */}

@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voxio site redesign</title>
+<meta name="claude:search" content="A page-by-page redesign plan for the Voxio website. Each page shows today's screenshot beside a mock-up of the proposed layout with its headings and copy, plus the faults found, where live demos go, the build order and the open decisions. A website audit and wireframe document.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0c0c);--ink:light-dark(#0b0c0c,#f1f4f2);--mut:light-dark(#555c59,#a9b3ae);--line:light-dark(#d6dad8,#313836);--field:light-dark(#b8f5d0,#123a27);--soft:light-dark(#f3f5f4,#161a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px}.pg>h3:first-child{font-size:28px}
+p{margin:0 0 1em;max-width:68ch}ul,ol{margin:0 0 1em;padding-left:1.2em}li{margin:.35em 0;max-width:68ch}a{color:inherit}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}.f{background:var(--field)}.s{background:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,4vw,48px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:20px;overflow-x:auto;padding:0 max(5vw,16px)}nav a{flex:none;padding:13px 0;text-decoration:none;font-weight:600;font-size:14px}
+@media(max-width:900px){nav{position:static}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td:first-child{font-weight:600}}
+.pg{border-top:1px solid var(--line);padding-top:36px;margin-top:44px}.meta{color:var(--mut);font-size:15px}
+.ba{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:start;margin:20px 0}.ba.one{grid-template-columns:minmax(0,1fr)}@media(max-width:640px){.ba{grid-template-columns:minmax(0,1fr)}}
+.cap{font-weight:600;font-size:14px;margin:0 0 8px}.old{height:640px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:#03171c}.old img{width:100%;display:block}
+@media(max-width:640px){.old{height:340px}}
+.mk{background:#03171c;color:#eef6f4;border-radius:10px;overflow:hidden;font-size:14px;line-height:1.45}
+.mk>div{padding:22px 20px;border-top:1px solid #17343a}.mk .bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 20px;border:0;font-size:13px;color:#b9cbc8}.bar b{color:#fff;margin-right:auto}
+.mk .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;align-items:center;background:linear-gradient(160deg,#0b5a58,#063038 60%,#03171c);border:0;padding-block:34px}
+.mk strong{display:block;font:700 18px/1.2 "Space Grotesk",sans-serif;margin-bottom:6px}.mk .hero strong{font-size:27px}.mk p{margin:0 0 10px;color:#bfd0cd}.mk .hero p{color:#e2efec}
+.bt{display:inline-block;border-radius:99px;padding:7px 14px;margin:3px 5px 3px 0;border:1px solid #6b8f8b;font-weight:600;font-size:13px}.bt.m{background:#fff;color:#06272b;border-color:#fff}
+.pan{background:#021014;border:1px solid #2b5257;border-radius:12px;padding:16px}.pan i{display:block;font-style:normal;background:#0c2a30;border-radius:8px;padding:8px 11px;margin:7px 0;color:#d8e6e3}
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.cs span{display:block;background:#0a262c;border-radius:9px;padding:13px;color:#bfd0cd}.cs b{display:block;color:#fff;margin-bottom:3px}
+.med::before{content:"▶";display:grid;place-items:center;height:74px;background:#164a4c;border-radius:6px;margin-bottom:10px;color:#fff}
+.demo{background:var(--field);border-radius:10px;padding:13px 16px;margin:0}.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 36px}.map ul{list-style:none;padding:0}.map li{border-bottom:1px solid var(--line);padding:7px 0;margin:0}
+figure{margin:0}figure img{max-width:100%;height:auto;border-radius:10px;display:block}figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+.shots{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin:28px auto 36px}.shots figure:last-child{flex:1 1 300px}
+</style></head><body>
+<header class="band f"><div class="two"><div><h1>The site explains talking agents but never lets anyone hear one</h1><p>Across 13 marketing pages there is no photo or video of the avatar, no recorded call and no live demo. The five audio clips on the calling and avatar pages are missing files. So the plan is simple: put a working product at the top of every product page, cut most of the text around it, and merge the pages that repeat each other.</p></div>
+<div><h3>What changes</h3><ul><li><b>13 marketing pages become 8.</b> Six merge into Work or Calling. Pricing is new.</li><li><b>Each product page opens with its own demo.</b> The website guide links them.</li><li><b>Home drops from about 1,300 words to 350.</b></li><li><b>Claims that aren't true today come off first.</b></li></ul><p>Step 1 is done in the local copy and not deployed. The screenshots show the site before it.</p></div></div></header>
+<nav><a href="#broken">Broken now</a><a href="#rules">Design rules</a><a href="#map">Site map</a><a href="#pages">Each page</a><a href="#demos">Demos</a><a href="#order">Build order</a><a href="#you">Your decisions</a></nav>
+
+<section class="band" id="broken"><h2>Step 1: faults fixed in the local copy</h2>
+<p>I checked the first five on voxio.in on 15 December 2026. The rest come from the local copy and its code.</p>
+<table class="stack"><thead><tr><th>What is broken</th><th>What visitors get</th><th>Fix</th></tr></thead><tbody>
+<tr><td>Voice clips</td><td>“Press play: every clip is our agent, unedited.” Play then says “Clip coming soon”. The files don't exist.</td><td>Hide the section until real recordings are added.</td></tr>
+<tr><td>Phone menu</td><td>“Log in” and “Contact us” run off both sides of the screen at 320, 360 and 390 px.</td><td>Stack them at full width.</td></tr>
+<tr><td>Desktop menu</td><td>Opening Products pushes “Contact us” off a 1280 or 1440 px screen.</td><td>Use a normal drop-down.</td></tr>
+<tr><td>Brand fonts</td><td>They failed to load in all 15 page loads I tried in Chrome. Visitors see fallback fonts.</td><td>Host both fonts on our own site.</td></tr>
+<tr><td>Wrong address page</td><td>The background appears with no visible message.</td><td>Say the page is missing and link to the three products.</td></tr>
+<tr><td>“Place a call” links</td><td>Five links lead to a demo that was removed.</td><td>Remove now. Restore with the demo.</td></tr>
+</tbody></table>
+<div class="shots"><figure><img src="img/menu.jpg" alt="Phone menu with Log in and Contact us cut off at both edges" width="258"><figcaption>Phone menu at 390 px</figcaption></figure><figure><img src="img/404.jpg" alt="Missing page showing only the aurora background"><figcaption>A wrong address. The Contact button is also pushed off screen.</figcaption></figure></div>
+<h3>Claims that contradict each other or the product</h3>
+<table class="stack"><thead><tr><th>The site says</th><th>The problem</th></tr></thead><tbody>
+<tr><td>Work: the website agent is “running on this site right now. Try it”</td><td>The demo was removed on 11 December. The contact confirmation also says the demos are live.</td></tr>
+<tr><td>“400 ms median”, “under 500 ms”, “answered in 0.4s”</td><td>Our own issue log records a 2.39 s median in an August browser test and asks for the source of 400 ms. Decided: the figures stay.</td></tr>
+<tr><td>About: “English is what every deployment on this site runs in today”</td><td>The calling page shows a Hinglish admissions desk in production.</td></tr>
+<tr><td>About: “there is no list price that would be honest”</td><td>The avatar page lists ₹9.50 a minute.</td></tr>
+<tr><td>Privacy: demo audio is not stored</td><td>The avatar page says every session is recorded. These may be different products, but confirm what the demos keep before bringing them back.</td></tr>
+<tr><td>Docs badge: voxioagent 2.0.0</td><td>The site itself uses 3.2.3.</td></tr>
+</tbody></table></section>
+
+<section class="band s" id="rules"><h2>One set of design rules</h2><div class="two"><div><h3>Keep</h3><ul><li>The aurora, the dark teal and the white main button. They are recognisable.</li><li>The one italic phrase, in the main heading only.</li><li>The strong client stories and the “it says it is an AI” promise.</li></ul><h3>Remove</h3><ul><li>The rotating five-language badge. It moves above the heading and adds little.</li><li>Small capital labels above every heading.</li><li>Six-card text grids. The same box pattern repeats on nearly every page.</li><li>The “Keep pulling for Voxio Agents” gesture, which can fight normal scrolling.</li></ul></div>
+<div><h3>Change</h3><ul><li><b>Heroes split in two:</b> words on the left, the working product on the right. On a phone, the product comes straight after the heading.</li><li><b>One main action.</b> Product pages: try it. Other pages: book a demo.</li><li><b>Text:</b> at least 16 px for reading and 14 px for labels. Today card text is 13.8 px grey.</li><li><b>Aurora only behind the hero,</b> with a dark layer under text. On Contact the grey introduction is hard to read over it.</li><li><b>Sections alternate</b> between a recording, a story, a list and a table, so pages stop looking like one long grid.</li><li><b>Plain copy:</b> one idea per sentence, no dashes for drama, no claims about rivals.</li></ul></div></div></section>
+
+<section class="band" id="map"><h2>The new site map</h2><p>Menu: Products, Work, Pricing, Docs, About, Log in, <b>Book a demo</b>. It stays the same on every page. Today “Home” means a different page inside each product.</p><div class="map"><div><h3>Keep and rebuild</h3><ul><li>Home</li><li>Calling agents</li><li>Practice avatars</li><li>Website guide</li><li>Work</li><li>About</li><li>Contact, renamed Book a demo</li></ul></div><div><h3>Add</h3><ul><li>Pricing</li><li>Later: Data and safety, once the facts are confirmed</li><li>Later: Guides, in the footer until there are three</li></ul></div><div><h3>Merge, with redirects</h3><ul><li>Testimonials → Work</li><li>Collaborations → Work</li><li>Calling / Work → Work</li><li>Calling / Collaborations → Work</li><li>Calling / Testimonials → Work</li><li>Calling / About → Calling</li></ul></div><div><h3>Light changes</h3><ul><li>Docs, Log in, Create account</li><li>Privacy, Terms</li><li>Missing page</li><li>/test: take offline. It is a public background test.</li></ul></div></div></section>
+
+<section class="band" id="pages"><h2>Each page, today and proposed</h2><p>Scroll inside the screenshots to see the whole current page. The mock-ups show order and wording, not final styling. Word counts leave out the menu and footer.</p><div id="P"></div></section>
+
+<section class="band s" id="demos"><h2>Where each demo goes</h2><table class="stack"><thead><tr><th>Place</th><th>Demo</th><th>If it can't run</th></tr></thead><tbody>
+<tr><td>Home</td><td>The guide: three buttons and a text box. It takes people to the right page.</td><td>The buttons are ordinary links.</td></tr>
+<tr><td>Calling</td><td>“Call me” with the admissions desk. The server already limits calls per number and per address.</td><td>Recorded call with transcript.</td></tr>
+<tr><td>Avatars</td><td>Mr Nair first, then Mr Muthu and the retail return.</td><td>45-second clip, then voice only.</td></tr>
+<tr><td>Website guide</td><td>A sample hospital website the visitor can watch being used.</td><td>Screen recording.</td></tr>
+<tr><td>Contact</td><td>The guide can fill the form. Only the visitor can send it.</td><td>The normal form.</td></tr>
+<tr><td>Work, Pricing, About, Docs, legal</td><td>No live demo.</td><td>Not needed.</td></tr>
+</tbody></table><div class="two" style="margin-top:32px"><div><h3>How the handover works</h3><ol><li>The visitor presses a button or types. Nothing opens or speaks by itself.</li><li>The guide moves to the page, names the demo and asks before starting it.</li><li>On yes, the guide leaves. Only one agent is ever live.</li><li>When the demo ends, the guide returns and asks if they want this for their team.</li></ol></div><div><h3>Every demo must have</h3><ul><li>A visible Stop button and the time left.</li><li>Typing as an equal choice in the guide and website demo. The old website demos didn't offer it.</li><li>A line before the microphone prompt saying what is recorded.</li><li>A recording to fall back on, so a failed demo never leaves an empty box.</li></ul></div></div></section>
+
+<section class="band" id="order"><h2>Build order</h2><table class="stack"><thead><tr><th>Step</th><th>Work</th><th>Done when</th></tr></thead><tbody>
+<tr><td>1. Repair (done locally)</td><td>Everything in “Broken now”, the false claims, and the menu.</td><td>No dead link, missing file or off-screen button at 320, 390, 768, 1280 and 1440 px.</td></tr>
+<tr><td>2. Calling and avatars (built locally; avatar face needs a new key)</td><td>New layouts with recordings first. Then bring back one call demo and one character.</td><td>Both pages are useful even with the live demos switched off.</td></tr>
+<tr><td>3. Home, Work, Contact (built locally)</td><td>Shorter Home, merged stories, redirects, simpler form.</td><td>Every old address lands on the matching story.</td></tr>
+<tr><td>4. Website page and guide (built locally; outsider test still to do)</td><td>Sample website demo, then the guide across the site and the handover.</td><td>7 of 10 outsiders finish a task without help.</td></tr>
+<tr><td>5. Pricing, Data, About (built locally; needs your prices, data facts and photo)</td><td>Build once prices, data facts and your photo are ready.</td><td>You have approved every number.</td></tr>
+</tbody></table><p style="margin-top:20px">Film after step 2. “We found five voice clips that didn't exist, so we rebuilt the page” is a good first episode because it shows the fix.</p></section>
+
+<section class="band f" id="you"><h2>What I need from you</h2><div class="two"><div><h3>Decided</h3><ul><li>Live demos return in the new guide form.</li><li>The 400 ms figure stays.</li><li>Accounts are by invitation.</li><li>No page for a single buyer type.</li><li>Echobotics is shown as our sister company.</li></ul><h3>Still open</h3><ol><li>What does calling cost per minute?</li></ol></div><div><h3>Material only you can supply</h3><ul><li>Real call recordings we have permission to publish. The site has placeholders.</li><li>A 45-second screen recording of Mr Nair.</li><li>Your photo and name for About. The avatar page currently quotes “Founder”.</li><li>A named person for each Echobotics quote.</li><li>Confirmation that each client agreed to the story told about them. The Straits logo has no story at all.</li><li>Confirmation that handing a call to staff works on a live number. It is built, but I found only test results.</li></ul></div></div></section>
+<script>{
+const bar='<div class="bar"><b>Voxio</b><span>Products</span><span>Work</span><span>Pricing</span><span>Docs</span><span>About</span><span class="bt m">Book a demo</span></div>';
+const b=(t,m)=>`<span class="bt${m?' m':''}">${t}</span>`;
+const hero=(h,p,bt,pan)=>`<div class="hero"><section><strong>${h}</strong><p>${p}</p>${bt}</section>${pan?`<section class="pan">${pan}</section>`:''}</div>`;
+const sec=(h,p,x='')=>`<div><strong>${h}</strong>${p?`<p>${p}</p>`:''}${x}</div>`;
+const cs=(a,m)=>`<section class="cs">${a.map(([h,t])=>`<span class="${m?'med':''}"><b>${h}</b>${t}</span>`).join('')}</section>`;
+const L=a=>a.map(t=>`<i>${t}</i>`).join('');
+const P=[
+{n:'Home',u:'/',img:'home',w:'1,323 words → about 350',bad:['The three products are explained twice, once in picture cards and again in text cards.','The avatar is shown as a line drawing of a face, although a real one exists.','Echobotics\' four products take more room than any Voxio product.','The long About essay sits before the final button.'],
+ m:hero('AI agents that answer calls, train staff and <em>guide your website</em>','Try one here. Talk or type.',b('Book a demo',1)+b('See our work'),'<b>What would you like to try?</b>'+L(['Answer my calls','Train my staff','Help on my website'])+'Or type a question…')
+ +sec('See each one working','',cs([['Calling agent','A real call with its transcript.'],['Practice avatar','Mr Nair avoids a question.'],['Website guide','It books an appointment.']],1))
+ +sec('Rolled out to every SIT student','After a trial with 100 to 150 students, the Singapore Institute of Technology rolled it out to all of them.','<p>Client logos · Read the story</p>')
+ +sec('How we start','',cs([['1. Tell us','One conversation your team struggles with.'],['2. We build','You get a working agent, not slides.'],['3. You test','Talk to it before you talk price.']]))
+ +sec('What it will always do','It says it is an AI. It says when it doesn\'t know. It never invents a deadline.')
+ +sec('Which conversation should we start with?','',b('Book a demo',1)),
+ d:'The guide\'s start panel. Until the guide is built, the three buttons are links.',mv:'Echobotics moves to Work. The essay moves to About, much shorter.'},
+{n:'Calling agents',u:'/calling',img:'calling',w:'1,064 words → about 500',bad:['Twelve text cards describe a phone call that nobody can hear.','The first section criticises other companies before saying what this one does.','“400 ms” takes the biggest box on the page. It stays, but smaller.','There is no price.'],
+ m:hero('An AI agent that <em>answers your phone</em>','It answers questions, takes bookings and passes the call to your team when needed. It says it is an AI on every call.',b('Book a demo',1)+b('Hear a call'),'<b>Let it call you</b>'+L(['Your phone number','Hindi and English'])+b('Call me',1)+'<p>We use your number for this one call.</p>')
+ +sec('Listen to a real call','One recording with its transcript. We also mark what it got wrong.','<section class="cs"><span class="med"><b>Admissions enquiry</b>Hindi and English</span></section>')
+ +sec('What it can do','',cs([['Answer','Questions, bookings and messages, day or night.'],['Call out','Reminders and follow-ups at the time you set.'],['Call back','If someone says “later”, it rings when they asked.']]))
+ +sec('What your team gets','A sample call record: who rang, what they wanted, what was agreed and what to do next.')
+ +sec('Where it still struggles','A short, tested list. For example: very noisy lines, unusual names and two people talking at once.')
+ +sec('What it costs','Price per minute and a sample monthly bill.',b('See pricing'))
+ +sec('Try it on your own calls','',b('Book a demo',1)),
+ d:'“Call me”, using the existing call form and limits. Admissions desk only.',mv:'The useful turn-taking text from Calling / About becomes three questions at the end. Accent clips return only as real files. The “still struggles” examples are placeholders until we have test results.'},
+{n:'Practice avatars',u:'/avatar',img:'avatar',w:'1,150 words → about 550',bad:['A page selling a lifelike face never shows one.','“Nobody animates this” is said three times.','The quote is from “Founder”, styled like a customer quote.','The accent clips advertise phone agents, not training.'],
+ m:hero('Practise the hard conversation <em>before the real one</em>','An AI patient or customer who doesn\'t make it easy. Afterwards, it shows you what you missed.',b('Talk to Mr Nair',1)+b('Watch 45 seconds'),'<span class="cs"><span class="med"><b>Mr Nair, patient</b>He is worried about something. He won\'t say what.</span></span>')
+ +sec('Choose who to face','',cs([['Mr Nair','A patient who avoids the question.'],['Mr Muthu','An applicant who arrived angry.'],['A shirt return','A customer who wants a refund.']],1))
+ +sec('One session, three parts','',cs([['Talk','No menu and no right answer to click.'],['React','Handle it badly and they get harder.'],['Review','It shows what you asked and what you never asked.']]))
+ +sec('What the trainer gets','A real sample review, shown in full.')
+ +sec('In use at SIT','The trial, the rollout and what students practise.',b('Read the story'))
+ +sec('₹9.50 a minute','₹142.50 for a 15-minute session. Recording and transcript included.')
+ +sec('It doesn\'t replace trainers','Trainers approve each case and its scoring.')
+ +sec('Which conversation do your people avoid?','',b('Book a demo',1)),
+ d:'Only three characters. Clip first, live second. Voice only when no face is free.',mv:'Before launch, test that each character waits through pauses and stays in role. Names of the speech and AI suppliers move to Data and safety.'},
+{n:'Website guide',u:'/webnav',img:'webnav',w:'904 words → about 400',bad:['Twelve cards describe something a short recording would explain.','The main button says “See it drive your system” but opens a contact form.','It claims “ready for your site” and then asks for a site to try it on.'],
+ m:hero('Say what you need. <em>The website does it.</em>','It finds the page, fills the form and stops before sending. You press the last button.',b('Try it',1)+b('Book a demo'),'<b>Sample hospital website</b>'+L(['Doctors · Appointments · Reports','Choosing Thursday, 10:30…'])+b('Book an eye check-up')+b('Find my report')+'<p>Or type what you need. Stop any time.</p>')
+ +sec('Where it helps','',cs([['Long forms','Explains a field and fills it with you.'],['Hidden pages','Finds it from your words, not the menu name.'],['Rare tasks','For staff who do it twice a year.']]))
+ +sec('You stay in control','You see each step, can stop it, and make the final choice yourself.')
+ +sec('Add it to your site','One script tag to start. Then we set up the journey with you.',b('Read the docs'))
+ +sec('Show us where people get stuck','',b('Book a demo',1)),
+ d:'One sample website and two tasks, with typing. “Stops before sending” must be built and tested before this copy goes live.',mv:'Keep the other sample sites out of public view. This page becomes your LinkedIn video once the guide runs across Voxio itself.'},
+{n:'Work',u:'/work',img:'work',w:'1,620 words, plus five merged pages → about 900',bad:['Every story opens as full text, so nothing can be scanned.','Few results are stated. Readers learn what was built, not what changed.','Echobotics appears here and on seven other pages.','A Straits logo floats without a story.'],
+ m:hero('Where Voxio is <em>in use</em>','What each team needed, what we built and what happened.','')
+ +sec('Singapore Institute of Technology','Students practise with a patient who avoids the question. Trial with 100 to 150 students, then rolled out to every student.',cs([['Clip','Mr Nair, 45 seconds'],['Status','In use']]))
+ +sec('More work','',cs([['MSF','Officers practise with a resident who refuses.'],['Yellow Ribbon','Refund practice before a retail job.'],['Echobotics','First-round interviews by phone.'],['University admissions','Course and fee calls in Hinglish.'],['SilverWings XR','Voice and avatar for its own users.'],['VOXA','Voice inside another product.']]))
+ +sec('What they say','Kapil Chabria, CEO and founder, SilverWings XR. Full quote beside the story it belongs to.')
+ +sec('Being built','Agency for Integrated Care · Acetek College')
+ +sec('Have a similar problem?','',b('Book a demo',1)),
+ d:'No live demo. One short clip on the main story.',mv:'Each story opens to: need, what we built, result, status. Where we have no result, say so. The old Collaborations page is 1,636 words, much of it about another company\'s software. Keep about 150.'},
+{n:'Pricing',u:'/pricing · new',w:'About 300 words',bad:['One product has a price, the others have none, and About says a list price wouldn\'t be honest.'],
+ m:hero('What it costs','Pay for the minutes you use.','')
+ +sec('Practice avatars: ₹9.50 a minute','',cs([['₹142.50','One 15-minute session'],['₹9,500','1,000 minutes a month'],['₹57,000','100 students, four 15-minute sessions each']]))
+ +sec('Calling agents','Your price here, split into the agent and the phone line.')
+ +sec('Website guide','Priced after we see the journey.')
+ +sec('Included, and not included','A plain two-column list: recording, transcripts, setup, phone numbers, tax.')
+ +sec('Get a price for your volume','',b('Book a demo',1)),
+ d:'No live demo. A small minutes calculator helps more.',mv:'I need the calling price, setup fees and tax wording.'},
+{n:'About',u:'/about',img:'about',w:'354 words → about 350',bad:['It says nothing about who runs the company.','It uses engine terms such as “adaptive pre-fire” and “barge-in policy”.','It repeats the half-second claim already made on the product pages.'],
+ m:hero('The people <em>behind Voxio</em>','We build AI agents for conversations that don\'t follow a script.','','<span class="cs"><span class="med"><b>Your photo or video</b>Your name and why you started</span></span>')
+ +sec('What we have learned','The voice is the easy part. Knowing when someone has finished speaking is harder.')
+ +sec('Season 1: how we built it','Six short videos. Each shows one problem and how we fixed it.')
+ +sec('How we work','',cs([['We build first','You test before you decide.'],['We say what fails','Limits are on the product page.'],['We say it is AI','On every call.']]))
+ +sec('Where we are','Singapore and India',b('Book a demo',1)),
+ d:'No live demo.',mv:'Common questions move to the page they belong to, with the language and price answers corrected.'},
+{n:'Book a demo',u:'/contact',img:'contact',w:'209 words → about 120',bad:['Animated letters fill the top, so the form starts near the bottom of the first screen.','The introduction is hard to read over the aurora.','The form asks for no phone number and offers no meeting time.','The confirmation sends people to demos that no longer exist.'],
+ m:hero('Book a demo','Tell us one conversation. We\'ll show you an agent handling it.','<p>1. We reply within two working days.<br>2. We ask a few questions.<br>3. You try a working agent.</p>',L(['Name','Work email','Phone or WhatsApp, optional','What do you need? Calls · Training · Website · Not sure','Tell us about the conversation'])+b('Send',1))
+ +sec('After sending','“We have your message.” Then: choose a meeting time, or hear a recorded call while you wait.'),
+ d:'The guide may fill the form. It never presses Send.',mv:'Needs a calendar link from you. Without one, keep the two-day promise.'}
+];
+document.getElementById('P').innerHTML=P.map(p=>`<article class="pg"><h3>${p.n}</h3><p class="meta">${p.u} · ${p.w}</p><h3>What's wrong</h3><ul>${p.bad.map(x=>`<li>${x}</li>`).join('')}</ul><div class="ba${p.img?'':' one'}">${p.img?`<section><p class="cap">Today</p><section class="old" tabindex="0" aria-label="Screenshot of today's ${p.n} page"><img loading="lazy" src="img/${p.img}.jpg" alt="Today's ${p.n} page"></section></section>`:''}<section><p class="cap">Proposed</p><section class="mk">${bar}${p.m}</section></section></div><p class="demo"><b>Demo:</b> ${p.d}</p><p style="margin-top:14px"><b>Notes:</b> ${p.mv}</p></article>`).join('')+`<article class="pg"><h3>Pages with small changes</h3><table class="stack"><thead><tr><th>Page</th><th>Change</th></tr></thead><tbody>
+<tr><td>Docs</td><td>Correct the version. Keep the layout, which is the clearest on the site. Add “Try the sample website” to the website quick start.</td></tr>
+<tr><td>Log in</td><td>Keep. Use one name everywhere: it says “Voxio” here and “Voxio Agents” elsewhere. I suggest Voxio.</td></tr>
+<tr><td>Create account</td><td>Done: invite only, with “Ask for access”.</td></tr>
+<tr><td>Privacy</td><td>Layout is fine. Update demo recording, where data is processed and how long it is kept before demos return. Add a direct contact email.</td></tr>
+<tr><td>Terms</td><td>Keep. It says client names and logos appear with permission, so confirm that.</td></tr>
+<tr><td>Data and safety, later</td><td>Heading: “What we record and where it goes”. One table: data, where it goes, how long, who can see it. Our issue log says customer data leaves India, so this needs your confirmation first.</td></tr>
+<tr><td>Missing page</td><td>Heading: “We can't find that page”. Three product links and a Home button.</td></tr>
+<tr><td>Search and sharing</td><td>Each page gets its own sharing link. The search site map gets Pricing and the docs. The file AI assistants read stops saying there is no public API.</td></tr>
+</tbody></table></article>`;
+}</script></body></html>

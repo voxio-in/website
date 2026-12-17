@@ -17,8 +17,8 @@ import WirePanel from '#/components/dashboard/test/WirePanel'
 import TestSettings, { changedCount, type TestOverrides } from '#/components/dashboard/test/TestSettings'
 import { useWire } from '#/components/dashboard/test/wire'
 import { Dialog, Loading, Notice, Toggle, useFlow } from '#/components/dashboard/ui'
-import { NAME_MAX, clipName, fmtDur, showsData, unwire } from '#/lib/dashboard/client'
-import { KNOBS } from '#/lib/dashboard/knobs'
+import { clipName, fmtDur, showsData, unwire } from '#/lib/dashboard/client'
+import { hasSteps, importedCustoms, isSet } from '#/lib/dashboard/testCall'
 import type { Account, TestSetup } from '#/lib/dashboard/types'
 import { getAccount, getTestSetup, saveTestSession } from '#/server/dashboard/api'
 
@@ -43,9 +43,6 @@ const LIPSYNC = {
 
 type Kind = 'browser' | 'chat' | 'phone'
 type Result = (BrowserResult | PhoneResult | ChatResult) & { note?: string }
-
-/** A provider config the voice server can use: a populated document, or an id it will look up. */
-const isSet = (p: unknown) => (typeof p === 'string' ? !!p : !!(p && typeof p === 'object' && (p as { service?: unknown }).service))
 
 type Gap = { key: 'stt' | 'tts' | 'agent'; title: string; text: string; page: 'voice' | 'workflow'; action: string }
 
@@ -81,20 +78,7 @@ function TestTab() {
   const lipsync = LIPSYNC[face?.detector ?? 's3fd']
 
   const customs = useMemo(() => {
-    const c: Record<string, unknown> = {}
-    // Imported flows: the voice servers run their own copy (the backend's Mongo),
-    // which dashboard saves don't reach. Send what's saved here with the call, so
-    // the test runs the flow as it is in the dashboard.
-    if (setup?.imported) {
-      if (isSet(flow.stt)) c.stt_id = flow.stt
-      if (isSet(flow.tts)) c.tts_id = flow.tts
-      if (Object.keys(flow.workflow?.nodes ?? {}).length) {
-        const { ui: _ui, ...workflow } = flow.workflow
-        // The engine requires the key on the agent; empty is fine (no webhook is sent).
-        c.agent_id = { workflow, 'webhook-url': flow['webhook-url'] ?? '' }
-      }
-      for (const k of KNOBS) if (flow[k.key] !== undefined && flow[k.key] !== null) c[k.key] = flow[k.key]
-    }
+    const c = setup?.imported ? importedCustoms(flow) : {}
     // "Settings for this test" go on top, for this test only.
     if (over.tts) c.tts_id = over.tts
     if (over.stt) c.stt_id = over.stt
@@ -107,7 +91,7 @@ function TestTab() {
   const gaps: Gap[] = []
   if (!isSet(flow.stt) && !customs?.stt_id) gaps.push({ key: 'stt', title: 'Listening isn’t set up', text: 'The agent can’t hear callers without a speech-to-text setup.', page: 'voice', action: 'Set up listening' })
   if (!isSet(flow.tts) && !customs?.tts_id) gaps.push({ key: 'tts', title: 'Speaking isn’t set up', text: 'The agent can’t talk without a voice.', page: 'voice', action: 'Choose a voice' })
-  if (!Object.keys(flow.workflow?.nodes ?? {}).length) gaps.push({ key: 'agent', title: 'The workflow is empty', text: 'The agent has nothing to say or do yet.', page: 'workflow', action: 'Build the workflow' })
+  if (!hasSteps(flow)) gaps.push({ key: 'agent', title: 'The workflow is empty', text: 'The agent has nothing to say or do yet.', page: 'workflow', action: 'Build the workflow' })
   const voiceReady = !gaps.length
   const chatReady = !gaps.some((g) => g.key === 'agent')
   // Only a missing voice can be patched from the dialog; an empty workflow can't.
@@ -122,7 +106,7 @@ function TestTab() {
     setResult(r)
     // The message log goes with it, so the session can be read back like the live test.
     const saved = unwire(await saveTestSession({ data: { key: flow.key, session: JSON.stringify({ ...r, wire: wireNow.current }) } }))
-    if (!saved.ok) setResult({ ...r, note: `Couldn’t keep it in Sessions: ${saved.reason}` })
+    if (!saved.ok) setResult({ ...r, note: `Couldn’t keep this conversation: ${saved.reason}` })
     await reload()
   }, [flow.key, reload])
 
@@ -156,15 +140,15 @@ function TestTab() {
   const tiles: { kind: Kind; icon: IconName; title: string; text: string; button: string; blocked: string | null }[] = [
     {
       kind: 'browser', icon: 'voice', title: 'Talk in the browser', text: 'Speak to it with your microphone, like a web call.', button: 'Start talking',
-      blocked: off(!setup.testable ? 'Not on the voice servers yet' : !voiceFixable ? 'Build the workflow first' : false),
+      blocked: off(!setup.testable ? 'Not on the voice servers yet' : !voiceFixable ? 'Write what it says first' : false),
     },
     {
       kind: 'chat', icon: 'list', title: 'Chat with it', text: 'Type to it, like a chat window on your site.', button: 'Start chatting',
-      blocked: off(!setup.testable ? 'Not on the voice servers yet' : !setup.chatUrl ? 'No chat server is configured' : !chatReady ? 'Build the workflow first' : false),
+      blocked: off(!setup.testable ? 'Not on the voice servers yet' : !setup.chatUrl ? 'No chat server is configured' : !chatReady ? 'Write what it says first' : false),
     },
     {
-      kind: 'phone', icon: 'phone', title: 'Call my phone', text: 'It rings you from this flow’s number.', button: 'Call me',
-      blocked: off(!setup.testable ? 'Not on the voice servers yet' : !setup.phone ? 'Coming soon' : !flow.numbers.length ? 'Attach a number first' : !voiceFixable ? 'Build the workflow first' : false),
+      kind: 'phone', icon: 'phone', title: 'Call my phone', text: 'It rings you from this agent’s number.', button: 'Call me',
+      blocked: off(!setup.testable ? 'Not on the voice servers yet' : !setup.phone ? 'Coming soon' : !flow.numbers.length ? 'Attach a number first' : !voiceFixable ? 'Write what it says first' : false),
     },
   ]
   // One filled button: the first test that can run.
@@ -196,7 +180,7 @@ function TestTab() {
       {result.note && <span className="db-muted">{result.note}</span>}
       <span className="db-testresult-actions db-btngroup" role="group">
         <Link to="/dashboard/flows/$flowId" params={{ flowId: flow.key }} search={{ session: result.sessionId }} className="db-gbtn">
-          <Icon name="list" size={18} />View in sessions
+          <Icon name="list" size={18} />See the conversation
         </Link>
         {result.transcript.length > 0 && (
           <button className="db-gbtn" onClick={copyTranscript}><Icon name={copied ? 'check' : 'copy'} size={18} />{copied ? 'Copied' : 'Copy transcript'}</button>
@@ -212,7 +196,8 @@ function TestTab() {
     <div className="db-page db-test">
       <header className="db-pagehead">
         <div>
-          <h1 className="db-h1 db-flowname" title={flow.flow_name.length > NAME_MAX ? flow.flow_name : undefined}>Test “{clipName(flow.flow_name)}”</h1>
+          <h1 className="db-h1">Talk to it</h1>
+          <p className="db-sub">Try it the way people will. Every test is kept under Conversations.</p>
         </div>
       </header>
 
@@ -222,7 +207,7 @@ function TestTab() {
         <section className="db-setcard db-testgaps">
           <h2 className="db-h2">Finish setting it up first</h2>
           <p className="db-muted">
-            {chatReady ? 'Voice tests need these. You can still test it by chat.' : 'This flow can’t be tested until these are done.'}
+            {chatReady ? 'Voice tests need these. You can still test it by chat.' : 'This agent can’t be tested until these are done.'}
             {gaps.some((g) => g.key === 'stt' || g.key === 'tts') && ' For one test, you can also pick a saved voice under “Try different settings” in the test.'}
           </p>
           {gapList()}
@@ -257,7 +242,7 @@ function TestTab() {
       <AnimatePresence>
       {open && setup.flowKey && (
         <Dialog key={open} layoutId={`test-${open}`} big={started || showCode || tsetOpen} title={`${TITLES[open]} “${clipName(flow.flow_name)}”`} onClose={close}
-          sub={open === 'chat' ? 'Type to your agent. Uses the flow’s own settings.' : open === 'phone' ? 'It rings the number you enter, from this flow’s number.' : undefined}
+          sub={open === 'chat' ? 'Type to your agent. Uses the agent’s own settings.' : open === 'phone' ? 'It rings the number you enter, from this agent’s number.' : undefined}
 >
           <div className={`db-testdlg${showCode || (tsetOpen && open !== 'chat') ? ' has-code' : ''}${started || showCode || tsetOpen ? '' : ' is-small'}`}>
             <div className="db-testdlg-main">
@@ -276,11 +261,9 @@ function TestTab() {
               {voiceBlocked && !live && gapList(true)}
 
               <Suspense fallback={<Loading inline label="Getting ready" />}>
-                {open === 'browser' && (voiceBlocked && !live ? (
-                  <div className="db-test-go"><button className="db-btn db-primary db-btn-icon db-btn-lg" disabled><Icon name="voice" size={18} />Start talking</button></div>
-                ) : (
+                {open === 'browser' && !(voiceBlocked && !live) && (
                   <BrowserTest key={sessionKey} flowKey={setup.flowKey} setup={setup} video={avatar} camera={camera} customs={customs} participants={participants} showData={showsData(flow)} log={wire.log} onLive={setLive} onDone={onDone} />
-                ))}
+                )}
                 {open === 'chat' && <ChatTest flowKey={setup.flowKey} chatUrl={setup.chatUrl} showData={showsData(flow)} log={wire.log} onLive={setLive} onDone={onDone} />}
                 {open === 'phone' && <PhoneTest flow={flow} setup={setup} customs={customs} blocked={voiceBlocked} log={wire.log} onLive={setLive} onDone={onDone} />}
               </Suspense>

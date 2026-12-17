@@ -155,9 +155,9 @@ export default function SettingsPanel({ id, data, isStart, issues, onParams, onR
               <div key={`${f.key}-${i}`} className={`wf-field${inline ? ' is-inline' : ''}${off ? ' is-off' : ''}`}>
                 <Label>{f.label}</Label>
                 {off
-                  ? <p className="wf-help">Works only with {f.tts!.map((t) => SERVICE_NAME[t] ?? t).join(' or ')} voices. This flow speaks with {voiceName}.</p>
+                  ? <p className="wf-help">Works only with {f.tts!.map((t) => SERVICE_NAME[t] ?? t).join(' or ')} voices. This agent speaks with {voiceName}.</p>
                   : <FieldInput field={f} value={p[f.key]} params={p} onChange={(v) => set(f.key, v)} onPatch={(patch) => onParams({ ...p, ...patch })} />}
-                {wrongVoice && !off && <p className="wf-help is-warn">This flow speaks with {voiceName}, which reads cues like [laughs] out loud. Turn this off.</p>}
+                {wrongVoice && !off && <p className="wf-help is-warn">This agent speaks with {voiceName}, which reads cues like [laughs] out loud. Turn this off.</p>}
                 {/* The one line that decides the choice, in view, not only behind an (i). */}
                 {f.help && !off && !wrongVoice && <p className="wf-help">{f.help}</p>}
               </div>

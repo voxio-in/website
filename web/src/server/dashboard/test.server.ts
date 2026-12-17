@@ -34,7 +34,7 @@ export function sdkErrorText(e: unknown): string {
       case 'invalid-number': return 'That phone number doesn’t look right. Use the country code, e.g. +91…'
       case 'unauthorized':
       case 'forbidden': return 'The voice service didn’t accept our key. Ask the Voxio team to check it.'
-      case 'not-found': return 'The voice service doesn’t know this flow or call.'
+      case 'not-found': return 'The voice service doesn’t know this agent or call.'
       case 'rate-limited': return 'Too many tries in a row. Wait a minute and try again.'
       case 'invalid-request': return `The voice service refused the request: ${e.message}`
       default: return 'Couldn’t reach the voice service. Try again.'

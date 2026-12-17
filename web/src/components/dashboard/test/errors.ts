@@ -6,8 +6,8 @@ const MESSAGES: Record<string, string> = {
   'no-device': 'No microphone found.',
   'insecure-context': 'Testing needs https (or localhost).',
   unsupported: 'This browser can’t make voice calls. Try Chrome, Edge or Safari.',
-  auth: 'The voice server didn’t accept this flow. Check that it’s connected.',
-  rejected: 'The voice server didn’t accept this flow. Check that it’s connected.',
+  auth: 'The voice server didn’t accept this agent. Check that it’s connected.',
+  rejected: 'The voice server didn’t accept this agent. Check that it’s connected.',
   network: 'The connection dropped. Try again.',
   'connection-lost': 'The connection dropped. Try again.',
 }
@@ -17,8 +17,9 @@ export function testErrorText(e: { code?: string; message?: string; status?: num
   // A refused typed message comes back on the data channel, with no HTTP
   // status. The call itself is fine.
   if (e.code === 'rejected' && !e.status) return `That message wasn’t sent${e.detail ? `: ${e.detail}` : '.'} The call is still on.`
+  if (e.status === 410) return 'This link has ended. Ask the person who shared it for a new one.'
   // A 5xx is the voice server failing to build the call, usually because the
   // flow is missing a piece (no listening setup, no workflow), not the network.
-  if (e.status && e.status >= 500) return 'The voice server couldn’t start this flow. Check that its voice and workflow are set up, then try again.'
+  if (e.status && e.status >= 500) return 'The voice server couldn’t start this agent. Check that its voice and workflow are set up, then try again.'
   return (e.code && MESSAGES[e.code]) || e.message || 'Something went wrong. Try again.'
 }
