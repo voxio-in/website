@@ -13,6 +13,7 @@ import { Page } from '#/components/site/Page'
 import Reveal from '#/components/site/Reveal'
 import Scene from '#/components/site/Scene'
 import Section from '#/components/site/Section'
+import { asset } from '#/lib/asset'
 
 export const Route = createFileRoute('/work')({
   head: () =>
@@ -88,16 +89,16 @@ function Work() {
       }
       closing={{ place: 'hill', title: 'Tell us about your team', button: 'Tell us who you need' }}
     >
-      <Story id="sit" name="Singapore Institute of Technology" logo={{ src: '/assets/SIT.png', width: 1200, height: 549 }} title="Students talk to a patient before they meet a real one">
+      <Story id="sit" name="Singapore Institute of Technology" logo={{ src: asset('/assets/SIT.png'), width: 1200, height: 549 }} title="Students talk to a patient before they meet a real one">
         <p>Students could name the disease, then freeze in front of a real patient. They needed somewhere to get the conversation wrong first.</p>
         <p>We built the patient. He says little, drifts off the point and gets uneasy when pushed too fast. The student runs the consultation.</p>
         <p>When it ends, he becomes the teacher. He goes through what they asked, and what they never asked. It runs on SIT’s own servers.</p>
       </Story>
-      <Story id="singapore" name="Ministry of Social and Family Development, Singapore" logo={{ src: '/assets/MSF.png', width: 250, height: 123 }} title="Officers practise with a resident who has already decided the answer is no">
+      <Story id="singapore" name="Ministry of Social and Family Development, Singapore" logo={{ src: asset('/assets/MSF.png'), width: 250, height: 123 }} title="Officers practise with a resident who has already decided the answer is no">
         <p>Role-play with a polite colleague doesn’t prepare them for that meeting.</p>
         <p>We built an angry resident who gets louder when talked over, and calms down only when the officer does what would calm a person.</p>
       </Story>
-      <Story id="yellow-ribbon" name="Yellow Ribbon Singapore" logo={{ src: '/assets/yellow-ribbon.png', width: 661, height: 320 }} title="People practise for work before they’re released">
+      <Story id="yellow-ribbon" name="Yellow Ribbon Singapore" logo={{ src: asset('/assets/yellow-ribbon.png'), width: 661, height: 320 }} title="People practise for work before they’re released">
         <p>They are preparing for shop jobs, where an upset customer is part of the day.</p>
         <p>We built a customer demanding a refund. The trainee has to acknowledge the complaint, check the receipt, explain the policy and offer a remedy, in the right order.</p>
       </Story>

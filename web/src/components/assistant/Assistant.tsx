@@ -7,7 +7,6 @@
 // included; you can keep many, and they are listed in the sidebar.
 
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ThinkingOrb } from 'thinking-orbs'
 import { useRouter } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpIcon, AtSignIcon, ArrowUpRightIcon, ChevronRightIcon, Maximize2Icon, Minimize2Icon, MoveHorizontalIcon, PaperclipIcon, PlusIcon, SquareIcon, XIcon } from 'lucide-react'
@@ -19,6 +18,7 @@ import TestCard, { type TestSpec } from './TestCard'
 import DraftDocCard, { type DraftDoc } from './DraftDocCard'
 import { DownloadCard, FollowUpsCard, type FollowUps } from './LeadCards'
 import { AudioPlayer } from '#/components/dashboard/kit/AudioPlayer'
+import { BusyFace } from '#/components/dashboard/ui'
 
 type Mention = { kind: 'flow' | 'step' | 'session' | 'face' | 'voice' | 'number' | 'knowledge' | 'file'; id: string; label: string; flow?: string }
 type Ctx = { page?: string; flow?: { key: string; name: string }; step?: string; session?: string; timezone?: string }
@@ -481,7 +481,7 @@ function ApplyAll({ cards, chat, onCard }: { cards: Card[]; chat: string | null;
     <div className="as-applyall">
       <span>{busy ? `${busy === 'apply' ? 'Applying' : 'Discarding'} ${Math.min(done + 1, pending.length)} of ${pending.length}…` : `${pending.length} changes proposed`}</span>
       <span className="db-btngroup" role="group" aria-label="All proposed changes">
-        <button type="button" className="db-gbtn is-lead" disabled={!!busy} onClick={() => void all('apply')}>{busy === 'apply' ? <><ThinkingOrb state="working" size={20} />Applying…</> : `Apply all ${pending.length}`}</button>
+        <button type="button" className="db-gbtn is-lead" disabled={!!busy} onClick={() => void all('apply')}>{busy === 'apply' ? <><BusyFace />Applying…</> : `Apply all ${pending.length}`}</button>
         <button type="button" className="db-gbtn" disabled={!!busy} onClick={() => void all('discard')}>Discard all</button>
       </span>
       {err && <p className="as-err">{err}</p>}
@@ -580,7 +580,7 @@ function ChangeCard({ card, chat, onCard }: { card: Card; chat: string | null; o
       <div className="as-change-actions">
         {card.status === 'pending' && <>
           <span className="db-btngroup" role="group" aria-label="Proposed change">
-            <button type="button" className="db-gbtn is-lead" disabled={!!busy} onClick={() => void run('apply')}>{busy === 'apply' ? <><ThinkingOrb state="working" size={20} />Applying…</> : card.vad ? (card.vad.isNew ? 'Create VAD' : 'Save changes') : 'Apply'}</button>
+            <button type="button" className="db-gbtn is-lead" disabled={!!busy} onClick={() => void run('apply')}>{busy === 'apply' ? <><BusyFace />Applying…</> : card.vad ? (card.vad.isNew ? 'Create VAD' : 'Save changes') : 'Apply'}</button>
             <button type="button" className="db-gbtn" disabled={!!busy} onClick={() => void run('discard')}>Discard</button>
           </span>
         </>}

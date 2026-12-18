@@ -4,12 +4,14 @@ import AuthForm from '#/components/auth/AuthForm'
 import AuthPage from '#/components/auth/AuthPage'
 import { privateHead } from '#/components/site/head'
 import SiteLink from '#/components/site/SiteLink'
+import { forgetViewer } from '#/lib/dashboard/viewer'
 import { safeNext } from '#/lib/safe-next'
 import { getMe, logIn } from '#/server/auth'
 
 export const Route = createFileRoute('/login')({
   validateSearch: (s: Record<string, unknown>): { next?: string } => (typeof s.next === 'string' ? { next: s.next } : {}),
   beforeLoad: async ({ search }) => {
+    forgetViewer()
     if (await getMe()) throw redirect({ href: safeNext(search.next) })
   },
   head: () => privateHead('Log in | Voxio'),

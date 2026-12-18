@@ -14,9 +14,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { unwire } from '#/lib/dashboard/client'
 import type { TestSetup } from '#/lib/dashboard/types'
-import { getMe } from '#/server/auth'
+import { viewer } from '#/lib/dashboard/viewer'
 import { getTestSetup } from '#/server/dashboard/api'
-import { getHasLabs } from '#/server/dashboard/numbers'
 
 import { lookToWebActions, readStoredLook } from '#/lib/lab/look'
 
@@ -30,9 +29,9 @@ export const Route = createFileRoute('/lab/$page')({
   head: () => ({ meta: [{ title: 'Sunrise Clinic · Web-nav lab' }, { name: 'robots', content: 'noindex, nofollow' }] }),
   validateSearch: (s: Record<string, unknown>) => ({ flow: typeof s.flow === 'string' ? s.flow : '' }),
   beforeLoad: async ({ location }) => {
-    const user = await getMe()
-    if (!user) throw redirect({ to: '/login', search: { next: location.href } })
-    if (!(await getHasLabs())) throw redirect({ to: '/dashboard' })
+    const who = await viewer()
+    if (!who) throw redirect({ to: '/login', search: { next: location.href } })
+    if (!who.labs) throw redirect({ to: '/dashboard' })
   },
   loaderDeps: ({ search }) => ({ flow: search.flow }),
   loader: async ({ deps }) => (deps.flow ? unwire<TestSetup>(await getTestSetup({ data: { key: deps.flow } })) : null),

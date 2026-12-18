@@ -1,5 +1,6 @@
 // Public links that end: one table (DemoLink), one set of rules. A link opens either a sample site
-// (/d/<code>, `site` is its id) or one agent to talk to (/talk/<code>, `site` is AGENT).
+// (/d/<code>, `site` is its id), one agent to talk to (/talk/<code>, `site` is AGENT) or one saved
+// conversation to read (/session/<code>, `site` is SESSION, `look` says which and what it shows).
 // The code is the only thing a visitor holds. Calls go through relayVoice, which adds the keys here.
 
 import { randomInt } from 'node:crypto'
@@ -11,6 +12,9 @@ import type { AuthUser } from '#/server/session.server'
 
 /** `site` of a link that opens an agent instead of a sample site. */
 export const AGENT = 'agent'
+/** `site` of a link that shows one saved conversation. */
+export const SESSION = 'session'
+const kindOf = (l: { site: string }) => (l.site === AGENT || l.site === SESSION ? l.site : 'site')
 export const MIN_TTL_MIN = 5
 export const MAX_TTL_MIN = 30 * 24 * 60
 
@@ -20,16 +24,16 @@ const CHARS = 'abcdefghijkmnpqrstuvwxyz23456789'
 const newCode = () => Array.from({ length: 16 }, () => CHARS[randomInt(CHARS.length)]).join('')
 
 /** The link, if it is of this kind and still live. */
-export async function liveLink(code: string, kind: 'site' | typeof AGENT): Promise<Link | null> {
+export async function liveLink(code: string, kind: 'site' | typeof AGENT | typeof SESSION): Promise<Link | null> {
   if (!/^[a-z0-9]{4,16}$/i.test(code)) return null
   const row = await withDb(() => db.demoLink.findUnique({ where: { code } }))
   if (!row || row.revokedAt || row.expiresAt.getTime() <= Date.now()) return null
-  return (row.site === AGENT) === (kind === AGENT) ? row : null
+  return kindOf(row) === kind ? row : null
 }
 
 /** Live links, newest first. A reseller sees only the ones they made; an admin everyone's. */
 export async function liveLinks(me: AuthUser, where: Prisma.DemoLinkWhereInput): Promise<Link[]> {
-  const mine = (await isAdmin(me)) ? {} : { createdById: me.id }
+  const mine = isAdmin(me) ? {} : { createdById: me.id }
   return withDb(() => db.demoLink.findMany({ where: { ...where, ...mine, revokedAt: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: 'desc' }, take: 50 }))
 }
 
@@ -43,7 +47,7 @@ export async function createLink(me: AuthUser, l: { site: string; flowKey: strin
 /** Ends a link now. Only its maker or an admin may. */
 export async function endLink(me: AuthUser, code: string): Promise<boolean> {
   const row = await withDb(() => db.demoLink.findUnique({ where: { code } }))
-  if (!row || (row.createdById !== me.id && !(await isAdmin(me)))) return false
+  if (!row || (row.createdById !== me.id && !isAdmin(me))) return false
   await withDb(() => db.demoLink.update({ where: { code }, data: { revokedAt: new Date() } }))
   return true
 }

@@ -6,15 +6,17 @@
 
 import { DEFAULT_XML } from '#/lib/dashboard/callXml'
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
 
-import { addUp, getSession, keepTestDetails, listSessions, totalsOf, type FlowTotals } from '#/server/sessions.server'
+import { NO_TOTALS, countSessions, findSessions, keepTestDetails, tallySessions, toSession, totalsOf, type CountedFlow, type FlowTally, type FoundSession, type SessionFilter } from '#/server/sessions.server'
 import { db, withDb } from '#/server/db'
 import { playableUrl } from '#/server/r2.server'
 import { AVATAR_VOICEBOT, SERVERS, voiceOrigin } from '#/server/voice/servers'
 import { currentUser } from '#/server/session.server'
-import type { Account, Delivery, FlowDoc, FlowSummary, Result, Session, TestCall, TestSetup, TestTurn } from '#/lib/dashboard/types'
+import type { Channel } from '#/lib/dashboard/client'
+import { RECENT_DAYS, packPoints, type PackedPoints } from '#/lib/dashboard/points'
+import type { Account, AgentFace, Delivery, FlowDoc, FlowSummary, Result, Session, SessionEnding, SessionRow, TestCall, TestSetup, TestTurn } from '#/lib/dashboard/types'
 import { TEMPLATES } from '#/lib/workflow/templates'
 import { extractWorkflow, withStart } from '#/lib/workflow/convert'
 import { TTS_PROVIDERS, tidyTts } from '#/lib/dashboard/providers'
@@ -60,9 +62,7 @@ function pinnedKeys(): { key: string; env: string }[] {
 }
 
 /** Keys of other people's flows this user's lists include: the pinned ones, for admins only. */
-async function extraKeys(me: AuthUser): Promise<string[]> {
-  return (await isAdmin(me)) ? pinnedKeys().map((p) => p.key) : []
-}
+const extraKeys = (me: AuthUser) => (isAdmin(me) ? pinnedKeys().map((p) => p.key) : [])
 
 /** Recordings sit in a private bucket: sign them on the way out, never in the table. */
 function signed(s: Session): Session {
@@ -75,12 +75,14 @@ async function getFlowDoc(me: AuthUser, key: string): Promise<FlowDoc> {
   const loaded = await loadFlow(me, key)
   if (!loaded) throw new Error('Agent not found')
   const { doc, access } = loaded
-  // An admin on someone else's flow sees whose it is, as on the Agents list.
-  const owner = access.own ? undefined : (await withDb(() => db.user.findUnique({ where: { id: access.ownerId }, select: { name: true } })))?.name
-  const [flowId, faces] = await Promise.all([flowIdOf(key), facesOf([doc])])
-  const last = flowId ? await withDb(() => db.callSession.findFirst({ where: { flowId }, orderBy: { startTime: 'desc' }, select: { startTime: true } })) : null
+  const [owner, faces, last] = await Promise.all([
+    // An admin on someone else's flow sees whose it is, as on the Agents list.
+    access.own ? null : withDb(() => db.user.findUnique({ where: { id: access.ownerId }, select: { name: true } })),
+    facesOf([doc]),
+    withDb(() => db.callSession.findFirst({ where: { flowId: access.flowId }, orderBy: { startTime: 'desc' }, select: { startTime: true } })),
+  ])
   return {
-    ...doc, source: access.own ? 'mock' : 'live', mock: access.own ? ['*'] : [], ...(owner ? { owner } : {}),
+    ...doc, source: access.own ? 'mock' : 'live', mock: access.own ? ['*'] : [], ...(owner ? { owner: owner.name } : {}),
     ...(last ? { lastAt: last.startTime.toISOString() } : {}), face: faces.get(faceIdsOf(doc.faces)[0] ?? ''),
   }
 }
@@ -95,59 +97,68 @@ const SUMMARY = {
   numbers: { select: { phoneNumber: true }, orderBy: { phoneNumber: 'asc' } },
 } as const
 
-/** The flows this user's lists include, newest first (deleted ones too: callers decide). */
-async function listedFlows(me: AuthUser) {
-  const extra = await extraKeys(me)
-  return withDb(() => db.flow.findMany({
-    where: { OR: [{ userId: me.id }, ...(extra.length ? [{ apiKey: { in: extra } }] : [])] },
-    orderBy: { createdAt: 'desc' },
-    select: SUMMARY,
-  }))
+/**
+ * The flows this user's lists include, newest first (deleted ones too: callers decide), and `ids`,
+ * the same flows as a query: what hangs off them is read alongside instead of after.
+ */
+function listed(me: AuthUser) {
+  const extra = extraKeys(me)
+  return {
+    flows: () => withDb(() => db.flow.findMany({
+      where: { OR: [{ userId: me.id }, ...(extra.length ? [{ apiKey: { in: extra } }] : [])] },
+      orderBy: { createdAt: 'desc' },
+      select: SUMMARY,
+      relationLoadStrategy: 'join',
+    })),
+    ids: Prisma.sql`SELECT id FROM flows WHERE user_id = ${me.id} ${extra.length ? Prisma.sql`OR api_key IN (${Prisma.join(extra)})` : Prisma.empty}`,
+  }
 }
 // Typed from the columns, not from the function: naming the function here would keep it in the browser bundle.
 type ListedFlow = Prisma.FlowGetPayload<{ select: typeof SUMMARY }>
 const deletedAt = (f: ListedFlow) => (f.runtime as { deleted_at?: string } | null)?.deleted_at
 
-/** Flows as the lists show them. Totals come from the caller, which may already hold the sessions. */
-async function summariesOf(me: AuthUser, rows: ListedFlow[], totals: Map<string, FlowTotals>): Promise<FlowSummary[]> {
-  const [user, faces] = await Promise.all([
-    withDb(() => db.user.findUnique({ where: { id: me.id }, select: { integrations: true } })),
-    facesOf(rows),
-  ])
-  const shops = new Map(((user?.integrations ?? []) as Account['integrations']).map((x) => [x.id, x.name]))
-  return rows.map((f) => {
-    const runtime = (f.runtime ?? {}) as { integrations?: string[]; 'web-actions'?: unknown[] }
-    const c = totals.get(f.id)
-    const own = f.userId === me.id
-    const looks = (f.faces ?? {}) as { expressions?: unknown[] }
-    return {
-      key: f.apiKey,
-      name: f.flowName,
-      createdAt: f.createdAt.toISOString(),
-      source: own ? 'mock' : 'live',
-      sessions: c?.sessions ?? 0,
-      lastAt: c?.lastAt,
-      minutes: c?.minutes ?? 0,
-      days: c?.days ?? [],
-      face: faces.get(faceIdsOf(f.faces)[0] ?? ''),
-      kind: looks.expressions?.length ? 'avatar' : f.numbers.length ? 'phone' : 'voice',
-      owner: own ? undefined : f.user.name,
-      connections: [
-        ...f.numbers.map((n) => ({ kind: 'number' as const, label: n.phoneNumber })),
-        ...(runtime.integrations ?? []).map((id) => ({ kind: 'integration' as const, label: shops.get(id) ?? id })),
-        ...(f.agent.webhookUrl ? [{ kind: 'webhook' as const, label: 'Webhook' }] : []),
-        ...(runtime['web-actions']?.length ? [{ kind: 'web' as const, label: 'Website' }] : []),
-      ],
-    }
-  })
+/** The names of the account's connected shops, by id. */
+const shopsOf = async (me: AuthUser) => {
+  const user = await withDb(() => db.user.findUnique({ where: { id: me.id }, select: { integrations: true } }))
+  return new Map(((user?.integrations ?? []) as Account['integrations']).map((x) => [x.id, x.name]))
+}
+
+/** A flow as the lists show it, without its figures. */
+type FlowCard = Omit<FlowSummary, 'sessions' | 'lastAt' | 'minutes' | 'days'>
+function cardOf(me: AuthUser, f: ListedFlow, shops: Map<string, string>, faces: Map<string, AgentFace>): FlowCard {
+  const runtime = (f.runtime ?? {}) as { integrations?: string[]; 'web-actions'?: unknown[] }
+  const own = f.userId === me.id
+  const looks = (f.faces ?? {}) as { expressions?: unknown[] }
+  return {
+    key: f.apiKey,
+    name: f.flowName,
+    createdAt: f.createdAt.toISOString(),
+    source: own ? 'mock' : 'live',
+    face: faces.get(faceIdsOf(f.faces)[0] ?? ''),
+    kind: looks.expressions?.length ? 'avatar' : f.numbers.length ? 'phone' : 'voice',
+    owner: own ? undefined : f.user.name,
+    connections: [
+      ...f.numbers.map((n) => ({ kind: 'number' as const, label: n.phoneNumber })),
+      ...(runtime.integrations ?? []).map((id) => ({ kind: 'integration' as const, label: shops.get(id) ?? id })),
+      ...(f.agent.webhookUrl ? [{ kind: 'webhook' as const, label: 'Webhook' }] : []),
+      ...(runtime['web-actions']?.length ? [{ kind: 'web' as const, label: 'Website' }] : []),
+    ],
+  }
 }
 
 export const listFlows = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
   const me = await currentUser()
   if (!me) return fail('Please log in again.')
-  const rows = (await listedFlows(me)).filter((f) => !deletedAt(f))
+  const { flows, ids } = listed(me)
   // Sessions, minutes and the last session: the same rules as every other page.
-  return wire({ ok: true, data: await summariesOf(me, rows, await totalsOf(rows.map((f) => f.id))) })
+  const [all, totals, shops] = await Promise.all([flows(), totalsOf(ids), shopsOf(me)])
+  const rows = all.filter((f) => !deletedAt(f))
+  const faces = await facesOf(rows)
+  const data: FlowSummary[] = rows.map((f) => {
+    const { sessions, minutes, lastAt, days } = totals.get(f.id) ?? NO_TOTALS
+    return { ...cardOf(me, f, shops, faces), sessions, minutes, lastAt, days }
+  })
+  return wire({ ok: true, data })
 })
 
 export const getFlow = createServerFn({ method: 'GET' })
@@ -325,7 +336,7 @@ export const placeCall = createServerFn({ method: 'POST' })
 
     // Calls go out from a number attached to this flow that the caller owns, as callbot
     // requires (docs/NUMBER_OWNERSHIP.md). Admins own every number and may use VOXIO_FROM_NUMBER.
-    const admin = await isAdmin(me)
+    const admin = isAdmin(me)
     const attached = (await withDb(() => db.phoneNumber.findMany({ where: { flowApiKey: data.key }, select: { phoneNumber: true } }))).map((n) => n.phoneNumber)
     const from = data.from || attached[0] || (admin ? FROM_NUMBER : '') || ''
     if (!from) return fail('Attach a number to this agent first: calls go out from it.')
@@ -381,7 +392,7 @@ export const getFaceLibrary = createServerFn({ method: 'GET' })
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
     const extra = data.scope === 'all' ? await extraKeys(me) : []
-    const admin = await isAdmin(me)
+    const admin = isAdmin(me)
     const flows = await withDb(() => db.flow.findMany({
       where: { OR: [{ userId: me.id }, ...(extra.length ? [{ apiKey: { in: extra } }] : [])] },
       select: { apiKey: true, flowName: true, faces: true, runtime: true },
@@ -498,22 +509,122 @@ export const accountOp = createServerFn({ method: 'POST' })
     return wire({ ok: true, data: null })
   })
 
-// ---------------------------------------------------------------- overview
+// ---------------------------------------------------------------- conversations
 
-/** A flow with every session it had. Deleted flows' sessions still count, labelled as such. */
-export type OverviewFlow = Omit<FlowSummary, 'sessions'> & { sessions: Session[]; deleted?: boolean }
+/** A conversation as a list row shows it, with its agent. */
+export type Convo = { s: SessionRow; agent: { key: string; name: string; face?: AgentFace; deleted?: boolean } }
+/** One page of conversations. `found` match the search, out of `total`; `agents` are the ones with any. */
+export type Found = { rows: Convo[]; more: boolean; found: number; total: number; agents: { key: string; name: string }[] }
+/** What to find: in one agent's conversations (`flow`), or in every listed agent's. `before` is the last row already shown. */
+export type Find = {
+  flow?: string; agent?: string; id?: string; q?: string; channel?: Channel; from?: string; ending?: SessionEnding
+  limit?: number; before?: { startTime: string; sessionId: string }
+}
 
-/** Home and Conversations: every session of every listed flow, newest first. */
-export const getOverview = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
+const agentOf = (f: ListedFlow, faces: Map<string, AgentFace>): Convo['agent'] =>
+  ({ key: f.apiKey, name: f.flowName, face: faces.get(faceIdsOf(f.faces)[0] ?? ''), ...(deletedAt(f) ? { deleted: true } : {}) })
+
+const convosOf = (rows: FoundSession[], flows: ListedFlow[], faces: Map<string, AgentFace>): Convo[] => {
+  const by = new Map(flows.map((f) => [f.id, agentOf(f, faces)]))
+  return rows.flatMap(({ flowId, ...s }) => { const agent = by.get(flowId); return agent ? [{ s, agent }] : [] })
+}
+
+/** The flows a list reads: one this user may see, or all the listed ones. Null when it may not. */
+async function flowsFor(me: AuthUser, key?: string): Promise<ListedFlow[] | null> {
+  if (!key) return listed(me).flows()
+  const f = await withDb(() => db.flow.findUnique({ where: { apiKey: key }, select: SUMMARY, relationLoadStrategy: 'join' }))
+  return f && !deletedAt(f) && (f.userId === me.id || isAdmin(me)) ? [f] : null
+}
+
+/** A page of these flows' conversations, with how many there are. */
+async function findIn(flows: ListedFlow[], d: Find) {
+  const q = d.q?.trim().toLowerCase()
+  const filter: SessionFilter = {
+    q, id: d.id, channel: d.channel, ending: d.ending, from: d.from ? new Date(d.from) : undefined,
+    // An agent that isn't in these flows finds nothing.
+    ...(d.agent ? { flowId: flows.find((f) => f.apiKey === d.agent)?.id ?? '' } : {}),
+    ...(q ? { named: flows.filter((f) => f.flowName.toLowerCase().includes(q)).map((f) => f.id) } : {}),
+  }
+  const ids = flows.map((f) => f.id)
+  const [page, tally, faces] = await Promise.all([
+    findSessions(ids, filter, Math.min(Math.max(Math.floor(d.limit ?? 24), 1), 50), d.before), tallySessions(ids, filter), facesOf(flows),
+  ])
+  const had = new Set(tally.map((t) => t.flowId))
+  const found: Found = {
+    rows: convosOf(page.rows, flows, faces), more: page.more,
+    found: tally.reduce((a, t) => a + t.found, 0), total: tally.reduce((a, t) => a + t.total, 0),
+    agents: flows.filter((f) => had.has(f.id)).map((f) => ({ key: f.apiKey, name: f.flowName })).sort((a, b) => a.name.localeCompare(b.name)),
+  }
+  return { found, tally }
+}
+
+/** Conversations, a page at a time; the search and the filters run in the database. */
+export const findConversations = createServerFn({ method: 'GET' })
+  .inputValidator((d: Find) => d)
+  .handler(async ({ data }): Promise<string> => {
+    const me = await currentUser()
+    if (!me) return fail('Please log in again.')
+    const flows = await flowsFor(me, data.flow)
+    if (!flows) return fail('Agent not found.')
+    return wire({ ok: true, data: (await findIn(flows, data)).found })
+  })
+
+// The charts start with this many days; an older period is fetched when someone picks it.
+const recentFrom = () => new Date(Date.now() - (RECENT_DAYS + 1) * 864e5)
+const pointsOf = (rows: CountedFlow[], flows: ListedFlow[]) => packPoints(flows.map((f) => [f.id, f.apiKey]), rows)
+
+/** The figures behind a chart whose period starts before the recent days. */
+export const getPoints = createServerFn({ method: 'GET' })
+  .inputValidator((d: { flow?: string; from: string; to: string }) => d)
+  .handler(async ({ data }): Promise<string> => {
+    const me = await currentUser()
+    if (!me) return fail('Please log in again.')
+    const flows = await flowsFor(me, data.flow)
+    if (!flows) return fail('Agent not found.')
+    return wire({ ok: true, data: pointsOf(await countSessions(flows.map((f) => f.id), { from: new Date(data.from), to: new Date(data.to) }), flows) })
+  })
+
+/** An agent on Home. `lastId` is its newest conversation; a deleted agent's still count. */
+export type HomeAgent = FlowCard & { sessions: number; lastAt?: string; lastId?: string; deleted?: boolean }
+export type HomeData = { agents: HomeAgent[]; total: number; firstAt?: string; latest: Convo[]; recent: PackedPoints }
+
+/** Home: every agent with its totals, the newest conversations and the recent figures. */
+export const getHome = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
   const me = await currentUser()
   if (!me) return fail('Please log in again.')
-  const rows = await listedFlows(me)
-  const byFlow = new Map<string, Session[]>(rows.map((f) => [f.id, []]))
-  for (const { flowId, ...x } of await listSessions(rows.map((f) => f.id))) byFlow.get(flowId)!.push(x as Session)
-  const cards = await summariesOf(me, rows, new Map([...byFlow].map(([id, list]) => [id, addUp(list)])))
-  const flows: OverviewFlow[] = cards.map((c, i) => ({ ...c, sessions: byFlow.get(rows[i]!.id)!, ...(deletedAt(rows[i]!) ? { deleted: true } : {}) }))
-  return wire({ ok: true, data: flows })
+  const { flows: read, ids } = listed(me)
+  const [flows, tally, latest, recent, shops] = await Promise.all([
+    read(), tallySessions(ids), findSessions(ids, {}, 5), countSessions(ids, { from: recentFrom() }), shopsOf(me),
+  ])
+  const faces = await facesOf(flows)
+  const by = new Map(tally.map((t) => [t.flowId, t]))
+  const data: HomeData = {
+    agents: flows.map((f) => {
+      const t = by.get(f.id)
+      return { ...cardOf(me, f, shops, faces), sessions: t?.total ?? 0, lastAt: t?.lastAt.toISOString(), lastId: t?.lastId, ...(deletedAt(f) ? { deleted: true } : {}) }
+    }),
+    total: tally.reduce((a, t) => a + t.total, 0),
+    firstAt: firstOf(tally),
+    latest: convosOf(latest.rows, flows, faces),
+    recent: pointsOf(recent, flows),
+  }
+  return wire({ ok: true, data })
 })
+const firstOf = (tally: FlowTally[]) => (tally.length ? new Date(Math.min(...tally.map((t) => t.firstAt.getTime()))).toISOString() : undefined)
+
+/** One agent's conversations for its Overview: the first page, the newest one and the recent figures. */
+export type AgentHome = { found: Found; firstAt?: string; lastAt?: string; lastId?: string; recent: PackedPoints }
+export const getAgentHome = createServerFn({ method: 'GET' })
+  .inputValidator((d: { key: string; limit: number }) => d)
+  .handler(async ({ data }): Promise<string> => {
+    const me = await currentUser()
+    if (!me) return fail('Please log in again.')
+    const flows = await flowsFor(me, data.key)
+    if (!flows) return fail('Agent not found.')
+    const [{ found, tally }, recent] = await Promise.all([findIn(flows, { limit: data.limit }), countSessions([flows[0]!.id], { from: recentFrom() })])
+    const out: AgentHome = { found, firstAt: firstOf(tally), lastAt: tally[0]?.lastAt.toISOString(), lastId: tally[0]?.lastId, recent: pointsOf(recent, flows) }
+    return wire({ ok: true, data: out })
+  })
 
 // ---------------------------------------------------------------- numbers
 
@@ -528,7 +639,7 @@ export const setFlowNumber = createServerFn({ method: 'POST' })
     if (!me) return fail('Please log in again.')
     const store = (await load(me))
     // Attaching and detaching both need the number to be owned by this account (admins own every number).
-    const admin = await isAdmin(me)
+    const admin = isAdmin(me)
     if (!admin && !(store.account.numbers ?? []).some((n) => n.phone_number === data.number)) return fail('That number isn’t on your account.')
     // The flow must be this account's, as the database service's POST /number requires; admins may use any flow.
     if (data.attach) {
@@ -668,7 +779,7 @@ export const startTestCall = createServerFn({ method: 'POST' })
     const flow = await getFlowDoc(me, data.key).catch(() => null)
     // Admins skip both checks : they may call from any number on any flow.
     if (!flow) return fail('Agent not found.')
-    if (!(await isAdmin(me))) {
+    if (!isAdmin(me)) {
       if (!flow.numbers.some((n) => n.phone_number === data.from)) return fail('Pick one of this agent’s numbers to call from.')
       if (!((await load(me)).account.numbers ?? []).some((n) => n.phone_number === data.from)) return fail('That number isn’t on your account.')
     }
@@ -714,29 +825,21 @@ export const cancelTestCall = createServerFn({ method: 'POST' })
 
 const flowIdOf = async (key: string) => (await withDb(() => db.flow.findUnique({ where: { apiKey: key }, select: { id: true } })))?.id
 
-/** A session's recording and transcript, for the replay dialog. */
-/** One whole session (transcript with extra data, recording signed), for a replay opened from Home. */
+/** One whole session (transcript with extra data, recording signed), for a replay opened from a list. */
 export const getSessionDetail = createServerFn({ method: 'GET' })
   .inputValidator((d: { key: string; id: string }) => d)
   .handler(async ({ data }): Promise<string> => {
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
-    if (!(await canSee(me, data.key))) return fail('Agent not found.')
-    const flow = await withDb(() => db.flow.findUnique({ where: { apiKey: data.key }, select: { id: true, runtime: true } }))
-    const found = flow && (await getSession(flow.id, data.id))
-    if (!found) return fail('Session not found.')
-    return wire({ ok: true, data: { session: signed(found.session), showData: (flow.runtime as Record<string, unknown> | null)?.['show-data'] !== false } })
-  })
-
-/** A flow's sessions as list rows (labelled by server/sessions.server.ts); a replay fetches one whole. */
-export const getFlowSessions = createServerFn({ method: 'GET' })
-  .inputValidator((d: { key: string }) => d)
-  .handler(async ({ data }): Promise<string> => {
-    const me = await currentUser()
-    if (!me) return fail('Please log in again.')
-    if (!(await canSee(me, data.key))) return fail('Agent not found.')
-    const flowId = await flowIdOf(data.key)
-    return wire({ ok: true, data: flowId ? (await listSessions([flowId])).map(({ flowId: _f, ...x }) => x as Session) : [] })
+    // One query with its flow, then the same access rule as everywhere: nothing is returned to anyone else.
+    const row = await withDb(() => db.callSession.findFirst({
+      where: { sessionId: data.id, flow: { apiKey: data.key } },
+      include: { flow: { select: { userId: true, runtime: true } } },
+      relationLoadStrategy: 'join',
+    }))
+    const runtime = row?.flow.runtime as Record<string, unknown> | null | undefined
+    if (!row || runtime?.deleted_at || (row.flow.userId !== me.id && !isAdmin(me))) return fail('Session not found.')
+    return wire({ ok: true, data: { session: signed(toSession(row)), showData: runtime?.['show-data'] !== false } })
   })
 
 export const getSessionRecording = createServerFn({ method: 'GET' })

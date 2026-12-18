@@ -18,13 +18,6 @@ export type Session = {
   minutes?: number
   /** Whether `minutes` is the text estimate (chat / no talk time). */
   estimated?: boolean
-  /**
-   * A list row: `transcription` is only the spoken words for search (cut short), `first` is the
-   * caller's first words, `replay` says what the replay shows. The whole session is fetched on open.
-   */
-  slim?: boolean
-  first?: string
-  replay?: 'steps' | 'play'
   totalAiTime: number
   totalHumanTime: number
   aiTokens: number
@@ -45,6 +38,16 @@ export type Session = {
   actions?: { id: string; label: string }[]
   wire?: { id: number; dir: 'out' | 'in'; label: string; data: unknown; at: number; ref?: number }[]
 }
+
+/** A conversation in a list: what its row shows. The whole session is fetched when it opens. */
+export type SessionRow = Pick<Session, 'sessionId' | 'type' | 'startTime' | 'totalConnectedTime' | 'minutes' | 'estimated'> & {
+  /** The line the search found, or the caller's first words. */
+  said: string
+}
+export type SessionEnding = 'completed' | 'other' | 'unknown'
+
+/** A session as charts and totals count it. `key`: its agent's. */
+export type Point = { key: string; startTime: string; totalConnectedTime: number; minutes: number }
 
 /** What the Test tab may do for a flow. */
 export type TestSetup = {

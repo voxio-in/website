@@ -5,7 +5,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 import { currentUser } from '#/server/session.server'
 import { hasLabs } from '#/server/dashboard/store.server'
-import { AGENT, createLink, endLink, liveLinks } from '#/server/links.server'
+import { AGENT, SESSION, createLink, endLink, liveLinks } from '#/server/links.server'
 import { siteOrigin } from '#/server/origin.server'
 import { DEMO_SITES, isDemoSite, labFlowKey } from './sites.server'
 
@@ -15,7 +15,7 @@ export type DemoLinkView = { code: string; url: string; site: string; siteName: 
 
 async function admin() {
   const me = await currentUser()
-  return me && (await hasLabs(me)) ? me : null
+  return me && hasLabs(me) ? me : null
 }
 const view = (r: { code: string; site: string; flowKey: string; expiresAt: Date; createdAt: Date; revokedAt: Date | null }, base: string): DemoLinkView => ({
   code: r.code, url: `${base}/d/${r.code}`, site: r.site, siteName: DEMO_SITES.find((s) => s.id === r.site)?.name ?? r.site,
@@ -27,7 +27,7 @@ export const listDemoSites = createServerFn({ method: 'GET' }).handler(async ():
   const me = await admin()
   if (!me) return { ok: false, reason: 'Only the Voxio team can do this.' }
   const base = siteOrigin()
-  const rows = await liveLinks(me, { site: { not: AGENT } })
+  const rows = await liveLinks(me, { site: { notIn: [AGENT, SESSION] } })
   return { ok: true, data: { sites: DEMO_SITES.map(({ id, name, what }) => ({ id, name, what })), links: rows.map((r) => view(r, base)) } }
 })
 

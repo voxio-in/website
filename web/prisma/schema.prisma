@@ -109,6 +109,7 @@ model User {
   knowledge    KnowledgeBase[]
   dashboards   Dashboard[]
   chats        AssistantChat[]
+  vavoScenes   VavoScene[]
 
   @@map("users")
 }
@@ -828,4 +829,16 @@ model DemoLink {
   createdAt   DateTime  @default(now())
 
   @@index([expiresAt])
+}
+
+// A VAvo scene a person has seen (dashboard): Settings shows these, the rest stay "?".
+model VavoScene {
+  id      String   @id @default(cuid())
+  userId  String   @map("user_id")
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sceneId String   @map("scene_id")
+  seenAt  DateTime @default(now()) @map("seen_at")
+
+  @@unique([userId, sceneId])
+  @@map("vavo_scenes")
 }

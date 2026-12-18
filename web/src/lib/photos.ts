@@ -4,6 +4,8 @@
 // scripts/photos.py: put any new photo through it. All are CC0 originals; sources are in docs/photos.md.
 // Files: public/assets/nature/<name>-<width>.webp.
 
+import { asset } from '#/lib/asset'
+
 /** Photos that fill the screen, and the part of each to keep in view. */
 export const SCENES = {
   cloudline: '50% 40%',   // Home
@@ -44,6 +46,6 @@ const SMALL = [640, 1280]
 
 export function photo(name: SceneName | BandName | TileName) {
   const widths = name in SCENES || (BANDS as readonly string[]).includes(name) ? WIDE : SMALL
-  const url = (w: number) => `/assets/nature/${name}-${w}.webp`
+  const url = (w: number) => asset(`/assets/nature/${name}-${w}.webp`)
   return { src: url(widths[1]!), srcSet: widths.map((w) => `${url(w)} ${w}w`).join(', ') }
 }

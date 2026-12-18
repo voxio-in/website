@@ -16,7 +16,7 @@ import { SendHorizontal } from 'lucide-react'
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { ArrowLeftRightIcon, MicIcon, Volume1Icon, Volume2Icon, VolumeXIcon } from 'lucide-react'
-import { ThinkingOrb } from 'thinking-orbs'
+import { Scene } from '#/components/vavo/Scene'
 import { VoiceBeam } from 'voice-glow'
 
 import Icon from '../Icon'
@@ -33,13 +33,14 @@ export type Line = {
 }
 export type PageAction = { id: string; label: string }
 
-const ORB = {
-  connecting: 'connecting',
-  ringing: 'connecting',
+/** What VAvo does in each state of the call: the real state, never chance. */
+const SCENE = {
+  connecting: 'waiting-politely',
+  ringing: 'ringing-out',
   listening: 'listening',
   'in-call': 'listening',
-  thinking: 'working',
-  speaking: 'composing',
+  thinking: 'chew',
+  speaking: 'my-turn',
 } as const
 
 const LABEL: Record<LiveState, string> = {
@@ -166,10 +167,10 @@ export default function LivePanel({
     }
   }
 
-  const orbState = ORB[state as keyof typeof ORB]
+  const sceneId = SCENE[state as keyof typeof SCENE]
   const orb = (size: 32 | 64) => (
     <motion.span layoutId="live-orb" className="db-live-orb" transition={SPRING} style={{ width: size + 16, height: size + 16 }}>
-      {orbState ? <ThinkingOrb state={orbState} size={size} /> : <Icon name={state === 'ended' ? 'check' : 'voice'} size={Math.round(size * 0.7)} />}
+      {sceneId ? <Scene key={sceneId} className="db-vavo-face" face id={sceneId} loop delay={0} label={LABEL[state]} /> : <Icon name={state === 'ended' ? 'check' : 'voice'} size={Math.round(size * 0.7)} />}
     </motion.span>
   )
 

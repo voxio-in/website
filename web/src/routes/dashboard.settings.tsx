@@ -2,7 +2,9 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { Label } from '#/components/dashboard/controls'
+import { Collection } from '#/components/vavo/Collection'
 import { Loading, Notice } from '#/components/dashboard/ui'
+import { forgetViewer } from '#/lib/dashboard/viewer'
 import { getMe, updateProfile } from '#/server/auth'
 
 export const Route = createFileRoute('/dashboard/settings')({
@@ -22,7 +24,7 @@ function Settings() {
     const r = await updateProfile({ data: { name } })
     setBusy(false)
     setMsg(r.ok ? { kind: 'ok', text: 'Saved.' } : { kind: 'err', text: r.reason })
-    if (r.ok) router.invalidate()
+    if (r.ok) { forgetViewer(); void router.invalidate() }
   }
 
   return (
@@ -51,6 +53,10 @@ function Settings() {
         </div>
       </section>
 
+      <section className="db-setcard">
+        <div className="db-setcard-head"><h2 className="db-h2">VAvo</h2></div>
+        <Collection />
+      </section>
     </div>
   )
 }

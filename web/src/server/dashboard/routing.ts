@@ -17,7 +17,7 @@ export type RoutingView = { routing: Routing | null; flows: { id: string; name: 
 async function ownedNumber(me: AuthUser, number: string) {
   const row = await withDb(() => db.phoneNumber.findUnique({ where: { phoneNumber: number }, select: { phoneNumber: true, routing: true, user: { select: { id: true } } } }))
   if (!row) return null
-  if (await isAdmin(me)) return row
+  if (isAdmin(me)) return row
   const store = await load(me)
   return (store.account.numbers ?? []).some((n) => n.phone_number === number) ? row : null
 }
@@ -82,7 +82,7 @@ export const getHandoffFlows = createServerFn({ method: 'GET' })
     const me = await currentUser()
     if (!me) return fail('Please log in again.')
     const flow = await withDb(() => db.flow.findUnique({ where: { apiKey: data.key }, select: { userId: true } }))
-    if (!flow || (flow.userId !== me.id && !(await isAdmin(me)))) return fail('Agent not found.')
+    if (!flow || (flow.userId !== me.id && !isAdmin(me))) return fail('Agent not found.')
     const flows = await ownerFlows(flow.userId)
     return wire<{ id: string; name: string }[]>({ ok: true, data: flows.map((f) => ({ id: f.id, name: f.flowName })) })
   })

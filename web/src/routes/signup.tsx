@@ -9,6 +9,7 @@ import ButtonGroup from '#/components/site/ButtonGroup'
 import { privateHead } from '#/components/site/head'
 import SiteLink from '#/components/site/SiteLink'
 import { passwordProblem } from '#/lib/password'
+import { forgetViewer } from '#/lib/dashboard/viewer'
 import { safeNext } from '#/lib/safe-next'
 import { checkInvite, getMe, signUp } from '#/server/auth'
 
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/signup')({
     ...(s.invite != null ? { invite: String(s.invite) } : {}),
   }),
   beforeLoad: async ({ search }) => {
+    forgetViewer()
     if (await getMe()) throw redirect({ href: safeNext(search.next) })
   },
   loaderDeps: ({ search }) => ({ invite: search.invite }),

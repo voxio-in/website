@@ -3,15 +3,15 @@
 
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, ScrollTextIcon } from 'lucide-react'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { AgentPic } from '#/components/dashboard/AgentPic'
 import { ConversationById, DeletedNote, Marked } from '#/components/dashboard/Conversation'
-import { ConvoRows, saidIn, useFinder, type Convo } from '#/components/dashboard/ConversationList'
-import { EmptyState, Notice, Page } from '#/components/dashboard/ui'
+import { ConvoRows, useConvo, useFinder } from '#/components/dashboard/ConversationList'
+import { EmptyState, Loading, Notice, Page } from '#/components/dashboard/ui'
 import { unwire } from '#/lib/dashboard/client'
 import { ago } from '#/lib/dashboard/flowStatus'
-import { getOverview, type OverviewFlow } from '#/server/dashboard/api'
+import { findConversations, type Convo, type Found } from '#/server/dashboard/api'
 
 type Search = { id?: string; agent?: string; find?: boolean }
 
@@ -24,28 +24,44 @@ export const Route = createFileRoute('/dashboard/conversations')({
   }),
   staleTime: 30_000,
   pendingMs: 800,
-  loader: async () => unwire<OverviewFlow[]>(await getOverview()),
+  loaderDeps: ({ search }) => ({ agent: search.agent }),
+  loader: async ({ deps }) => unwire<Found>(await findConversations({ data: { agent: deps.agent } })),
   component: Conversations,
 })
 
 function Conversations() {
   const res = Route.useLoaderData()
+  const { agent } = Route.useSearch()
+  return (
+    <Page title="Conversations" sub="Everything your agents heard and said">
+      {!res.ok ? <Notice kind="err">{res.reason}</Notice> : !res.data.total ? (
+        <EmptyState title="No conversations yet" text="Talk to one of your agents and it shows up here, word for word.">
+          <Link to="/dashboard/flows" className="db-btn db-primary">Go to your agents</Link>
+        </EmptyState>
+      ) : <Browse key={agent ?? ''} first={res.data} />}
+    </Page>
+  )
+}
+
+function Browse({ first }: { first: Found }) {
   const { id, agent, find } = Route.useSearch()
   const navigate = Route.useNavigate()
-  const all = useMemo<Convo[]>(() => (res.ok ? res.data : []).flatMap(({ sessions, ...a }) => sessions.map((s) => ({ s, agent: a }))), [res])
-  const { q, found, bar, narrowed, clear } = useFinder(all, { agent })
+  const finder = useFinder(first, { agent })
+  const { q, rows, bar, narrowed, clear } = finder
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => { if (find) box.current?.querySelector('input')?.focus() }, [find])
 
   // Wide screens always show one; a phone starts with the list.
-  const chosen = found.find((c) => c.s.sessionId === id) ?? all.find((c) => c.s.sessionId === id)
-  const shown = chosen ?? found[0]
-  const at = shown ? found.indexOf(shown) : -1
+  const { convo: chosen, loading } = useConvo(id, rows)
+  const shown = chosen ?? (loading ? undefined : rows[0])
+  const at = shown ? rows.findIndex((c) => c.s.sessionId === shown.s.sessionId) : -1
   const open = (c?: Convo) => navigate({ search: (p) => ({ ...p, find: undefined, id: c?.s.sessionId }), replace: true, resetScroll: false })
+  // The next one down may still be on the server.
+  const older = async () => open(rows[at + 1] ?? (await finder.more())[at + 1] ?? shown)
   const foot = shown && (
     <div className="db-btngroup db-convo-foot" role="group" aria-label="Go on">
-      <button type="button" className="db-gbtn" disabled={at <= 0} onClick={() => open(found[at - 1])}><ArrowUpIcon size={20} />Newer</button>
-      <button type="button" className="db-gbtn" disabled={at < 0 || at >= found.length - 1} onClick={() => open(found[at + 1])}><ArrowDownIcon size={20} />Older</button>
+      <button type="button" className="db-gbtn" disabled={at <= 0} onClick={() => open(rows[at - 1])}><ArrowUpIcon size={20} />Newer</button>
+      <button type="button" className="db-gbtn" disabled={at < 0 || (at >= rows.length - 1 && !finder.hasMore)} onClick={() => void older()}><ArrowDownIcon size={20} />Older</button>
       {!shown.agent.deleted && (
         <Link to="/dashboard/flows/$flowId/workflow" params={{ flowId: shown.agent.key }} className="db-gbtn"><ScrollTextIcon size={20} />Change what it says</Link>
       )}
@@ -53,48 +69,39 @@ function Conversations() {
   )
 
   return (
-    <Page title="Conversations" sub="Everything your agents heard and said">
-      {!res.ok && <Notice kind="err">{res.reason}</Notice>}
-      {res.ok && !all.length ? (
-        <EmptyState title="No conversations yet" text="Talk to one of your agents and it shows up here, word for word.">
-          <Link to="/dashboard/flows" className="db-btn db-primary">Go to your agents</Link>
+    <>
+      <div ref={box}>{bar}</div>
+      {!rows.length && !finder.loading ? (
+        <EmptyState title="Nothing matches" text="No conversation has those words with these filters.">
+          {narrowed && <button type="button" className="db-btn" onClick={clear}>Clear the search</button>}
         </EmptyState>
-      ) : res.ok && (
-        <>
-          <div ref={box}>{bar}</div>
-          {!found.length ? (
-            <EmptyState title="Nothing matches" text="No conversation has those words with these filters.">
-              {narrowed && <button type="button" className="db-btn" onClick={clear}>Clear the search</button>}
-            </EmptyState>
-          ) : (
-            <div className={`db-split${chosen ? ' has-open' : ''}`}>
-              <div className="db-split-list">
-                <ConvoRows key={`${q}-${found.length}`} list={found} step={Math.max(12, at + 4)}>
-                  {(c) => (
-                    <li key={c.s.sessionId}>
-                      <button type="button" className={`db-picked${c === shown ? ' is-on' : ''}`} aria-current={c === shown || undefined} onClick={() => open(c)}>
-                        <AgentPic id={c.agent.key} face={c.agent.face} />
-                        <span>
-                          <span className="db-picked-top"><b>{c.agent.name}</b><small suppressHydrationWarning>{ago(c.s.startTime)}</small></span>
-                          <span className="db-picked-said">{saidIn(c.s, q) ? <>“<Marked text={saidIn(c.s, q)} find={q} />”</> : 'Nothing was said'}</span>
-                        </span>
-                      </button>
-                    </li>
-                  )}
-                </ConvoRows>
-              </div>
-              {shown && (
-                <section className="db-card db-split-open" aria-label="Conversation">
-                  <button type="button" className="db-btn db-split-back" onClick={() => open(undefined)}><ArrowLeftIcon size={20} />All conversations</button>
-                  {shown.agent.deleted
-                    ? <DeletedNote name={shown.agent.name} />
-                    : <ConversationById flowKey={shown.agent.key} id={shown.s.sessionId} find={q} title={shown.agent.name} foot={foot} />}
-                </section>
+      ) : (
+        <div className={`db-split${id && (chosen || loading) ? ' has-open' : ''}`}>
+          <div className="db-split-list">
+            <ConvoRows finder={finder}>
+              {(c) => (
+                <li key={c.s.sessionId}>
+                  <button type="button" className={`db-picked${c.s.sessionId === shown?.s.sessionId ? ' is-on' : ''}`} aria-current={c.s.sessionId === shown?.s.sessionId || undefined} onClick={() => open(c)}>
+                    <AgentPic id={c.agent.key} face={c.agent.face} />
+                    <span>
+                      <span className="db-picked-top"><b>{c.agent.name}</b><small suppressHydrationWarning>{ago(c.s.startTime)}</small></span>
+                      <span className="db-picked-said">{c.s.said ? <>“<Marked text={c.s.said} find={q} />”</> : 'Nothing was said'}</span>
+                    </span>
+                  </button>
+                </li>
               )}
-            </div>
+            </ConvoRows>
+          </div>
+          {(shown || loading) && (
+            <section className="db-card db-split-open" aria-label="Conversation">
+              <button type="button" className="db-btn db-split-back" onClick={() => open(undefined)}><ArrowLeftIcon size={20} />All conversations</button>
+              {!shown ? <Loading label="Opening the conversation" /> : shown.agent.deleted
+                ? <DeletedNote name={shown.agent.name} />
+                : <ConversationById flowKey={shown.agent.key} id={shown.s.sessionId} find={q} title={shown.agent.name} foot={foot} />}
+            </section>
           )}
-        </>
+        </div>
       )}
-    </Page>
+    </>
   )
 }

@@ -6,15 +6,16 @@
 
 import { useRouterState } from '@tanstack/react-router'
 
-import { ThinkingOrb } from 'thinking-orbs'
+import { Scene } from '#/components/vavo/Scene'
+import { placeOf } from '#/lib/vavo/place'
 
 export default function PendingPage() {
-  // The dashboard shows the orb instead: its pages are data, not a layout to hold.
-  const inDashboard = useRouterState({ select: (s) => s.location.pathname.startsWith('/dashboard') })
-  if (inDashboard) {
+  // The dashboard shows VAvo instead: its pages are data, not a layout to hold.
+  const path = useRouterState({ select: (s) => s.location.pathname })
+  if (path.startsWith('/dashboard')) {
     return (
       <div className="db-loading" role="status" aria-label="Loading">
-        <ThinkingOrb state="searching" size={64} />
+        <Scene className="db-vavo" place={placeOf(path)} />
         <span>Loading</span>
       </div>
     )

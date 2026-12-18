@@ -21,6 +21,7 @@ import {
 } from '@xyflow/react'
 
 import '@xyflow/react/dist/style.css'
+import { vavoSaved } from '#/lib/vavo/say'
 
 import {
   NEXT_HANDLE,
@@ -644,6 +645,7 @@ function Editor(props: Props) {
       setSavedLines(lineKey)
       setStatus({ kind: 'ok' })
       toast.success('Saved', res.reason ?? undefined)
+      vavoSaved()
     } else { setStatus({ kind: 'err' }); toast.error('Couldn’t save', res.reason ?? undefined) }
     return res.ok
   }

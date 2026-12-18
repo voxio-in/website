@@ -1,5 +1,6 @@
 // The document every route is drawn in, and the menu the public pages share.
 
+import { ASSETS_URL } from '#/lib/asset'
 import { useEffect, useState } from 'react'
 import {
   HeadContent,
@@ -116,6 +117,7 @@ export const Route = createRootRoute({
       /* The faces pages open with: Geologica on the public ones, Figtree elsewhere. The rest load when text needs them. */
       { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/figtree-normal-latin.woff2', crossOrigin: 'anonymous' },
       { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/geologica-latin.woff2', crossOrigin: 'anonymous' },
+      ...(ASSETS_URL ? [{ rel: 'preconnect', href: ASSETS_URL }] : []),
       { rel: 'stylesheet', href: bundleCss },
     ],
   }),
@@ -126,7 +128,7 @@ export const Route = createRootRoute({
   staleTime: Infinity,
 })
 
-const app = (path: string) => path.startsWith('/dashboard') || path.startsWith('/v/') || path.startsWith('/talk/') || path.startsWith('/lab/')
+const app = (path: string) => path.startsWith('/dashboard') || path.startsWith('/v/') || path.startsWith('/talk/') || path.startsWith('/session/') || path.startsWith('/lab/')
 /** Pages without the public menu: the app, the docs, which have their own, and log in and sign up, which need only the logo. */
 const bare = (path: string) => app(path) || /^\/docs(\/|$)/.test(path) || path === '/login' || path === '/signup'
 

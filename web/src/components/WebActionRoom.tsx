@@ -16,6 +16,7 @@ import { DEFAULT_ACCENT, type AccentId } from '#/lib/accents'
 import { endRoomSession, startRoomSession, type RoomStart } from '#/server/room'
 import { claim, release, silentMic, typeTo } from '#/lib/live'
 import { proxyFetch } from '#/lib/rtcProxy'
+import { asset } from '#/lib/asset'
 
 const SURFACE_VIEWS: Record<SurfaceId, () => React.ReactElement> = {
   clinic: ClinicSite,
@@ -343,7 +344,7 @@ export default function WebActionRoom({ fixed }: { fixed?: { surface: SurfaceId;
         <div className="sheet-box">
           <h2>{surface.label}, to try</h2>
           <p>It does the steps while you watch. You press the last button.</p>
-          <img className="shot" src="/assets/sample-hospital.webp" width={1100} height={520} alt="The sample hospital website" />
+          <img className="shot" src={asset('/assets/sample-hospital.webp')} width={1100} height={520} alt="The sample hospital website" />
           <div className="pick">
             {fixed.tasks.map((t) => (
               <button key={t.label} type="button" disabled={busy} onClick={() => void start(t.ask)}>{t.label}</button>

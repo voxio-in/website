@@ -21,7 +21,7 @@ type Res<T> = { ok: true; data: T } | { ok: false; reason: string }
 
 async function guard(): Promise<string | null> {
   const me = await currentUser()
-  if (!me || !(await hasLabs(me))) return 'Only resellers and the Voxio team can do this.'
+  if (!me || !hasLabs(me)) return 'Only resellers and the Voxio team can do this.'
   if (!isLocalRequest(getRequest().headers.get('host')))
     return 'Opening a website works when the dashboard runs on your own computer (localhost): the browser window opens on the machine running the server.'
   return null

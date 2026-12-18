@@ -555,32 +555,11 @@ export function demoStore(base: Account): Store {
 // account. The rules are the voice backend's (database/routers/services.py):
 // a flow is reachable by its owner, or by an admin; nobody else.
 
-const roles = new Map<string, { at: number; role: string }>()
-
-/** Remember a role read elsewhere (at login), so the first page doesn't look it up again. */
-export function primeRole(userId: string, role: string) {
-  roles.set(userId, { at: Date.now(), role })
-}
-
-async function roleOf(user: AuthUser): Promise<string> {
-  const hit = roles.get(user.id)
-  if (hit && Date.now() - hit.at < 60_000) return hit.role
-  const row = await withDb(() => db.user.findUnique({ where: { id: user.id }, select: { role: true } }))
-  const role = row?.role ?? 'user'
-  roles.set(user.id, { at: Date.now(), role })
-  return role
-}
-
 /** Admins may act on any flow, as in the database service's `require_owner`. */
-export async function isAdmin(user: AuthUser): Promise<boolean> {
-  return (await roleOf(user)) === 'admin'
-}
+export const isAdmin = (user: Pick<AuthUser, 'role'>) => user.role === 'admin'
 
-/** Web-nav lab and VAD: resellers and admins only, never plain users. */
-export async function hasLabs(user: AuthUser): Promise<boolean> {
-  const role = await roleOf(user)
-  return role === 'admin' || role === 'reseller'
-}
+/** Web-nav lab, VAD and sharing: resellers and admins only, never plain users. */
+export const hasLabs = (user: Pick<AuthUser, 'role'>) => user.role === 'admin' || user.role === 'reseller'
 
 export type FlowAccess = {
   flowId: string; ownerId: string; own: boolean; deleted: boolean
@@ -594,7 +573,7 @@ export async function flowAccess(user: AuthUser, key: string): Promise<FlowAcces
   const row = await withDb(() => db.flow.findUnique({ where: { apiKey: key }, select: { id: true, userId: true, runtime: true } }))
   if (!row) return null
   const own = row.userId === user.id
-  if (!own && !(await isAdmin(user))) return null
+  if (!own && !isAdmin(user)) return null
   return { flowId: row.id, ownerId: row.userId, own, imported: isImported(row.id), deleted: !!(row.runtime as { deleted_at?: string } | null)?.deleted_at }
 }
 
@@ -604,7 +583,7 @@ export async function loadFlow(user: AuthUser, key: string): Promise<{ doc: Flow
   const row = await withDb(() => db.flow.findUnique({ where: { apiKey: key }, include: flowInclude, relationLoadStrategy: 'join' }))
   if (!row) return null
   const own = row.userId === user.id
-  if (!own && !(await isAdmin(user))) return null
+  if (!own && !isAdmin(user)) return null
   const deleted = !!(row.runtime as { deleted_at?: string } | null)?.deleted_at
   if (deleted) return null
   return { doc: flowDocOf(row), access: { flowId: row.id, ownerId: row.userId, own, deleted, imported: isImported(row.id) } }

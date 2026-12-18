@@ -10,6 +10,8 @@
 // The keys are the exact strings the model is allowed to return in `actions`.
 // See cherylCustoms.ts and vpsCustoms.ts for the enumerations.
 
+import { asset } from '#/lib/asset'
+
 export type ScenePropKind =
   | 'image'
   | 'receipt'
@@ -50,7 +52,7 @@ export const SCENE_PROPS: Record<string, SceneProp> = {
   shirt: {
     label: 'The shirt',
     kind: 'image',
-    src: '/assets/scene-shirt.webp',
+    src: asset('/assets/scene-shirt.webp'),
     note: 'He passed it over when you asked to see the defect.',
   },
   phone: {
@@ -72,7 +74,7 @@ export const SCENE_PROPS: Record<string, SceneProp> = {
   'medication-bag': {
     label: 'His tablets',
     kind: 'image',
-    src: '/assets/scene-tablets.webp',
+    src: asset('/assets/scene-tablets.webp'),
     note: 'He brought them, loose in a bag, when you asked what he is taking.',
   },
   'report-sheet': {

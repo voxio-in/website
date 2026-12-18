@@ -34,7 +34,8 @@ export const billedMinutes = (seconds: number) => (seconds > 0 ? Math.ceil(secon
 // Measured on our own voice sessions (2026-12-02, 900+ sessions, median text per billed
 // connected minute): Roman-script ≈ 57 words, Devanagari ≈ 90 words, Japanese ≈ 117
 // characters. Chinese / Korean use the Japanese rate until we have sessions to measure.
-const PER_MIN = { roman: 57, devanagari: 90, cjk: 117 }
+// server/sessions.server.ts counts the same way inside the database: change both together.
+export const PER_MIN = { roman: 57, devanagari: 90, cjk: 117 }
 const CJK = /[぀-ヿ㐀-鿿가-힯]/g
 const DEVANAGARI = /[ऀ-ॿ]/
 

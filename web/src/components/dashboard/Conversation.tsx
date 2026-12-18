@@ -5,17 +5,20 @@
 //   avatar → the agent's video beside the caller's camera, played in sync
 //   web    → the steps the agent took on the page
 
-import { DownloadIcon } from 'lucide-react'
+import { getRouteApi } from '@tanstack/react-router'
+import { DownloadIcon, Share2Icon } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { channelOf, fmtDate, unwire } from '#/lib/dashboard/client'
 import type { AgentFace, Session, WebActionEvent } from '#/lib/dashboard/types'
 import { transcript } from '#/lib/dashboard/transcript'
 import { getSessionDetail, getSessionRecording } from '#/server/dashboard/api'
+import type { Parts } from '#/server/share/api'
 import Icon from './Icon'
 import { AudioPlayer } from './kit/AudioPlayer'
 import { VideoPlayer } from './kit/VideoPlayer'
 import { MenuButton, MoreMenu } from './MoreMenu'
+import { ShareSession } from './ShareSession'
 import WirePanel from './test/WirePanel'
 import { takeResult } from '#/lib/dashboard/result'
 import { ResultCard } from './kit/ResultCard'
@@ -37,11 +40,15 @@ export function Marked({ text, find }: { text: string; find?: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : <Fragment key={i}>{p}</Fragment>))}</>
 }
 
+const dashboard = getRouteApi('/dashboard')
+
 /** Opens a conversation from a list row: rows are slim, so the whole of it is fetched first. */
 export function ConversationById({ flowKey, id, ...rest }: { flowKey: string; id: string } & Pick<ViewProps, 'find' | 'title' | 'foot'>) {
   const [got, setGot] = useState<{ session: Session; showData: boolean } | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [again, setAgain] = useState(0)
+  const { labs } = dashboard.useRouteContext()
+  const [sharing, setSharing] = useState(false)
   useEffect(() => {
     let gone = false
     setGot(null); setErr(null)
@@ -55,17 +62,22 @@ export function ConversationById({ flowKey, id, ...rest }: { flowKey: string; id
   }, [flowKey, id, again])
   if (err) return <Notice kind="err">Couldn’t open this conversation. {err} <button type="button" className="db-textlink" onClick={() => setAgain((n) => n + 1)}>Try again</button></Notice>
   if (!got) return <Loading label="Opening the conversation" />
-  return <ConversationView key={got.session.sessionId} s={got.session} flowKey={flowKey} showData={got.showData} {...rest} />
+  return (
+    <>
+      <ConversationView key={got.session.sessionId} s={got.session} flowKey={flowKey} showData={got.showData} onShare={labs ? () => setSharing(true) : undefined} {...rest} />
+      {sharing && <ShareSession flowKey={flowKey} s={got.session} onClose={() => setSharing(false)} />}
+    </>
+  )
 }
 
 /** The agent a conversation was with, as lists and dialogs show it. */
 export type ConvoAgent = { key: string; name: string; face?: AgentFace; deleted?: boolean }
 
 /** The same thing in a dialog. */
-export function ConversationDialog({ c, onClose }: { c: { agent: ConvoAgent; id: string } | { agent: ConvoAgent; s: Session }; onClose: () => void }) {
+export function ConversationDialog({ c, onClose }: { c: { agent: ConvoAgent; id: string }; onClose: () => void }) {
   return (
     <Dialog title={c.agent.name} onClose={onClose} wide>
-      {c.agent.deleted ? <DeletedNote name={c.agent.name} /> : <ConversationById flowKey={c.agent.key} id={'id' in c ? c.id : c.s.sessionId} />}
+      {c.agent.deleted ? <DeletedNote name={c.agent.name} /> : <ConversationById flowKey={c.agent.key} id={c.id} />}
     </Dialog>
   )
 }
@@ -77,6 +89,10 @@ type ViewProps = {
   flowKey?: string
   /** False hides the agent's extra data (the agent's "Show extra data" setting). */
   showData: boolean
+  /** Opens the share dialog, for people who may share. */
+  onShare?: () => void
+  /** A shared conversation: the parts it was shared with. */
+  only?: Parts
   /** Words to mark in what was said. */
   find?: string
   /** A heading; a dialog has its own. */
@@ -85,7 +101,7 @@ type ViewProps = {
   foot?: ReactNode
 }
 
-export function ConversationView({ s: given, flowKey, showData, find, title, foot }: ViewProps) {
+export function ConversationView({ s: given, flowKey, showData, onShare, only, find, title, foot }: ViewProps) {
   // Web and video sessions are recorded by the voice server; fetch it (and its
   // two-sided transcript) only when the stored session has no recording: the
   // list already carries a signed link, and swapping it would restart the load.
@@ -169,6 +185,7 @@ export function ConversationView({ s: given, flowKey, showData, find, title, foo
   // Beside the reading: copy and the audio file are always useful; data and the raw log are for developers.
   const tools = (
     <span className="db-btngroup" role="group" aria-label="This conversation">
+      {onShare && <button type="button" className="db-gbtn" onClick={onShare}><Share2Icon size={20} />Share</button>}
       {turns.length > 0 && <button type="button" className="db-gbtn" onClick={copyTranscript}><Icon name={copied ? 'check' : 'copy'} size={20} />{copied ? 'Copied' : 'Copy'}</button>}
       {audioToo && <button type="button" className="db-gbtn" onClick={() => void downloadAudio()} disabled={savingAudio}><DownloadIcon size={20} />{savingAudio ? 'Saving…' : 'Audio'}</button>}
       {(hasData || wireLog.length > 0) && (
@@ -182,7 +199,7 @@ export function ConversationView({ s: given, flowKey, showData, find, title, foo
   const media = (s.avatarVideoUrl ?? s.recordingUrl)
     ? <Recording src={(s.avatarVideoUrl ?? s.recordingUrl)!} camera={s.clientVideoUrl} name={fileName} onTime={setNow} seekRef={seekRef} />
     : asking ? <Loading label="Looking for the recording" />
-    : kind !== 'chat' ? <p className="db-muted">No recording yet. It can take a minute after the call ends.</p>
+    : kind !== 'chat' && only?.recording !== false ? <p className="db-muted">No recording yet. It can take a minute after the call ends.</p>
     : null
 
   const side = (s.variables && Object.keys(s.variables).length > 0) || (kind === 'browser' && steps.length > 0) || actions.length > 0
@@ -213,7 +230,7 @@ export function ConversationView({ s: given, flowKey, showData, find, title, foo
               </div>
             ))}
           </div>
-        ) : <p className="db-muted">Nothing was written down for this one.</p>}
+        ) : only?.chat !== false && <p className="db-muted">Nothing was written down for this one.</p>}
         {side && (
           <aside className="db-convo-side">
             {s.variables && Object.keys(s.variables).length > 0 && <Recorded vars={s.variables!} start={s.startTime} />}

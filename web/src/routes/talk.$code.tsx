@@ -4,7 +4,7 @@
 import { ClientOnly, createFileRoute } from '@tanstack/react-router'
 import { Suspense, lazy, useState } from 'react'
 
-import { AgentPic } from '#/components/dashboard/AgentPic'
+import { Visit } from '#/components/dashboard/kit/Visit'
 import { Loading, Toggle } from '#/components/dashboard/ui'
 import { facesOn } from '#/lib/dashboard/participants'
 import type { TestSetup } from '#/lib/dashboard/types'
@@ -30,31 +30,21 @@ const noLog = () => 0
 function TalkPage() {
   const agent = Route.useLoaderData()
   const { code } = Route.useParams()
+  const [live, setLive] = useState(false)
   return (
-    <div className="db db-visit" data-theme="light">
-      <main>{agent ? <Talk key={code} code={code} agent={agent} /> : (
-        <>
-          <h1 className="db-h1">This link has ended</h1>
-          <p className="db-muted">Ask the person who shared it for a new one.</p>
-        </>
-      )}</main>
-    </div>
+    <Visit of={agent} about={live ? 'This is an AI. Calls are recorded.' : 'This is an AI. Press the button, allow the microphone and speak. Calls are recorded.'}>
+      {agent && <Talk key={code} code={code} agent={agent} live={live} onLive={setLive} />}
+    </Visit>
   )
 }
 
-function Talk({ code, agent }: { code: string; agent: SharedAgent }) {
+function Talk({ code, agent, live, onLive }: { code: string; agent: SharedAgent; live: boolean; onLive: (on: boolean) => void }) {
   const [camera, setCamera] = useState(false)
-  const [live, setLive] = useState(false)
   // Made once: the call is built from these when it mounts.
   const [participants] = useState(() => (agent.participants ? JSON.parse(agent.participants) : undefined))
   const [setup] = useState<TestSetup>(() => ({ testable: true, phone: false, chatUrl: '', baseUrl: agent.origin, avatarUrl: agent.origin, relay: `/api/talk/${code}` }))
   return (
     <>
-      <div className="db-visit-who">
-        <AgentPic face={agent.face} tile={agent.tile} size={112} />
-        <h1 className="db-h1">{agent.name}</h1>
-        <p className="db-muted">{live ? 'This is an AI. Calls are recorded.' : 'This is an AI. Press the button, allow the microphone and speak. Calls are recorded.'}</p>
-      </div>
       {agent.camera && (
         <label className="db-testopt">
           <Toggle on={camera} onChange={setCamera} disabled={live} />
@@ -63,9 +53,8 @@ function Talk({ code, agent }: { code: string; agent: SharedAgent }) {
       )}
       <ClientOnly fallback={<Loading inline label="Getting ready" />}><Suspense fallback={<Loading inline label="Getting ready" />}>
         {/* The SDK needs some key to start; the relay drops it and adds the real one. */}
-        <BrowserTest key={String(camera)} flowKey={`shared-${code}`} setup={setup} video={facesOn(participants)} camera={camera} participants={participants} showData={agent.showData} log={noLog} onLive={setLive} onDone={nothing} />
+        <BrowserTest key={String(camera)} flowKey={`shared-${code}`} setup={setup} video={facesOn(participants)} camera={camera} participants={participants} showData={agent.showData} log={noLog} onLive={onLive} onDone={nothing} />
       </Suspense></ClientOnly>
-      <p className="db-muted" suppressHydrationWarning>This link works until {new Date(agent.expiresAt).toLocaleString(undefined, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</p>
     </>
   )
 }

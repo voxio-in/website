@@ -27,6 +27,11 @@ button.db-row { cursor: pointer; }
 }
 .db-loading { display: grid; place-items: center; align-content: center; gap: 14px; min-height: 50vh; color: var(--db-muted); font-size: 16px; }
 .db-loading.is-inline { display: inline-flex; min-height: 0; gap: 8px; font-size: inherit; }
+/* VAvo in place of a spinner: the stage on a page, only his face in a button. */
+.db-vavo { width: min(300px, 80%); height: auto; overflow: visible; }
+.db-vavo-face { width: 1.45em; height: 1.2em; flex-shrink: 0; vertical-align: -0.2em; }
+.db-vavo-face.is-big { width: 39px; height: 32px; }
+.db-live-orb .db-vavo-face { width: 100%; height: 100%; }
 .db-aiglow { display: block; border-radius: 14px; }
 .db-aiglow > textarea { width: 100%; }
 .db-dev-step { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
@@ -682,6 +687,9 @@ button.db-row:hover { background: rgb(var(--ink) / 0.03); }
 /* ---- sharing an agent: the dialog, and the page its link opens ---- */
 .db .db-share { display: grid; justify-items: start; gap: 14px; }
 .db .db-share h3 { margin: 8px 0 0; font-size: 17px; font-weight: 500; }
+.db .db-shareparts { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.db .db-shareparts li { display: flex; align-items: center; gap: 14px; font-size: 17px; }
+.db .db-shareparts small { display: block; font-size: 15px; color: var(--db-muted); }
 .db .db-linklife { display: grid; gap: 10px; max-width: 100%; }
 .db.db-visit { display: grid; grid-template-columns: minmax(0, 1fr); padding: 20px 16px; overflow-y: auto; }
 .db-visit main { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; margin: auto; text-align: center; }
@@ -694,6 +702,8 @@ button.db-row:hover { background: rgb(var(--ink) / 0.03); }
 .db-visit main:has(.db-live) .db-visit-who h1 { font-size: 26px; line-height: 1.2; }
 .db-visit main:has(.db-live) .db-visit-who p { max-width: none; }
 .db-visit .db-live { width: 100%; text-align: start; }
+.db-visit .db-visit-read { width: 100%; max-width: 1080px; text-align: start; }
+.db-visit .db-visit-read p { max-width: none; }
 
 
 /* ---- how the person did: score ring and feedback ---- */
@@ -711,3 +721,18 @@ button.db-row:hover { background: rgb(var(--ink) / 0.03); }
 .db-result-words .as-md { max-width: 68ch; }
 @media (max-width: 640px) { .db-result { grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 12px; padding: 20px; } }
 @media (prefers-reduced-motion: reduce) { .db-result-ring .is-part { animation: none; } }
+
+/* VAvo: the corner that plays one scene, and the collection in Settings and the library. */
+.db .vv-corner { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 240px; padding: 6px; border: 1px solid var(--db-line); border-radius: 18px; background: var(--db-side); box-shadow: 0 10px 30px rgba(0, 0, 0, .14); cursor: pointer; }
+.db .vv-corner.is-idle { width: min(420px, calc(100vw - 40px)); }
+.db .vv-corner svg { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) { .db .vv-corner { bottom: 84px; right: 12px; width: 180px; } }
+.db .vv-collection { display: grid; gap: 22px; }
+.db .vv-tier h3 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; font-size: 18px; font-weight: 500; }
+.db .vv-tier h3 small { color: var(--db-muted); font-size: 15px; font-weight: 400; }
+.db .vv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.db .vv-tile { min-height: 48px; padding: 8px 12px; border: 1px solid var(--db-line); border-radius: 12px; background: var(--db-side); color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.db .vv-tile:hover { border-color: var(--db-accent); }
+.db .vv-tile.is-hidden { display: grid; place-items: center; color: var(--db-muted); cursor: default; font-size: 18px; }
+.db .vv-stage { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+.db .db-empty-vavo { width: min(220px, 70%); height: auto; }

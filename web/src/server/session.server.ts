@@ -20,7 +20,9 @@ const COOKIE = 'vx_session'
 const SESSION_DAYS = 30
 const SCRYPT = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }
 
-export type AuthUser = { id: string; email: string; name: string }
+/** The signed-in person. The role travels with them, so a permission check never needs its own lookup. */
+export type AuthUser = { id: string; email: string; name: string; role: string }
+export const authUserOf = (u: AuthUser): AuthUser => ({ id: u.id, email: u.email, name: u.name, role: u.role })
 
 // ------------------------------------------------------------ passwords
 
@@ -93,8 +95,8 @@ export async function currentUser(): Promise<AuthUser | null> {
   const hash = sha256(token)
   const hit = seen.get(hash)
   if (hit && Date.now() - hit.at < 60_000) return hit.user
-  const session = await withDb(() => db.authSession.findUnique({ where: { tokenHash: hash }, include: { user: true } }))
-  const user = !session || session.expiresAt.getTime() < Date.now() ? null : { id: session.user.id, email: session.user.email, name: session.user.name }
+  const session = await withDb(() => db.authSession.findUnique({ where: { tokenHash: hash }, include: { user: true }, relationLoadStrategy: 'join' }))
+  const user = !session || session.expiresAt.getTime() < Date.now() ? null : authUserOf(session.user)
   seen.set(hash, { at: Date.now(), user })
   return user
 }

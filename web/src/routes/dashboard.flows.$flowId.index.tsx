@@ -6,26 +6,26 @@ import { CopyPlusIcon, DownloadIcon, EarIcon, GlobeIcon, KeyRoundIcon, MicIcon, 
 import { useMemo, useState } from 'react'
 
 import { AgentPic } from '#/components/dashboard/AgentPic'
-import { DayBars } from '#/components/dashboard/Bars'
-import { ConversationDialog } from '#/components/dashboard/Conversation'
-import { ConvoRow, ConvoRows, useFinder, type Convo, type ConvoAgent } from '#/components/dashboard/ConversationList'
+import { DaysCard } from '#/components/dashboard/Bars'
+import { ConversationDialog, type ConvoAgent } from '#/components/dashboard/Conversation'
+import { ConvoRow, ConvoRows, useFinder } from '#/components/dashboard/ConversationList'
 import Icon from '#/components/dashboard/Icon'
 import { ShareAgent } from '#/components/dashboard/ShareAgent'
 import { MenuButton, MoreMenu } from '#/components/dashboard/MoreMenu'
-import { Dialog, EmptyState, Notice, byRange, useFlow, type Range } from '#/components/dashboard/ui'
+import { Dialog, EmptyState, Notice, useFlow } from '#/components/dashboard/ui'
 import { toast } from '#/components/ui/halo-toast'
 import { ExportDialog } from '#/components/workflow/Transfer'
 import { maskKey, unwire } from '#/lib/dashboard/client'
 import { LIVE_DAYS, ago, connectionsOf, statusOf } from '#/lib/dashboard/flowStatus'
 import { languageNames, voiceOf } from '#/lib/dashboard/providers'
-import type { Session } from '#/lib/dashboard/types'
-import { duplicateFlow, getFlowSessions, rotateFlowKey } from '#/server/dashboard/api'
+import { unpackPoints } from '#/lib/dashboard/points'
+import { duplicateFlow, getAgentHome, rotateFlowKey, type AgentHome, type Found } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/flows/$flowId/')({
   // ?session=<id> opens that conversation (from the Test page and Ask Voxio), ?session=last the newest.
   validateSearch: (s: Record<string, unknown>): { session?: string } => (typeof s.session === 'string' ? { session: s.session } : {}),
   // Conversations are not part of the agent: list rows from server/sessions.server.ts, labelled there.
-  loader: async ({ params }) => unwire<Session[]>(await getFlowSessions({ data: { key: params.flowId } })),
+  loader: async ({ params }) => unwire<AgentHome>(await getAgentHome({ data: { key: params.flowId, limit: 8 } })),
   component: Overview,
 })
 
@@ -41,11 +41,9 @@ function Overview() {
   const navigate = useNavigate()
   const loaded = Route.useLoaderData()
   const agent = useMemo<ConvoAgent>(() => ({ key: flow.key, name: flow.flow_name, face: flow.face }), [flow])
-  const convos = useMemo<Convo[]>(() => (loaded.ok ? loaded.data : []).map((s) => ({ s, agent })), [loaded, agent])
-  const opened = asked === 'last' ? convos[0]?.s.sessionId : asked
-  const finder = useFinder(convos)
-  const [range, setRange] = useState<Range>({ preset: 30 })
-  const buckets = useMemo(() => byRange(convos.map((c) => c.s), range), [convos, range])
+  const home = loaded.ok ? loaded.data : undefined
+  const opened = asked === 'last' ? home?.lastId : asked
+  const recent = useMemo(() => (home ? unpackPoints(home.recent) : []), [home])
 
   const [err, setErr] = useState<string | null>(null)
   const [naming, setNaming] = useState(false)
@@ -71,10 +69,11 @@ function Overview() {
     void navigate({ to: '/dashboard/flows/$flowId', params: { flowId: r.data } })
   }
 
-  const last = convos.reduce<string | undefined>((m, c) => (!m || c.s.startTime > m ? c.s.startTime : m), undefined)
+  const total = home?.found.total ?? 0
+  const last = home?.lastAt
   const connections = connectionsOf(flow)
-  const st = statusOf({ sessions: convos.length, lastAt: last, connections })
-  const week = convos.filter((c) => Date.now() - Date.parse(c.s.startTime) < LIVE_DAYS * DAY).length
+  const st = statusOf({ sessions: total, lastAt: last, connections })
+  const week = recent.filter((p) => Date.now() - Date.parse(p.startTime) < LIVE_DAYS * DAY).length
   const line = !loaded.ok ? '' : !last ? 'Talk to it before anyone else does'
     : week ? `${plural(week, 'conversation')} this week, the last one ${ago(last)}` : `The last conversation was ${ago(last)}`
 
@@ -110,26 +109,14 @@ function Overview() {
         <Parts connections={connections.map((c) => c.label)} />
       </section>
 
-      {loaded.ok && (
+      {home && (
         <section>
           <header className="db-sechead"><h2 className="db-h2">Conversations</h2></header>
-          {!convos.length ? <EmptyState title="None yet" text="Once someone talks to it, the conversation shows up here, word for word." /> : (
-            <>
-              {finder.bar}
-              {finder.found.length ? (
-                <ConvoRows key={finder.q} list={finder.found} step={8}>
-                  {(c) => <ConvoRow key={c.s.sessionId} c={c} find={finder.q} onOpen={() => open(c.s.sessionId)} />}
-                </ConvoRows>
-              ) : (
-                <EmptyState title="Nothing matches" text="No conversation has those words with these filters.">
-                  <button type="button" className="db-btn" onClick={finder.clear}>Clear the search</button>
-                </EmptyState>
-              )}
-            </>
-          )}
+          {!total ? <EmptyState title="None yet" text="Once someone talks to it, the conversation shows up here, word for word." />
+            : <Heard key={flow.key} flow={flow.key} first={home.found} onOpen={open} />}
         </section>
       )}
-      {convos.length > 0 && <DayBars data={buckets} range={range} onRange={setRange} earliest={convos[convos.length - 1]!.s.startTime} />}
+      {total > 0 && <DaysCard recent={recent} flow={flow.key} earliest={home?.firstAt} />}
 
       {opened && <ConversationDialog c={{ agent, id: opened }} onClose={() => open()} />}
       {sharing && <ShareAgent agent={{ key: flow.key, name: flow.flow_name }} onClose={() => setSharing(false)} />}
@@ -144,6 +131,25 @@ function Overview() {
         </Dialog>
       )}
     </div>
+  )
+}
+
+/** What people said to this agent: search, filters and rows. */
+function Heard({ flow, first, onOpen }: { flow: string; first: Found; onOpen: (id: string) => void }) {
+  const finder = useFinder(first, { flow })
+  return (
+    <>
+      {finder.bar}
+      {finder.rows.length || finder.loading ? (
+        <ConvoRows finder={finder}>
+          {(c) => <ConvoRow key={c.s.sessionId} c={c} find={finder.q} onOpen={() => onOpen(c.s.sessionId)} />}
+        </ConvoRows>
+      ) : (
+        <EmptyState title="Nothing matches" text="No conversation has those words with these filters.">
+          <button type="button" className="db-btn" onClick={finder.clear}>Clear the search</button>
+        </EmptyState>
+      )}
+    </>
   )
 }
 

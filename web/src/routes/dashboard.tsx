@@ -7,12 +7,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Assistant } from '#/components/assistant/Assistant'
 import { Canvas } from '#/components/assistant/Canvas'
 import { LibraryTabs, Tabs, TopBar, useTheme } from '#/components/dashboard/Shell'
+import { VavoHost } from '#/components/vavo/Host'
 import { ThemeCtx } from '#/components/dashboard/ui'
 import { PolishedToaster } from '#/components/ui/halo-toast'
 import type { FlowDoc, Result } from '#/lib/dashboard/types'
+import { viewer } from '#/lib/dashboard/viewer'
 import { ASSISTANT_ON } from '#/lib/features'
-import { getMe } from '#/server/auth'
-import { getAmAdmin, getHasLabs } from '#/server/dashboard/numbers'
 
 import '#/styles/bklit.css'
 import '#/styles/dash/index.css'
@@ -27,10 +27,9 @@ export const Route = createFileRoute('/dashboard')({
   }),
   // Signed-out visitors go to the login page, and come back here after.
   beforeLoad: async ({ location }) => {
-    const user = await getMe()
-    if (!user) throw redirect({ to: '/login', search: { next: location.href } })
-    const [admin, labs] = await Promise.all([getAmAdmin(), getHasLabs()])
-    return { user, admin, labs }
+    const who = await viewer()
+    if (!who) throw redirect({ to: '/login', search: { next: location.href } })
+    return who
   },
   loader: ({ context }) => context.user,
   staleTime: 60_000,
@@ -61,7 +60,7 @@ function DashboardLayout() {
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('vx-assistant-open', onOpen) }
   }, [])
 
-  const menu = { person: user, labs, theme, onTheme: toggleTheme }
+  const menu = { person: user, labs, admin, theme, onTheme: toggleTheme }
   return (
     <div className="db" data-theme={theme}>
       <TopBar {...menu} asking={asking && !onAssistant} />
@@ -75,6 +74,7 @@ function DashboardLayout() {
       {ASSISTANT_ON && <Canvas />}
       {ASSISTANT_ON && <Assistant open={asking && !onAssistant} onClose={() => setAsking(false)} ctx={{ page: pathname, flow, session }} />}
       <PolishedToaster theme={theme} />
+      <VavoHost path={pathname} />
     </div>
   )
 }

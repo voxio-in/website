@@ -2,12 +2,14 @@
 
 import { BorderBeam } from 'border-beam'
 import { motion, useReducedMotion } from 'motion/react'
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { useId, createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ThinkingOrb } from 'thinking-orbs'
+import { useRouterState } from '@tanstack/react-router'
+import { Scene } from '#/components/vavo/Scene'
+import { placeOf, type Place } from '#/lib/vavo/place'
+import { vavoSaved } from '#/lib/vavo/say'
 
-import { sessionMinutes } from '#/lib/dashboard/client'
-import type { FlowDoc, Session } from '#/lib/dashboard/types'
+import type { FlowDoc, Point } from '#/lib/dashboard/types'
 import { toast } from '#/components/ui/halo-toast'
 import Icon from './Icon'
 
@@ -26,14 +28,21 @@ export function AiGlow({ children, active = true, size = 'md' }: { children: Rea
 }
 
 /** The loading state everywhere in the dashboard. */
-export function Loading({ label = 'Loading', inline = false }: { label?: string; inline?: boolean }) {
-  if (inline) return <span className="db-loading is-inline" role="status"><ThinkingOrb state="working" size={20} />{label}</span>
+/** VAvo plays a scene that fits the page; inline, only his face moves, as in a button. */
+export function Loading({ label = 'Loading', inline = false, place }: { label?: string; inline?: boolean; place?: Place }) {
+  const path = useRouterState({ select: (s) => s.location.pathname })
+  if (inline) return <span className="db-loading is-inline" role="status"><BusyFace />{label}</span>
   return (
     <div className="db-loading" role="status" aria-label={label}>
-      <ThinkingOrb state="searching" size={64} />
+      <Scene className="db-vavo" place={place ?? placeOf(path)} label={label} />
       <span>{label}</span>
     </div>
   )
+}
+
+/** His face, working, at text size: inside a button while it waits. */
+export function BusyFace({ big = false }: { big?: boolean }) {
+  return <Scene className={big ? 'db-vavo-face is-big' : 'db-vavo-face'} face place="button" delay={0} label="Working" />
 }
 
 // ------------------------------------------------------------ flow context
@@ -91,7 +100,7 @@ export function SaveBar({ dirty, status, onSave, onReset, what = 'You have chang
 }) {
   // The result of a save is announced as a toast; a failure keeps the bar, so nothing typed is lost.
   useEffect(() => {
-    if (status.kind === 'ok') toast.success(status.text && status.text !== 'Saved' ? 'Saved' : 'Changes saved', status.text && status.text !== 'Saved' ? status.text : undefined)
+    if (status.kind === 'ok') { toast.success(status.text && status.text !== 'Saved' ? 'Saved' : 'Changes saved', status.text && status.text !== 'Saved' ? status.text : undefined); vavoSaved() }
     if (status.kind === 'err') toast.error('Couldn’t save', status.text)
   }, [status])
   const saving = status.kind === 'saving'
@@ -188,6 +197,8 @@ export function rowLink(go: () => void) {
 }
 
 /** A centred modal. Esc or a click on the backdrop closes it. */
+const openDialogs: string[] = []
+
 export function Dialog({ title, sub, onClose, children, wide, big, actions, layoutId }: {
   title: string
   sub?: React.ReactNode
@@ -204,11 +215,17 @@ export function Dialog({ title, sub, onClose, children, wide, big, actions, layo
    */
   layoutId?: string
 }) {
+  // One dialog can open another (share, from a conversation): Escape closes the one on top.
+  const me = useId()
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    openDialogs.push(me)
+    return () => { openDialogs.splice(openDialogs.lastIndexOf(me), 1) }
+  }, [me])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && openDialogs[openDialogs.length - 1] === me && onClose()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [onClose, me])
   const reduce = useReducedMotion()
   const cls = `db-dialog${wide ? ' is-wide' : ''}${big ? ' is-big' : ''}`
   // Rendered into the dashboard root, not where it is written: a transformed or
@@ -265,6 +282,7 @@ function DialogHead({ title, sub, actions, onClose }: { title: string; sub?: Rea
 export function EmptyState({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
   return (
     <div className="db-emptystate">
+      <Scene className="db-empty-vavo" place="empty" once still delay={0} label="" />
       <b>{title}</b>
       <span>{text}</span>
       {children}
@@ -291,7 +309,7 @@ export function Notice({ kind = 'info', children }: { kind?: 'info' | 'ok' | 'er
 
 // ------------------------------------------------------------ usage + charts
 
-export type DayBucket = { day: string; sessions: number; minutes: number; ai: number }
+export type DayBucket = { day: string; sessions: number; minutes: number }
 
 /**
  * A date range: one of the presets (last 7, 30 or 90 days) or a custom start and
@@ -331,30 +349,29 @@ export function inRange(r: Range, iso: string): boolean {
 }
 
 /** One bucket per day of the range, oldest first. */
-export function byRange(sessions: Session[], r: Range): DayBucket[] {
+export function byRange(sessions: Point[], r: Range): DayBucket[] {
   const { from, to } = rangeDays(r)
   const out: DayBucket[] = []
   const idx = new Map<string, DayBucket>()
   for (let d = new Date(from); d <= to; d = new Date(d.getTime() + 864e5)) {
-    const b = { day: dayStr(d), sessions: 0, minutes: 0, ai: 0 }
+    const b = { day: dayStr(d), sessions: 0, minutes: 0 }
     out.push(b); idx.set(b.day, b)
   }
   for (const s of sessions) {
     const b = idx.get(dayStr(new Date(s.startTime)))
     if (!b || !inRange(r, s.startTime)) continue
     b.sessions++
-    b.minutes += sessionMinutes(s)
-    b.ai += (s.totalAiTime || 0) / 60
+    b.minutes += s.minutes
   }
   return out
 }
 
 /** Counts of these sessions. The average is over the ones with a talking time; a chat has none. */
-export function totals(sessions: Session[]) {
+export function totals(sessions: Point[]) {
   const timed = sessions.filter((s) => s.totalConnectedTime > 0)
   return {
     sessions: sessions.length,
-    minutes: sessions.reduce((a, s) => a + sessionMinutes(s), 0),
+    minutes: sessions.reduce((a, s) => a + s.minutes, 0),
     avg: timed.length ? timed.reduce((a, s) => a + s.totalConnectedTime, 0) / timed.length : 0,
   }
 }

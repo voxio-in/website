@@ -55,7 +55,7 @@ export const Route = createFileRoute('/api/vad')({
         }
         const me = await currentUser()
         if (!me) return json({ ok: false, reason: 'Please log in again.' }, 401)
-        if (!(await hasLabs(me))) return json({ ok: false, reason: 'VAD is for resellers. Ask the Voxio team to enable it.' }, 403)
+        if (!hasLabs(me)) return json({ ok: false, reason: 'VAD is for resellers. Ask the Voxio team to enable it.' }, 403)
         const id = new URL(request.url).searchParams.get('id')
         if (id) {
           const d = await withDb(() => db.dashboard.findFirst({ where: { id, userId: me.id } }))
@@ -117,7 +117,7 @@ export const Route = createFileRoute('/api/vad')({
           const key = request.headers.get('x-vad-key')
           const me = key ? null : await currentUser()
           if (!key && !me) return json({ ok: false, reason: 'Please log in again.' }, 401)
-          if (me && !(await hasLabs(me))) return json({ ok: false, reason: 'VAD is for resellers. Ask the Voxio team to enable it.' }, 403)
+          if (me && !hasLabs(me)) return json({ ok: false, reason: 'VAD is for resellers. Ask the Voxio team to enable it.' }, 403)
           if (key && limited(key)) return json({ ok: false, reason: 'Too many requests. Try again in a minute.' }, 429)
           const d = await withDb(() => db.dashboard.findFirst({ where: key ? { id: String(body.widget!.dashboard), keyHash: hash(key) } : { id: String(body.widget!.dashboard), userId: me!.id } }))
           if (!d) return json({ ok: false, reason: 'Dashboard not found.' }, 404)
@@ -136,7 +136,7 @@ export const Route = createFileRoute('/api/vad')({
 
         const me = await currentUser()
         if (!me) return json({ ok: false, reason: 'Please log in again.' }, 401)
-        if (!(await hasLabs(me))) return json({ ok: false, reason: 'VAD is for resellers. Ask the Voxio team to enable it.' }, 403)
+        if (!hasLabs(me)) return json({ ok: false, reason: 'VAD is for resellers. Ask the Voxio team to enable it.' }, 403)
 
         if (body.create) {
           const flow = await withDb(() => db.flow.findFirst({ where: { userId: me.id, apiKey: body.create!.flow }, select: { apiKey: true, flowName: true } }))

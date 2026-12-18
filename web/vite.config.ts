@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => {
       // time it restarts, and having to edit the config as well as .env for that
       // is how the webhook quietly goes back to being 403'd.
       allowedHosts: ['.ngrok-free.app', '.ngrok.io', '.trycloudflare.com'].concat(
-        publicHost ? [publicHost] : [],
+        publicHost ? [publicHost, `www.${publicHost}`] : [],
       ),
     },
     // @visx 4 alpha (bklit charts) ships ESM with extensionless imports that

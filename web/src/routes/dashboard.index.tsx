@@ -1,24 +1,27 @@
 // Home answers three questions in order: what happened since I last looked, what needs me, and
 // how it is going. One gold button: the next thing worth doing.
 
-import { Link, createFileRoute, getRouteApi } from '@tanstack/react-router'
+import { Link, createFileRoute, getRouteApi, useHydrated } from '@tanstack/react-router'
 import { MicIcon, PlayIcon, PlusIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
-import Vavo from '#/components/Vavo'
+import { Scene } from '#/components/vavo/Scene'
 import { AgentPic } from '#/components/dashboard/AgentPic'
-import { DayBars } from '#/components/dashboard/Bars'
-import { ConversationDialog } from '#/components/dashboard/Conversation'
-import { ConvoRow, type Convo } from '#/components/dashboard/ConversationList'
-import { EmptyState, Notice, byRange, inRange, totals, type Range } from '#/components/dashboard/ui'
+import { DaysCard } from '#/components/dashboard/Bars'
+import { ConversationDialog, type ConvoAgent } from '#/components/dashboard/Conversation'
+import { ConvoRow } from '#/components/dashboard/ConversationList'
+import { EmptyState, Notice, inRange, totals } from '#/components/dashboard/ui'
 import { fmtLength, unwire } from '#/lib/dashboard/client'
 import { statusOf } from '#/lib/dashboard/flowStatus'
-import { getOverview, type OverviewFlow } from '#/server/dashboard/api'
+import { unpackPoints } from '#/lib/dashboard/points'
+import type { Point } from '#/lib/dashboard/types'
+import { getHome, type HomeAgent, type HomeData } from '#/server/dashboard/api'
+import { asset } from '#/lib/asset'
 
 export const Route = createFileRoute('/dashboard/')({
   staleTime: 30_000,
   pendingMs: 800,
-  loader: async () => unwire<OverviewFlow[]>(await getOverview()),
+  loader: async () => unwire<HomeData>(await getHome()),
   component: Home,
 })
 
@@ -28,41 +31,39 @@ const plural = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 
 function Home() {
   const me = getRouteApi('/dashboard').useLoaderData()
   const res = Route.useLoaderData()
-  const flows = res.ok ? res.data : []
-  const [range, setRange] = useState<Range>({ preset: 30 })
-  const [open, setOpen] = useState<Convo | null>(null)
+  const home = res.ok ? res.data : undefined
+  const [open, setOpen] = useState<Opened | null>(null)
+  const hydrated = useHydrated()
 
-  const agents = useMemo(() => flows.filter((f) => !f.deleted).map((f) => ({ f, status: statusOf({ ...f, sessions: f.sessions.length }) })), [flows])
-  const all = useMemo<Convo[]>(() => flows.flatMap(({ sessions, ...agent }) => sessions.map((s) => ({ s, agent })))
-    .sort((a, b) => b.s.startTime.localeCompare(a.s.startTime)), [flows])
-  const buckets = useMemo(() => byRange(all.map((c) => c.s), range), [all, range])
+  const agents = useMemo(() => (home?.agents ?? []).filter((f) => !f.deleted).map((f) => ({ f, status: statusOf(f) })), [home])
+  const recent = useMemo(() => (home ? unpackPoints(home.recent) : []), [home])
 
   return (
     <div className="db-page db-home">
       {!res.ok && <Notice kind="err">{res.reason}</Notice>}
-      {res.ok && (
+      {home && (
         <section className="db-bento" aria-label="Today">
-          <Hello name={me.name} all={all} used={agents.filter((a) => a.status.id === 'live').length} total={agents.length} />
+          <Hello name={me.name} recent={recent} used={agents.filter((a) => a.status.id === 'live').length} total={agents.length} />
           <Next agents={agents} onOpen={setOpen} />
-          {all.length > 0 && <Month all={all} />}
+          {home.total > 0 && <Month key={String(hydrated)} recent={recent} agents={home.agents} />}
         </section>
       )}
 
-      {!res.ok ? null : !all.length ? (
+      {!home ? null : !home.total ? (
         <EmptyState title="No conversations yet" text={agents.length ? 'Talk to an agent and it shows up here, word for word.' : 'Once you have an agent, everything it hears and says shows up here.'} />
       ) : (
         <>
           <section>
             <header className="db-sechead">
               <h2 className="db-h2">Latest conversations</h2>
-              <Link to="/dashboard/conversations" className="db-btn">See all {all.length.toLocaleString()}</Link>
+              <Link to="/dashboard/conversations" className="db-btn">See all {home.total.toLocaleString()}</Link>
             </header>
             <ul className="db-rows">
-              {all.slice(0, 5).map((c) => <ConvoRow key={c.s.sessionId} c={c} withAgent onOpen={() => setOpen(c)} />)}
+              {home.latest.map((c) => <ConvoRow key={c.s.sessionId} c={c} withAgent onOpen={() => setOpen({ agent: c.agent, id: c.s.sessionId })} />)}
             </ul>
           </section>
           <div className="db-two">
-            <DayBars data={buckets} range={range} onRange={setRange} earliest={all[all.length - 1]!.s.startTime} />
+            <DaysCard recent={recent} earliest={home.firstAt} />
             <Waiting agents={agents} onOpen={setOpen} />
           </div>
         </>
@@ -73,16 +74,16 @@ function Home() {
 }
 
 /** The greeting and what happened since yesterday, over a picture. */
-function Hello({ name, all, used, total }: { name?: string; all: Convo[]; used: number; total: number }) {
+function Hello({ name, recent, used, total }: { name?: string; recent: Point[]; used: number; total: number }) {
   // The person's own clock is known only in the browser, so the server leaves the hour out.
   const [hour, setHour] = useState<number | null>(null)
   useEffect(() => setHour(new Date().getHours()), [])
   const first = name?.trim().split(/\s+/)[0] ?? ''
   const hello = hour == null ? 'Hello' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
-  const n = all.filter((c) => Date.now() - Date.parse(c.s.startTime) < DAY).length
+  const n = recent.filter((p) => Date.now() - Date.parse(p.startTime) < DAY).length
   return (
     <header className="db-hello">
-      <img src="/assets/nature/seasunset-1920.webp" srcSet="/assets/nature/seasunset-960.webp 960w, /assets/nature/seasunset-1920.webp 1920w" sizes="(max-width: 900px) 100vw, 60vw" alt="" />
+      <img src={asset('/assets/nature/seasunset-1920.webp')} srcSet={`${asset('/assets/nature/seasunset-960.webp')} 960w, ${asset('/assets/nature/seasunset-1920.webp')} 1920w`} sizes="(max-width: 900px) 100vw, 60vw" alt="" />
       <h1>{hello}{first && <>,<br />{first}</>}</h1>
       <p>
         {!total ? 'Make an agent, talk to it, then give it a phone number or put it on your website.'
@@ -93,16 +94,13 @@ function Hello({ name, all, used, total }: { name?: string; all: Convo[]; used: 
   )
 }
 
-type Agent = { f: OverviewFlow; status: ReturnType<typeof statusOf> }
+type Agent = { f: HomeAgent; status: ReturnType<typeof statusOf> }
+type Opened = { agent: ConvoAgent; id: string }
 const LATER_KEY = 'vx-home-later'
-const lastOf = (f: OverviewFlow): Convo | undefined => {
-  const { sessions, ...agent } = f
-  const s = sessions.reduce<(typeof sessions)[number] | undefined>((m, x) => (!m || x.startTime > m.startTime ? x : m), undefined)
-  return s && { s, agent }
-}
+const lastOf = (f: HomeAgent): Opened | undefined => (f.lastId ? { agent: f, id: f.lastId } : undefined)
 
 /** One suggestion with its reason. Later hides it for a day and offers the next one. */
-function Next({ agents, onOpen }: { agents: Agent[]; onOpen: (c: Convo) => void }) {
+function Next({ agents, onOpen }: { agents: Agent[]; onOpen: (c: Opened) => void }) {
   const [later, setLater] = useState<Record<string, number>>({})
   useEffect(() => { try { setLater(JSON.parse(localStorage.getItem(LATER_KEY) ?? '{}')) } catch { /* private window */ } }, [])
   const put = (key: string) => {
@@ -117,7 +115,7 @@ function Next({ agents, onOpen }: { agents: Agent[]; onOpen: (c: Convo) => void 
   const last = quiet && lastOf(quiet.f)
   return (
     <section className="db-next" aria-label="Next">
-      <Vavo size={92} restX={-0.6} restY={0.5} />
+      <Scene className="db-next-vavo" place="home" delay={0} names={agents.map((a) => a.f.name)} label="VAvo" />
       {!agents.length ? (
         <>
           <div><h2>Make your first agent</h2><p>Start from an example, talk to it, and change what it says.</p></div>
@@ -145,27 +143,31 @@ function Next({ agents, onOpen }: { agents: Agent[]; onOpen: (c: Convo) => void 
   )
 }
 
-/** The last 30 days in four numbers, each against the 30 days before. */
-function Month({ all }: { all: Convo[] }) {
-  const now = all.filter((c) => inRange({ preset: 30 }, c.s.startTime))
-  const before = all.filter((c) => { const d = Date.now() - Date.parse(c.s.startTime); return d >= 30 * DAY && d < 60 * DAY })
-  const t = totals(now.map((c) => c.s)), b = totals(before.map((c) => c.s))
+/**
+ * The last 30 days in four numbers, each against the 30 days before. The days are the person's own,
+ * so the server's numbers can be a few off: the browser draws it once more with its own clock.
+ */
+function Month({ recent, agents }: { recent: Point[]; agents: HomeAgent[] }) {
+  const now = recent.filter((p) => inRange({ preset: 30 }, p.startTime))
+  const before = recent.filter((p) => { const d = Date.now() - Date.parse(p.startTime); return d >= 30 * DAY && d < 60 * DAY })
+  const t = totals(now), b = totals(before)
   const more = t.sessions - b.sessions
-  const per = new Map<string, { name: string; n: number }>()
-  for (const c of now) { const x = per.get(c.agent.key) ?? { name: c.agent.name, n: 0 }; x.n++; per.set(c.agent.key, x) }
-  const busiest = [...per.values()].sort((x, y) => y.n - x.n)[0]
+  const per = new Map<string, number>()
+  for (const p of now) per.set(p.key, (per.get(p.key) ?? 0) + 1)
+  const [top] = [...per].sort((x, y) => y[1] - x[1])
+  const busiest = top && { name: agents.find((a) => a.key === top[0])?.name, n: top[1] }
   return (
     <dl className="db-nums">
-      <div><dt>Conversations in 30 days</dt><dd>{t.sessions.toLocaleString()}</dd><dd>{!b.sessions ? 'None in the 30 days before' : more === 0 ? 'Same as the 30 days before' : `${Math.abs(more).toLocaleString()} ${more > 0 ? 'more' : 'fewer'} than the 30 days before`}</dd></div>
-      <div><dt>Minutes</dt><dd>{t.minutes.toLocaleString()}</dd><dd>About {Math.round(t.minutes / 30).toLocaleString()} a day</dd></div>
-      <div><dt>Average length</dt><dd>{t.avg ? fmtLength(t.avg) : 'None'}</dd><dd>{b.avg ? `${fmtLength(b.avg)} the 30 days before` : 'Minutes and seconds'}</dd></div>
-      <div className="is-words"><dt>Busiest agent</dt><dd>{busiest?.name ?? 'None yet'}</dd><dd>{busiest ? plural(busiest.n, 'conversation') : 'No conversations in 30 days'}</dd></div>
+      <div><dt>Conversations in 30 days</dt><dd suppressHydrationWarning>{t.sessions.toLocaleString()}</dd><dd suppressHydrationWarning>{!b.sessions ? 'None in the 30 days before' : more === 0 ? 'Same as the 30 days before' : `${Math.abs(more).toLocaleString()} ${more > 0 ? 'more' : 'fewer'} than the 30 days before`}</dd></div>
+      <div><dt>Minutes</dt><dd suppressHydrationWarning>{t.minutes.toLocaleString()}</dd><dd suppressHydrationWarning>About {Math.round(t.minutes / 30).toLocaleString()} a day</dd></div>
+      <div><dt>Average length</dt><dd suppressHydrationWarning>{t.avg ? fmtLength(t.avg) : 'None'}</dd><dd suppressHydrationWarning>{b.avg ? `${fmtLength(b.avg)} the 30 days before` : 'Minutes and seconds'}</dd></div>
+      <div className="is-words"><dt>Busiest agent</dt><dd suppressHydrationWarning>{busiest?.name ?? 'None yet'}</dd><dd suppressHydrationWarning>{busiest ? plural(busiest.n, 'conversation') : 'No conversations in 30 days'}</dd></div>
     </dl>
   )
 }
 
 /** Agents that wait for the person, each with the step that moves it on. */
-function Waiting({ agents, onOpen }: { agents: Agent[]; onOpen: (c: Convo) => void }) {
+function Waiting({ agents, onOpen }: { agents: Agent[]; onOpen: (c: Opened) => void }) {
   const list = agents.filter((a) => a.status.id !== 'live')
   return (
     <section className="db-waiting" aria-labelledby="waiting">

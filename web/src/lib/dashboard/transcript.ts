@@ -26,9 +26,21 @@ export function transcript(s: Pick<Session, 'transcription'>): { ai: boolean; te
   return []
 }
 
+/** Speaker tags ("<speaker_1>") are the recogniser's, not words anyone said. */
+const TAGS = /<speaker_\d+>\s*/g
+
 /** The caller's first words (or the first line), for a sessions list. */
-export function firstWords(s: Pick<Session, 'transcription'>): string {
+function firstWords(s: Pick<Session, 'transcription'>): string {
   const turns = transcript(s).filter((t) => !t.data)
-  // Speaker tags ("<speaker_1>") are the recogniser's, not words anyone said.
-  return (turns.find((t) => !t.ai) ?? turns[0])?.text.replace(/<speaker_\d+>\s*/g, '').slice(0, 140) ?? ''
+  return (turns.find((t) => !t.ai) ?? turns[0])?.text.replace(TAGS, '').slice(0, 140) ?? ''
+}
+
+/** The line a list shows for a conversation: the one the search found, or its first words. */
+export function saidIn(s: Pick<Session, 'transcription'>, find?: string): string {
+  const q = find?.trim().toLowerCase()
+  const hit = q ? transcript(s).find((t) => !t.data && t.text.toLowerCase().includes(q))?.text : undefined
+  if (!hit) return firstWords(s)
+  // Keep the found words in view of a one-line row.
+  const at = hit.toLowerCase().indexOf(q!)
+  return (at > 28 ? `…${hit.slice(hit.lastIndexOf(' ', at - 12) + 1)}` : hit).replace(TAGS, '').slice(0, 280)
 }

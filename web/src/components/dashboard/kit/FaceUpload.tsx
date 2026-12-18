@@ -3,11 +3,10 @@
 // to /api/faces, with its own status. Face tracking sits under More options.
 
 import { useEffect, useRef, useState } from 'react'
-import { ThinkingOrb } from 'thinking-orbs'
 
 import { DropZone, Dropdown, Label } from '../controls'
 import Icon from '../Icon'
-import { Notice } from '../ui'
+import { BusyFace, Notice } from '../ui'
 import { TRACKING } from '#/lib/dashboard/faces'
 import type { FlowDoc } from '#/lib/dashboard/types'
 
@@ -141,7 +140,7 @@ export function FaceUpload({ looks, first, onAdded, onCancel }: {
                 </label>
               )}
               <span className="db-lookpick-state">
-                {p.state === 'busy' ? <ThinkingOrb state="working" size={20} /> : p.state === 'done' ? <><Icon name="check" size={16} /> Added</> : p.state === 'error' ? p.note : (
+                {p.state === 'busy' ? <BusyFace /> : p.state === 'done' ? <><Icon name="check" size={16} /> Added</> : p.state === 'error' ? p.note : (
                   <button className="db-iconbtn" disabled={busy} onClick={() => drop(i)} aria-label={`Remove ${p.label}`}><Icon name="close" size={18} /></button>
                 )}
               </span>
@@ -151,7 +150,7 @@ export function FaceUpload({ looks, first, onAdded, onCancel }: {
       )}
       {current && (
         <div className="db-lookpick-working" role="status">
-          <ThinkingOrb state="working" size={32} />
+          <BusyFace big />
           <span>Finding the face in <b>{current.label}</b>. This can take a few minutes per file; keep this page open.</span>
         </div>
       )}

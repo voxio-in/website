@@ -1,10 +1,9 @@
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { CopyIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
-import { ThinkingOrb } from 'thinking-orbs'
 
 import Icon, { type IconName } from '#/components/dashboard/Icon'
-import { Dialog, Notice } from '#/components/dashboard/ui'
+import { BusyFace, Dialog, Notice } from '#/components/dashboard/ui'
 import { undoToast } from '#/components/ui/halo-toast'
 import { fmtDate, unwire } from '#/lib/dashboard/client'
 import type { Avatar } from '#/lib/dashboard/types'
@@ -220,7 +219,7 @@ function FaceCard({ a, here, busy, onPlay, onDelete }: { a: Avatar; here: string
         </span>
       </div>
       <div className="db-facecard-actions">
-        {busy ? <ThinkingOrb state="working" size={20} /> : <FaceMenu a={a} onDelete={onDelete} />}
+        {busy ? <BusyFace /> : <FaceMenu a={a} onDelete={onDelete} />}
       </div>
     </div>
   )

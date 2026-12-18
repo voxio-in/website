@@ -11,8 +11,8 @@
 .db .db-pic :is(img, video) { width: 100%; height: 100%; object-fit: cover; display: block; }
 .db .db-pic :is(video, .db-face-media) { object-position: 50% 20%; }
 
-.db .db-convorow { display: grid; grid-template-columns: minmax(0, 1fr) 90px 170px 66px 50px; align-items: center; gap: 22px; width: 100%; min-height: 76px; padding: 11px 16px 11px 26px; text-align: left; transition: background-color 0.2s var(--m3-ease); }
-.db .db-convorow.has-agent { grid-template-columns: 72px 200px minmax(0, 1fr) 90px 140px 66px 50px; min-height: 92px; padding: 10px 16px 10px 12px; }
+.db .db-convorow { display: grid; grid-template-columns: minmax(0, 1fr) 90px 170px 100px 50px; align-items: center; gap: 22px; width: 100%; min-height: 76px; padding: 11px 16px 11px 26px; text-align: left; transition: background-color 0.2s var(--m3-ease); }
+.db .db-convorow.has-agent { grid-template-columns: 72px 200px minmax(0, 1fr) 90px 140px 100px 50px; min-height: 92px; padding: 10px 16px 10px 12px; }
 .db .db-convorow:hover { background: var(--db-mist); }
 .db .db-convorow-who { font-weight: 500; font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
 .db .db-convorow-who small { display: block; font-size: 16px; font-weight: 400; color: var(--db-muted); }
@@ -36,6 +36,8 @@
 .db .db-next { --vavo-head: #2f7d84; display: flex; flex-direction: column; justify-content: space-between; gap: 26px; min-width: 0; padding: 32px; border-radius: 10px 34px 10px 10px; background: var(--db-panel); color: #f7f4ec; }
 .db .db-next h2 { margin-bottom: 9px; font-weight: 300; font-size: 30px; line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
 .db .db-next p { color: var(--db-panel-soft); text-wrap: pretty; }
+/* The card is always dark, so his world is drawn in the dark set. */
+.db .db-next-vavo { --vs-ink: #d5e6e3; --vs-paper: #0d3a41; --vs-soft: #1d565d; --vs-teal: #4fb3a9; width: min(260px, 100%); height: auto; margin: -12px 0 -8px -12px; }
 .db .db-next .db-btngroup { display: flex; }
 .db .db-next .db-gbtn.is-lead { flex: 1; }
 .db .db-next .db-gbtn:not(.is-lead) { background: var(--db-panel-hi); color: #f7f4ec; }
@@ -217,7 +219,7 @@
 @media (max-width: 1240px) {
   .db .db-agentrow { grid-template-columns: 72px minmax(0, 1.3fr) minmax(0, 1fr) 126px 224px; }
   .db .db-agentrow-where { display: none; }
-  .db .db-convorow.has-agent { grid-template-columns: 72px 170px minmax(0, 1fr) 130px 60px 50px; }
+  .db .db-convorow.has-agent { grid-template-columns: 72px 170px minmax(0, 1fr) 130px 100px 50px; }
   .db .db-convorow.has-agent .db-convorow-where { display: none; }
   .db .db-split { grid-template-columns: 360px minmax(0, 1fr); }
   .db .db-agenthead { grid-template-columns: 190px minmax(0, 1fr); }

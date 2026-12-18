@@ -18,6 +18,51 @@ The problem or reason behind it.
 What works, what's still open or half-finished.
 ```
 
+## 2026-12-18 — VAvo scenes replace the loading orb (local only)
+
+- 363 VAvo scenes in `src/components/vavo/scenes/`, listed in `scripts/vavo-scenes.txt`. `node scripts/vavo-catalog.mjs` rebuilds `src/lib/vavo/catalog.ts` and `notes.ts`. `node scripts/vavo-sheet.mjs <group> <dir>` checks that each scene ends where it started and draws contact sheets.
+- The thinking orb is gone everywhere: page loading, buttons, uploads, faces, the live call (which shows the real call state). `thinking-orbs` is removed from the packages.
+- Home card stories, logo habits, empty screens, a short scene after saving, and a corner for moments, secrets and the long scenes after 5 minutes idle.
+- Settings shows the scenes each person has found; the others show as "?". Admins see all of them at `/dashboard/vavo`.
+- New table `vavo_scenes` (migration `20261218090000_vavo_scenes`, adds only). **Not applied yet**: Neon refused because the account is over its quota.
+
+## 2026-12-18 — A faster dashboard (local only)
+
+Not committed or deployed.
+
+**What changed**
+- Home gets totals, the five newest conversations and bare figures for 90 days. It used to fetch every conversation ever, with its text.
+- Conversations and an agent's Overview load a page at a time (`findConversations`, `useFinder`). Search and filters run in the database and read whole transcripts, not the first 6,000 characters.
+- The database counts billed minutes itself (`MINUTES` in `server/sessions.server.ts`), so no transcripts travel for a total. It is the same rule as `sessionMinutes` in `lib/dashboard/client.ts`: change both together.
+- Who is signed in, admin and labs are one request (`getViewer`). The browser keeps the answer (`lib/dashboard/viewer.ts`) and refreshes it in the background. The role comes with the signed-in person, so permission checks need no query of their own.
+- Pages ask the database for things side by side instead of one after another.
+- Home's chart is drawn in the browser, which ends the redraw caused by the server's different clock.
+- Removed: `getOverview`, `getFlowSessions`, `listSessions`, `getAmAdmin`, `getHasLabs`, the role cache.
+
+**Why**
+The database is in Singapore. Home took about 7 seconds for the busiest account, nearly all of it moving text.
+
+**State now**
+Timed from the Mumbai server on the live database (reads only), busiest account: Home 1.0 to 1.4 s, Conversations 0.6 to 1.1 s. The database version of the minutes gave the same answer on all 4,831 stored sessions. Still open: `pgbouncer=true` in DATABASE_URL makes each query about four times slower; without it the same loads took 0.5 to 1.0 s and 0.2 to 0.3 s.
+
+## 2026-12-17 — Share a conversation; pictures ready for R2 (local only)
+
+Not committed or deployed.
+
+**What changed**
+- Admins and resellers get a Share button on a saved conversation. They choose what the link shows (recording, chat, score and feedback, other details) and how long it works. It opens at /session/<code>.
+- The server sends only the chosen parts. Extra data and the raw log are never sent. A recording's own address ends no later than the link.
+- `DemoLink.site = 'session'`, with the conversation and its parts in `look`. No database change.
+- Agent and conversation sharing use one dialog (`kit/ShareLinks`) and one public page frame (`kit/Visit`).
+- Escape closes only the top dialog when two are open.
+- Pictures go through `asset()` (`src/lib/asset.ts`): with VITE_ASSETS_URL set at build they load from R2, otherwise from the site. `npm run assets:upload` copies them to the `voxio-site` bucket.
+
+**Why**
+The owner asked for both. The pictures have their own bucket because `voxio-agents` holds call recordings and must stay private.
+
+**State now**
+The 119 pictures are in `voxio-site`. It has no public address yet, so VITE_ASSETS_URL is empty and the site still serves them itself.
+
 ## 2026-12-17 — The call screen: wide, steady and readable (local only)
 
 Not committed or deployed.

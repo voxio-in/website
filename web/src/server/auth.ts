@@ -9,8 +9,8 @@ import { createServerFn } from '@tanstack/react-start'
 
 import { passwordProblem } from '#/lib/password'
 import { db, withDb } from '#/server/db'
-import { currentUser, decoyHash, endSession, forgetSessions, hashPassword, isBcrypt, startSession, verifyPassword, type AuthUser } from '#/server/session.server'
-import { newKey, primeRole } from '#/server/dashboard/store.server'
+import { authUserOf, currentUser, decoyHash, endSession, forgetSessions, hashPassword, isBcrypt, startSession, verifyPassword, type AuthUser } from '#/server/session.server'
+import { hasLabs, isAdmin, newKey } from '#/server/dashboard/store.server'
 
 export type { AuthUser }
 export type AuthResult = { ok: true; user: AuthUser } | { ok: false; reason: string; field?: 'name' | 'email' | 'password' }
@@ -51,9 +51,8 @@ export const signUp = createServerFn({ method: 'POST' })
 
     const hashed = await hashPassword(password)
     const user = await withDb(() => db.user.create({ data: { name, email, password: hashed, apiKey: newKey('user') } }))
-    const me = { id: user.id, email: user.email, name: user.name }
+    const me = authUserOf(user)
     await startSession(user.id, me)
-    primeRole(user.id, user.role)
     return { ok: true, user: me }
   })
 
@@ -87,10 +86,9 @@ export const logIn = createServerFn({ method: 'POST' })
         .then((upgraded) => withDb(() => db.user.update({ where: { id: user.id }, data: { password: upgraded } })))
         .catch((e) => console.warn(`password upgrade for ${user.id} failed: ${(e as Error).message}`))
     }
-    const me = { id: user.id, email: user.email, name: user.name }
-    // The first dashboard page needs who this is and whether they're an admin; both are known now.
+    const me = authUserOf(user)
+    // The first dashboard page needs who this is; it's known now.
     await startSession(user.id, me)
-    primeRole(user.id, user.role)
     return { ok: true, user: me }
   })
 
@@ -101,6 +99,13 @@ export const logOut = createServerFn({ method: 'POST' }).handler(async () => {
 
 export const getMe = createServerFn({ method: 'GET' }).handler(async (): Promise<AuthUser | null> => currentUser())
 
+/** Who is signed in and which screens they get, in one request. Pages ask through lib/dashboard/viewer. */
+export type Viewer = { user: AuthUser; admin: boolean; labs: boolean }
+export const getViewer = createServerFn({ method: 'GET' }).handler(async (): Promise<Viewer | null> => {
+  const user = await currentUser()
+  return user && { user, admin: isAdmin(user), labs: hasLabs(user) }
+})
+
 export const updateProfile = createServerFn({ method: 'POST' })
   .inputValidator((d: { name: string }) => d)
   .handler(async ({ data }): Promise<AuthResult> => {
@@ -110,5 +115,5 @@ export const updateProfile = createServerFn({ method: 'POST' })
     if (!name) return { ok: false, reason: 'Name can’t be empty.', field: 'name' }
     const user = await withDb(() => db.user.update({ where: { id: me.id }, data: { name } }))
     forgetSessions()
-    return { ok: true, user: { id: user.id, email: user.email, name: user.name } }
+    return { ok: true, user: authUserOf(user) }
   })

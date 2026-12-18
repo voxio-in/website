@@ -1,10 +1,15 @@
 // Conversations over time. DayBars is the chart (one bar a day, the busiest one named, each bar
-// answers on hover or with the arrow keys); Spark is the same thing small, for a list row.
+// answers on hover or with the arrow keys), DaysCard the chart with its own period; Spark is the same thing small, for a list row.
 
-import { useState } from 'react'
+import { useHydrated } from '@tanstack/react-router'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
+import { unwire } from '#/lib/dashboard/client'
+import { RECENT_DAYS, unpackPoints, type PackedPoints } from '#/lib/dashboard/points'
+import type { Point } from '#/lib/dashboard/types'
+import { getPoints } from '#/server/dashboard/api'
 import { DateRangeButton } from './kit/DateRange'
-import { DayTable, rangeDays, type DayBucket, type Range } from './ui'
+import { DayTable, Loading, Notice, byRange, rangeDays, rangeSpan, type DayBucket, type Range } from './ui'
 
 /** The last 14 days of one agent. */
 export function Spark({ days }: { days: number[] }) {
@@ -39,7 +44,37 @@ export function RangeControl({ value, onChange, earliest }: { value: Range; onCh
 
 type Bar = { day: string; sessions: number; minutes: number; days: number }
 
-export function DayBars({ data, range, onRange, earliest }: {
+/**
+ * Conversations a day, for whichever period is chosen. `recent` covers the presets; an older
+ * period is fetched when it is picked. `flow` keeps it to one agent.
+ */
+export function DaysCard({ recent, flow, earliest }: { recent: Point[]; flow?: string; earliest?: string }) {
+  const [range, setRange] = useState<Range>({ preset: 30 })
+  const [older, setOlder] = useState<{ key: string; points?: Point[]; reason?: string } | null>(null)
+  const { start, end } = rangeSpan(range)
+  const key = !('preset' in range) && start < Date.now() - RECENT_DAYS * 864e5 ? `${flow ?? ''} ${start} ${end}` : null
+  useEffect(() => {
+    if (!key) return
+    let gone = false
+    getPoints({ data: { flow, from: new Date(start).toISOString(), to: new Date(end).toISOString() } }).then((raw) => {
+      const r = unwire<PackedPoints>(raw)
+      if (!gone) setOlder(r.ok ? { key, points: unpackPoints(r.data) } : { key, reason: r.reason })
+    }, () => { if (!gone) setOlder({ key, reason: 'The connection dropped.' }) })
+    return () => { gone = true }
+    // `start`, `end` and `flow` are in `key`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  const got = older && older.key === key ? older : null
+  // Days are the person's own, and the server doesn't know their clock: the bars are drawn in the browser.
+  const hydrated = useHydrated()
+  const points = key ? got?.points : hydrated ? recent : undefined
+  const data = useMemo(() => byRange(points ?? [], range), [points, range])
+  return <DayBars data={data} range={range} onRange={setRange} earliest={earliest} state={points ? undefined : got?.reason ? <Notice kind="err">Couldn’t load this period. {got.reason}</Notice> : <Loading label="Loading this period" />} />
+}
+
+function DayBars({ data, range, onRange, earliest, state }: {
+  /** Shown instead of the bars while there are none to show. */
+  state?: ReactNode
   /** Exactly the days of `range` (see byRange). */
   data: DayBucket[]
   range: Range
@@ -73,7 +108,7 @@ export function DayBars({ data, range, onRange, earliest }: {
         </div>
         <RangeControl value={range} onChange={onRange} earliest={earliest} />
       </div>
-      {!top ? <p className="db-bars-empty">No conversations in this period.</p> : (
+      {state ?? (!top ? <p className="db-bars-empty">No conversations in this period.</p> : (
         <>
           <div className="db-bars" role="slider" tabIndex={0} aria-label="Conversations by day" aria-valuemin={0} aria-valuemax={bars.length - 1} aria-valuenow={shown}
             aria-valuetext={b && `${b.sessions} on ${name(b)}, ${Math.round(b.minutes)} minutes`}
@@ -98,7 +133,7 @@ export function DayBars({ data, range, onRange, earliest }: {
           </div>
           <DayTable data={data} />
         </>
-      )}
+      ))}
     </section>
   )
 }
