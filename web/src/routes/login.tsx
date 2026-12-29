@@ -14,7 +14,7 @@ export const Route = createFileRoute('/login')({
     forgetViewer()
     if (await getMe()) throw redirect({ href: safeNext(search.next) })
   },
-  head: () => privateHead('Log in | Voxio'),
+  head: () => privateHead('Log in | VoxioAgents'),
   component: Login,
 })
 
@@ -26,9 +26,8 @@ function Login() {
       title="Welcome back"
       lead="Log in to your agents."
       foot={<>
-        {/* No reset flow yet: send people to the contact form until one exists. */}
-        <SiteLink className="vx-link" to="/contact">Forgot password?</SiteLink>
-        <span>New here? <SiteLink className="vx-link" to="/contact">Ask for access</SiteLink></span>
+        <SiteLink className="vx-link" to="/access">Forgot password?</SiteLink>
+        <span>New here? <SiteLink className="vx-link" to="/access" search={{ need: 'account' }}>Ask for access</SiteLink></span>
       </>}
     >
       <AuthForm
@@ -42,7 +41,7 @@ function Login() {
         next={next}
         button="Log in"
         sending="Logging in"
-        help={<SiteLink to="/contact">Reset it with us</SiteLink>}
+        help={<SiteLink to="/access">Reset it with us</SiteLink>}
       />
     </AuthPage>
   )

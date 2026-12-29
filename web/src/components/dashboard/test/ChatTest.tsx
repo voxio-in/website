@@ -4,23 +4,29 @@
 // which only works in a browser.
 
 import { ChatbotLogic } from 'voxioagent/widget'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import Icon from '../Icon'
 import type { TestTurn } from '#/lib/dashboard/types'
 import { extraOf, packetsOf } from '#/lib/dashboard/result'
-import LivePanel, { type Line, type LiveState } from './LivePanel'
+import LivePanel, { type Line, type LiveState, type Who } from './LivePanel'
 import { loggingFetch, type WireLog } from './wire'
 
 export type ChatResult = { sessionId: string; type: 'chat'; startTime: string; seconds: number; status: string; transcript: TestTurn[] }
 
-const LABELS = { listening: 'Your turn', thinking: 'Thinking…', speaking: 'Replying…' }
+const LABELS = { listening: 'Your turn', thinking: 'Thinking…', speaking: 'Replying…', ended: 'Chat ended' }
 
-export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDone }: {
+export default function ChatTest({ flowKey, chatUrl, showData, who, autoStart, after, log, onLive, onDone }: {
   flowKey: string
   /** Show the agent's extra data bubbles. */
   showData?: boolean
   chatUrl: string
+  /** Who the chat is with. */
+  who?: Who
+  /** Starts as it opens: the button that opened it was the start. */
+  autoStart?: boolean
+  /** Buttons beside Chat again once it is over. */
+  after?: ReactNode
   /** Records what is sent and received, for the code view. */
   log: WireLog
   onLive: (live: boolean) => void
@@ -45,6 +51,7 @@ export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDo
   const start = async () => {
     setErr(null)
     setLines([])
+    setStartedAt(null)
     setPhase('connecting')
     // Every request (start_session, process_input and its streamed reply) is logged.
     // The GPU agent server reads the flow key from a flow_api_key header (the SDK puts it in the body).
@@ -61,19 +68,31 @@ export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDo
     l.initSession()
     l.setApiKey(flowKey)
     logic.current = l
-    if (!(await l.connect(null))) {
+    const ok = await l.connect(null)
+    // Cancelled while it was connecting.
+    if (logic.current !== l) return
+    if (!ok) {
       setPhase('idle')
       logic.current = null
       setErr('Couldn’t start a chat with this agent. Check that its workflow is set up, then try again.')
       return
     }
+    if (l.greeting) setLines([{ role: 'agent', text: l.greeting, final: true }])
     setStartedAt(Date.now())
     setPhase('open')
   }
 
+  const started = useRef(false)
+  useEffect(() => {
+    if (!autoStart || started.current) return
+    started.current = true
+    void start()
+  }, [autoStart]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const send = (text: string) => {
     const l = logic.current
     if (!l || reply !== 'none') return false
+    setErr(null)
     setLines((ls) => [...ls, { role: 'user', text, final: true }, { role: 'agent', text: '', final: false }])
     setReply('waiting')
     void l.sendMessage(null, text, (tok) => {
@@ -96,6 +115,13 @@ export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDo
   const end = () => {
     const l = logic.current
     if (!l) return
+    if (phase === 'connecting') {
+      log('out', 'cancel chat')
+      l.dispose()
+      logic.current = null
+      setPhase('ended')
+      return
+    }
     log('out', 'end chat', { session_id: l.sessionId })
     l.dispose()
     logic.current = null
@@ -114,18 +140,17 @@ export default function ChatTest({ flowKey, chatUrl, showData, log, onLive, onDo
 
   const state: LiveState = phase === 'connecting' ? 'connecting' : phase === 'ended' ? 'ended' : reply === 'waiting' ? 'thinking' : reply === 'streaming' ? 'speaking' : 'listening'
 
+  const startButton = (
+    <button type="button" className={phase === 'ended' ? 'db-gbtn is-lead' : 'db-btn db-primary db-btn-icon db-btn-lg'} onClick={() => void start()}>
+      <Icon name="list" size={20} />{phase === 'ended' && startedAt ? 'Chat again' : err ? 'Try again' : 'Start chatting'}
+    </button>
+  )
   return (
     <>
-      <div className="db-test-go">
-        {!open && (
-          <button className="db-btn db-primary db-btn-icon db-btn-lg" onClick={() => void start()}>
-            <Icon name="list" size={18} />{phase === 'ended' ? 'Chat again' : 'Start chatting'}
-          </button>
-        )}
-        {err && <span className="db-err-text">{err}</span>}
-      </div>
-      {(open || lines.length > 0) && (
-        <LivePanel showData={showData} state={state} labels={LABELS} startedAt={startedAt} lines={lines} onEnd={end} onSend={phase === 'open' ? send : undefined} />
+      {phase === 'idle' && !autoStart && !err ? <div className="db-test-go">{startButton}</div> : (
+        <LivePanel showData={showData} state={phase === 'idle' ? (err ? 'error' : 'connecting') : state} error={err} labels={LABELS} startedAt={startedAt} lines={lines} onEnd={end} endLabel="End chat" onSend={phase === 'open' ? send : undefined}
+          voice={phase === 'idle' || phase === 'connecting'} who={who}
+          after={<span className="db-btngroup" role="group" aria-label="What next">{lines.length > 0 && after}{startButton}</span>} />
       )}
     </>
   )

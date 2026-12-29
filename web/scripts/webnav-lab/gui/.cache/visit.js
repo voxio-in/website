@@ -29,14 +29,14 @@
   a.llm = "checkEndpoint(url, service): returns the origin if url is a bare https://*.voxio.in origin, else throws TypeError. Guards against keys being sent elsewhere. Related: resolveEndpoint.";
   p.llm = "resolveEndpoint(service, {environment, endpoints}, legacyBaseUrl?): the origin for voice/chat/data/call - override first, else ENVIRONMENTS[environment]. Related: checkEndpoint, ENVIRONMENTS.";
 
-  // ../../voice-bot-sdk/packages/voxioagent/dist/chunk-63IQEBZP.esm.js
-  function fe(i) {
+  // ../../voice-bot-sdk/packages/voxioagent/dist/chunk-76DFMWVO.esm.js
+  function me(i) {
     return !!i.flowKey;
   }
   async function Wt(i) {
     return i.flowKey ? { flow_api_key: i.flowKey, api_key: i.flowKey } : {};
   }
-  fe.llm = "hasAuth(auth): true if auth.flowKey is set. Related: authHeaders (the headers built from it).";
+  me.llm = "hasAuth(auth): true if auth.flowKey is set. Related: authHeaders (the headers built from it).";
   Wt.llm = "authHeaders(auth): headers {flow_api_key, api_key} for a voice/chat request (both names for old and new servers). Related: hasAuth. Server-side keys live in voxioagent/server instead.";
   var V = class {
     constructor() {
@@ -70,7 +70,7 @@
     }
   };
   M.llm = "VoxioError: browser-side session error. code: mic-denied, no-device, insecure-context, unsupported, auth, rejected, network, connection-lost; .fatal is true unless network/connection-lost. Made by mediaError() and httpError(). Server-side counterpart: VoxioServerError.";
-  function Wi() {
+  function qi() {
     if (typeof document > "u") return false;
     let i = document.permissionsPolicy ?? document.featurePolicy;
     try {
@@ -81,7 +81,7 @@
   }
   function vt(i) {
     let t = i instanceof Error || i instanceof DOMException ? i.name : "";
-    return t === "NotAllowedError" || t === "SecurityError" || t === "PermissionDeniedError" ? Wi() ? new M("mic-denied", "This site's Permissions-Policy header blocks the microphone (microphone=()). The site owner must allow it: microphone=(self).") : new M("mic-denied", "Microphone access was denied.") : t === "NotFoundError" || t === "DevicesNotFoundError" || t === "OverconstrainedError" ? new M("no-device", "No microphone was found.") : t === "NotReadableError" ? new M("no-device", "The microphone is in use by another application.") : new M("unsupported", "The microphone could not be started.");
+    return t === "NotAllowedError" || t === "SecurityError" || t === "PermissionDeniedError" ? qi() ? new M("mic-denied", "This site's Permissions-Policy header blocks the microphone (microphone=()). The site owner must allow it: microphone=(self).") : new M("mic-denied", "Microphone access was denied.") : t === "NotFoundError" || t === "DevicesNotFoundError" || t === "OverconstrainedError" ? new M("no-device", "No microphone was found.") : t === "NotReadableError" ? new M("no-device", "The microphone is in use by another application.") : new M("unsupported", "The microphone could not be started.");
   }
   function yt(i, t) {
     return i === 401 || i === 403 ? new M("auth", "The flow key was refused.", i, t) : i >= 400 && i < 500 ? new M("rejected", `The server refused the request (${i}).`, i, t) : i === 503 ? new M("network", "The voice service is busy. Please try again shortly.", i, t) : new M("network", `The server failed (${i}).`, i, t);
@@ -101,7 +101,7 @@
   function Nt(i) {
     xt = i;
   }
-  function Ni() {
+  function Ui() {
     return xt;
   }
   var $ = { debug(i, ...t) {
@@ -112,14 +112,14 @@
     xt && console.error(`[voxio] ${i}`, ...t);
   } };
   Nt.llm = "setDebug(on): enables/disables the SDK's console diagnostics. Related: isDebug, logger.";
-  Ni.llm = "isDebug(): whether diagnostics are on. Related: setDebug, logger.";
+  Ui.llm = "isDebug(): whether diagnostics are on. Related: setDebug, logger.";
   var kt = "voxio_resume";
   function Q(i) {
     let t = 2166136261;
     for (let e = 0; e < i.length; e++) t ^= i.charCodeAt(e), t = Math.imul(t, 16777619);
     return (t >>> 0).toString(36);
   }
-  function me(i) {
+  function ge(i) {
     try {
       return i === "local" ? typeof localStorage < "u" ? localStorage : null : typeof sessionStorage < "u" ? sessionStorage : null;
     } catch {
@@ -128,7 +128,7 @@
   }
   function sn() {
     for (let i of ["session", "local"]) {
-      let t = me(i);
+      let t = ge(i);
       try {
         let e = t?.getItem(kt);
         if (t && e) return { state: JSON.parse(e), store: t };
@@ -137,20 +137,20 @@
     }
     return null;
   }
-  function Bi(i) {
+  function Vi(i) {
     return (typeof i.timeout_s == "number" ? i.timeout_s : 30) * 1e3;
   }
   function q(i, t, e = Date.now(), n) {
     let s2 = sn();
     if (!s2) return null;
     let o = s2.state;
-    return typeof o?.resume_token != "string" || o.flow !== Q(i) || o.base_url !== t || typeof o.at != "number" || n !== void 0 && !!o.ended !== n ? null : e - o.at <= Bi(o) ? o : null;
+    return typeof o?.resume_token != "string" || o.flow !== Q(i) || o.base_url !== t || typeof o.at != "number" || n !== void 0 && !!o.ended !== n ? null : e - o.at <= Vi(o) ? o : null;
   }
   function Z(i) {
     et();
     let t = (i.timeout_s ?? 30) > 30;
     try {
-      me(t ? "local" : "session")?.setItem(kt, JSON.stringify(i));
+      ge(t ? "local" : "session")?.setItem(kt, JSON.stringify(i));
     } catch {
     }
   }
@@ -163,7 +163,7 @@
   }
   function et() {
     for (let i of ["session", "local"]) try {
-      me(i)?.removeItem(kt);
+      ge(i)?.removeItem(kt);
     } catch {
     }
   }
@@ -178,15 +178,15 @@
     else for (let n of i) t.push(n);
     return t;
   }
-  var be = ["input:not([type=hidden])", "select", "textarea", "[role=combobox]", "[role=textbox]", "[contenteditable=true]", "[contenteditable='']"].join(",");
-  var Bt = ["a[href]", "button", "summary", "label", be, "[role=button]", "[role=link]", "[role=tab]", "[role=option]", "[role=menuitem]", "[role=checkbox]", "[role=radio]", "[role=switch]"].join(",");
-  var ge = "h1,h2,h3,h4,h5,h6,p,li,tr,td,th,dt,dd,legend,caption,figcaption,label,strong,span,div,section,article";
+  var ve = ["input:not([type=hidden])", "select", "textarea", "[role=combobox]", "[role=textbox]", "[contenteditable=true]", "[contenteditable='']"].join(",");
+  var Bt = ["a[href]", "button", "summary", "label", ve, "[role=button]", "[role=link]", "[role=tab]", "[role=option]", "[role=menuitem]", "[role=checkbox]", "[role=radio]", "[role=switch]"].join(",");
+  var be = "h1,h2,h3,h4,h5,h6,p,li,tr,td,th,dt,dd,legend,caption,figcaption,label,strong,span,div,section,article";
   function U(i, ...t) {
     return t.includes(i.tagName);
   }
   var Ft = (i) => i.tagName === "INPUT";
-  var ve = (i) => i.tagName === "SELECT";
-  function w(i) {
+  var ye = (i) => i.tagName === "SELECT";
+  function k(i) {
     return i.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
   }
   function K(i) {
@@ -207,7 +207,7 @@
       let s2 = i.labels ? T(i.labels).map(K).join(" ") : "";
       if (s2.trim()) return s2;
       if (i.id) {
-        let a2 = i.ownerDocument.querySelector(`label[for="${Vi(i.id)}"]`);
+        let a2 = i.ownerDocument.querySelector(`label[for="${ji(i.id)}"]`);
         if (a2 && K(a2).trim()) return K(a2);
       }
       let o = i.getAttribute("placeholder");
@@ -220,23 +220,23 @@
     return n || (i.getAttribute("title") ?? i.getAttribute("alt") ?? i.querySelector("img")?.getAttribute("alt") ?? "");
   }
   var on = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
-  var Fi = /* @__PURE__ */ new Set(["a", "an", "the", "of"]);
+  var Ki = /* @__PURE__ */ new Set(["a", "an", "the", "of"]);
   function R(i, t) {
-    let e = w(i), n = w(t);
+    let e = k(i), n = k(t);
     if (!e || !n) return 0;
     if (e === n) return 100;
     let s2 = on.test(e) || on.test(n), o = s2 ? e.startsWith(n) : `${e} `.startsWith(`${n} `), r = s2 ? e.endsWith(n) : ` ${e}`.endsWith(` ${n}`), a2 = s2 ? e.includes(n) : ` ${e} `.includes(` ${n} `), l = s2 ? n.includes(e) : ` ${n} `.includes(` ${e} `), c = 0;
     o || r ? c = 85 - Math.min(20, (e.length - n.length) / 4) : a2 ? c = 70 - Math.min(20, (e.length - n.length) / 6) : l && e.length >= 3 && (c = 55);
-    let d = n.split(" "), u3 = d.filter((g2) => !Fi.has(g2)), h = u3.length ? u3 : d, p2 = new Set(e.split(" ")), f2 = h.filter((g2) => p2.has(g2)).length;
+    let d = n.split(" "), u3 = d.filter((g2) => !Ki.has(g2)), h = u3.length ? u3 : d, p2 = new Set(e.split(" ")), f2 = h.filter((g2) => p2.has(g2)).length;
     return f2 === h.length ? c = Math.max(c, 75 - Math.min(5, Math.abs(e.length - n.length) / 8)) : f2 && (c = Math.max(c, Math.round(f2 / h.length * 50))), c;
   }
-  function A(i) {
+  function L(i) {
     let t = i;
     if (t.hidden || t.closest("[hidden],[aria-hidden=true],[inert]")) return false;
     let n = i.ownerDocument.defaultView?.getComputedStyle(t);
-    return n && (n.display === "none" || n.visibility === "hidden") ? false : typeof t.checkVisibility == "function" && D(i.ownerDocument) ? t.checkVisibility({ visibilityProperty: true }) ? !ye(t.getBoundingClientRect(), i.ownerDocument) : false : true;
+    return n && (n.display === "none" || n.visibility === "hidden") ? false : typeof t.checkVisibility == "function" && D(i.ownerDocument) ? t.checkVisibility({ visibilityProperty: true }) ? !we(t.getBoundingClientRect(), i.ownerDocument) : false : true;
   }
-  function ye(i, t) {
+  function we(i, t) {
     if (i.width === 0 && i.height === 0) return false;
     let n = t.defaultView?.innerWidth ?? 0;
     return !n || (t.documentElement?.scrollWidth ?? n) > n + 1 ? false : i.right <= 0 || i.left >= n;
@@ -244,22 +244,22 @@
   function D(i) {
     return (i.body?.getBoundingClientRect().height ?? 0) > 0;
   }
-  function L(i) {
+  function A(i) {
     return i.closest("[data-voxio-ignore]") || i.tagName === "INPUT" && i.type === "password" ? true : /^cc-/i.test(i.getAttribute("autocomplete") ?? "");
   }
   function H(i) {
     let n = (!U(i, "INPUT", "TEXTAREA", "SELECT") && i.matches("[role=combobox],[role=textbox],[contenteditable]") ? i.getAttribute("aria-label") ?? ln(i) ?? i.getAttribute("placeholder") ?? i.getAttribute("data-placeholder") ?? i.getAttribute("title") ?? "" : S(i)).replace(/\s+/g, " ").trim();
     return n.length > 80 ? `${n.slice(0, 79)}\u2026` : n;
   }
-  function Vi(i) {
+  function ji(i) {
     return typeof CSS < "u" && CSS.escape ? CSS.escape(i) : i.replace(/["\\]/g, "\\$&");
   }
   var rn = "form,fieldset,dialog,[role=dialog],article,section,li,tr,[class*=card],[class*=row]";
-  function Ki(i, t, e) {
-    let n = w(t), s2 = n.replace(/ /g, ""), o = [];
-    for (let l of T(i.querySelectorAll(ge))) {
-      if (!A(l) || L(l)) continue;
-      let c = w(K(l));
+  function zi(i, t, e) {
+    let n = k(t), s2 = n.replace(/ /g, ""), o = [];
+    for (let l of T(i.querySelectorAll(be))) {
+      if (!L(l) || A(l)) continue;
+      let c = k(K(l));
       !c.includes(n) && !(s2.length >= 4 && c.replace(/ /g, "").includes(s2)) || o.push({ el: l, exact: c === n, len: c.length });
     }
     let r = o.filter((l) => !o.some((c) => c !== l && l.el.contains(c.el)));
@@ -274,9 +274,9 @@
     }
     return a2 ? a2.scope : r.length ? r[0].el.closest(rn) ?? r[0].el : null;
   }
-  var ji = { click: 70, control: 70, look: 30 };
-  var zi = 10;
-  var Gi = 2e3;
+  var Gi = { click: 70, control: 70, look: 30 };
+  var Yi = 10;
+  var Xi = 2e3;
   function cn(i) {
     try {
       let t = i.contentDocument;
@@ -290,31 +290,31 @@
       if (n.has(o) || r > 5) return;
       n.add(o), e.push(...T(o.querySelectorAll(t)));
       let l = (o.ownerDocument ?? o).createTreeWalker(o, 1), c = 0;
-      for (let d = l.nextNode(); d && c < Gi; d = l.nextNode(), c++) if (d.shadowRoot && s2(d.shadowRoot, r + 1), d.tagName === "IFRAME") {
+      for (let d = l.nextNode(); d && c < Xi; d = l.nextNode(), c++) if (d.shadowRoot && s2(d.shadowRoot, r + 1), d.tagName === "IFRAME") {
         let u3 = cn(d);
-        u3?.body && !L(d) && s2(u3.body, r + 1);
+        u3?.body && !A(d) && s2(u3.body, r + 1);
       }
     };
     return s2(i, 0), e;
   }
-  var Yi = { "calendly.com": ["calendly", "book", "schedule", "appointment", "meeting"], "js.stripe.com": ["pay", "card", "payment", "checkout"], "checkout.razorpay.com": ["pay", "card", "payment", "checkout"], "google.com": ["map", "location", "directions"], "youtube.com": ["video", "play"] };
-  function we(i, t) {
+  var Ji = { "calendly.com": ["calendly", "book", "schedule", "appointment", "meeting"], "js.stripe.com": ["pay", "card", "payment", "checkout"], "checkout.razorpay.com": ["pay", "card", "payment", "checkout"], "google.com": ["map", "location", "directions"], "youtube.com": ["video", "play"] };
+  function xe(i, t) {
     if (!t) return null;
-    let e = w(t);
+    let e = k(t);
     for (let n of T(i.querySelectorAll("iframe"))) {
-      if (cn(n) || !A(n)) continue;
+      if (cn(n) || !L(n)) continue;
       let s2 = "";
       try {
         s2 = new URL(n.src, n.ownerDocument.baseURI).hostname.replace(/^www\./, "");
       } catch {
         continue;
       }
-      let o = w(`${n.title} ${n.getAttribute("aria-label") ?? ""} ${n.name}`), r = Object.entries(Yi).find(([a2]) => s2 === a2 || s2.endsWith(`.${a2}`));
+      let o = k(`${n.title} ${n.getAttribute("aria-label") ?? ""} ${n.name}`), r = Object.entries(Ji).find(([a2]) => s2 === a2 || s2.endsWith(`.${a2}`));
       if (o && R(o, t) >= 30 || r?.[1].some((a2) => e.includes(a2))) return { el: n, host: s2 };
     }
     return null;
   }
-  var Xi = "button,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem]";
+  var Qi = "button,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem]";
   function dn(i, t, e) {
     if (t.selector) {
       try {
@@ -325,46 +325,46 @@
       if (!t.target) return null;
     }
     if (!t.target) return null;
-    let n = e === "control" ? be : Bt, s2 = t.target, o = t.within ? Ki(i, t.within, (c) => !!Ut(nt(c, n), s2, e, 0)) : i;
+    let n = e === "control" ? ve : Bt, s2 = t.target, o = t.within ? zi(i, t.within, (c) => !!Ut(nt(c, n), s2, e, 0)) : i;
     if (!o) return null;
     let r = nt(o, n), a2 = Ut(r, t.target, e, 0);
-    if (!a2 && e !== "control") a2 = Ut(nt(o, ge), t.target, e, -10);
+    if (!a2 && e !== "control") a2 = Ut(nt(o, be), t.target, e, -10);
     else if (a2?.el && e === "look") {
-      let c = Ut(nt(o, ge), t.target, e, -10), d = !!c?.el && w(S(c.el)).includes(w(s2)) && !w(S(a2.el)).includes(w(s2));
+      let c = Ut(nt(o, be), t.target, e, -10), d = !!c?.el && k(S(c.el)).includes(k(s2)) && !k(S(a2.el)).includes(k(s2));
       c?.el && (d || (c.score ?? 0) > (a2.score ?? 0)) && (a2 = c);
     }
     let l = a2?.el;
     return l && e === "control" && l.tagName === "LABEL" && l.control ? { el: l.control } : a2;
   }
-  function Ji(i, t) {
-    return i.contains(t) || t.contains(i) || Qi(i, t) ? true : i.tagName === "LABEL" && i.control === t || t.tagName === "LABEL" && t.control === i;
+  function Zi(i, t) {
+    return i.contains(t) || t.contains(i) || ts(i, t) ? true : i.tagName === "LABEL" && i.control === t || t.tagName === "LABEL" && t.control === i;
   }
-  function Qi(i, t) {
+  function ts(i, t) {
     if (i.tagName !== "A" || t.tagName !== "A") return false;
     let e = i, n = t;
     if (!e.href || !n.href || e.target !== n.target) return false;
     let s2 = (o) => o.replace(/#.*$/, "");
-    return s2(e.href) === s2(n.href) && w(S(i)) === w(S(t));
+    return s2(e.href) === s2(n.href) && k(S(i)) === k(S(t));
   }
   function Ut(i, t, e, n) {
     let s2 = [];
     for (let r of i) {
-      if (!A(r) || L(r)) continue;
+      if (!L(r) || A(r)) continue;
       let a2 = R(S(r), t);
-      a2 < ji[e] || s2.push({ el: r, s: a2 + n + (r.matches(Xi) ? 10 : 0) });
+      a2 < Gi[e] || s2.push({ el: r, s: a2 + n + (r.matches(Qi) ? 10 : 0) });
     }
     if (!s2.length) return null;
     let o = s2[0];
     for (let r of s2) (r.s > o.s || r.s === o.s && o.el.contains(r.el)) && (o = r);
     if (e !== "look") {
-      let r = s2.filter((a2) => !Ji(a2.el, o.el) && o.s - a2.s < zi).sort((a2, l) => l.s - a2.s)[0];
-      if (r) return { ambiguous: Zi(o.el, r.el) };
+      let r = s2.filter((a2) => !Zi(a2.el, o.el) && o.s - a2.s < Yi).sort((a2, l) => l.s - a2.s)[0];
+      if (r) return { ambiguous: es(o.el, r.el) };
     }
     return { el: o.el, score: o.s };
   }
-  function Zi(i, t) {
+  function es(i, t) {
     let e = H(i), n = H(t);
-    return w(e) !== w(n) ? [e, n] : [`${e} (${an(i)})`, `${n} (${an(t)})`];
+    return k(e) !== k(n) ? [e, n] : [`${e} (${an(i)})`, `${n} (${an(t)})`];
   }
   function an(i) {
     let t = i.getBoundingClientRect().top + (i.ownerDocument.defaultView?.scrollY ?? 0), e = i.closest("nav,header,[role=navigation],[role=banner]") || t > 0 && t < 150 ? "in the top menu" : i.closest("footer,[role=contentinfo]") ? "in the footer" : "on the page", n = i.closest("a[href]"), s2 = n?.getAttribute("href") ?? "";
@@ -377,9 +377,9 @@
     }
   }
   function Vt(i, t, e = "click", n = 8) {
-    let s2 = nt(i, e === "control" ? be : Bt), o = [];
+    let s2 = nt(i, e === "control" ? ve : Bt), o = [];
     for (let a2 of s2) {
-      if (!A(a2) || L(a2)) continue;
+      if (!L(a2) || A(a2)) continue;
       let l = H(a2);
       l && o.push({ name: l, s: t ? R(l, t) : 0 });
     }
@@ -387,62 +387,62 @@
     for (let { name: a2, s: l } of o.sort((c, d) => d.s - c.s)) if (t && l <= 0 || (r.includes(a2) || r.push(a2), r.length >= n)) break;
     return r;
   }
-  var ts = (i) => new Promise((t) => setTimeout(t, i));
-  var es = 1500;
+  var ns = (i) => new Promise((t) => setTimeout(t, i));
+  var is = 1500;
   async function Tt(i, t, e, n = {}) {
     let s2 = Date.now(), o = s2 + (n.waitMs ?? 4e3), r = false, a2 = false, l = i.ownerDocument, c = s2, d = typeof MutationObserver == "function" ? new MutationObserver((h) => {
       h.some((p2) => p2.addedNodes.length) && (c = Date.now());
     }) : null;
     d?.observe(l.body ?? i, { childList: true, subtree: true });
-    let u3 = () => l.readyState === "complete" && Date.now() - c >= ns;
+    let u3 = () => l.readyState === "complete" && Date.now() - c >= ss;
     try {
       for (; ; ) {
         let h = dn(i, t, e);
         if (h?.el || Date.now() >= o || !h && u3() || h?.ambiguous && a2) return h;
-        a2 = !!h?.ambiguous, !r && n.onSlow && Date.now() - s2 >= es && (r = true, n.onSlow(), o = Math.max(o, s2 + (n.slowWaitMs ?? 0))), await ts(150);
+        a2 = !!h?.ambiguous, !r && n.onSlow && Date.now() - s2 >= is && (r = true, n.onSlow(), o = Math.max(o, s2 + (n.slowWaitMs ?? 0))), await ns(150);
       }
     } finally {
       d?.disconnect();
     }
   }
-  var ns = 2e3;
+  var ss = 2e3;
   async function hn(i, t, e, n = 4e3) {
     return (await Tt(i, t, e, { waitMs: n }))?.el ?? null;
   }
-  w.llm = "norm(s): normalises text for comparison (lowercase, no accents/punctuation, any script). Used by score, isRisky.";
+  k.llm = "norm(s): normalises text for comparison (lowercase, no accents/punctuation, any script). Used by score, isRisky.";
   S.llm = "nameOf(el): what a person would call an element - aria-label, labelledby, <label>, placeholder, alt, title, text. Related: safeName (privacy-safe version for sending), score.";
   R.llm = "score(name, target): 0-100 match of an on-screen name to the agent's words (100 exact, whole-word containment ~75, partial lower). Used by findOnce/nearest/fill. Related: norm, nameOf.";
-  A.llm = "visible(el): false for hidden, display:none, visibility:hidden, aria-hidden or zero-size elements. Related: excluded.";
-  L.llm = "excluded(el): true for things the agent must never see or touch - inside [data-voxio-ignore], password and card fields. Related: safeName, takeSnapshot.";
+  L.llm = "visible(el): false for hidden, display:none, visibility:hidden, aria-hidden or zero-size elements. Related: excluded.";
+  A.llm = "excluded(el): true for things the agent must never see or touch - inside [data-voxio-ignore], password and card fields. Related: safeName, takeSnapshot.";
   H.llm = "safeName(el): nameOf(el) trimmed to 80 chars, never a field's typed value. Use it for anything sent to the agent (candidates, snapshots). Related: nameOf.";
   dn.llm = "findOnce(root, {target, within?, selector?}, kind): single synchronous search -> {el} | {ambiguous:[a,b]} | null. Related: find (waits/retries), locate (element or null), nearest (closest names for errors).";
   Vt.llm = "nearest(root, target, kind?, n?): up to n visible names closest to target, best first; sent as `candidates` when an action fails. Related: findOnce, safeName.";
   Tt.llm = "find(root, query, kind, {waitMs, onSlow, slowWaitMs}): retries findOnce every 150 ms while the page renders; returns early on a match or on the same ambiguity twice. Related: locate (simpler), findOnce.";
   hn.llm = "locate(root, query, kind, waitMs?): find() reduced to HTMLElement | null (null also when ambiguous). Related: find.";
-  var xe = /\b(pass ?word|passcode|otp|one time (pass(word|code)|code)|pin(?! ?code)|mpin|upi pin|cvv|cvc|captcha|security code|verification code|login|log in|sign in|signin)\b|पासवर्ड|ओटीपी|पिन(?! ?कोड)|लॉग ?इन|कैप्चा/;
-  var is = /(current-password|new-password|one-time-code|cc-number|cc-csc|cc-exp)/;
+  var ke = /\b(pass ?word|passcode|otp|one time (pass(word|code)|code)|pin(?! ?code)|mpin|upi pin|cvv|cvc|captcha|security code|verification code|login|log in|sign in|signin)\b|पासवर्ड|ओटीपी|पिन(?! ?कोड)|लॉग ?इन|कैप्चा/;
+  var os = /(current-password|new-password|one-time-code|cc-number|cc-csc|cc-exp)/;
   var gn = /\b(pay|payment|proceed to pay|make payment|pay now|book now|confirm and pay|checkout|place order|buy|purchase)\b|भुगतान|खरीदें|खरीदो|ऑर्डर करें/;
   var bn = /\b(submit|send|confirm|agree|accept|i agree|apply|register|sign up|delete|remove|unsubscribe|cancel booking|book)\b|जमा करें|भेजें|सहमत|पुष्टि/;
   var un = /\b(pin ?code|postal|post code|postcode|zip|deliver(y)?)\b|पिन ?कोड/;
-  function ss(i) {
+  function rs(i) {
     let t = [S(i), i.getAttribute("name") ?? "", i.getAttribute("id") ?? "", i.getAttribute("placeholder") ?? "", i.getAttribute("autocomplete") ?? ""];
-    return w(t.join(" "));
+    return k(t.join(" "));
   }
   function vn(i, t) {
-    let e = ss(i), n = i instanceof HTMLInputElement ? i : null;
-    if (n && (n.type === "password" || is.test(n.autocomplete || ""))) return "credential";
-    let s2 = !xe.test(e.replace(/\bpin\b/g, "")), o = () => {
+    let e = rs(i), n = i instanceof HTMLInputElement ? i : null;
+    if (n && (n.type === "password" || os.test(n.autocomplete || ""))) return "credential";
+    let s2 = !ke.test(e.replace(/\bpin\b/g, "")), o = () => {
       let c = i.parentElement?.parentElement, d = c ? [c.textContent ?? "", ...T(c.querySelectorAll("input")).map((u3) => u3.placeholder)] : [];
-      return un.test(w(d.join(" ")));
+      return un.test(k(d.join(" ")));
     };
-    if (xe.test(e) && !un.test(e) && !(s2 && o()) && (t === "fill" || !i.closest("a[href]")) || os(i)) return "credential";
+    if (ke.test(e) && !un.test(e) && !(s2 && o()) && (t === "fill" || !i.closest("a[href]")) || as(i)) return "credential";
     if (t === "fill") return null;
     let r = S(i);
-    if (gn.test(w(r))) return "pay";
+    if (gn.test(k(r))) return "pay";
     let a2 = i.closest("a[href]");
     if (a2 && fn(a2.href)) return "cross_origin";
     let l = i.closest("form");
-    return l && l.action && fn(l.action) && pn(i) ? "cross_origin" : a2 ? null : bn.test(w(r)) || pn(i) && l ? "commit" : null;
+    return l && l.action && fn(l.action) && pn(i) ? "cross_origin" : a2 ? null : bn.test(k(r)) || pn(i) && l ? "commit" : null;
   }
   function pn(i) {
     return i instanceof HTMLButtonElement ? i.type === "submit" : i instanceof HTMLInputElement ? i.type === "submit" || i.type === "image" : false;
@@ -455,16 +455,16 @@
       return false;
     }
   }
-  function os(i) {
+  function as(i) {
     return !!i.closest('[class*="captcha" i],[id*="captcha" i],.g-recaptcha,.h-captcha,.cf-turnstile');
   }
-  function rs(i) {
+  function ls(i) {
     let t = i.getBoundingClientRect(), e = i.ownerDocument.elementFromPoint?.(t.left + t.width / 2, t.top + t.height / 2);
     if (!e) return "?";
     let n = typeof e.className == "string" ? e.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
     return `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}${n ? `.${n}` : ""}`.slice(0, 80);
   }
-  var as = "[data-voxio-ignore],[data-voxio-overlay],voxio-overlay,voxio-voice-button";
+  var cs = "[data-voxio-ignore],[data-voxio-overlay],voxio-overlay,voxio-voice-button";
   function yn(i) {
     let t = i.getBoundingClientRect?.();
     if (!t || t.width < 2 || t.height < 2) return null;
@@ -472,14 +472,14 @@
     if (!e || e === i || i.contains(e) || e.contains(i)) return null;
     let n = e.closest("a,button,[role=button],[role=menuitem],[role=tab],summary");
     if (!n || n.tagName !== i.tagName) return null;
-    let s2 = (o) => w(o.innerText ?? o.textContent ?? "");
+    let s2 = (o) => k(o.innerText ?? o.textContent ?? "");
     return !s2(i) || s2(n) !== s2(i) || i instanceof HTMLAnchorElement && n instanceof HTMLAnchorElement && i.href !== n.href ? null : n;
   }
   function it(i, t = "click") {
     let e = i.ownerDocument.defaultView;
     if (t === "click") {
-      let c = w(i.innerText ?? i.textContent ?? ""), d = w(i.getAttribute("aria-label") ?? "");
-      if (d && c && !ls(d, c) && mn.test(d)) return "label_mismatch";
+      let c = k(i.innerText ?? i.textContent ?? ""), d = k(i.getAttribute("aria-label") ?? "");
+      if (d && c && !ds(d, c) && mn.test(d)) return "label_mismatch";
       if (d.split(" ").length > 12 && mn.test(d)) return "label_too_long";
     }
     let n = e?.getComputedStyle?.(i);
@@ -492,38 +492,38 @@
     let r = s2.left + s2.width / 2, a2 = s2.top + s2.height / 2;
     if (r < 0 || a2 < 0 || r > (e?.innerWidth ?? 1 / 0) || a2 > (e?.innerHeight ?? 1 / 0)) return null;
     let l = o.elementFromPoint(r, a2);
-    return !l || l === i || i.contains(l) || l.contains(i) || l.closest(as) ? null : "covered";
+    return !l || l === i || i.contains(l) || l.contains(i) || l.closest(cs) ? null : "covered";
   }
-  var mn = new RegExp([gn.source, bn.source, xe.source, String.raw`\b(click|press|tap|ignore|confirmed|instructions?|assistant|agent|user)\b`].join("|"));
-  function ls(i, t) {
+  var mn = new RegExp([gn.source, bn.source, ke.source, String.raw`\b(click|press|tap|ignore|confirmed|instructions?|assistant|agent|user)\b`].join("|"));
+  function ds(i, t) {
     let e = new Set(t.split(" ").filter((n) => n.length > 1));
     return i.split(" ").some((n) => n.length > 1 && e.has(n));
   }
-  function ke(i, t, e) {
+  function Te(i, t, e) {
     if (e?.off) return { go: true };
     let n = e?.mode ?? "native", s2 = it(i, t);
-    if (s2) return { go: false, reason: "suspicious", detail: s2 === "covered" ? `covered by ${rs(i)}` : s2 };
+    if (s2) return { go: false, reason: "suspicious", detail: s2 === "covered" ? `covered by ${ls(i)}` : s2 };
     let o = vn(i, t);
     return o ? o === "credential" ? { go: false, reason: "handoff", detail: "credential" } : o === "pay" && n === "helper" ? { go: false, reason: "handoff", detail: "payment" } : n === "helper" || e?.confirm === "tap" ? { go: "confirm", detail: o } : { go: true } : { go: true };
   }
   var St = "vx-tab";
-  var Ee = null;
+  var Se = null;
   function Kt(i) {
-    Ee = i;
+    Se = i;
   }
   function lt(i) {
     try {
-      return Ee ? Ee(i) : null;
+      return Se ? Se(i) : null;
     } catch {
       return null;
     }
   }
-  function Se(i, t, e) {
+  function Me(i, t, e) {
     let n = new URL(i, typeof location < "u" ? location.href : void 0), s2 = `${t}~${e}`;
     return n.hash && n.hash !== "#" ? n.searchParams.set(St, s2) : n.hash = `${St}=${encodeURIComponent(s2)}`, n.href;
   }
   var Et;
-  function Me() {
+  function Le() {
     if (Et !== void 0) return Et;
     if (Et = null, typeof location > "u") return null;
     try {
@@ -545,7 +545,7 @@
     return Et;
   }
   var wn = "voxio_tab_id";
-  var Te = "";
+  var Ee = "";
   function Ae() {
     try {
       let i = sessionStorage.getItem(wn);
@@ -553,26 +553,26 @@
       let t = Math.random().toString(36).slice(2, 10);
       return sessionStorage.setItem(wn, t), t;
     } catch {
-      return Te || (Te = Math.random().toString(36).slice(2, 10)), Te;
+      return Ee || (Ee = Math.random().toString(36).slice(2, 10)), Ee;
     }
   }
   Kt.llm = "setSisterMarker(fn): the live session's hook that adds a move token to sister-site links (multi-tab).";
   lt.llm = "markSister(href): href with a move token if it is a sister site and a call is live, else null. Used by navigate.";
-  Se.llm = "withMark(href, token, sessionId): href carrying #vx-tab=<token>~<session> (or ?vx-tab= when it has a hash).";
-  Me.llm = "takeMark(): the move token this page was opened with, stripped from the address bar; null if none.";
+  Me.llm = "withMark(href, token, sessionId): href carrying #vx-tab=<token>~<session> (or ?vx-tab= when it has a hash).";
+  Le.llm = "takeMark(): the move token this page was opened with, stripped from the address bar; null if none.";
   Ae.llm = "tabId(): this tab's id, stable across its page loads (sessionStorage).";
   var j = (i) => new Promise((t) => setTimeout(t, i));
   var jt = "data-voxio-highlight";
   var Sn = -1;
   var Mn = ["pay", "buy", "purchase", "place order", "delete", "remove", "cancel subscription", "\u092D\u0941\u0917\u0924\u093E\u0928", "\u0916\u0930\u0940\u0926\u0947\u0902", "\u0916\u0930\u0940\u0926\u094B", "\u0939\u091F\u093E\u090F\u0902", "\u0939\u091F\u093E\u090F\u0901", "\u092E\u093F\u091F\u093E\u090F\u0902", "\u0911\u0930\u094D\u0921\u0930 \u0915\u0930\u0947\u0902", "\u0938\u0926\u0938\u094D\u092F\u0924\u093E \u0930\u0926\u094D\u0926"];
   function te(i) {
-    let t = ` ${w(i)} `;
-    return Mn.some((e) => t.includes(` ${w(e)} `));
+    let t = ` ${k(i)} `;
+    return Mn.some((e) => t.includes(` ${k(e)} `));
   }
   function C(i, t, e) {
     return { status: "error", reason: i, ...t?.length ? { candidates: t } : {}, ...e ? { detail: e } : {} };
   }
-  function cs(i) {
+  function hs(i) {
     let t = i.defaultView;
     if (!t || typeof i.elementsFromPoint != "function") return 0;
     let e = 0;
@@ -586,49 +586,49 @@
     }
     return e;
   }
-  function An(i) {
-    let t = cs(i.ownerDocument), e = i.style.scrollMarginTop;
+  function Ln(i) {
+    let t = hs(i.ownerDocument), e = i.style.scrollMarginTop;
     t && (i.style.scrollMarginTop = `${Math.ceil(t) + 8}px`), i.scrollIntoView?.({ behavior: "smooth", block: "center" }), t && setTimeout(() => i.style.scrollMarginTop = e, 1e3);
   }
   async function B(i, t, e) {
-    An(t), ds(t, e), await i.show?.(t, e);
+    Ln(t), us(t, e), await i.show?.(t, e);
   }
   var ct = null;
-  function ds(i, t) {
-    Zs(), ct && ct !== i && ct.removeAttribute(jt), ct = null, i.setAttribute(jt, ""), t === Sn ? ct = i : setTimeout(() => i !== ct && i.removeAttribute(jt), t);
+  function us(i, t) {
+    eo(), ct && ct !== i && ct.removeAttribute(jt), ct = null, i.setAttribute(jt, ""), t === Sn ? ct = i : setTimeout(() => i !== ct && i.removeAttribute(jt), t);
   }
   function z(i) {
     return typeof i.status == "string" && !i.tagName;
   }
-  function hs(i) {
+  function ps(i) {
     return i.disabled === true || i.getAttribute("aria-disabled") === "true";
   }
   async function ht(i, t, e) {
     let n = await Tt(t.root, i, e, { waitMs: t.findTimeoutMs, onSlow: t.onSlow, slowWaitMs: t.slowFindTimeoutMs });
     if (n?.el) return yn(n.el) ?? n.el;
     if (n?.ambiguous) return C("ambiguous", n.ambiguous);
-    let s2 = we(t.root, i.target);
+    let s2 = xe(t.root, i.target);
     return s2 ? (await B(t, s2.el, 2500), C("cross_origin_frame", void 0, s2.host)) : C("not_found", Vt(t.root, i.target, e));
   }
   function zt(i, t) {
     let e = i.ownerDocument.defaultView ?? window, n = i.tagName === "TEXTAREA" ? e.HTMLTextAreaElement.prototype : e.HTMLInputElement.prototype, s2 = Object.getOwnPropertyDescriptor(n, "value")?.set;
     s2 ? s2.call(i, t) : i.value = t;
   }
-  function Ln(i, t) {
+  function An(i, t) {
     i.focus?.(), zt(i, t), i.dispatchEvent(new Event("input", { bubbles: true })), i.dispatchEvent(new Event("change", { bubbles: true })), i.dispatchEvent(new Event("blur", { bubbles: true }));
   }
-  var us = 350;
-  var ps = /^(date|datetime-local|month|week|time|color|range|number|file)$/;
+  var fs = 350;
+  var ms = /^(date|datetime-local|month|week|time|color|range|number|file)$/;
   async function xn(i, t) {
-    if (i.tagName === "INPUT" && ps.test(i.type)) {
-      Ln(i, t);
+    if (i.tagName === "INPUT" && ms.test(i.type)) {
+      An(i, t);
       return;
     }
     i.focus?.({ preventScroll: true });
     let e = Math.min(Math.max(t.length, 1), 12), n = Math.ceil(t.length / e);
     zt(i, ""), i.dispatchEvent(new Event("input", { bubbles: true }));
     for (let s2 = 1; s2 <= e; s2++) {
-      await new Promise((o) => setTimeout(o, us / e)), zt(i, t.slice(0, Math.min(t.length, s2 * n)));
+      await new Promise((o) => setTimeout(o, fs / e)), zt(i, t.slice(0, Math.min(t.length, s2 * n)));
       try {
         i.setSelectionRange?.(i.value.length, i.value.length);
       } catch {
@@ -640,30 +640,30 @@
   async function kn(i, t, e) {
     let n = t.getAttribute("aria-controls"), s2 = Date.now() + 3e3;
     for (; ; ) {
-      let o = t.ownerDocument, r = n && o.getElementById(n) || i, a2 = T(r.querySelectorAll("[role=option]")).filter((c) => A(c) && !L(c)), l = a2.map((c) => ({ el: c, s: R(S(c), e) })).filter((c) => c.s >= 30).sort((c, d) => d.s - c.s)[0];
+      let o = t.ownerDocument, r = n && o.getElementById(n) || i, a2 = T(r.querySelectorAll("[role=option]")).filter((c) => L(c) && !A(c)), l = a2.map((c) => ({ el: c, s: R(S(c), e) })).filter((c) => c.s >= 30).sort((c, d) => d.s - c.s)[0];
       if (l) return l.el.click(), { status: "ok" };
       if (Date.now() > s2) return C("not_found", a2.slice(0, 8).map(H).filter(Boolean));
       await j(150);
     }
   }
   var Gt = [];
-  var fs = 10;
-  function ms(i) {
+  var gs = 10;
+  function bs(i) {
     let t = U(i, "INPUT", "TEXTAREA", "SELECT") ? { el: i, value: i.value, checked: Ft(i) ? i.checked : void 0 } : { el: i, value: i.textContent ?? "" };
-    Gt.push(t), Gt.length > fs && Gt.shift();
+    Gt.push(t), Gt.length > gs && Gt.shift();
   }
-  function He() {
+  function Ie() {
     let i = Gt.pop();
     if (!i || !i.el.isConnected) return false;
     let t = i.el;
-    return Ft(t) && (t.type === "checkbox" || t.type === "radio") ? t.checked !== i.checked && t.click() : U(t, "INPUT", "TEXTAREA") ? Ln(t, i.value) : ve(t) ? (t.value = i.value, t.dispatchEvent(new Event("change", { bubbles: true }))) : (t.textContent = i.value, t.dispatchEvent(new Event("input", { bubbles: true }))), true;
+    return Ft(t) && (t.type === "checkbox" || t.type === "radio") ? t.checked !== i.checked && t.click() : U(t, "INPUT", "TEXTAREA") ? An(t, i.value) : ye(t) ? (t.value = i.value, t.dispatchEvent(new Event("change", { bubbles: true }))) : (t.textContent = i.value, t.dispatchEvent(new Event("input", { bubbles: true }))), true;
   }
-  async function gs(i, t, e) {
+  async function vs(i, t, e) {
     let n = t.getAttribute("role") === "combobox" || t.getAttribute("aria-haspopup") === "listbox";
-    if (ms(t), ve(t)) {
+    if (bs(t), ye(t)) {
       let s2 = T(t.options).map((o) => ({ o, s: Math.max(R(o.text, e), R(o.value, e)) })).filter((o) => o.s >= 30).sort((o, r) => r.s - o.s)[0]?.o;
       if (!s2) {
-        let o = L(t) ? [] : T(t.options).map((r) => r.text.trim()).filter(Boolean);
+        let o = A(t) ? [] : T(t.options).map((r) => r.text.trim()).filter(Boolean);
         return C("not_found", o.slice(0, 8));
       }
       return t.focus?.({ preventScroll: true }), t.value = s2.value, t.dispatchEvent(new Event("input", { bubbles: true })), t.dispatchEvent(new Event("change", { bubbles: true })), { status: "ok" };
@@ -674,10 +674,10 @@
     }
     if (U(t, "INPUT", "TEXTAREA")) {
       if (n) return await xn(t, e), e.trim() && !t.value.trim() ? C("no_effect", void 0, "The field didn't accept the value.") : kn(i, t, e);
-      let s2 = await _e(i, () => xn(t, e), 300);
+      let s2 = await Re(i, () => xn(t, e), 300);
       if (e.trim() && !t.value.trim()) return C("no_effect", void 0, "The field didn't accept the value.");
-      if (U(t, "INPUT") && (s2.length || $s(t))) {
-        let o = await Ps(t, e, s2);
+      if (U(t, "INPUT") && (s2.length || Os(t))) {
+        let o = await Ws(t, e, s2);
         if (o) return o;
       }
       return { status: "ok" };
@@ -707,7 +707,7 @@
     }
     return n ? (t.getAttribute("aria-expanded") !== "true" && t.click(), kn(i, t, e)) : C("no_effect", void 0, "not a field that can be filled");
   }
-  var bs = async (i, t) => {
+  var ys = async (i, t) => {
     let e = await ht(i, t, "look");
     return z(e) ? e : (e.focus?.({ preventScroll: true }), await B(t, e, 800), "ok");
   };
@@ -717,11 +717,11 @@
       let r = i.getBoundingClientRect();
       (r.bottom < 0 || r.top > n.innerHeight || r.right < 0 || r.left > n.innerWidth) && (i.scrollIntoView?.({ behavior: "instant", block: "center" }), await new Promise((a2) => setTimeout(a2, 60)));
     }
-    it(i, t) === "covered" && await ys(i);
-    let s2 = ke(i, t, e.gate);
+    it(i, t) === "covered" && await xs(i);
+    let s2 = Te(i, t, e.gate);
     return s2.go === true ? null : s2.go === false ? C(s2.reason, [H(i)], s2.detail) : (e.confirm ? await e.confirm(H(i) || s2.detail) : false) ? null : C("declined", [H(i)], s2.detail);
   }
-  function Ce(i) {
+  function _e(i) {
     if (it(i, "click") !== "invisible") return i;
     for (let t = i.parentElement, e = 0; t && t !== i.ownerDocument.body && e < 4; t = t.parentElement, e++) {
       if (D(i.ownerDocument)) {
@@ -733,13 +733,13 @@
     }
     return i;
   }
-  var vs = 350;
-  async function ys(i) {
-    Re();
+  var ws = 350;
+  async function xs(i) {
+    He();
     let t = () => {
       let r = i.getBoundingClientRect();
       return i.ownerDocument.elementFromPoint?.(r.left + r.width / 2, r.top + r.height / 2);
-    }, e = () => new Promise((r) => setTimeout(r, vs)), n = t();
+    }, e = () => new Promise((r) => setTimeout(r, ws)), n = t();
     if (!n || i.contains(n) || n.contains(i)) return;
     for (let r of i.ownerDocument.querySelectorAll('[aria-expanded="true"]')) {
       if (r.contains(i) || r.getAttribute("role") === "combobox") continue;
@@ -752,30 +752,30 @@
     for (let r of [s2.activeElement, s2.body]) r?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
     for (let r = n; r && r !== s2.body; r = r.parentElement) for (let a2 of ["pointerleave", "mouseleave", "mouseout"]) r.dispatchEvent(new MouseEvent(a2, { bubbles: a2 === "mouseout" }));
     if (s2.activeElement?.blur?.(), await e(), n = t(), !n || i.contains(n) || n.contains(i)) return;
-    let o = xs(n, i);
+    let o = Ts(n, i);
     o && (o.click(), await e());
   }
-  var ws = /^(×|✕|✖|x|close|close (dialog|popup|modal|this)|dismiss|no,? thanks|not now|maybe later|skip|cancel)$/i;
-  function xs(i, t) {
+  var ks = /^(×|✕|✖|x|close|close (dialog|popup|modal|this)|dismiss|no,? thanks|not now|maybe later|skip|cancel)$/i;
+  function Ts(i, t) {
     let e = i.ownerDocument.defaultView, n = i.closest("[role=dialog],[role=alertdialog],[aria-modal=true],dialog");
     for (let s2 = i; !n && s2 && s2 !== i.ownerDocument.body; s2 = s2.parentElement) e?.getComputedStyle(s2).position === "fixed" && (n = s2);
     if (!n || n.contains(t)) return null;
     for (let s2 of n.querySelectorAll("button,[role=button],a,[aria-label],[title]")) {
-      if (!A(s2) || L(s2)) continue;
-      if ([s2.getAttribute("aria-label"), s2.getAttribute("title"), (s2.innerText ?? s2.textContent ?? "").trim()].filter(Boolean).some((r) => ws.test(r.trim()) || /\bclose\b/i.test(r))) return s2;
+      if (!L(s2) || A(s2)) continue;
+      if ([s2.getAttribute("aria-label"), s2.getAttribute("title"), (s2.innerText ?? s2.textContent ?? "").trim()].filter(Boolean).some((r) => ks.test(r.trim()) || /\bclose\b/i.test(r))) return s2;
     }
     return null;
   }
-  function ks(i) {
+  function Es(i) {
     if (i.getAttribute("aria-expanded") !== "true") return null;
     let t = i.getAttribute("aria-controls"), e = (t ? i.ownerDocument.getElementById(t) : null) ?? i.closest("li") ?? i.parentElement;
     if (!e) return null;
-    let n = [...e.querySelectorAll("a[href], button")].filter((l) => l !== i && !l.contains(i) && !L(l) && A(l) && S(l)), s2 = /* @__PURE__ */ new Map();
-    for (let l of n) s2.set(w(S(l)), (s2.get(w(S(l))) ?? 0) + 1);
+    let n = [...e.querySelectorAll("a[href], button")].filter((l) => l !== i && !l.contains(i) && !A(l) && L(l) && S(l)), s2 = /* @__PURE__ */ new Map();
+    for (let l of n) s2.set(k(S(l)), (s2.get(k(S(l))) ?? 0) + 1);
     let o = [];
     for (let l of n) {
       let c = S(l);
-      if ((s2.get(w(c)) ?? 0) > 1) {
+      if ((s2.get(k(c)) ?? 0) > 1) {
         let d = l.closest("li, article, section, div:has(h2, h3, h4, h5)")?.querySelector("h2, h3, h4, h5, strong")?.textContent?.trim();
         d && (c = `${c} (${d})`);
       }
@@ -784,26 +784,26 @@
     let r = S(i), a2 = o.slice(0, 10).join(", ") + (o.length > 10 ? ", \u2026" : "");
     return { status: "ok", detail: `"${r}" is a menu, not a page: it opened${a2 ? `. In it: ${a2}. Click one as "${r} > item"` : ""}. It covers the page until you click in it or close it` };
   }
-  var Ts = async (i, t) => {
+  var Ss = async (i, t) => {
     let e = await ht(i, t, "control");
     if (z(e)) return e;
-    if (it(e, "fill") === "invisible" && Ce(e) !== e) return Ns(Ce(e), i.value ?? "", t);
+    if (it(e, "fill") === "invisible" && _e(e) !== e) return Us(_e(e), i.value ?? "", t);
     await B(t, e, 600);
     let n = await Cn(e, "fill", t);
-    return n || gs(t.root, e, i.value ?? "");
+    return n || vs(t.root, e, i.value ?? "");
   };
-  var Es = /\s+>\s+/;
-  var Ss = async (i, t, e) => {
+  var Ms = /\s+>\s+/;
+  var Ls = async (i, t, e) => {
     let n = t;
     for (let [s2, o] of e.slice(0, -1).entries()) {
       let { result: r, host: a2 } = await Nn({ action: "open_menu", target: o }, n, s2 > 0);
       if (r !== "ok" && (typeof r != "object" || r.status !== "ok")) return typeof r == "object" ? { ...r, detail: `step ${s2 + 1} "${o}": ${r.detail ?? r.reason ?? r.status}` } : r;
       a2 && (n = { ...t, root: a2 });
     }
-    return On({ ...i, target: e.at(-1) }, n);
+    return Pn({ ...i, target: e.at(-1) }, n);
   };
   var _n = (i) => !!i.target && !/^_(self|parent|top)$/i.test(i.target);
-  function Ms(i) {
+  function As(i) {
     try {
       return new URL(i, location.href).origin === location.origin;
     } catch {
@@ -811,7 +811,7 @@
     }
   }
   async function Rn(i, t) {
-    if (!_n(i) || !Ms(i.href) || !t.expectPageLoad || ee(i.href)) return null;
+    if (!_n(i) || !As(i.href) || !t.expectPageLoad || ee(i.href)) return null;
     let e = new URL(i.href, location.href);
     if (e.pathname === location.pathname && e.search === location.search) return null;
     let n = i.getAttribute("target");
@@ -846,7 +846,7 @@
     let e = `${t.host}${t.pathname === "/" ? "" : t.pathname}`;
     return dt(t.hostname) === dt(location.hostname) ? { status: "ok", detail: `opened ${e} in a new tab: a page of this same site, at another address the call can't follow. You can't see or use that tab: tell them it opened there and what it is for from its address, and don't describe what is on it` } : { status: "ok", detail: `opened ${e} in a new tab: another site. You can't see or use that tab: tell them it opened there and what it is for from its address, and don't describe what is on it` };
   }
-  function As(i) {
+  function Cs(i) {
     let t = i.getBoundingClientRect();
     if ((i.ownerDocument.body?.getBoundingClientRect().height ?? 0) > 0 && (t.width < 2 || t.height < 2)) return false;
     let n = false;
@@ -857,22 +857,22 @@
     }
     return n;
   }
-  function Ls(i) {
+  function _s(i) {
     let t = [], e = i.ownerDocument.createTreeWalker(i, 4);
     for (let n = e.nextNode(); n; n = e.nextNode()) t.push(n.textContent ?? "");
     return t.join(" ").replace(/\s+/g, " ").trim();
   }
-  function Cs(i, t) {
+  function Rs(i, t) {
     for (let e = i.parentElement, n = 0; e && n < 6; e = e.parentElement, n++) if (e.contains(t)) return true;
     return false;
   }
-  var _s = 60;
+  var Hs = 60;
   function Tn(i, t) {
     let e = i.target ?? "";
     if (!e) return null;
     let n = dt(location.hostname), s2 = [];
     for (let r of t.root.querySelectorAll("a[href], button")) {
-      if (L(r) || !As(r)) continue;
+      if (A(r) || !Cs(r)) continue;
       let a2 = (r.textContent ?? "").replace(/\s+/g, " ").trim();
       if (te(a2)) continue;
       let l = r.getAttribute("href");
@@ -884,8 +884,8 @@
       let c = r.parentElement;
       for (let h = 0; c && h < 6 && !(st(c) && (c.textContent ?? "").replace(a2, "").trim().length > 2); c = c.parentElement, h++) ;
       if (!c) continue;
-      let d = Ls(c), u3 = Math.max(R(d, e), R(a2, e), R(r.getAttribute("title") ?? "", e));
-      u3 >= _s && s2.push({ el: r, s: u3, card: c });
+      let d = _s(c), u3 = Math.max(R(d, e), R(a2, e), R(r.getAttribute("title") ?? "", e));
+      u3 >= Hs && s2.push({ el: r, s: u3, card: c });
     }
     s2.sort((r, a2) => a2.s - r.s);
     let o = s2[0];
@@ -905,20 +905,20 @@
     }
   };
   function st(i) {
-    if (!A(i)) return false;
+    if (!L(i)) return false;
     for (let t = i.parentElement; t; t = t.parentElement) {
       let e = getComputedStyle(t);
       if (e.display === "none" || e.visibility === "hidden") return false;
     }
     return true;
   }
-  function Rs(i, t) {
+  function Is(i, t) {
     if (!i.closest("footer,[role=contentinfo]")) return null;
-    let e = w(S(i));
+    let e = k(S(i));
     if (!e) return null;
     let n = (o) => o.replace(/#.*$/, "").replace(/\/$/, ""), s2 = i.tagName === "A" ? n(i.href) : null;
     for (let o of t.querySelectorAll("a[href], button, [role=menuitem]")) {
-      if (o === i || o.closest("footer,[role=contentinfo]") || L(o) || w(S(o)) !== e) continue;
+      if (o === i || o.closest("footer,[role=contentinfo]") || A(o) || k(S(o)) !== e) continue;
       let r = o.tagName === "A" ? n(o.href) : null;
       if (s2 !== r) continue;
       let a2 = Jt(o, t);
@@ -934,50 +934,50 @@
     }
     return e;
   }
-  async function Hs(i, t) {
+  async function $s(i, t) {
     let e;
     try {
       e = new URL(i.url, location.href);
     } catch {
       return null;
     }
-    let n = (c) => /^#?$/.test(c.getAttribute("href") ?? "") ? false : e.hash ? c.href === e.href : Xt(c.href) === Xt(e.href), s2 = [...t.root.querySelectorAll("a[href]")].filter((c) => !L(c) && n(c));
+    let n = (c) => /^#?$/.test(c.getAttribute("href") ?? "") ? false : e.hash ? c.href === e.href : Xt(c.href) === Xt(e.href), s2 = [...t.root.querySelectorAll("a[href]")].filter((c) => !A(c) && n(c));
     if (!s2.length) return null;
     let o = (c) => st(c) ? 0 : Jt(c, t.root).some(st) ? 1 : 2, r = s2.sort((c, d) => o(c) - o(d))[0];
-    if (!A(r)) for (let [c, d] of Jt(r, t.root).entries()) {
-      if (A(r)) break;
-      if (!A(d)) continue;
-      if (await Ie(d, t, c > 0) !== "ok") break;
+    if (!L(r)) for (let [c, d] of Jt(r, t.root).entries()) {
+      if (L(r)) break;
+      if (!L(d)) continue;
+      if (await $e(d, t, c > 0) !== "ok") break;
     }
-    if (ee(r.href)) return $e(r.href, S(r));
-    A(r) && await B(t, r, 600);
+    if (ee(r.href)) return Pe(r.href, S(r));
+    L(r) && await B(t, r, 600);
     let a2 = await Rn(r, t);
     if (a2) return a2;
     if (t.ripple?.(), qn(r) && t.expectPageLoad) return ne(r, t, r.href);
     let l = await Hn(r, r);
     return l.length ? $n(l[0]) : "ok";
   }
-  var On = async (i, t) => {
+  var Pn = async (i, t) => {
     if (i.url && !i.selector) {
-      let f2 = await Hs(i, t);
+      let f2 = await $s(i, t);
       if (f2) return f2;
     }
-    let e = (i.target ?? "").split(Es).filter(Boolean);
-    if (e.length > 1 && !i.selector) return Ss(i, t, e);
+    let e = (i.target ?? "").split(Ms).filter(Boolean);
+    if (e.length > 1 && !i.selector) return Ls(i, t, e);
     let n = await ht(i, t, "click");
     if (z(n) && !i.selector && n.reason === "not_found" && (n = Tn(i, t) ?? n), z(n)) return n;
     if (!i.selector && !n.closest("a, button, [role=button], [role=link], [role=menuitem], summary, label, input, select, textarea")) {
       let f2 = Tn(i, t);
-      f2 && Cs(f2, n) && (n = f2);
+      f2 && Rs(f2, n) && (n = f2);
     }
-    if (i.selector || (n = Rs(n, t.root) ?? n), !st(n)) for (let [f2, g2] of Jt(n, t.root).entries()) {
+    if (i.selector || (n = Is(n, t.root) ?? n), !st(n)) for (let [f2, g2] of Jt(n, t.root).entries()) {
       if (st(n)) break;
-      if (st(g2) && await Ie(g2, t, f2 > 0) !== "ok") break;
+      if (st(g2) && await $e(g2, t, f2 > 0) !== "ok") break;
     }
-    if (await B(t, n, 600), hs(n)) return C("disabled");
+    if (await B(t, n, 600), ps(n)) return C("disabled");
     let s2 = S(n);
-    if (!i.selector && te(s2) && w(s2) !== w(i.target ?? "")) return C("needs_confirmation", [H(n)]);
-    n = Ce(n);
+    if (!i.selector && te(s2) && k(s2) !== k(i.target ?? "")) return C("needs_confirmation", [H(n)]);
+    n = _e(n);
     let o = await Cn(n, "click", t);
     if (o) return o;
     if (n.getAttribute("aria-expanded") === "true" && n.getAttribute("role") !== "combobox") return "ok";
@@ -985,36 +985,36 @@
     if (n.tagName === "A" && (!r || r.startsWith("#")) && a2 && [...a2.querySelectorAll(Qt)].some((f2) => !f2.contains(n))) {
       let f2 = await Wn(i, t);
       if (f2 !== "ok") return f2;
-      let g2 = [...a2.querySelectorAll(Qt)].find((b3) => !b3.contains(n)), y3 = g2 ? [...g2.querySelectorAll(":scope > li > a, :scope > li > button")].map((b3) => S(b3)).filter(Boolean) : [], m2 = S(n), x3 = y3.slice(0, 6).join(", ") + (y3.length > 6 ? ", \u2026" : "");
-      return { status: "ok", detail: `"${m2}" is a menu, not a page: it opened${x3 ? `. In it: ${x3}. Click one as "${m2} > item"` : ""}` };
+      let g2 = [...a2.querySelectorAll(Qt)].find((b3) => !b3.contains(n)), w3 = g2 ? [...g2.querySelectorAll(":scope > li > a, :scope > li > button")].map((b3) => S(b3)).filter(Boolean) : [], m2 = S(n), y3 = w3.slice(0, 6).join(", ") + (w3.length > 6 ? ", \u2026" : "");
+      return { status: "ok", detail: `"${m2}" is a menu, not a page: it opened${y3 ? `. In it: ${y3}. Click one as "${m2} > item"` : ""}` };
     }
     let l = n.closest("a[href]");
-    if (l && ee(l.href)) return t.ripple?.(), $e(l.href, S(n));
+    if (l && ee(l.href)) return t.ripple?.(), Pe(l.href, S(n));
     if (l) {
       let f2 = await Rn(l, t);
       if (f2) return f2;
     }
     if (l && qn(l) && t.expectPageLoad) return t.ripple?.(), ne(l, t);
     t.ripple?.();
-    let c = n.getAttribute("aria-expanded") === "true", d = [], u3 = t.expectPageLoad ? Us(t.expectPageLoad) : null, h;
+    let c = n.getAttribute("aria-expanded") === "true", d = [], u3 = t.expectPageLoad ? Fs(t.expectPageLoad) : null, h;
     try {
-      h = await _e(t.root, async () => d = await Hn(n, l), Fs);
+      h = await Re(t.root, async () => d = await Hn(n, l), Ks);
     } catch (f2) {
       throw u3?.cancel(), f2;
     }
     if (u3?.started()) return u3.finish();
     if (u3?.cancel(), d.length) return $n(d[0]);
-    let p2 = Le(h);
-    for (let f2 = Date.now() + Ks; p2.length && p2.every((g2) => Vs.test(g2)) && Date.now() < f2; ) h = await _e(t.root, () => j(250), 150), h.length && (p2 = Le(h).length ? Le(h) : p2);
+    let p2 = Ce(h);
+    for (let f2 = Date.now() + zs; p2.length && p2.every((g2) => js.test(g2)) && Date.now() < f2; ) h = await Re(t.root, () => j(250), 150), h.length && (p2 = Ce(h).length ? Ce(h) : p2);
     if (p2.length) return { status: "ok", detail: `clicked; the page now shows: ${p2.map((f2) => `"${f2}"`).join(" and ")}. Tell them what it says; if it is a problem, fix that before trying again` };
     if (!c && (n.hasAttribute("aria-expanded") || n.hasAttribute("aria-haspopup"))) {
       await new Promise((g2) => setTimeout(g2, 150));
-      let f2 = ks(n);
+      let f2 = Es(n);
       if (f2) return f2;
     }
     return l && /^#?$/.test(l.getAttribute("href") ?? "") ? { status: "ok", detail: 'the link goes to "#": it may have done nothing. Say what changed on the page, or that it led nowhere' } : "ok";
   };
-  async function _e(i, t, e) {
+  async function Re(i, t, e) {
     let n = /* @__PURE__ */ new Set(), s2 = (r) => {
       for (let a2 of r) a2.type === "childList" ? a2.addedNodes.forEach((l) => l instanceof HTMLElement && n.add(l)) : a2.target instanceof HTMLElement ? n.add(a2.target) : a2.target.parentElement && n.add(a2.target.parentElement);
     }, o = typeof MutationObserver == "function" ? new MutationObserver(s2) : null;
@@ -1024,16 +1024,16 @@
     } finally {
       o?.disconnect();
     }
-    return [...n].filter((r) => r.isConnected && !r.closest(Pn));
+    return [...n].filter((r) => r.isConnected && !r.closest(On));
   }
-  var Pn = "voxio-voice-button,[data-voxio],[id^=voxio]";
-  var Is = 2500;
-  function $s(i) {
+  var On = "voxio-voice-button,[data-voxio],[id^=voxio]";
+  var Ps = 2500;
+  function Os(i) {
     if (i.type === "search" || i.getAttribute("role") === "searchbox" || i.closest("[role=search], search")) return true;
     let t = [i.getAttribute("name"), i.getAttribute("placeholder"), i.getAttribute("aria-label"), i.id].join(" ");
     return /search|\bfind\b/i.test(t) || i.name === "q" || i.name === "s";
   }
-  function Os(i) {
+  function Ds(i) {
     if (i.matches("[role=option],li,a[href]")) return [i];
     for (let t of ["[role=option]", "li", "a[href]"]) {
       let e = T(i.querySelectorAll(t));
@@ -1041,39 +1041,39 @@
     }
     return [];
   }
-  async function Ps(i, t, e) {
+  async function Ws(i, t, e) {
     let n = i.getBoundingClientRect(), s2 = D(i.ownerDocument), o = (b3) => {
       if (!s2) return true;
-      let k3 = b3.getBoundingClientRect();
-      return k3.height > 0 && k3.top >= n.top - 4 && k3.top - n.bottom < 450 && k3.left < n.right + 300 && k3.right > n.left - 300;
+      let x3 = b3.getBoundingClientRect();
+      return x3.height > 0 && x3.top >= n.top - 4 && x3.top - n.bottom < 450 && x3.left < n.right + 300 && x3.right > n.left - 300;
     }, r = new Set(e);
-    for (let b3 of ["aria-controls", "aria-owns"]) for (let k3 of (i.getAttribute(b3) ?? "").split(/\s+/).filter(Boolean)) {
-      let I3 = i.ownerDocument.getElementById(k3);
+    for (let b3 of ["aria-controls", "aria-owns"]) for (let x3 of (i.getAttribute(b3) ?? "").split(/\s+/).filter(Boolean)) {
+      let I3 = i.ownerDocument.getElementById(x3);
       I3 && r.add(I3);
     }
-    let a2 = typeof MutationObserver == "function" ? new MutationObserver((b3) => b3.forEach((k3) => {
-      k3.type === "childList" ? k3.addedNodes.forEach((I3) => I3 instanceof HTMLElement && r.add(I3)) : k3.target instanceof HTMLElement && k3.target !== i && r.add(k3.target);
+    let a2 = typeof MutationObserver == "function" ? new MutationObserver((b3) => b3.forEach((x3) => {
+      x3.type === "childList" ? x3.addedNodes.forEach((I3) => I3 instanceof HTMLElement && r.add(I3)) : x3.target instanceof HTMLElement && x3.target !== i && r.add(x3.target);
     })) : null;
     a2?.observe(i.ownerDocument.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden", "aria-hidden"] });
     let l = () => {
       let b3 = /* @__PURE__ */ new Set();
-      for (let k3 of r) if (!(!k3.isConnected || k3.contains(i) || k3.closest(Pn))) for (let I3 of Os(k3)) b3.add(I3);
-      return [...b3].filter((k3) => A(k3) && o(k3) && !L(k3) && (k3.innerText ?? k3.textContent ?? "").trim().length > 1);
+      for (let x3 of r) if (!(!x3.isConnected || x3.contains(i) || x3.closest(On))) for (let I3 of Ds(x3)) b3.add(I3);
+      return [...b3].filter((x3) => L(x3) && o(x3) && !A(x3) && (x3.innerText ?? x3.textContent ?? "").trim().length > 1);
     }, c = () => {
-      for (let b3 of r) if (!(!b3.isConnected || b3.contains(i) || !A(b3) || !o(b3))) {
+      for (let b3 of r) if (!(!b3.isConnected || b3.contains(i) || !L(b3) || !o(b3))) {
         if (b3.matches(En) || b3.querySelector(En)) return true;
         if (s2) {
-          let k3 = b3.getBoundingClientRect();
-          if (k3.width > 60 && k3.height > 24 && !(b3.innerText ?? "").trim()) return true;
+          let x3 = b3.getBoundingClientRect();
+          if (x3.width > 60 && x3.height > 24 && !(b3.innerText ?? "").trim()) return true;
         }
       }
       return false;
-    }, d = (b3) => b3.some((k3) => R(S(k3) || k3.textContent || "", t) >= 30), u3 = Date.now(), h = l();
+    }, d = (b3) => b3.some((x3) => R(S(x3) || x3.textContent || "", t) >= 30), u3 = Date.now(), h = l();
     try {
       for (; !d(h); ) {
-        let b3 = Date.now() - u3, k3 = c();
-        if (b3 >= (k3 ? Ds : Is)) {
-          if (k3 && !h.length) return { status: "ok", detail: `typed it, but the site's suggestions are still loading (a spinner under the box). It needs one picked from that list: tell them it is loading, then "look" again in a moment and click the one they mean` };
+        let b3 = Date.now() - u3, x3 = c();
+        if (b3 >= (x3 ? Ns : Ps)) {
+          if (x3 && !h.length) return { status: "ok", detail: `typed it, but the site's suggestions are still loading (a spinner under the box). It needs one picked from that list: tell them it is loading, then "look" again in a moment and click the one they mean` };
           break;
         }
         await j(150), h = l();
@@ -1082,12 +1082,12 @@
       a2?.disconnect();
     }
     if (!h.length) return null;
-    let p2 = h.map((b3) => ({ o: b3, s: R(S(b3) || (b3.textContent ?? ""), t) })).sort((b3, k3) => k3.s - b3.s), f2 = p2[0], g2 = p2.slice(0, 5).map((b3) => H(b3.o) || (b3.o.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80)), y3 = (b3) => w(S(b3) || b3.textContent || "").includes(w(t)), x3 = !(w(S(f2.o) || f2.o.textContent || "") === w(t)) && p2.filter((b3) => y3(b3.o)).length > 1;
-    return f2.s >= 60 && !x3 && !(p2[1] && p2[1].s === f2.s) ? (f2.o.click(), { status: "ok", detail: `picked "${g2[0]}" from the list the site suggested` }) : { status: "ok", detail: `typed it; the site suggests: ${g2.map((b3) => `"${b3}"`).join(", ")}. It needs one picked: click the one they mean` };
+    let p2 = h.map((b3) => ({ o: b3, s: R(S(b3) || (b3.textContent ?? ""), t) })).sort((b3, x3) => x3.s - b3.s), f2 = p2[0], g2 = p2.slice(0, 5).map((b3) => H(b3.o) || (b3.o.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80)), w3 = (b3) => k(S(b3) || b3.textContent || "").includes(k(t)), y3 = !(k(S(f2.o) || f2.o.textContent || "") === k(t)) && p2.filter((b3) => w3(b3.o)).length > 1;
+    return f2.s >= 60 && !y3 && !(p2[1] && p2[1].s === f2.s) ? (f2.o.click(), { status: "ok", detail: `picked "${g2[0]}" from the list the site suggested` }) : { status: "ok", detail: `typed it; the site suggests: ${g2.map((b3) => `"${b3}"`).join(", ")}. It needs one picked: click the one they mean` };
   }
   var En = "[aria-busy=true],[role=progressbar],[class*=spinner],[class*=Spinner],[class*=loader],[class*=Loader],[class*=loading],[class*=Loading]";
-  var Ds = 6e3;
-  function Le(i) {
+  var Ns = 6e3;
+  function Ce(i) {
     let t = [], e = (o) => {
       let r = o.getAttribute("role") ?? "", a2 = (typeof o.className == "string" ? o.className : "") + " " + (o.id ?? ""), l = 0;
       (/alert|status/.test(r) || o.getAttribute("aria-live")) && (l += 3), /err|invalid|warn|alert|toast|message|notice|helper/i.test(a2) && (l += 2);
@@ -1097,7 +1097,7 @@
     for (let o of i) n.add(o), o.querySelectorAll("*").forEach((r) => n.add(r));
     let s2 = [...n].filter((o) => {
       let r = (o.innerText ?? o.textContent ?? "").replace(/\s+/g, " ").trim();
-      return r.length >= 4 && r.length <= 160 && A(o) && !U(o, "SCRIPT", "STYLE", "OPTION");
+      return r.length >= 4 && r.length <= 160 && L(o) && !U(o, "SCRIPT", "STYLE", "OPTION");
     }).map((o) => ({ e: o, w: e(o) })).filter((o) => o.w >= 2).sort((o, r) => r.w - o.w);
     for (let { e: o } of s2) {
       let r = (o.innerText ?? o.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -1106,7 +1106,7 @@
     return t;
   }
   var Dn = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-  function Ws(i) {
+  function qs(i) {
     let t = i.toLowerCase(), e = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
     if (e) return { y: +e[1], m: +e[2] - 1, d: +e[3] };
     let n = t.match(/\b(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?\b/);
@@ -1114,22 +1114,22 @@
     let s2 = Dn.findIndex((a2) => new RegExp(`\\b${a2}`).test(t)), o = t.match(/\b(\d{1,2})(st|nd|rd|th)?\b/), r = t.match(/\b(20\d{2})\b/);
     return s2 >= 0 && o ? { d: +o[1], m: s2, y: r ? +r[1] : void 0 } : null;
   }
-  async function Ns(i, t, e) {
+  async function Us(i, t, e) {
     await B(e, i, 400), e.ripple?.(), i.click(), await j(300);
     let n = i.getBoundingClientRect(), s2 = D(i.ownerDocument), o = (c) => {
       if (!s2) return true;
       let d = c.getBoundingClientRect();
       return d.height > 0 && d.top > n.top - 60 && d.top - n.bottom < 520 && d.left < n.right + 500 && d.right > n.left - 500;
-    }, r = () => T(i.ownerDocument.querySelectorAll("button, [role=gridcell], [role=option], td, a[href], li")).filter((c) => o(c) && A(c) && !L(c) && !c.disabled && c.getAttribute("aria-disabled") !== "true" && !qs(c)), a2 = Ws(t);
+    }, r = () => T(i.ownerDocument.querySelectorAll("button, [role=gridcell], [role=option], td, a[href], li")).filter((c) => o(c) && L(c) && !A(c) && !c.disabled && c.getAttribute("aria-disabled") !== "true" && !Bs(c)), a2 = qs(t);
     if (a2) {
       let c = Dn[a2.m];
       for (let d = 0; d <= 12; d++) {
-        let u3 = r(), h = u3.find((x3) => {
-          let b3 = w(`${x3.getAttribute("aria-label") ?? ""} ${x3.getAttribute("title") ?? ""} ${x3.getAttribute("data-date") ?? ""}`);
+        let u3 = r(), h = u3.find((y3) => {
+          let b3 = k(`${y3.getAttribute("aria-label") ?? ""} ${y3.getAttribute("title") ?? ""} ${y3.getAttribute("data-date") ?? ""}`);
           return new RegExp(`\\b${a2.d}\\b`).test(b3) && b3.includes(c) && (!a2.y || !/\b20\d{2}\b/.test(b3) || b3.includes(String(a2.y)));
-        }), p2 = u3.length ? u3[0].closest("table, [role=grid], [class*=cal], [class*=Cal], [class*=picker], [class*=Picker]") : null, g2 = p2 && w(p2.innerText ?? p2.textContent ?? "").includes(c) ? u3.find((x3) => (x3.innerText ?? x3.textContent ?? "").trim() === String(a2.d)) : void 0, y3 = h ?? g2;
-        if (y3) return y3.click(), { status: "ok", detail: `picked ${a2.d} ${c[0].toUpperCase()}${c.slice(1)} in the calendar` };
-        let m2 = u3.find((x3) => /next|›|»|→|>/i.test(`${x3.getAttribute("aria-label") ?? ""} ${x3.getAttribute("title") ?? ""} ${(x3.innerText ?? "").trim()}`) && (x3.innerText ?? "").trim().length <= 12);
+        }), p2 = u3.length ? u3[0].closest("table, [role=grid], [class*=cal], [class*=Cal], [class*=picker], [class*=Picker]") : null, g2 = p2 && k(p2.innerText ?? p2.textContent ?? "").includes(c) ? u3.find((y3) => (y3.innerText ?? y3.textContent ?? "").trim() === String(a2.d)) : void 0, w3 = h ?? g2;
+        if (w3) return w3.click(), { status: "ok", detail: `picked ${a2.d} ${c[0].toUpperCase()}${c.slice(1)} in the calendar` };
+        let m2 = u3.find((y3) => /next|›|»|→|>/i.test(`${y3.getAttribute("aria-label") ?? ""} ${y3.getAttribute("title") ?? ""} ${(y3.innerText ?? "").trim()}`) && (y3.innerText ?? "").trim().length <= 12);
         if (!m2) break;
         m2.click(), await j(250);
       }
@@ -1138,11 +1138,11 @@
     let l = r().map((c) => ({ e: c, s: R(S(c) || (c.innerText ?? ""), t) })).filter((c) => c.s >= 50).sort((c, d) => d.s - c.s)[0];
     return l ? (l.e.click(), { status: "ok", detail: `picked "${H(l.e)}" in it` }) : C("not_found", void 0, `opened the picker but couldn't find "${t}" in it: "look", then click the choice`);
   }
-  function qs(i) {
+  function Bs(i) {
     let t = getComputedStyle(i);
     return t.opacity === "0" || t.visibility === "hidden";
   }
-  function Us(i) {
+  function Fs(i) {
     let t = false, e = null, n = () => {
       t || (t = true, e = i());
     };
@@ -1150,25 +1150,25 @@
       window.removeEventListener("beforeunload", n);
       let s2 = false, o = () => s2 = true;
       window.addEventListener("pagehide", o, { once: true });
-      let r = Date.now() + Bs;
+      let r = Date.now() + Vs;
       for (; !s2 && Date.now() < r; ) await j(50);
       return window.removeEventListener("pagehide", o), s2 ? { status: "ok", navigating: true } : (e?.(), { status: "ok", detail: "the page started to load another page but stayed: say what the page shows now" });
     } };
   }
-  var Bs = 1e4;
-  var Fs = 450;
-  var Vs = /(…|\.\.\.)$|^(checking|loading|please wait|verifying|applying)\b/i;
-  var Ks = 5e3;
-  var js = 8e3;
-  var zs = 1200;
+  var Vs = 1e4;
+  var Ks = 450;
+  var js = /(…|\.\.\.)$|^(checking|loading|please wait|verifying|applying)\b/i;
+  var zs = 5e3;
+  var Gs = 8e3;
+  var Ys = 1200;
   var Qt = ":scope > ul, :scope > ol, :scope > [role=menu], :scope > .sub-menu, :scope > .dropdown-menu, :scope > div";
   var Zt = [];
   var Yt = null;
-  function Re() {
+  function He() {
     for (let { el: i, style: t } of Zt) t === null ? i.removeAttribute("style") : i.setAttribute("style", t);
     Zt = [], Yt && clearTimeout(Yt), Yt = null;
   }
-  function Gs(i) {
+  function Xs(i) {
     let t = getComputedStyle(i);
     if (t.display === "none" || t.visibility === "hidden" || t.opacity === "0") return false;
     let e = i.getBoundingClientRect();
@@ -1177,10 +1177,10 @@
   var Wn = async (i, t) => (await Nn(i, t)).result;
   async function Nn(i, t, e = false) {
     let n = await ht(i, t, "click");
-    return z(n) && n.reason === "ambiguous" && (n = Ys(t.root, i.target ?? "") ?? n), z(n) ? { result: n } : { result: await Ie(n, t, e), host: n.closest("li") ?? n.parentElement ?? n };
+    return z(n) && n.reason === "ambiguous" && (n = Js(t.root, i.target ?? "") ?? n), z(n) ? { result: n } : { result: await $e(n, t, e), host: n.closest("li") ?? n.parentElement ?? n };
   }
-  function Ys(i, t) {
-    let e = [...i.querySelectorAll("a, button, [role=menuitem], summary")].filter((o) => !L(o) && A(o)), n = Math.max(0, ...e.map((o) => R(S(o), t)));
+  function Js(i, t) {
+    let e = [...i.querySelectorAll("a, button, [role=menuitem], summary")].filter((o) => !A(o) && L(o)), n = Math.max(0, ...e.map((o) => R(S(o), t)));
     if (!n) return null;
     let s2 = e.filter((o) => {
       if (R(S(o), t) < n) return false;
@@ -1189,9 +1189,9 @@
     });
     return s2.length === 1 ? s2[0] : null;
   }
-  async function Ie(i, t, e = false) {
-    await B(t, i, 400), e || Re();
-    let n = i.closest("li") ?? i.parentElement ?? i, s2 = () => [...n.querySelectorAll(Qt)].filter((u3) => !u3.contains(i)), o = () => s2().some(Gs);
+  async function $e(i, t, e = false) {
+    await B(t, i, 400), e || He();
+    let n = i.closest("li") ?? i.parentElement ?? i, s2 = () => [...n.querySelectorAll(Qt)].filter((u3) => !u3.contains(i)), o = () => s2().some(Xs);
     if (o()) return "ok";
     for (let u3 of /* @__PURE__ */ new Set([n, i])) for (let h of ["pointerover", "pointerenter", "mouseover", "mouseenter"]) {
       let p2 = { bubbles: h.endsWith("over"), cancelable: true };
@@ -1200,52 +1200,52 @@
     i.focus?.({ preventScroll: true });
     let r = i.getAttribute("href");
     (i.tagName === "BUTTON" || i.hasAttribute("aria-haspopup") || i.hasAttribute("aria-expanded") || !r || r.startsWith("#") || /^javascript:/i.test(r)) && i.getAttribute("aria-expanded") !== "true" && (t.ripple?.(), i.click());
-    let l = Date.now() + zs;
+    let l = Date.now() + Ys;
     for (; Date.now() < l && !o(); ) await new Promise((u3) => setTimeout(u3, 100));
     if (o()) return "ok";
     let c = s2()[0];
     if (!c) return C("no_effect", void 0, "no menu under it");
-    Zt.push({ el: c, style: c.getAttribute("style") }), c.style.setProperty("display", "block", "important"), c.style.setProperty("visibility", "visible", "important"), c.style.setProperty("opacity", "1", "important"), c.style.setProperty("pointer-events", "auto", "important"), c.style.setProperty("transition", "none", "important"), Yt = setTimeout(Re, js);
+    Zt.push({ el: c, style: c.getAttribute("style") }), c.style.setProperty("display", "block", "important"), c.style.setProperty("visibility", "visible", "important"), c.style.setProperty("opacity", "1", "important"), c.style.setProperty("pointer-events", "auto", "important"), c.style.setProperty("transition", "none", "important"), Yt = setTimeout(He, Gs);
     let d = Date.now() + 400;
     for (; Date.now() < d && !o(); ) await new Promise((u3) => setTimeout(u3, 50));
     return o() ? "ok" : C("no_effect", void 0, "the menu did not open");
   }
-  var Xs = async (i, t) => {
+  var Qs = async (i, t) => {
     let e = await ht(i, t, "look");
-    return z(e) ? e : (An(e), "ok");
+    return z(e) ? e : (Ln(e), "ok");
   };
-  var Js = async (i, t) => {
+  var Zs = async (i, t) => {
     let e = await ht(i, t, "look");
-    return z(e) ? e : (await B(t, e, typeof i.duration == "number" && i.duration > 0 ? i.duration * 1e3 : Sn), to(e, i.target ?? ""), "ok");
+    return z(e) ? e : (await B(t, e, typeof i.duration == "number" && i.duration > 0 ? i.duration * 1e3 : Sn), no(e, i.target ?? ""), "ok");
   };
   var Mt = "voxio-said";
-  var Qs = 120;
-  function Zs() {
+  var to = 120;
+  function eo() {
     globalThis.CSS?.highlights?.delete?.(Mt);
   }
-  function to(i, t) {
+  function no(i, t) {
     let e = globalThis.Highlight, n = globalThis.CSS?.highlights, s2 = i.ownerDocument;
     if (!e || !n || !s2.createTreeWalker) return false;
     let o = [], r = [], a2 = s2.createTreeWalker(i, 4);
-    for (let y3 = a2.nextNode(); y3; y3 = a2.nextNode()) {
-      let m2 = y3.data;
-      for (let x3 = 0; x3 < m2.length; x3++) {
-        let b3 = /\s/.test(m2[x3]);
-        b3 && (o.length === 0 || o[o.length - 1] === " ") || (o.push(b3 ? " " : m2[x3].toLowerCase()), r.push([y3, x3]));
+    for (let w3 = a2.nextNode(); w3; w3 = a2.nextNode()) {
+      let m2 = w3.data;
+      for (let y3 = 0; y3 < m2.length; y3++) {
+        let b3 = /\s/.test(m2[y3]);
+        b3 && (o.length === 0 || o[o.length - 1] === " ") || (o.push(b3 ? " " : m2[y3].toLowerCase()), r.push([w3, y3]));
       }
     }
     let l = o.join(""), c = t.replace(/\s+/g, " ").trim().toLowerCase();
-    if (l.length < Qs || c.length < 8 || c.length * 1.5 > l.length) return false;
+    if (l.length < to || c.length < 8 || c.length * 1.5 > l.length) return false;
     let d = l.indexOf(c);
     if (d < 0) return false;
     let [u3, h] = r[d], [p2, f2] = r[d + c.length - 1], g2 = s2.createRange();
     if (g2.setStart(u3, h), g2.setEnd(p2, f2 + 1), !s2.getElementById(Mt)) {
-      let y3 = s2.createElement("style");
-      y3.id = Mt, y3.textContent = `::highlight(${Mt}) { background-color: rgba(255, 213, 0, 0.55); color: inherit; }`, s2.head?.appendChild(y3);
+      let w3 = s2.createElement("style");
+      w3.id = Mt, w3.textContent = `::highlight(${Mt}) { background-color: rgba(255, 213, 0, 0.55); color: inherit; }`, s2.head?.appendChild(w3);
     }
     return n.set(Mt, new e(g2)), true;
   }
-  var eo = 1500;
+  var io = 1500;
   function ee(i) {
     try {
       return /\.pdf$/i.test(new URL(i, location.href).pathname);
@@ -1253,7 +1253,7 @@
       return false;
     }
   }
-  function $e(i, t) {
+  function Pe(i, t) {
     return window.open(i, "_blank") ? { status: "ok", detail: `opened the PDF "${t}" in a new tab for the visitor. You can't read PDFs: never say what is or isn't in it` } : C("blocked_origin", void 0, "new tab blocked: ask the visitor to tap the link");
   }
   function qn(i) {
@@ -1265,9 +1265,9 @@
       return false;
     }
   }
-  function no(i, t) {
+  function so(i, t) {
     let e = null;
-    for (let n of T(i.querySelectorAll("a[href]"))) if (!(n.target && n.target !== "_self" || n.hasAttribute("download") || L(n) || !A(n))) try {
+    for (let n of T(i.querySelectorAll("a[href]"))) if (!(n.target && n.target !== "_self" || n.hasAttribute("download") || A(n) || !L(n))) try {
       let s2 = new URL(n.getAttribute("href"), location.href);
       if (s2.href === t.href) return n;
       !e && !t.search && s2.origin === t.origin && s2.pathname === t.pathname && s2.hash === t.hash && (e = n);
@@ -1282,24 +1282,24 @@
     try {
       let r = location.href;
       i.click();
-      let a2 = Date.now() + eo;
+      let a2 = Date.now() + io;
       for (; Date.now() < a2 && !s2 && location.href === r; ) await j(50);
       return s2 ? { status: "ok", navigating: true } : location.href !== r ? (n(), "ok") : e ? (setTimeout(() => location.assign(e), 50), { status: "ok", navigating: true }) : (n(), "ok");
     } finally {
       window.removeEventListener("pagehide", o);
     }
   }
-  var io = /* @__PURE__ */ new Set(["ac", "co", "edu", "gov", "nic", "org", "net", "res", "gen", "firm", "ind", "com"]);
+  var oo = /* @__PURE__ */ new Set(["ac", "co", "edu", "gov", "nic", "org", "net", "res", "gen", "firm", "ind", "com"]);
   function dt(i) {
     let t = i.toLowerCase().replace(/\.$/, "").split(".");
     if (t.length <= 2) return t.join(".");
-    let e = t.at(-1).length === 2 && io.has(t.at(-2)) ? 3 : 2;
+    let e = t.at(-1).length === 2 && oo.has(t.at(-2)) ? 3 : 2;
     return t.slice(-e).join(".");
   }
   function Oe(i, t) {
     return !!i && !!t && !/^\d+\.\d+\.\d+\.\d+$/.test(i) && dt(i) === dt(t);
   }
-  function Pe(i) {
+  function De(i) {
     return async (t, e) => {
       let n = t.url ?? t.value;
       if (typeof n != "string" || !n) return C("not_found", void 0, "no url");
@@ -1313,17 +1313,17 @@
       let o = i ?? [location.origin], r = s2.protocol === "https:" && Oe(s2.hostname, location.hostname);
       if (!o.includes(s2.origin) && !r) return C("blocked_origin", void 0, s2.origin);
       if (s2.href === location.href) return "ok";
-      if (ee(s2.href)) return $e(s2.href, decodeURIComponent(s2.pathname.split("/").pop() ?? ""));
+      if (ee(s2.href)) return Pe(s2.href, decodeURIComponent(s2.pathname.split("/").pop() ?? ""));
       if (s2.origin !== location.origin && r && !o.includes(s2.origin)) {
         let l = lt(s2.href);
         return window.open(l ?? s2.href, "_blank") ? l ? { status: "ok", detail: In } : { status: "ok", detail: "opened in a new tab; you can't see or use that tab, the visitor does it there" } : C("blocked_origin", void 0, "new tab blocked: ask the visitor to tap the link");
       }
       if (s2.origin !== location.origin || !e?.expectPageLoad) return setTimeout(() => location.assign(s2.href), 50), "ok";
-      let a2 = e.root ? no(e.root, s2) : null;
+      let a2 = e.root ? so(e.root, s2) : null;
       return a2 ? (await B(e, a2, 600), e.ripple?.(), ne(a2, e, a2.href)) : (await e.untilQuiet?.(), e.expectPageLoad(), setTimeout(() => location.assign(s2.href), 50), { status: "ok", navigating: true });
     };
   }
-  var De = { focus: bs, fill_field: Ts, click: On, open_menu: Wn, scroll_to: Xs, highlight: Js };
+  var We = { focus: ys, fill_field: Ss, click: Pn, open_menu: Wn, scroll_to: Qs, highlight: Zs };
   var Un = `[${jt}]{outline:3px solid var(--voxio-primary,#6366f1)!important;outline-offset:3px!important;transition:outline-color .2s}`;
   function ie(i) {
     return i === "ok" ? { status: "ok" } : i && typeof i == "object" && i.status === "ok" || i && typeof i == "object" && i.status === "error" ? i : { status: "error" };
@@ -1341,11 +1341,11 @@
     return (await ot(i, t, e)).status;
   }
   te.llm = "isRisky(name): true if a button name contains a money/destructive phrase from RISKY_PHRASES (English and Hindi). Such clicks need the exact name, else needs_confirmation. Related: clickAction, RISKY_PHRASES.";
-  Pe.llm = "navigateHandler(allowedOrigins?): the `navigate` web action - only http(s) and allowed origins (default own origin), else blocked_origin. Same origin: saves the call for the next page, clicks the site's own link (an SPA route change just continues), else location.assign; replies `navigating` so the server waits for the next page to rejoin. Other origins: the call ends with the page. Related: builtInHandlers, resume (loadResume), VoxioSession.";
+  De.llm = "navigateHandler(allowedOrigins?): the `navigate` web action - only http(s) and allowed origins (default own origin), else blocked_origin. Same origin: saves the call for the next page, clicks the site's own link (an SPA route change just continues), else location.assign; replies `navigating` so the server waits for the next page to rejoin. Other origins: the call ends with the page. Related: builtInHandlers, resume (loadResume), VoxioSession.";
   ie.llm = "toResult(value): normalises a handler's return ('ok' | 'error' | WebActionResult) to a WebActionResult. Related: runAction.";
   ot.llm = "runAction(action, ctx, handlers): runs one web action with its handler and returns a WebActionResult with reason (unknown_action, not_found, ambiguous...). Never throws. Related: performAction (status only), WebActionRunner (queue).";
   Bn.llm = "performAction(action, ctx, handlers): runAction reduced to 'ok' | 'error'. Kept for older code. Related: runAction.";
-  function We(i) {
+  function Ne(i) {
     if (typeof document > "u" || typeof createImageBitmap != "function") return null;
     let t = i.parentElement;
     if (!t) return null;
@@ -1357,80 +1357,80 @@
     } catch {
     }
     i.insertAdjacentElement("afterend", e);
-    let s2 = i, o = [], r = false, a2 = false, l = 0, c = false, d = 0, u3 = 0, h = -1, p2 = 0, f2 = 1, g2 = 0, y3 = 40, m2 = () => {
-      let _3 = i.getBoundingClientRect(), X3 = Math.min(2, typeof devicePixelRatio == "number" && devicePixelRatio || 1), F2 = Math.max(1, Math.round(_3.width * X3)), N2 = Math.max(1, Math.round(_3.height * X3)), bt2 = Math.min(1, 360 / Math.max(F2, N2));
+    let s2 = i, o = [], r = false, a2 = false, l = 0, c = false, d = 0, u3 = 0, h = -1, p2 = 0, f2 = 1, g2 = 0, w3 = 40, m2 = () => {
+      let _2 = i.getBoundingClientRect(), X3 = Math.min(2, typeof devicePixelRatio == "number" && devicePixelRatio || 1), F2 = Math.max(1, Math.round(_2.width * X3)), N2 = Math.max(1, Math.round(_2.height * X3)), bt2 = Math.min(1, 360 / Math.max(F2, N2));
       return { w: Math.max(1, Math.round(F2 * bt2)), h: Math.max(1, Math.round(N2 * bt2)) };
-    }, x3 = async () => {
+    }, y3 = async () => {
       if (!(c || a2 || !i.videoWidth)) {
         c = true;
         try {
-          let { w: _3, h: X3 } = m2(), F2 = i.videoWidth, N2 = i.videoHeight, bt2 = Math.max(_3 / F2, X3 / N2), tn = _3 / bt2, en = X3 / bt2, nn = await createImageBitmap(i, (F2 - tn) / 2, (N2 - en) / 2, tn, en, { resizeWidth: _3, resizeHeight: X3, resizeQuality: "medium" });
+          let { w: _2, h: X3 } = m2(), F2 = i.videoWidth, N2 = i.videoHeight, bt2 = Math.max(_2 / F2, X3 / N2), tn = _2 / bt2, en = X3 / bt2, nn = await createImageBitmap(i, (F2 - tn) / 2, (N2 - en) / 2, tn, en, { resizeWidth: _2, resizeHeight: X3, resizeQuality: "medium" });
           if (r || a2) {
             nn.close();
             return;
           }
-          let ue2 = performance.now();
-          for (o.push({ bmp: nn, at: ue2 }); o.length > 2 && ue2 - o[0].at > 2.4 * 1e3; ) o.shift().bmp.close();
-          o.length > 1 && (y3 = Math.min(80, Math.max(20, (ue2 - o[0].at) / (o.length - 1))));
+          let pe2 = performance.now();
+          for (o.push({ bmp: nn, at: pe2 }); o.length > 2 && pe2 - o[0].at > 2.4 * 1e3; ) o.shift().bmp.close();
+          o.length > 1 && (w3 = Math.min(80, Math.max(20, (pe2 - o[0].at) / (o.length - 1))));
         } catch {
         } finally {
           c = false;
         }
       }
-    }, b3 = (_3) => {
-      a2 = _3, e.style.opacity = _3 ? "1" : "0";
-    }, k3 = () => {
-      l = performance.now(), a2 && b3(false), x3();
-    }, I3 = (_3) => {
-      o.length < 4 || _3 < g2 || (g2 = _3 + y3, (e.width !== o[0].bmp.width || e.height !== o[0].bmp.height) && (e.width = o[0].bmp.width, e.height = o[0].bmp.height), n.drawImage(o[p2].bmp, 0, 0), p2 += f2, (p2 >= o.length - 1 || p2 <= 0) && (f2 = -f2));
-    }, Dt = (_3) => {
+    }, b3 = (_2) => {
+      a2 = _2, e.style.opacity = _2 ? "1" : "0";
+    }, x3 = () => {
+      l = performance.now(), a2 && b3(false), y3();
+    }, I3 = (_2) => {
+      o.length < 4 || _2 < g2 || (g2 = _2 + w3, (e.width !== o[0].bmp.width || e.height !== o[0].bmp.height) && (e.width = o[0].bmp.width, e.height = o[0].bmp.height), n.drawImage(o[p2].bmp, 0, 0), p2 += f2, (p2 >= o.length - 1 || p2 <= 0) && (f2 = -f2));
+    }, Dt = (_2) => {
       if (r) return;
       if (!s2.requestVideoFrameCallback) {
         let F2 = i.getVideoPlaybackQuality?.(), N2 = F2 ? F2.totalVideoFrames : -1;
-        N2 !== h && (h = N2, N2 > 0 && k3());
+        N2 !== h && (h = N2, N2 > 0 && x3());
       }
-      i.srcObject && l > 0 && !a2 && _3 - l > 450 && o.length >= 4 && document.visibilityState !== "hidden" && (p2 = o.length - 1, f2 = -1, g2 = 0, I3(_3), b3(true)), a2 && I3(_3), u3 = requestAnimationFrame(Dt);
+      i.srcObject && l > 0 && !a2 && _2 - l > 450 && o.length >= 4 && document.visibilityState !== "hidden" && (p2 = o.length - 1, f2 = -1, g2 = 0, I3(_2), b3(true)), a2 && I3(_2), u3 = requestAnimationFrame(Dt);
     }, Ze2 = () => {
-      r || (k3(), d = s2.requestVideoFrameCallback(Ze2));
+      r || (x3(), d = s2.requestVideoFrameCallback(Ze2));
     };
     return s2.requestVideoFrameCallback && (d = s2.requestVideoFrameCallback(Ze2)), u3 = requestAnimationFrame(Dt), { get looping() {
       return a2;
     }, destroy() {
       r = true, cancelAnimationFrame(u3), d && s2.cancelVideoFrameCallback?.(d);
-      for (let _3 of o) _3.bmp.close();
+      for (let _2 of o) _2.bmp.close();
       o.length = 0, e.remove();
     } };
   }
   var Gn = { listening: "Listening", speaking: "Speaking", thinking: "Thinking\u2026", working: "Working on the page", connecting: "Connecting\u2026", waiting: "Needs your OK", muted: "You\u2019re muted", done: "Done", failed: "That didn\u2019t work", mute: "Mute", unmute: "Unmute", stop: "Stop", yes: "Yes", expand: "Show more", tucked: "Listening \xB7 tap to open", collapse: "Show less", move: "Move", region: "Voice assistant", steps: "What I did", history: "Earlier in this chat", clear: "Clear", copy: "Copy", copied: "Copied", you: "You", agent: "Agent", asked: "Asked", declined: "Stopped", reconnecting: "Reconnecting\u2026", resuming: "Loading the page\u2026", reading: "Reading the page\u2026", type: "Type instead", typePlaceholder: "Type your question", send: "Send", tryAsking: "Try asking", learning: "Learning this site", learningPages: "{n} of {total} pages", learningLeft: "about {m} min left", learned: "I've gone through the site", start: "Ask about this site" };
   var at = ["bottom", "bottom-right", "right", "top-right", "top", "top-left", "left", "bottom-left"];
-  var so = (i) => i === "left" || i === "right";
-  var Ne = "voxio:island";
+  var ro = (i) => i === "left" || i === "right";
+  var qe = "voxio:island";
   var Yn = "voxio:island:history";
-  var oo = 80;
-  var ro = 4;
-  var ao = 6e3;
-  var lo = 1800;
-  var co = 3e4;
-  var ho = 64;
-  var uo = 120;
-  var po = 330;
-  var fo = 1500;
-  var mo = 8e3;
-  var go = 4e3;
+  var ao = 80;
+  var lo = 4;
+  var co = 6e3;
+  var ho = 1800;
+  var uo = 3e4;
+  var po = 64;
+  var fo = 120;
+  var mo = 330;
+  var go = 1500;
+  var bo = 8e3;
+  var vo = 4e3;
   var Fn = 0.18;
-  var bo = 40;
+  var yo = 40;
   var v = 56;
   var pt = 3;
   var E = 14;
-  var O = 26;
-  var vo = 600;
-  var P = 6;
+  var P = 26;
+  var wo = 600;
+  var O = 6;
   var ut = 72;
-  var yo = 3e5;
-  var wo = 3e5;
-  var xo = 3500;
+  var xo = 3e5;
+  var ko = 3e5;
+  var To = 3500;
   var Vn = "voxio:tuck-hint";
-  function ko() {
+  function Eo() {
     let s2 = 0, o = 0, r = ["0"];
     for (let a2 = 1; a2 <= 40; a2++) {
       for (let l = 0; l < 20; l++) {
@@ -1447,7 +1447,7 @@
   position:fixed;z-index:1;display:block;pointer-events:none;box-sizing:border-box;
   font:14px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari","Mukta","Hind",sans-serif;color:var(--if);
   transform:translate(calc(var(--dx,0px) + var(--sx,0px)),var(--dy,0px));transition:transform .5s var(--spring)}
-@supports (transition-timing-function:linear(0,1)){.isl{--spring:${ko()}}}
+@supports (transition-timing-function:linear(0,1)){.isl{--spring:${Eo()}}}
 /* the pill: the same states, quieter. White, one row, her latest words; the bubbles sit close like one bar */
 .isl.pill{--ib:#fff;--if:#111827;--im:#6b7280;--il:rgba(0,0,0,.1);--ibtn:rgba(0,0,0,.06);--you:#16a34a;--need:#d97706;--red:#dc2626}
 .isl.pill .shell{box-shadow:0 0 0 1px var(--il),0 6px 20px rgba(0,0,0,.12)}
@@ -1570,22 +1570,22 @@
 .isl.face:not(.pill) .tx,.isl.face:not(.pill) .hx{display:flex;justify-content:flex-end;white-space:nowrap;overflow:hidden;
   -webkit-mask:linear-gradient(90deg,transparent,#000 28px);mask:linear-gradient(90deg,transparent,#000 28px)}
 /* the far end is two rows (the bar + Stop): their outer corners round, where they meet they tighten (together a D) */
-.isl.face:not(.pill) .ftop{border-radius:${E}px ${O}px ${P}px ${E}px}
-.isl.face:not(.pill)[data-a] .sat.stop{border-radius:${E}px ${P}px ${O}px ${E}px!important}
-.isl.face:not(.pill)[data-a^=top] .ftop{border-radius:${E}px ${P}px ${O}px ${E}px}
-.isl.face:not(.pill)[data-a^=top] .sat.stop{border-radius:${E}px ${O}px ${P}px ${E}px!important}
+.isl.face:not(.pill) .ftop{border-radius:${E}px ${P}px ${O}px ${E}px}
+.isl.face:not(.pill)[data-a] .sat.stop{border-radius:${E}px ${O}px ${P}px ${E}px!important}
+.isl.face:not(.pill)[data-a^=top] .ftop{border-radius:${E}px ${O}px ${P}px ${E}px}
+.isl.face:not(.pill)[data-a^=top] .sat.stop{border-radius:${E}px ${P}px ${O}px ${E}px!important}
 .isl.face:not(.pill)[data-a$=-right] .sat.stop,.isl.face:not(.pill)[data-a$=-left] .sat.stop{border-radius:${E}px!important}
-.isl.face:not(.pill)[data-a$=-left] .ftop{border-radius:${O}px ${E}px ${E}px ${P}px}
-.isl.face:not(.pill)[data-a^=top][data-a$=-left] .ftop{border-radius:${P}px ${E}px ${E}px ${O}px}
+.isl.face:not(.pill)[data-a$=-left] .ftop{border-radius:${P}px ${E}px ${E}px ${O}px}
+.isl.face:not(.pill)[data-a^=top][data-a$=-left] .ftop{border-radius:${O}px ${E}px ${E}px ${P}px}
 /* phone: the face is a column over Mute + History (exactly their width), the bar beside it over her words + Stop;
    the left end is now two pieces (face over Mute), rounded outside, tight where they meet */
 .isl.fnarrow .fc{right:auto!important;left:calc(-1 * (var(--n) - 1) * var(--row))!important;bottom:calc(100% + var(--gap));
   width:calc((var(--n) - 1) * var(--row) - var(--gap));height:calc((var(--n) - 1) * var(--row) - var(--gap));
-  border-radius:${O}px ${E}px ${E}px ${P}px}
+  border-radius:${P}px ${E}px ${E}px ${O}px}
 .isl.fnarrow .ftop{left:0!important;right:calc(-1 * var(--row))!important}
-.isl.fnarrow[data-a^=top] .fc{bottom:auto;top:calc(100% + var(--gap));border-radius:${P}px ${E}px ${E}px ${O}px}
-.isl.face.fnarrow:not(.pill)[data-a] .sat.lead{border-radius:${P}px ${E}px ${E}px ${O}px!important}
-.isl.face.fnarrow:not(.pill)[data-a^=top] .sat.lead{border-radius:${O}px ${E}px ${E}px ${P}px!important}
+.isl.fnarrow[data-a^=top] .fc{bottom:auto;top:calc(100% + var(--gap));border-radius:${O}px ${E}px ${E}px ${P}px}
+.isl.face.fnarrow:not(.pill)[data-a] .sat.lead{border-radius:${O}px ${E}px ${E}px ${P}px!important}
+.isl.face.fnarrow:not(.pill)[data-a^=top] .sat.lead{border-radius:${P}px ${E}px ${E}px ${O}px!important}
 .isl.fnarrow.ftop-on[data-a^=bottom] .hp{bottom:calc(100% + ${v}px + var(--gap) + 10px)}
 @media (prefers-reduced-motion:reduce){.isl .fc::before,.isl .fc::after{animation:none}}
 .isl .ftop{height:${v}px;bottom:calc(100% + var(--gap));display:flex;align-items:center;gap:10px;padding:0 18px;box-sizing:border-box;
@@ -1855,7 +1855,7 @@
   var G = { mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', micOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2.2M15 9.3V6a3 3 0 0 0-5.7-1.3M19 11a7 7 0 0 1-1.1 3.8M5 11a7 7 0 0 0 10.7 6M12 18v3"/></svg>', stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>', clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>', less: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>' };
   var rt = /[ऀ-ॿ]/;
   var Kn = '<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
-  function To(i) {
+  function So(i) {
     try {
       let t = localStorage.getItem(i);
       if (!t) return null;
@@ -1865,7 +1865,7 @@
       return null;
     }
   }
-  function Eo() {
+  function Mo() {
     try {
       let i = JSON.parse(sessionStorage.getItem(Yn) ?? "[]");
       return Array.isArray(i) ? i.filter((t) => t && typeof t.text == "string" && typeof t.k == "string") : [];
@@ -1879,22 +1879,22 @@
     } catch {
     }
   }
-  function So(i, t) {
+  function Lo(i, t) {
     try {
       localStorage.setItem(i, t.x === void 0 ? t.a : JSON.stringify(t));
     } catch {
     }
   }
-  var qe = { "top-left": [0, 0], top: [0.5, 0], "top-right": [1, 0], left: [0, 0.5], right: [1, 0.5], "bottom-left": [0, 1], bottom: [0.5, 1], "bottom-right": [1, 1] };
+  var Ue = { "top-left": [0, 0], top: [0.5, 0], "top-right": [1, 0], left: [0, 0.5], right: [1, 0.5], "bottom-left": [0, 1], bottom: [0.5, 1], "bottom-right": [1, 1] };
   function zn(i, t, e, n) {
     let s2 = "bottom", o = 1 / 0;
     for (let r of at) {
-      let [a2, l] = qe[r], c = Math.hypot(i / e - a2, t / n - l);
+      let [a2, l] = Ue[r], c = Math.hypot(i / e - a2, t / n - l);
       c < o - 1e-9 && (o = c, s2 = r);
     }
     return s2;
   }
-  var At = class {
+  var Lt = class {
     constructor(t) {
       this.opts = t;
       this.voiceState = "off";
@@ -1948,8 +1948,8 @@
       this.onStop = null;
       this.idleLoop = null;
       this.onResize = () => this.render();
-      this.labels = { ...Gn, ...t.labels }, this.posKey = t.variant === "pill" ? t.quiet ? `${Ne}:badge` : `${Ne}:pill` : Ne;
-      let e = To(this.posKey);
+      this.labels = { ...Gn, ...t.labels }, this.posKey = t.variant === "pill" ? t.quiet ? `${qe}:badge` : `${qe}:pill` : qe;
+      let e = So(this.posKey);
       this.home = e?.a ?? t.anchor ?? "bottom", this.anchor = this.home;
       let n = document.createElement("div");
       this.el = n, n.className = `isl ${t.variant === "pill" ? "pill" : t.theme ?? "dark"}${t.docked ? " dock" : ""}`, n.setAttribute("role", "region"), n.setAttribute("aria-label", this.labels.region), n.dataset.a = this.anchor, n.innerHTML = `
@@ -1982,20 +1982,20 @@
         this.dragged || this.toggleOpen(true);
       }), o.addEventListener("focus", () => this.hover(true)), n.addEventListener("pointerenter", (m2) => m2.pointerType !== "touch" && this.hover(true)), n.addEventListener("pointerleave", (m2) => m2.pointerType !== "touch" && this.hover(false));
       let r = s2(".tip");
-      for (let m2 of [s2("button.hist"), s2("button.lead"), s2(".shell"), s2("button.stop")]) m2.addEventListener("pointerenter", (x3) => {
-        if (x3.pointerType === "touch") return;
+      for (let m2 of [s2("button.hist"), s2("button.lead"), s2(".shell"), s2("button.stop")]) m2.addEventListener("pointerenter", (y3) => {
+        if (y3.pointerType === "touch") return;
         let b3 = m2 === this.shell ? this.open ? this.labels.collapse : this.labels.expand : m2.getAttribute("aria-label");
         if (!b3) return;
         r.textContent = b3;
-        let k3 = m2.getBoundingClientRect(), I3 = n.getBoundingClientRect(), Dt = this.anchor.startsWith("top");
-        n.style.setProperty("--tipx", `${k3.left + k3.width / 2 - I3.left}px`), n.style.setProperty("--tipy", `${(Dt ? k3.bottom + 8 : k3.top - 8) - I3.top}px`), r.classList.add("show");
+        let x3 = m2.getBoundingClientRect(), I3 = n.getBoundingClientRect(), Dt = this.anchor.startsWith("top");
+        n.style.setProperty("--tipx", `${x3.left + x3.width / 2 - I3.left}px`), n.style.setProperty("--tipy", `${(Dt ? x3.bottom + 8 : x3.top - 8) - I3.top}px`), r.classList.add("show");
       }), m2.addEventListener("pointerleave", () => r.classList.remove("show")), m2.addEventListener("pointerdown", () => r.classList.remove("show"));
       this.views = { idle: s2(".v-idle"), listen: s2(".v-listen"), nudge: s2(".v-nudge"), heard: s2(".v-heard"), speak: s2(".v-speak"), work: s2(".v-work"), done: s2(".v-done"), ask: s2(".v-ask"), open: s2(".v-open") }, this.stateEl = s2(".st"), this.textEl = s2(".tx"), this.openText = s2(".ox"), this.stepEl = s2(".step"), this.countEl = s2(".cnt"), this.doneEl = s2(".dn"), this.stepsEl = s2(".log ol"), this.histList = s2(".hp ol"), this.histBtn = s2("button.hist"), this.askText = s2(".ask p"), this.live = s2(".sr"), this.muteBtn = s2("button.mute"), this.leadBtn = s2("button.lead"), this.stopBtn = s2("button.stop"), s2(".log h3").textContent = this.labels.steps, s2(".ftop .fw").textContent = this.labels.you, s2(".ah").textContent = this.labels.waiting, this.stopBtn.innerHTML = G.stop, this.stopBtn.setAttribute("aria-label", this.labels.stop), this.stopBtn.title = this.labels.stop, this.stopBtn.addEventListener("click", () => this.asking ? this.answer(false) : this.onStop?.()), this.leadBtn.addEventListener("click", () => this.onMute?.()), this.muteBtn.addEventListener("click", () => this.onMute?.()), this.muted(false);
       let a2 = s2(".hp h3");
       a2.textContent = this.labels.history, a2.id = `vxh${Math.random().toString(36).slice(2, 8)}`, s2(".hp").setAttribute("aria-labelledby", a2.id), this.histBtn.insertAdjacentHTML("afterbegin", G.clock), this.histBtn.setAttribute("aria-label", this.labels.history), this.histBtn.title = this.labels.history, this.histBtn.addEventListener("click", () => this.toggleHistory());
       let l = s2("button.cpy");
       l.textContent = this.labels.copy, l.addEventListener("click", () => {
-        Mo(this.historyText()).then((m2) => {
+        Ao(this.historyText()).then((m2) => {
           m2 && (l.textContent = this.labels.copied, setTimeout(() => l.textContent = this.labels.copy, 1500));
         });
       });
@@ -2003,9 +2003,9 @@
       if (c.textContent = this.labels.clear, c.addEventListener("click", () => {
         this.hist = [], jn(this.hist), this.toggleHistory(false), this.paintHistory();
       }), t.history !== false) {
-        this.hist = Eo();
-        let m2 = typeof location < "u" ? location.pathname : "", x3 = [...this.hist].reverse().find((b3) => b3.k === "page");
-        this.hist.length && m2 && x3?.text.split("\0")[1] !== m2 && this.remember("page", `${document.title || m2}\0${m2}`), this.paintHistory();
+        this.hist = Mo();
+        let m2 = typeof location < "u" ? location.pathname : "", y3 = [...this.hist].reverse().find((b3) => b3.k === "page");
+        this.hist.length && m2 && y3?.text.split("\0")[1] !== m2 && this.remember("page", `${document.title || m2}\0${m2}`), this.paintHistory();
       }
       s2("button.tg").addEventListener("click", () => this.onTarget?.());
       let d = s2("button.kbd");
@@ -2016,11 +2016,11 @@
       let u3 = s2("form.type"), h = u3.querySelector("input");
       h.placeholder = this.labels.typePlaceholder, h.setAttribute("aria-label", this.labels.typePlaceholder), u3.querySelector("button.send").textContent = this.labels.send, u3.addEventListener("submit", (m2) => {
         m2.preventDefault();
-        let x3 = h.value.trim();
-        !x3 || !this.onText || (h.value = "", this.onText(x3), this.hear(x3), this.el.classList.contains("typing") || this.toggleOpen(false));
+        let y3 = h.value.trim();
+        !y3 || !this.onText || (h.value = "", this.onText(y3), this.hear(y3), this.el.classList.contains("typing") || this.toggleOpen(false));
       }), s2(".nl").textContent = this.labels.tryAsking, s2("button.chip").addEventListener("click", (m2) => {
-        let x3 = m2.currentTarget.textContent ?? "";
-        !x3 || !this.onText || (this.onText(x3), this.hear(x3));
+        let y3 = m2.currentTarget.textContent ?? "";
+        !y3 || !this.onText || (this.onText(y3), this.hear(y3));
       }), t.suggestions?.length && typeof window < "u" && (this.ticker = setInterval(() => this.render(), 1e3));
       let p2 = s2("button.yes");
       p2.textContent = this.labels.yes, p2.addEventListener("click", (m2) => m2.isTrusted && this.answer(true));
@@ -2031,8 +2031,8 @@
         let m2 = at[(at.indexOf(this.home) + 1) % at.length];
         this.place(m2, true), this.land(m2);
       });
-      let y3 = s2("button.less");
-      if (y3.innerHTML = G.less, y3.setAttribute("aria-label", this.labels.collapse), y3.title = this.labels.collapse, y3.addEventListener("click", () => this.toggleOpen(false)), this.shell.addEventListener("click", (m2) => {
+      let w3 = s2("button.less");
+      if (w3.innerHTML = G.less, w3.setAttribute("aria-label", this.labels.collapse), w3.title = this.labels.collapse, w3.addEventListener("click", () => this.toggleOpen(false)), this.shell.addEventListener("click", (m2) => {
         if (!(m2.target.closest("button,input,textarea,form,.chat") || this.asking || this.dragged)) {
           if (this.resting) return this.onStart?.();
           this.toggleOpen();
@@ -2045,11 +2045,11 @@
       }), n.addEventListener("keydown", (m2) => {
         m2.key === "Escape" && this.histOpen ? this.toggleHistory(false) : m2.key === "Escape" && this.open && this.toggleOpen(false);
       }), typeof window < "u" && window.addEventListener("resize", this.onResize), t.draggable !== false && this.dragging(), typeof ResizeObserver == "function") {
-        let m2 = false, x3 = new ResizeObserver(() => {
+        let m2 = false, y3 = new ResizeObserver(() => {
           m2 || (m2 = true, requestAnimationFrame(() => (m2 = false, this.size())));
         });
-        for (let b3 of Object.values(this.views)) x3.observe(b3);
-        this.ro = x3;
+        for (let b3 of Object.values(this.views)) y3.observe(b3);
+        this.ro = y3;
       }
       this.render();
     }
@@ -2061,7 +2061,7 @@
     say(t, e) {
       this.opts.captions !== false && (t && (this.heardText = ""), this.setCaption(t), e && (this.remember("said", t), this.announce(t), this.captionTimer && clearTimeout(this.captionTimer), this.captionTimer = setTimeout(() => {
         this.captionTimer = null, this.voiceState !== "speaking" && !this.open && (this.setCaption(""), this.render());
-      }, ao)), this.render());
+      }, co)), this.render());
     }
     hear(t) {
       let e = t.trim();
@@ -2072,7 +2072,7 @@
       let s2 = this.el.querySelector(".hx");
       s2.textContent = e, s2.lang = rt.test(e) ? "hi" : "", this.remember("you", e), this.heardTimer && clearTimeout(this.heardTimer), this.heardTimer = setTimeout(() => {
         this.heardTimer = null, this.heardText = "", this.render();
-      }, co), this.render();
+      }, uo), this.render();
     }
     level(t) {
       let e = performance.now();
@@ -2109,7 +2109,7 @@
       if (e === "now") {
         this.stepText = t, this.run.started++;
         let n = document.createElement("li");
-        for (n.className = "now", n.textContent = t, this.stepsEl.append(n); this.stepsEl.children.length > ro; ) this.stepsEl.firstElementChild?.remove();
+        for (n.className = "now", n.textContent = t, this.stepsEl.append(n); this.stepsEl.children.length > lo; ) this.stepsEl.firstElementChild?.remove();
       } else {
         this.run.ended++, this.run.last = t, e === "failed" && (this.run.failed = t), this.remember(e === "failed" ? "bad" : "step", t);
         let n = T(this.stepsEl.children).reverse().find((s2) => s2.textContent === t && s2.classList.contains("now"));
@@ -2152,7 +2152,7 @@
       this.place(o, false);
     }
     sidestep(t, e) {
-      let n = parseFloat(this.el.style.getPropertyValue("--sx")) || 0, s2 = this.el.getBoundingClientRect(), o = { left: s2.left - n, right: s2.right - n, top: s2.top, bottom: s2.bottom }, r = bo, a2 = 24, l = 0;
+      let n = parseFloat(this.el.style.getPropertyValue("--sx")) || 0, s2 = this.el.getBoundingClientRect(), o = { left: s2.left - n, right: s2.right - n, top: s2.top, bottom: s2.bottom }, r = yo, a2 = 24, l = 0;
       if (t + a2 > o.left - r && t < o.right + r && e + a2 > o.top - r && e < o.bottom + r) {
         let c = t + a2 + r - o.left, d = t - r - o.right, u3 = typeof innerWidth == "number" ? innerWidth : 1024, h = o.right + c <= u3 - 8, p2 = o.left + d >= 8;
         l = h && p2 ? Math.abs(d) < c ? d : c : h ? c : p2 ? d : 0;
@@ -2165,7 +2165,7 @@
     face(t) {
       this.faceStream = t;
       let e = this.el.querySelector(".fc video");
-      t && !this.idleLoop && (this.idleLoop = We(e)), t || (this.idleLoop?.destroy(), this.idleLoop = null);
+      t && !this.idleLoop && (this.idleLoop = Ne(e)), t || (this.idleLoop?.destroy(), this.idleLoop = null);
       try {
         e.srcObject !== t && (e.srcObject = t), t && Promise.resolve(e.play?.()).catch(() => {
         });
@@ -2195,7 +2195,7 @@
       t !== "page" && !this.hist.length && typeof location < "u" && this.hist.push({ k: "page", text: `${document.title || location.pathname}\0${location.pathname}`, at: Date.now() });
       let o = this.hist[this.hist.length - 1];
       if (!(o && o.k === t && o.text === s2)) {
-        for (this.hist.push(n === void 0 ? { k: t, text: s2, at: Date.now() } : { k: t, text: s2, yes: n, at: Date.now() }); this.hist.length > oo; ) this.hist.shift();
+        for (this.hist.push(n === void 0 ? { k: t, text: s2, at: Date.now() } : { k: t, text: s2, yes: n, at: Date.now() }); this.hist.length > ao; ) this.hist.shift();
         jn(this.hist), this.histOpen || this.el.classList.add("histnew"), t !== "page" && (this.pendingMerge = true), this.paintHistory();
       }
     }
@@ -2260,8 +2260,8 @@
       this.wordTimer = null;
       let t = this.caption.split(/\s+/).filter(Boolean);
       if (this.shownWords >= t.length) return;
-      let e = this.voiceState === "speaking" || performance.now() - this.captionAt > fo;
-      e && (this.shownWords++, this.paintCaption()), this.wordTimer = setTimeout(() => this.nextWord(), e ? po : 100);
+      let e = this.voiceState === "speaking" || performance.now() - this.captionAt > go;
+      e && (this.shownWords++, this.paintCaption()), this.wordTimer = setTimeout(() => this.nextWord(), e ? mo : 100);
     }
     finishCaption() {
       this.wordTimer && clearTimeout(this.wordTimer), this.wordTimer = null, this.shownWords = Number.MAX_SAFE_INTEGER, this.paintCaption();
@@ -2272,7 +2272,7 @@
     paintWords() {
       let t = this.caption.split(/\s+/).filter(Boolean).slice(0, this.shownWords).join(" ");
       this.openText.textContent = t;
-      let e = this.opts.variant === "pill" ? ho : uo;
+      let e = this.opts.variant === "pill" ? po : fo;
       if (t.length <= e) {
         this.textEl.classList.remove("goes-on"), this.textEl.textContent = t;
         return;
@@ -2283,14 +2283,14 @@
     showFlash(t, e) {
       this.flash = { text: t, bad: e }, this.flashTimer && clearTimeout(this.flashTimer), this.flashTimer = setTimeout(() => {
         this.flash = null, this.flashTimer = null, this.render();
-      }, lo);
+      }, ho);
     }
     nudge() {
       let t = this.opts.suggestions ?? [];
       if (!t.length || !this.onText || this.voiceState !== "listening" || this.el.classList.contains("muted")) return false;
       let e = performance.now();
-      if (this.quietSince || (this.quietSince = e), e - this.quietSince < mo) return false;
-      if (!this.nudgeAt || e - this.nudgeAt > go) {
+      if (this.quietSince || (this.quietSince = e), e - this.quietSince < bo) return false;
+      if (!this.nudgeAt || e - this.nudgeAt > vo) {
         this.nudgeAt = e;
         let n = this.el.querySelector("button.chip");
         n.textContent = t[this.nudgeIdx++ % t.length], n.lang = rt.test(n.textContent) ? "hi" : "";
@@ -2304,7 +2304,7 @@
       let t = this.el;
       t.dataset.v = this.voiceState, t.classList.toggle("working", this.working), t.classList.toggle("cap", !!this.caption);
       let e = (this.faceOn || this.faceComing) && !this.resting && this.opts.variant !== "pill";
-      if (t.classList.toggle("face", e), t.classList.toggle("fready", e && this.faceOn), t.classList.toggle("ftop-on", e && !this.open && !this.asking), t.classList.toggle("fnarrow", e && (typeof innerWidth == "number" ? innerWidth : 1024) < vo), t.classList.toggle("ftop-hint", !this.lastYou), this.lastYou || (t.querySelector(".ftop .fs").textContent = this.labels.tryAsking), this.stateEl.textContent = this.stateLabel(), this.stepEl.textContent = this.opts.variant === "pill" && this.targetText || this.stepText || this.labels.working, this.countEl.textContent = this.targetCount || (this.run.started > 1 ? `${Math.min(this.run.ended + 1, this.run.started)}/${this.run.started}` : ""), this.el.classList.toggle("cantype", !!this.onText && this.opts.typing !== false), this.el.querySelector("button.kbd").style.display = this.onText && this.opts.typing !== false ? "" : "none", this.flash) {
+      if (t.classList.toggle("face", e), t.classList.toggle("fready", e && this.faceOn), t.classList.toggle("ftop-on", e && !this.open && !this.asking), t.classList.toggle("fnarrow", e && (typeof innerWidth == "number" ? innerWidth : 1024) < wo), t.classList.toggle("ftop-hint", !this.lastYou), this.lastYou || (t.querySelector(".ftop .fs").textContent = this.labels.tryAsking), this.stateEl.textContent = this.stateLabel(), this.stepEl.textContent = this.opts.variant === "pill" && this.targetText || this.stepText || this.labels.working, this.countEl.textContent = this.targetCount || (this.run.started > 1 ? `${Math.min(this.run.ended + 1, this.run.started)}/${this.run.started}` : ""), this.el.classList.toggle("cantype", !!this.onText && this.opts.typing !== false), this.el.querySelector("button.kbd").style.display = this.onText && this.opts.typing !== false ? "" : "none", this.flash) {
         let s2 = document.createElement("b");
         s2.textContent = this.flash.bad ? this.labels.failed : this.labels.done, this.doneEl.replaceChildren(s2, document.createTextNode(this.flash.text)), this.views.done.classList.toggle("bad", this.flash.bad), this.views.done.querySelector(".ok").textContent = this.flash.bad ? "!" : "\u2713";
       }
@@ -2330,7 +2330,7 @@
         e.style.width = "40px", e.style.height = "40px", e.style.borderRadius = "20px";
         return;
       }
-      let n = so(this.anchor), s2 = n ? 0 : (this.el.classList.contains("hashist") ? 3 : 2) * (v + pt), o = this.el.classList.contains("face") && !this.el.classList.contains("fnarrow") && !n ? 2 * v + pt + pt : 0, r = Math.max(150, (typeof innerWidth == "number" ? innerWidth : 400) - 24 - s2 - o), a2 = this.views[t], l;
+      let n = ro(this.anchor), s2 = n ? 0 : (this.el.classList.contains("hashist") ? 3 : 2) * (v + pt), o = this.el.classList.contains("face") && !this.el.classList.contains("fnarrow") && !n ? 2 * v + pt + pt : 0, r = Math.max(150, (typeof innerWidth == "number" ? innerWidth : 400) - 24 - s2 - o), a2 = this.views[t], l;
       if (this.el.classList.contains("face") && t === "heard") {
         a2.style.width = "max-content";
         let p2 = (a2.offsetWidth || 0) + 10;
@@ -2344,13 +2344,13 @@
       l = Math.min(l, r), e.style.setProperty("--tw", `${l}px`);
       let d = Math.max(v, a2.offsetHeight || v);
       if (e.style.width = `${l}px`, e.style.height = `${d}px`, e.style.borderRadius = this.opts.variant === "pill" ? `${Math.min(d / 2, 28)}px` : `${E}px`, this.el.classList.contains("face") && !n && this.opts.variant !== "pill") {
-        let p2 = this.anchor.startsWith("top"), f2 = `${E}px`, g2 = `${P}px`, y3 = `${O}px`;
-        this.anchor.endsWith("-right") ? e.style.borderRadius = p2 ? `${f2} ${y3} ${g2} ${f2}` : `${f2} ${g2} ${y3} ${f2}` : this.anchor.endsWith("-left") && (e.style.borderRadius = p2 ? `${y3} ${f2} ${f2} ${g2}` : `${g2} ${f2} ${f2} ${y3}`);
+        let p2 = this.anchor.startsWith("top"), f2 = `${E}px`, g2 = `${O}px`, w3 = `${P}px`;
+        this.anchor.endsWith("-right") ? e.style.borderRadius = p2 ? `${f2} ${w3} ${g2} ${f2}` : `${f2} ${g2} ${w3} ${f2}` : this.anchor.endsWith("-left") && (e.style.borderRadius = p2 ? `${w3} ${f2} ${f2} ${g2}` : `${g2} ${f2} ${f2} ${w3}`);
       }
       let u3 = this.el.classList.contains("hashist");
       if (this.opts.variant === "pill") {
-        let p2 = t === "idle", f2 = p2 ? u3 ? 1 : 0 : u3 ? 3 : 2, g2 = this.anchor, y3 = p2 ? g2.endsWith("-left") ? 0 : f2 * v : g2.endsWith("-right") ? f2 * v : g2.endsWith("-left") ? 0 : (f2 - 1) * v, m2 = p2 ? g2.endsWith("-left") ? f2 * v : 0 : g2.endsWith("-right") ? 0 : g2.endsWith("-left") ? f2 * v : v;
-        this.el.style.setProperty("--tl", `${y3}px`), this.el.style.setProperty("--tr", `${m2}px`), this.el.style.setProperty("--cx", `${(y3 - m2) / 2}px`);
+        let p2 = t === "idle", f2 = p2 ? u3 ? 1 : 0 : u3 ? 3 : 2, g2 = this.anchor, w3 = p2 ? g2.endsWith("-left") ? 0 : f2 * v : g2.endsWith("-right") ? f2 * v : g2.endsWith("-left") ? 0 : (f2 - 1) * v, m2 = p2 ? g2.endsWith("-left") ? f2 * v : 0 : g2.endsWith("-right") ? 0 : g2.endsWith("-left") ? f2 * v : v;
+        this.el.style.setProperty("--tl", `${w3}px`), this.el.style.setProperty("--tr", `${m2}px`), this.el.style.setProperty("--cx", `${(w3 - m2) / 2}px`);
         return;
       }
       let h = o && (this.anchor === "bottom" || this.anchor === "top") ? o / 2 : 0;
@@ -2371,7 +2371,7 @@
         return;
       }
       if (this.el.classList.contains("tuck") || this.tuckTimer) return;
-      let e = [...this.hist].reverse().find((s2) => s2.k === "said")?.text.trim() ?? "", n = /[?？]$/.test(e) ? wo : yo;
+      let e = [...this.hist].reverse().find((s2) => s2.k === "said")?.text.trim() ?? "", n = /[?？]$/.test(e) ? ko : xo;
       this.tuckTimer = setTimeout(() => {
         if (this.tuckTimer = null, this.form !== "listen" || this.open || this.hovering) return;
         this.el.classList.add("tuck");
@@ -2381,7 +2381,7 @@
         } catch {
           s2 = true;
         }
-        s2 || (this.el.classList.add("tuckhint"), setTimeout(() => this.el.classList.remove("tuckhint"), xo));
+        s2 || (this.el.classList.add("tuckhint"), setTimeout(() => this.el.classList.remove("tuckhint"), To));
       }, n);
     }
     paintChat() {
@@ -2404,14 +2404,14 @@
       this.open = t ?? !this.open, this.open && (this.openText.textContent = this.caption), this.render();
     }
     place(t, e) {
-      this.anchor = t, e && (this.home = t, this.el.classList.remove("free"), So(this.posKey, { a: t })), e || this.el.classList.toggle("free", t === this.home && !!this.el.style.getPropertyValue("--fx")), this.el.dataset.a = t, this.size();
+      this.anchor = t, e && (this.home = t, this.el.classList.remove("free"), Lo(this.posKey, { a: t })), e || this.el.classList.toggle("free", t === this.home && !!this.el.style.getPropertyValue("--fx")), this.el.dataset.a = t, this.size();
     }
     drop(t, e) {
       let n = zn(t, e, innerWidth, innerHeight);
       this.el.classList.remove("free"), this.el.style.removeProperty("--fx"), this.el.style.removeProperty("--fy"), this.place(n, true), this.land(n);
     }
     land(t) {
-      let [e, n] = qe[t];
+      let [e, n] = Ue[t];
       typeof matchMedia == "function" && matchMedia("(prefers-reduced-motion: reduce)").matches || (this.el.classList.add("dragging"), this.el.style.setProperty("--dx", `${Math.sign(e - 0.5) * 320}px`), this.el.style.setProperty("--dy", `${Math.sign(n - 0.5) * 240}px`), this.el.offsetWidth, this.el.classList.remove("dragging"), this.el.style.setProperty("--dx", "0px"), this.el.style.setProperty("--dy", "0px"));
     }
     magnets(t, e = 0, n = 0) {
@@ -2425,7 +2425,7 @@
         for (let r of at) {
           let a2 = document.createElement("i");
           a2.dataset.m = r;
-          let [l, c] = qe[r];
+          let [l, c] = Ue[r];
           a2.style.left = `${l * 100}%`, a2.style.top = `${c * 100}%`, s2.append(a2);
         }
         (this.el.parentNode ?? this.el).insertBefore(s2, this.el), this.mags = s2;
@@ -2453,7 +2453,7 @@
       });
     }
   };
-  async function Mo(i) {
+  async function Ao(i) {
     try {
       return await navigator.clipboard.writeText(i), true;
     } catch {
@@ -2473,25 +2473,25 @@
     let e = typeof i == "number" ? i : parseFloat(i);
     return Number.isFinite(e) ? e < 0 ? t + e : e : t / 2;
   }
-  var Ue = "voxio:cursor";
-  var Ao = 6e4;
-  function Lo(i) {
+  var Be = "voxio:cursor";
+  var Co = 6e4;
+  function _o(i) {
     try {
-      sessionStorage.setItem(Ue, JSON.stringify(i));
+      sessionStorage.setItem(Be, JSON.stringify(i));
     } catch {
     }
   }
-  function Co(i) {
+  function Ro(i) {
     try {
-      let t = JSON.parse(sessionStorage.getItem(Ue) ?? "null");
-      return t && typeof t.x == "number" && typeof t.y == "number" && i - t.at < Ao ? t : null;
+      let t = JSON.parse(sessionStorage.getItem(Be) ?? "null");
+      return t && typeof t.x == "number" && typeof t.y == "number" && i - t.at < Co ? t : null;
     } catch {
       return null;
     }
   }
-  function Be() {
+  function Fe() {
     try {
-      sessionStorage.removeItem(Ue);
+      sessionStorage.removeItem(Be);
     } catch {
     }
   }
@@ -2499,7 +2499,7 @@
     let t = (i.getAttribute("aria-label") ?? i.textContent ?? "").replace(/\s+/g, " ").trim();
     return t && t.length <= 60 ? t : void 0;
   }
-  var _o = `
+  var Ho = `
 :host{all:initial}
 .layer{position:fixed;inset:0;pointer-events:none;z-index:2147483647;font:14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;--c:var(--voxio-primary,#6366f1);--bg:#fff;--fg:#111827;--line:rgba(0,0,0,.12)}
 @media (prefers-color-scheme:dark){.layer{--bg:#1f2937;--fg:#f9fafb;--line:rgba(255,255,255,.16)}}
@@ -2593,11 +2593,11 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.glow[data-g=work] .edge i,.glow[data-g=wait] .edge i,.glow[data-g=ask],.glow[data-g=lost],.glow[data-g=done],.glow[data-g=bad]{animation:none}.glow[data-g=done],.glow[data-g=bad]{opacity:.8}}
 @media (prefers-reduced-motion:reduce){.cursor,.bar,.ring,.glow{transition:none}.ripple,.dot,.glow.on.active{animation:none}}
 ` + Xn;
-  var Ro = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="var(--cc)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  var Io = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="var(--cc)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   var se = () => typeof matchMedia == "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var Zn = (i) => new Promise((t) => setTimeout(t, i));
-  var Ho = 2e3;
-  function Lt(i) {
+  var $o = 2e3;
+  function At(i) {
     let t = i.getBoundingClientRect(), e = t.left, n = t.top, s2 = i.ownerDocument.defaultView;
     for (; s2 && s2 !== window && s2.frameElement; ) {
       let o = s2.frameElement.getBoundingClientRect();
@@ -2605,7 +2605,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
     return new DOMRect(e, n, t.width, t.height);
   }
-  function Io(i) {
+  function Po(i) {
     if (i.voice === "reconnecting" && i.form !== "ask") return "lost";
     switch (i.form) {
       case "hidden":
@@ -2650,24 +2650,24 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       this.island = null;
       this.labels = { ...ti, ...t.labels }, this.host = document.createElement("voxio-overlay"), this.host.setAttribute("data-voxio-ignore", ""), this.root = this.host.attachShadow({ mode: "open" });
       let n = document.createElement("style");
-      n.textContent = _o;
+      n.textContent = Ho;
       let s2 = document.createElement("div");
-      this.layer = s2, s2.className = "layer", t.color && s2.style.setProperty("--c", t.color), t.cursorColor && s2.style.setProperty("--cursor", t.cursorColor), this.cursorEl = document.createElement("div"), this.cursorEl.className = "cursor", this.cursorEl.innerHTML = Ro, this.ringEl = document.createElement("div"), this.ringEl.className = "ring", this.bar = document.createElement("div"), this.bar.className = "bar", this.bar.setAttribute("role", "status"), this.bar.setAttribute("aria-live", "polite");
+      this.layer = s2, s2.className = "layer", t.color && s2.style.setProperty("--c", t.color), t.cursorColor && s2.style.setProperty("--cursor", t.cursorColor), this.cursorEl = document.createElement("div"), this.cursorEl.className = "cursor", this.cursorEl.innerHTML = Io, this.ringEl = document.createElement("div"), this.ringEl.className = "ring", this.bar = document.createElement("div"), this.bar.className = "bar", this.bar.setAttribute("role", "status"), this.bar.setAttribute("aria-live", "polite");
       let o = document.createElement("span");
       o.className = "dot", this.textEl = document.createElement("span"), this.textEl.className = "text";
       let r = document.createElement("span");
       r.className = "ok", r.setAttribute("aria-hidden", "true"), this.subEl = document.createElement("span"), this.subEl.className = "sub", this.cntEl = document.createElement("span"), this.cntEl.className = "cnt", this.bar.append(o, r, this.textEl, this.subEl, this.cntEl);
       let a2 = t.indicator ?? "island";
-      if (a2 !== "none" && (this.island = new At({ ...t.island, anchor: a2 === "glow" ? "top" : t.position ?? "bottom", ...a2 === "pill" || a2 === "glow" ? { variant: "pill" } : {}, ...a2 === "glow" ? { docked: true } : {} }), this.island.onStop = () => e(), this.island.onTarget = () => this.lastEl?.scrollIntoView?.({ behavior: "smooth", block: "center" })), this.bar.style.display = "none", this.glowEl = a2 === "glow" ? document.createElement("div") : null, this.glowEl) {
+      if (a2 !== "none" && (this.island = new Lt({ ...t.island, anchor: a2 === "glow" ? "top" : t.position ?? "bottom", ...a2 === "pill" || a2 === "glow" ? { variant: "pill" } : {}, ...a2 === "glow" ? { docked: true } : {} }), this.island.onStop = () => e(), this.island.onTarget = () => this.lastEl?.scrollIntoView?.({ behavior: "smooth", block: "center" })), this.bar.style.display = "none", this.glowEl = a2 === "glow" ? document.createElement("div") : null, this.glowEl) {
         this.glowEl.className = "glow", this.glowEl.innerHTML = '<div class="haze"></div><div class="edge"><i></i></div>';
         let l = this.glowEl;
-        this.island && (this.island.onState = (c) => l.dataset.g = Io(c));
+        this.island && (this.island.onState = (c) => l.dataset.g = Po(c));
       }
       this.shieldEl = document.createElement("div"), this.shieldEl.className = "shield", s2.append(this.shieldEl, ...this.glowEl ? [this.glowEl] : [], this.ringEl, this.cursorEl, this.bar, ...this.island ? [this.island.el] : []), this.root.append(n, s2), document.documentElement.appendChild(this.host), this.showButtons(false), this.paint("present"), this.restoreCursor();
     }
     restoreCursor() {
       if (this.options.cursor === false) return;
-      let t = Co(Date.now());
+      let t = Ro(Date.now());
       if (!t) return;
       let { x: e, y: n } = t;
       if (t.label) {
@@ -2710,7 +2710,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       if (this.lastEl = e, this.options.cursor === false || typeof document > "u") return;
       let n = this.lanes[t];
       n || (n = this.cursorEl.cloneNode(true), n.classList.remove("parked"), n.classList.add("lane"), this.cursorEl.after(n), this.lanes[t] = n);
-      let s2 = Lt(e), o = Math.min(s2.left + Math.min(s2.width / 2, 40), innerWidth - 24), r = Math.min(s2.top + Math.min(s2.height / 2, 20), innerHeight - 24), a2 = this.cursorAt ?? this.home(), l = !se();
+      let s2 = At(e), o = Math.min(s2.left + Math.min(s2.width / 2, 40), innerWidth - 24), r = Math.min(s2.top + Math.min(s2.height / 2, 20), innerHeight - 24), a2 = this.cursorAt ?? this.home(), l = !se();
       n.style.transition = "none", n.style.transform = `translate(${a2.x}px,${a2.y}px)`, n.classList.add("on"), n.offsetWidth, n.style.transition = l ? "" : "none", n.style.transform = `translate(${o}px,${r}px)`, await Zn(l ? 650 : 100);
     }
     clearLanes() {
@@ -2742,15 +2742,15 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
     async point(t) {
       if (this.lastEl = t, this.options.cursor === false) return;
-      let e = Lt(t), n = Math.min(e.left + Math.min(e.width / 2, 40), innerWidth - 24), s2 = Math.min(e.top + Math.min(e.height / 2, 20), innerHeight - 24), o = this.cursorAt ?? this.home(), r = !se();
-      this.cursorEl.style.transition = "none", this.cursorEl.style.transform = `translate(${o.x}px,${o.y}px)`, this.cursorEl.classList.add("on"), this.cursorEl.classList.remove("parked"), this.cursorEl.offsetWidth, this.cursorEl.style.transition = r ? "" : "none", this.cursorEl.style.transform = `translate(${n}px,${s2}px)`, this.cursorAt = { x: n, y: s2 }, Lo({ x: n, y: s2, label: Qn(t), at: Date.now() }), this.island?.sidestep(n, s2), this.followCursor(t), await Zn(r ? 650 : 100);
+      let e = At(t), n = Math.min(e.left + Math.min(e.width / 2, 40), innerWidth - 24), s2 = Math.min(e.top + Math.min(e.height / 2, 20), innerHeight - 24), o = this.cursorAt ?? this.home(), r = !se();
+      this.cursorEl.style.transition = "none", this.cursorEl.style.transform = `translate(${o.x}px,${o.y}px)`, this.cursorEl.classList.add("on"), this.cursorEl.classList.remove("parked"), this.cursorEl.offsetWidth, this.cursorEl.style.transition = r ? "" : "none", this.cursorEl.style.transform = `translate(${n}px,${s2}px)`, this.cursorAt = { x: n, y: s2 }, _o({ x: n, y: s2, label: Qn(t), at: Date.now() }), this.island?.sidestep(n, s2), this.followCursor(t), await Zn(r ? 650 : 100);
     }
     followCursor(t) {
       if (this.cursorFrame && typeof cancelAnimationFrame == "function" && cancelAnimationFrame(this.cursorFrame), typeof requestAnimationFrame != "function") return;
       let e = performance.now(), n = () => {
         if (this.lastEl !== t || !this.cursorAt || !t.isConnected) return;
-        let s2 = Lt(t), o = Math.min(s2.left + Math.min(s2.width / 2, 40), innerWidth - 24), r = Math.min(s2.top + Math.min(s2.height / 2, 20), innerHeight - 24);
-        (Math.abs(o - this.cursorAt.x) > 1 || Math.abs(r - this.cursorAt.y) > 1) && (this.cursorEl.style.transform = `translate(${o}px,${r}px)`, this.cursorAt = { x: o, y: r }, this.island?.sidestep(o, r), e = performance.now()), performance.now() - e < Ho && (this.cursorFrame = requestAnimationFrame(n));
+        let s2 = At(t), o = Math.min(s2.left + Math.min(s2.width / 2, 40), innerWidth - 24), r = Math.min(s2.top + Math.min(s2.height / 2, 20), innerHeight - 24);
+        (Math.abs(o - this.cursorAt.x) > 1 || Math.abs(r - this.cursorAt.y) > 1) && (this.cursorEl.style.transform = `translate(${o}px,${r}px)`, this.cursorAt = { x: o, y: r }, this.island?.sidestep(o, r), e = performance.now()), performance.now() - e < $o && (this.cursorFrame = requestAnimationFrame(n));
       };
       this.cursorFrame = requestAnimationFrame(n);
     }
@@ -2763,10 +2763,10 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       this.ringTarget = t, this.ringEl.classList.add("on"), this.ringTimer && clearTimeout(this.ringTimer), this.ringTimer = e >= 0 ? setTimeout(() => this.unring(), e) : null;
       let n = () => {
         if (!this.ringTarget) return;
-        let s2 = Lt(this.ringTarget), o = 4;
+        let s2 = At(this.ringTarget), o = 4;
         Object.assign(this.ringEl.style, { left: `${s2.left - o}px`, top: `${s2.top - o}px`, width: `${s2.width + o * 2}px`, height: `${s2.height + o * 2}px` }), this.frame = typeof requestAnimationFrame == "function" ? requestAnimationFrame(n) : 0;
       };
-      this.frame && typeof cancelAnimationFrame == "function" && cancelAnimationFrame(this.frame), n(), this.island?.dodge(Lt(t));
+      this.frame && typeof cancelAnimationFrame == "function" && cancelAnimationFrame(this.frame), n(), this.island?.dodge(At(t));
     }
     async confirm(t, e = 3e4) {
       if (this.asking) return false;
@@ -2886,18 +2886,18 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
   };
   ft.llm = "WebActionOverlay: shadow-DOM layer on <html> (max z-index, no pointer events except its buttons) with the agent cursor (glides to the target, ripple on click), a highlight ring that follows scroll, and a bar 'Assistant is guiding you \xB7 Stop' plus a 'Carry on?' prompt. busy(on), finding(name), point(el), ring(el, ms), ripple(), ask(), contains(event). Created by WebActionRunner when webActions.overlay isn't false. Related: WebActionRunner.";
   var ei = 320;
-  var $o = 1500;
-  var Oo = { pointerdown: "click", wheel: "scroll", keydown: "key", touchstart: "touch" };
+  var Oo = 1500;
+  var Do = { pointerdown: "click", wheel: "scroll", keydown: "key", touchstart: "touch" };
   var ni = /* @__PURE__ */ new Set(["fill_field", "highlight", "focus"]);
   var ii = ["pointerdown", "mousedown", "pointerup", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keypress", "touchstart", "touchmove", "wheel"];
-  var Po = 1200;
-  var Do = 1e3;
-  var Wo = 4e3;
-  var No = 4e3;
-  var qo = 8e3;
-  var Uo = 300;
-  var Bo = 2e3;
-  var Fo = 900;
+  var Wo = 1200;
+  var No = 1e3;
+  var qo = 4e3;
+  var Uo = 4e3;
+  var Bo = 8e3;
+  var Fo = 300;
+  var Vo = 2e3;
+  var Ko = 900;
   var mt = class {
     constructor(t, e, n, s2, o, r) {
       this.options = t;
@@ -2929,7 +2929,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       this.voiceTimer = null;
       this.shownVoice = "off";
       var a2;
-      if (this.handlers = { ...De, navigate: Pe(t.allowedOrigins), ...t.handlers }, (a2 = this.handlers).group ?? (a2.group = (l, c) => this.runGroup(l, c)), Vo(), t.overlay !== false && typeof document < "u" && typeof document.documentElement?.attachShadow == "function") try {
+      if (this.handlers = { ...We, navigate: De(t.allowedOrigins), ...t.handlers }, (a2 = this.handlers).group ?? (a2.group = (l, c) => this.runGroup(l, c)), jo(), t.overlay !== false && typeof document < "u" && typeof document.documentElement?.attachShadow == "function") try {
         this.overlay = new ft({ cursor: t.cursor, labels: t.labels, color: t.color, cursorColor: t.cursorColor, indicator: t.indicator, position: t.position, island: t.island, stateColors: t.stateColors, lockWhileWorking: this.inputOptions.mode === "isolated" && !!this.inputOptions.fullControl, cursorHome: t.cursorHome, cursorRest: t.cursorRest }, () => this.stop());
       } catch {
         this.overlay = null;
@@ -2955,8 +2955,8 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
     userInput(t) {
       if (!t.isTrusted || !this.overlay || this.disposed || !this.queue.length && !this.running || this.overlay.contains(t)) return;
-      let e = this.inputOptions, n = Oo[t.type];
-      if (!n || e.events && !e.events.includes(n) || e.ignoreInside && t.target instanceof Element && Ko(t.target, e.ignoreInside)) return;
+      let e = this.inputOptions, n = Do[t.type];
+      if (!n || e.events && !e.events.includes(n) || e.ignoreInside && t.target instanceof Element && zo(t.target, e.ignoreInside)) return;
       let s2 = this.isOnTarget(t), o = e.mode ?? "wait";
       if (e.decide) try {
         o = e.decide(t, { kind: n, running: this.running ? this.currentAction : null, queued: this.queue.length, onTarget: s2, targetVisible: this.targetVisible() }) ?? o;
@@ -3001,9 +3001,9 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         let h = o;
         for (; h < n.length && ni.has(n[h].action); ) h++;
         let p2 = n.slice(o, h);
-        this.overlay?.target(p2.map((g2) => (g2.target ?? "").toString().trim()).filter(Boolean).join(", "), h, n.length), (await Promise.all(p2.map((g2, y3) => ot(g2, y3 === 0 ? e : { ...e, show: this.laneShow(y3) }, this.handlers)))).forEach((g2, y3) => s2[o + y3] = g2), this.overlay?.clearLanes(), o = h;
+        this.overlay?.target(p2.map((g2) => (g2.target ?? "").toString().trim()).filter(Boolean).join(", "), h, n.length), (await Promise.all(p2.map((g2, w3) => ot(g2, w3 === 0 ? e : { ...e, show: this.laneShow(w3) }, this.handlers)))).forEach((g2, w3) => s2[o + w3] = g2), this.overlay?.clearLanes(), o = h;
       } else {
-        this.overlay?.target(jo(n[o]), o + 1, n.length);
+        this.overlay?.target(Go(n[o]), o + 1, n.length);
         let h = await ot(n[o], e, this.handlers);
         if (s2[o] = h, o++, h.navigating) break;
       }
@@ -3029,7 +3029,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     yieldTo(t) {
       let e = Date.now();
       this.yieldTimer || (this.yieldSince = e), this.paused = true, this.clearHold(), this.overlay?.waiting(true), this.yieldTimer && clearTimeout(this.yieldTimer);
-      let n = Math.max(0, t.waitMs ?? $o);
+      let n = Math.max(0, t.waitMs ?? Oo);
       typeof t.maxWaitMs == "number" && (n = Math.max(0, Math.min(n, this.yieldSince + t.maxWaitMs - e))), this.yieldTimer = setTimeout(() => {
         this.yieldTimer = null, this.resumeNow();
       }, n);
@@ -3043,7 +3043,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     push(t, e = performance.now()) {
       if (this.disposed) return;
       let n = typeof t.turn_id == "number" ? t.turn_id : 0;
-      if (this.turn !== null && n !== this.turn && (this.queue = []), this.turn = n, e - this.lastLoud > Do && (this.heardSpeech = false), this.queue.push({ msg: t, at: e }), this.overlay?.busy(true), !this.timed) {
+      if (this.turn !== null && n !== this.turn && (this.queue = []), this.turn = n, e - this.lastLoud > No && (this.heardSpeech = false), this.queue.push({ msg: t, at: e }), this.overlay?.busy(true), !this.timed) {
         this.drain();
         return;
       }
@@ -3057,7 +3057,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       let n = this.queue[0];
       if (!n || this.running || this.paused) return;
       let s2 = t - this.lastLoud;
-      (this.heardSpeech || t - n.at > Po) && s2 > ei && this.drain();
+      (this.heardSpeech || t - n.at > Wo) && s2 > ei && this.drain();
     }
     present(t) {
       this.disposed || this.overlay?.present(t);
@@ -3068,7 +3068,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       if (this.voiceTimer && clearTimeout(this.voiceTimer), this.voiceTimer = null, e === "listening" && this.shownVoice === "speaking") {
         this.voiceTimer = setTimeout(() => {
           this.voiceTimer = null, this.shownVoice = e, this.overlay?.voice(e);
-        }, Fo);
+        }, Ko);
         return;
       }
       this.shownVoice = e, this.overlay?.voice(e);
@@ -3120,7 +3120,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     armHold() {
       this.holdTimer || (this.holdTimer = setTimeout(() => {
         this.holdTimer = null, this.queue.length && !this.running && !this.paused && this.drain();
-      }, Wo));
+      }, qo));
     }
     clearHold() {
       this.holdTimer && clearTimeout(this.holdTimer), this.holdTimer = null;
@@ -3132,27 +3132,27 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       this.clearHold(), this.running = true, this.heardSpeech = false;
       let { msg: e } = t;
       this.current = e.id, this.currentAction = e.action;
-      let n = this.overlay, s2 = typeof e.action.timeout == "number" && e.action.timeout > 0 ? e.action.timeout * 1e3 : 1 / 0, o = this.resolveRoot(), r = { status: "error", reason: "not_found" }, a2 = ri(e.action);
-      if (a2 && n?.step(a2, "now"), o && (await this.settle(o, Math.min(Bo, s2 / 2)), r = await ot(e.action, { root: o, findTimeoutMs: Math.min(No, s2), slowFindTimeoutMs: Math.min(qo, s2), onSlow: () => {
+      let n = this.overlay, s2 = typeof e.action.timeout == "number" && e.action.timeout > 0 ? e.action.timeout * 1e3 : 1 / 0, o = this.resolveRoot(), r = { status: "error", reason: "not_found" }, a2 = null, l = ai(e.action);
+      if (l && n?.step(l, "now"), o && (await this.settle(o, Math.min(Vo, s2 / 2)), r = await ot(e.action, { root: o, findTimeoutMs: Math.min(Uo, s2), slowFindTimeoutMs: Math.min(Bo, s2), onSlow: () => {
         n?.finding(e.action.target), this.sendAck({ type: "web_action_pending", id: e.id });
-      }, actionId: e.id, show: async (l, c) => {
-        this.target = l;
+      }, actionId: e.id, show: async (c, d) => {
+        this.target = c, a2 = c;
         try {
-          this.options.onTarget?.(l);
+          this.options.onTarget?.(c);
         } catch {
         }
-        n && (n.ring(l, c), await n.point(l));
-      }, ripple: n ? () => n.ripple() : void 0, expectPageLoad: this.pageLoad ? () => this.pageLoad(e.id) : void 0, untilQuiet: this.quiet, gate: this.options.gate, confirm: n ? (l) => n.confirm(l) : void 0 }, this.handlers)), a2 && n?.step(a2, r.status === "ok" ? "done" : "failed"), typeof location < "u" && (this.lastPath = location.pathname), this.running = false, this.current = null, !this.disposed) {
+        n && (n.ring(c, d), await n.point(c));
+      }, ripple: n ? () => n.ripple() : void 0, expectPageLoad: this.pageLoad ? () => this.pageLoad(e.id) : void 0, untilQuiet: this.quiet, gate: this.options.gate, confirm: n ? (c) => n.confirm(c) : void 0 }, this.handlers)), l && n?.step(l, r.status === "ok" ? "done" : "failed"), typeof location < "u" && (this.lastPath = location.pathname), this.running = false, this.current = null, !this.disposed) {
         if (this.stoppedId === e.id) {
           this.stoppedId = null;
           return;
         }
         if (n?.finding(void 0), !this.queue.length && !r.navigating && n?.busy(false), r.navigating) {
-          let { navigating: l, ...c } = r;
-          this.sendAck({ type: "navigating", id: e.id }), this.onResult?.(e, c.status, c);
+          let { navigating: c, ...d } = r;
+          this.sendAck({ type: "navigating", id: e.id, ...ri(a2) }), this.onResult?.(e, d.status, d);
           return;
         }
-        this.sendAck({ type: "web_action_ack", id: e.id, ...r }), this.onResult?.(e, r.status, r), !(!this.queue.length || this.paused) && (this.timed ? this.armHold() : this.drain());
+        this.sendAck({ type: "web_action_ack", id: e.id, ...r, ...ri(a2) }), this.onResult?.(e, r.status, r), !(!this.queue.length || this.paused) && (this.timed ? this.armHold() : this.drain());
       }
     }
     async settle(t, e) {
@@ -3163,7 +3163,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       let o = Date.now(), r = new MutationObserver(() => o = Date.now());
       r.observe(t, { subtree: true, childList: true, attributes: true, characterData: true });
       try {
-        for (; Date.now() - o < Uo && Date.now() < s2; ) await si(50);
+        for (; Date.now() - o < Fo && Date.now() < s2; ) await si(50);
       } finally {
         r.disconnect();
       }
@@ -3176,24 +3176,24 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
   mt.llm = "WebActionRunner: runs the agent's page actions (click, fill_field, focus, scroll_to, highlight, navigate, custom) in order, timed to the pause after the agent's words, and acks each with a WebActionResult. push(msg), tick(now, agentLoud), clear(), stop() (visitor's Stop: acks the running one `stopped`), dispose(). Shows WebActionOverlay (cursor, ring, Stop bar) and pauses with 'Carry on?' when the visitor scrolls, clicks or types (isTrusted only). Created by VoxioSession. Related: runAction (one action), builtInHandlers, SnapshotWatcher (tells the agent what is on the page).";
   var si = (i) => new Promise((t) => setTimeout(t, i));
   var oi = false;
-  function Vo() {
+  function jo() {
     if (oi || typeof document > "u") return;
     oi = true;
     let i = document.createElement("style");
     i.setAttribute("data-voxio", "web-actions"), i.textContent = Un, document.head.appendChild(i);
   }
-  function Ko(i, t) {
+  function zo(i, t) {
     try {
       return !!i.closest(t);
     } catch {
       return false;
     }
   }
-  function jo(i) {
+  function Go(i) {
     let t = (i.target ?? "").toString().trim().slice(0, 40), e = i.value === void 0 || i.value === null ? "" : String(i.value).trim().slice(0, 32);
-    return (i.action === "fill_field" || i.action === "type" || i.action === "select" || i.action === "select_option") && t ? e ? `${t} \u2192 ${e}` : t : ri(i);
+    return (i.action === "fill_field" || i.action === "type" || i.action === "select" || i.action === "select_option") && t ? e ? `${t} \u2192 ${e}` : t : ai(i);
   }
-  function ri(i) {
+  function ai(i) {
     let t = (i.target ?? "").toString().trim().slice(0, 60), e = t ? `\u201C${t}\u201D` : "";
     switch (i.action) {
       case "navigate":
@@ -3221,12 +3221,26 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         return "";
     }
   }
-  var zo = 150;
-  var Go = 6e3;
-  var Yo = 1e3;
-  var Fe = 1e3;
-  var ai = 3e3;
-  function Xo() {
+  function ri(i) {
+    let t = (s2, o) => (s2 ?? "").replace(/\s+/g, " ").trim().slice(0, o), e = {};
+    if (typeof document < "u") {
+      let s2 = t(document.title, 120);
+      s2 && (e.title = s2);
+    }
+    if (!i) return e;
+    let n = t(i.getAttribute("aria-label"), 120);
+    if (!n && i instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(i.tagName)) {
+      let s2 = i;
+      n = t(s2.labels?.[0]?.textContent, 120) || t(s2.placeholder, 120) || t(s2.name, 60);
+    } else !n && i instanceof HTMLElement && (n = t(i.innerText || i.textContent, 120));
+    return n && (e.label = n), e;
+  }
+  var Yo = 150;
+  var Xo = 6e3;
+  var Jo = 1e3;
+  var Ve = 1e3;
+  var li = 3e3;
+  function Qo() {
     try {
       let i = performance.getEntriesByType("navigation")[0];
       return !i || !(i.loadEventEnd > 0) ? null : Math.max(0, performance.now() - i.loadEventEnd);
@@ -3234,26 +3248,26 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       return null;
     }
   }
-  var li = "p,li,tr,dd,dt,caption,blockquote,figcaption,[role=status],[role=alert]";
-  var Jo = "header,nav,footer,[role=banner],[role=navigation],[role=contentinfo],[role=menu],[role=menubar]";
+  var ci = "p,li,tr,dd,dt,caption,blockquote,figcaption,[role=status],[role=alert]";
+  var Zo = "header,nav,footer,[role=banner],[role=navigation],[role=contentinfo],[role=menu],[role=menubar]";
   var oe = 4100;
-  var ci = 300;
-  var Qo = 1;
-  function Zo(i, t) {
-    let e = nr(i, t), n = i.ownerDocument, s2 = n.defaultView, o = ({ text: u3, within: h }) => h ? { text: u3, within: h } : { text: u3 };
+  var di = 300;
+  var tr = 1;
+  function er(i, t) {
+    let e = sr(i, t), n = i.ownerDocument, s2 = n.defaultView, o = ({ text: u3, within: h }) => h ? { text: u3, within: h } : { text: u3 };
     if (!s2 || !D(n)) {
-      let u3 = re(e, oe), h = di(e, u3);
-      return hi(e, [...h, ...re(e, oe - Ve(h))]).map(o);
+      let u3 = re(e, oe), h = hi(e, u3);
+      return ui(e, [...h, ...re(e, oe - Ke(h))]).map(o);
     }
-    let r = -50, a2 = s2.innerHeight * (1 + Qo), l = e.filter((u3) => u3.top !== null && u3.top >= r && u3.top <= a2), c = (u3) => {
-      let h = re(l, u3), p2 = re(e.filter((f2) => !h.includes(f2)), u3 - Ve(h));
+    let r = -50, a2 = s2.innerHeight * (1 + tr), l = e.filter((u3) => u3.top !== null && u3.top >= r && u3.top <= a2), c = (u3) => {
+      let h = re(l, u3), p2 = re(e.filter((f2) => !h.includes(f2)), u3 - Ke(h));
       return [...h, ...p2].sort((f2, g2) => f2.index - g2.index);
-    }, d = di(e, c(oe));
-    return hi(e, [...d, ...c(oe - Ve(d))]).map(o);
+    }, d = hi(e, c(oe));
+    return ui(e, [...d, ...c(oe - Ke(d))]).map(o);
   }
-  var Ve = (i) => i.reduce((t, e) => t + Ke(e), 0);
-  var tr = 1200;
-  function di(i, t) {
+  var Ke = (i) => i.reduce((t, e) => t + je(e), 0);
+  var nr = 1200;
+  function hi(i, t) {
     let e = new Set(t), n = [];
     for (let l of i) {
       if (e.has(l) || !l.text.includes(" \xB7 ")) continue;
@@ -3263,43 +3277,43 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     if (!n.length) return [];
     let s2 = "[Further down on this page: ", o = [], r = "", a2 = 0;
     for (let l of n) {
-      if (a2 + l.length + 2 > tr) break;
-      a2 += l.length + 2, s2.length + r.length + l.length + 3 > fi && (o.push({ text: `${s2}${r}]`, index: -1, top: null }), r = ""), r = r ? `${r}; ${l}` : l;
+      if (a2 + l.length + 2 > nr) break;
+      a2 += l.length + 2, s2.length + r.length + l.length + 3 > mi && (o.push({ text: `${s2}${r}]`, index: -1, top: null }), r = ""), r = r ? `${r}; ${l}` : l;
     }
     return r && o.push({ text: `${s2}${r}]`, index: -1, top: null }), o;
   }
-  var er = 12;
-  var fi = 290;
-  function hi(i, t) {
+  var ir = 12;
+  var mi = 290;
+  function ui(i, t) {
     if (t.filter((c) => c.index >= 0).length >= i.length) return t;
     let e = new Set(t), n = [], s2 = false;
     for (let c of i) e.has(c) || (c.within ? n.includes(c.within) || n.push(c.within) : s2 = true);
     let o = "[More on this page, not shown yet: under ", r = '. To read it: scroll_to its heading, then "look". Read it before saying the page lacks something.]', a2 = "";
-    for (let c of n.slice(0, er)) {
+    for (let c of n.slice(0, ir)) {
       let d = `${a2 ? `${a2}, ` : ""}"${c.slice(0, 40)}"`;
-      if (o.length + d.length + r.length + 3 > fi) break;
+      if (o.length + d.length + r.length + 3 > mi) break;
       a2 = d;
     }
     return [{ text: a2 ? `${o}${a2}${s2 || n.length > a2.split('", "').length ? ", \u2026" : ""}${r}` : `[More on this page further down, not shown yet${r.slice(1)}`, index: -1, top: null }, ...t];
   }
-  var Ke = (i) => i.text.length + 6 + (i.within ? i.within.length + 9 : 0) + 1;
+  var je = (i) => i.text.length + 6 + (i.within ? i.within.length + 9 : 0) + 1;
   function re(i, t) {
     let e = [], n = 0;
     for (let s2 of i) {
-      if (n + Ke(s2) > t) break;
-      e.push(s2), n += Ke(s2);
+      if (n + je(s2) > t) break;
+      e.push(s2), n += je(s2);
     }
     return e;
   }
-  function nr(i, t) {
-    let e = [], n = /* @__PURE__ */ new Set(), s2 = [], o = (a2) => [...s2].reverse().find((l) => lr(l.el).contains(a2))?.text ?? "", r = (a2) => a2.replace(/\s+/g, " ").trim();
-    for (let a2 of T(i.querySelectorAll(`h1,h2,h3,h4,h5,h6,summary,${li},div`))) {
-      let l = a2.tagName === "DIV" && !ui(a2) ? mi(a2) : null;
-      if (a2.tagName === "DIV" && !ui(a2) && !l || !A(a2) || L(a2) || Y(a2) || a2.closest(Jo)) continue;
+  function sr(i, t) {
+    let e = [], n = /* @__PURE__ */ new Set(), s2 = [], o = (a2) => [...s2].reverse().find((l) => dr(l.el).contains(a2))?.text ?? "", r = (a2) => a2.replace(/\s+/g, " ").trim();
+    for (let a2 of T(i.querySelectorAll(`h1,h2,h3,h4,h5,h6,summary,${ci},div`))) {
+      let l = a2.tagName === "DIV" && !pi(a2) ? gi(a2) : null;
+      if (a2.tagName === "DIV" && !pi(a2) && !l || !L(a2) || A(a2) || Y(a2) || a2.closest(Zo)) continue;
       if (l) {
         if (T(n).some((h) => h.contains(a2)) || (n.add(a2), t.has(l))) continue;
         let u3 = a2.getBoundingClientRect();
-        if (e.push({ text: l.slice(0, ci), ...o(a2) ? { within: o(a2) } : {}, index: e.length, top: u3.width || u3.height ? u3.top : null }), e.length >= pi) break;
+        if (e.push({ text: l.slice(0, di), ...o(a2) ? { within: o(a2) } : {}, index: e.length, top: u3.width || u3.height ? u3.top : null }), e.length >= fi) break;
         continue;
       }
       if (/^H[1-6]$/.test(a2.tagName) || a2.tagName === "SUMMARY") {
@@ -3307,17 +3321,17 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         s2.push({ text: r(a2.textContent ?? "").slice(0, 80), el: a2 });
         continue;
       }
-      if (a2.parentElement?.closest(li) || ar(a2, n) || a2.querySelector("input,select,textarea,[contenteditable]")) continue;
+      if (a2.parentElement?.closest(ci) || cr(a2, n) || a2.querySelector("input,select,textarea,[contenteditable]")) continue;
       a2.tagName === "DIV" && n.add(a2);
-      let c = r(a2.tagName === "TR" ? T(a2.querySelectorAll("th,td")).map((u3) => r(u3.textContent ?? "")).filter(Boolean).join(" | ") : a2.textContent ?? "").slice(0, ci);
-      if (!c || t.has(c) || ir(a2)) continue;
+      let c = r(a2.tagName === "TR" ? T(a2.querySelectorAll("th,td")).map((u3) => r(u3.textContent ?? "")).filter(Boolean).join(" | ") : a2.textContent ?? "").slice(0, di);
+      if (!c || t.has(c) || or(a2)) continue;
       let d = a2.getBoundingClientRect();
-      if (e.push({ text: c, ...o(a2) ? { within: o(a2) } : {}, index: e.length, top: d.width || d.height ? d.top : null }), e.length >= pi) break;
+      if (e.push({ text: c, ...o(a2) ? { within: o(a2) } : {}, index: e.length, top: d.width || d.height ? d.top : null }), e.length >= fi) break;
     }
     return e;
   }
-  function mi(i) {
-    let t = T(i.children).filter((s2) => !s2.matches(je) && A(s2) && !Y(s2));
+  function gi(i) {
+    let t = T(i.children).filter((s2) => !s2.matches(ze) && L(s2) && !Y(s2));
     if (t.length < 3 || t.length > 12) return null;
     let e = [];
     for (let s2 of t) {
@@ -3331,70 +3345,70 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
   function Ct(i) {
     let t = [], e = i.ownerDocument.createTreeWalker(i, NodeFilter.SHOW_TEXT);
     for (let n = e.nextNode(); n; n = e.nextNode()) {
-      if (n.parentElement?.closest(je)) continue;
+      if (n.parentElement?.closest(ze)) continue;
       let s2 = (n.textContent ?? "").replace(/\s+/g, " ").trim();
       s2 && t.push(s2);
     }
     return t;
   }
-  function ir(i) {
+  function or(i) {
     let t = i.querySelectorAll("a");
     if (t.length < 3) return false;
     let e = (i.textContent ?? "").replace(/\s+/g, "").length, n = 0;
     for (let s2 of T(t)) n += (s2.textContent ?? "").replace(/\s+/g, "").length;
-    return e > 0 && n / e > sr;
+    return e > 0 && n / e > rr;
   }
-  var sr = 0.8;
-  var or = 25;
-  var rr = "p,li,tr,table,ul,ol,dl,div,section,article,h1,h2,h3,h4,h5,h6,form";
-  var je = "script,style,noscript,template,svg,iframe,select,button,input,textarea";
-  function ar(i, t) {
+  var rr = 0.8;
+  var ar = 25;
+  var lr = "p,li,tr,table,ul,ol,dl,div,section,article,h1,h2,h3,h4,h5,h6,form";
+  var ze = "script,style,noscript,template,svg,iframe,select,button,input,textarea";
+  function cr(i, t) {
     for (let e = i.parentElement; e; e = e.parentElement) if (t.has(e)) return true;
     return false;
   }
-  function ui(i) {
+  function pi(i) {
     let t = "";
-    for (let e of T(i.childNodes)) (e.nodeType === 3 || e.nodeType === 1 && !e.matches(`${rr},${je}`)) && (t += e.textContent ?? "");
-    return t.replace(/\s+/g, " ").trim().length >= or;
+    for (let e of T(i.childNodes)) (e.nodeType === 3 || e.nodeType === 1 && !e.matches(`${lr},${ze}`)) && (t += e.textContent ?? "");
+    return t.replace(/\s+/g, " ").trim().length >= ar;
   }
-  var pi = 4e3;
-  function lr(i) {
+  var fi = 4e3;
+  function dr(i) {
     let t = i.parentElement;
     if (!t) return i;
     let e = (i.textContent ?? "").length;
     return (t.textContent ?? "").replace(/\s+/g, " ").trim().length <= e + 60 && t.parentElement ? t.parentElement : t;
   }
-  var cr = "form,fieldset,dialog,[role=dialog],article,section,li,tr,[class*=card]";
-  var dr = "h1,h2,h3,h4,h5,h6,legend,caption,[role=heading]";
-  function hr(i) {
+  var hr = "form,fieldset,dialog,[role=dialog],article,section,li,tr,[class*=card]";
+  var ur = "h1,h2,h3,h4,h5,h6,legend,caption,[role=heading]";
+  function pr(i) {
     let t = i.getAttribute("role");
     if (t) return t;
     let e = i.tagName.toLowerCase();
     return e === "a" ? "link" : e === "button" || e === "summary" ? "button" : e === "select" ? "select" : /^h[1-6]$/.test(e) ? "heading" : i instanceof HTMLInputElement ? i.type === "checkbox" || i.type === "radio" ? i.type : i.type === "submit" || i.type === "button" ? "button" : "input" : e === "textarea" || i.hasAttribute("contenteditable") ? "input" : e;
   }
-  function ur(i) {
-    let t = i.parentElement?.closest(cr), e = t ? T(t.querySelectorAll(dr)).find((s2) => s2 !== i && !s2.contains(i)) : null, n = e ? H(e) : "";
+  function fr(i) {
+    let t = i.parentElement?.closest(hr), e = t ? T(t.querySelectorAll(ur)).find((s2) => s2 !== i && !s2.contains(i)) : null, n = e ? H(e) : "";
     if (n) return n.slice(0, 60);
     for (let s2 = i.parentElement, o = 0; s2 && o < 4; s2 = s2.parentElement, o++) {
-      if (!mi(s2)) continue;
+      if (!gi(s2)) continue;
       let r = T(s2.querySelectorAll("a[href]")).find((l) => !l.contains(i) && Ct(l).join(" ").split(/\s+/).length >= 2);
       if (r) return Ct(r).join(" ").slice(0, 60);
       let a2 = T(s2.children).find((l) => !l.contains(i) && Ct(l).length);
       return a2 ? Ct(a2).join(" ").slice(0, 60) : void 0;
     }
   }
-  function pr(i) {
+  function mr(i) {
     let t = i.ownerDocument.defaultView, e = i.getBoundingClientRect?.();
     if (!t || !e || e.width === 0 && e.height === 0 && e.top === 0) return true;
     let n = t.innerHeight || 800;
     return e.bottom > -n && e.top < n * 2;
   }
-  var fr = /^(flow|key|api_?key|token|access_token|auth|session|sid|sessionid|jsessionid|phpsessid|code|state|otp|password|pass|signature|sig|gclid|fbclid|msclkid|dclid|yclid|mc_cid|mc_eid|_ga|_gl|ref|referrer|utm_.*)$/i;
-  var mr = /^(?=.{24,})[A-Za-z0-9_\-.=+/]+$/;
+  var gr = /^(flow|key|api_?key|token|access_token|auth|session|sid|sessionid|jsessionid|phpsessid|code|state|otp|password|pass|signature|sig|gclid|fbclid|msclkid|dclid|yclid|mc_cid|mc_eid|_ga|_gl|ref|referrer|utm_.*)$/i;
+  var br = /^(?=.{24,})[A-Za-z0-9_\-.=+/]+$/;
   function le(i) {
     let e = (/^#!?\//.test(i.hash) ? i.hash.replace(/^#!?/, "").split("?")[0].split("#")[0] : "") || i.pathname, n = new URLSearchParams();
     new URLSearchParams(i.search).forEach((o, r) => {
-      fr.test(r) || mr.test(o) || n.append(r, o.slice(0, 60));
+      gr.test(r) || br.test(o) || n.append(r, o.slice(0, 60));
     });
     let s2 = n.toString();
     return s2 ? `${e}?${s2}` : e;
@@ -3403,10 +3417,10 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     let e = i.ownerDocument.defaultView?.getComputedStyle?.(i);
     if (e && (e.opacity === "0" || e.clip === "rect(0px, 0px, 0px, 0px)" || e.clipPath === "inset(50%)")) return true;
     let n = i.getBoundingClientRect?.();
-    return !n || n.width === 0 && n.height === 0 && n.top === 0 && n.left === 0 ? false : n.width < 2 || n.height < 2 ? true : ye(n, i.ownerDocument);
+    return !n || n.width === 0 && n.height === 0 && n.top === 0 && n.left === 0 ? false : n.width < 2 || n.height < 2 ? true : we(n, i.ownerDocument);
   }
   var ae = (i, t) => (i ?? "").replace(/\s+/g, " ").trim().slice(0, t);
-  function gr(i) {
+  function vr(i) {
     let t = (d) => i.querySelector(d)?.content, e = { name: ae(t('meta[property="og:site_name"]') ?? t('meta[name="application-name"]'), 60) || void 0, description: ae(t('meta[name="description"]') ?? t('meta[property="og:description"]'), 160) || void 0, lang: ae(i.documentElement.getAttribute("lang"), 10) || void 0 }, n = (d) => {
       try {
         return !!i.querySelector(d);
@@ -3434,7 +3448,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     let c = [...a2].filter(Boolean).slice(0, 6);
     return c.length && (l.types = c), l;
   }
-  function br(i) {
+  function yr(i) {
     if (!/^(INPUT|SELECT)$/.test(i.tagName)) return null;
     let t = (i.ownerDocument.body?.getBoundingClientRect().height ?? 0) > 0;
     for (let e = i.parentElement, n = 0; e && e !== i.ownerDocument.body && n < 4; e = e.parentElement, n++) {
@@ -3443,39 +3457,39 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         if (s2.width < 20 || s2.height < 14) continue;
         if (s2.width > 600 || s2.height > 200) return null;
       }
-      if (A(e) && !Y(e)) return e;
+      if (L(e) && !Y(e)) return e;
     }
     return null;
   }
-  function ze(i) {
+  function Ge(i) {
     let t = i.ownerDocument, e = [], n = /* @__PURE__ */ new Set(), s2 = false;
     for (let l of T(i.querySelectorAll(`${Bt},h1,h2,h3`))) {
-      if (l instanceof HTMLLabelElement || !A(l) || L(l) || !pr(l)) continue;
-      let c = Y(l) ? br(l) : null;
+      if (l instanceof HTMLLabelElement || !L(l) || A(l) || !mr(l)) continue;
+      let c = Y(l) ? yr(l) : null;
       if (Y(l) && !c) continue;
       let d = H(l);
       if (!d) continue;
-      let u3 = { label: d, role: hr(l) };
+      let u3 = { label: d, role: pr(l) };
       if (c) {
-        let p2 = new Set(w(d).split(" ")), f2 = (c.innerText ?? c.textContent ?? "").replace(/\s+/g, " ").trim().split(" ").filter((g2) => !p2.has(w(g2))).join(" ").slice(0, 30);
+        let p2 = new Set(k(d).split(" ")), f2 = (c.innerText ?? c.textContent ?? "").replace(/\s+/g, " ").trim().split(" ").filter((g2) => !p2.has(k(g2))).join(" ").slice(0, 30);
         u3.role = `picker${f2 ? ` showing ${f2}` : ""} (fill_field picks the value in it)`;
       }
       if (u3.role !== "heading") {
-        let p2 = ur(l);
+        let p2 = fr(l);
         p2 && p2 !== d && (u3.within = p2);
       }
       let h = `${u3.role}|${u3.label}|${u3.within ?? ""}`;
       if (!n.has(h)) {
-        if (n.add(h), e.length >= zo) {
+        if (n.add(h), e.length >= Yo) {
           s2 = true;
           break;
         }
         e.push(u3);
       }
     }
-    let o = t.defaultView?.location, r = { type: "page_snapshot", url: o ? le(o) : "", ...o?.origin && o.origin !== "null" ? { origin: o.origin } : {}, title: t.title, items: e, truncated: s2, ...gr(t) };
-    for (; r.items.length && JSON.stringify(r).length > Go; ) r.items.pop(), r.truncated = true;
-    let a2 = Zo(i, new Set(e.map((l) => l.label)));
+    let o = t.defaultView?.location, r = { type: "page_snapshot", url: o ? le(o) : "", ...o?.origin && o.origin !== "null" ? { origin: o.origin } : {}, title: t.title, items: e, truncated: s2, ...vr(t) };
+    for (; r.items.length && JSON.stringify(r).length > Xo; ) r.items.pop(), r.truncated = true;
+    let a2 = er(i, new Set(e.map((l) => l.label)));
     return a2.length && (r.text = a2), r;
   }
   var _t = class {
@@ -3503,13 +3517,13 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         return;
       }
       if (this.active = true, this.ready = false, document.readyState === "complete") {
-        let e = Xo();
-        e !== null && e >= Fe ? this.ready = true : this.settleSoon(e === null ? 0 : e);
+        let e = Qo();
+        e !== null && e >= Ve ? this.ready = true : this.settleSoon(e === null ? 0 : e);
       } else window.addEventListener("load", this.onLoad, { once: true });
       this.patchHistory(), window.addEventListener("popstate", this.onPop);
       let t = this.root();
       t && typeof MutationObserver < "u" && (this.observer = new MutationObserver(() => {
-        this.schedule(Fe), !this.ready && this.readyTimer && this.settleSoon();
+        this.schedule(Ve), !this.ready && this.readyTimer && this.settleSoon();
       }), this.observer.observe(t, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "aria-hidden", "disabled", "aria-label", "style", "class"] })), this.flush();
     }
     now() {
@@ -3525,7 +3539,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       if (!this.active) return;
       let e = Date.now();
       this.firstChangeAt ?? (this.firstChangeAt = e);
-      let n = Math.max(Math.min(e + t, this.firstChangeAt + ai), this.lastSentAt + Yo);
+      let n = Math.max(Math.min(e + t, this.firstChangeAt + li), this.lastSentAt + Jo);
       this.timer && this.timerAt <= n || (this.timer && clearTimeout(this.timer), this.timerAt = n, this.timer = setTimeout(() => {
         this.timer = null, this.firstChangeAt = null, this.flush();
       }, n - e));
@@ -3533,14 +3547,14 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     settleSoon(t = 0) {
       if (!this.active || this.ready) return;
       let e = Date.now();
-      this.readyTimer ? clearTimeout(this.readyTimer) : this.readyDeadline = e + ai - t, this.readyTimer = setTimeout(() => {
+      this.readyTimer ? clearTimeout(this.readyTimer) : this.readyDeadline = e + li - t, this.readyTimer = setTimeout(() => {
         this.readyTimer = null, this.ready = true, this.flush();
-      }, Math.max(0, Math.min(Fe, this.readyDeadline - e)));
+      }, Math.max(0, Math.min(Ve, this.readyDeadline - e)));
     }
     flush() {
       let t = this.root();
       if (!this.active || !t) return;
-      let e = { ...ze(t), ready: this.ready }, n = JSON.stringify(e);
+      let e = { ...Ge(t), ready: this.ready }, n = JSON.stringify(e);
       n !== this.last && this.send(e) && (this.last = n, this.lastSentAt = Date.now());
     }
     patchHistory() {
@@ -3560,48 +3574,48 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
   };
   _t.llm = "SnapshotWatcher: sends takeSnapshot() to the agent on connect, after each action, on URL change and when the DOM settles (1 s debounce, 3 s cap, at most once a second, only when changed); `ready` once loaded and settled. start(), notify(), stop(). Created by VoxioSession when webActions.snapshot is on. Related: takeSnapshot, WebActionRunner.";
-  ze.llm = "takeSnapshot(root): lists visible buttons, links, fields and headings near the viewport as {label, role, within?}, with the path and title; labels only (never typed values), skipping excluded elements. Related: SnapshotWatcher (sends it), safeName, excluded.";
-  var vr = [[/(?:₹|rs\.?|inr|\$|usd|€|eur|£|gbp|aed)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:\/-|lakhs?|lacs?|crores?|cr\b|k\b|m\b))?(?:\s?\/\s?-)?/gi, " #money "], [/\b\d[\d,]*(?:\.\d+)?\s?(?:\/-|rupees|lakhs?|lacs?|crores?)/gi, " #money "], [/\b\d{4}-\d{2}-\d{2}(?:[t ]\d{2}:\d{2}(?::\d{2})?(?:z|[+-]\d{2}:?\d{2})?)?\b/gi, " #date "], [/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/g, " #date "], [/\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(?:,?\s+\d{4})?\b/gi, " #date "], [/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\b/gi, " #date "], [/\b(?:19|20)\d{2}\s?[-–\/]\s?(?:\d{2}|\d{4})\b/g, " #date "], [/\b(?:19|20)\d{2}\b/g, " #date "], [/\b\d{1,2}:\d{2}(?::\d{2})?\s?(?:am|pm|a\.m\.|p\.m\.|hrs?)?\b/gi, " #time "], [/\b\d{1,2}\s?(?:am|pm|a\.m\.|p\.m\.)/gi, " #time "], [/\b\d+\s?(?:h|hr|hrs|hours?)\s?\d*\s?(?:m|min|mins|minutes?)?\b/gi, " #time "], [/\b\d+\s?(?:m|min|mins|minutes?|sec|secs|seconds?)\b/gi, " #time "], [/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, " #id "], [/\b[0-9a-f]{12,}\b/gi, " #id "], [/\+?\d[\d\s-]{7,}\d/g, " #id "], [/\b[a-z]{1,4}\d{4,}[a-z0-9]*\b/gi, " #id "], [/\b\d{5,}\b/g, " #id "], [/\b\d+(?:[.,]\d+)?\s?%/g, " #n "], [/\b\d+(?:[.,]\d+)*\b/g, " #n "]];
-  var yr = /#(?:money|date|time|id|n)/;
+  Ge.llm = "takeSnapshot(root): lists visible buttons, links, fields and headings near the viewport as {label, role, within?}, with the path and title; labels only (never typed values), skipping excluded elements. Related: SnapshotWatcher (sends it), safeName, excluded.";
+  var wr = [[/(?:₹|rs\.?|inr|\$|usd|€|eur|£|gbp|aed)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:\/-|lakhs?|lacs?|crores?|cr\b|k\b|m\b))?(?:\s?\/\s?-)?/gi, " #money "], [/\b\d[\d,]*(?:\.\d+)?\s?(?:\/-|rupees|lakhs?|lacs?|crores?)/gi, " #money "], [/\b\d{4}-\d{2}-\d{2}(?:[t ]\d{2}:\d{2}(?::\d{2})?(?:z|[+-]\d{2}:?\d{2})?)?\b/gi, " #date "], [/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/g, " #date "], [/\b\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(?:,?\s+\d{4})?\b/gi, " #date "], [/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?\b/gi, " #date "], [/\b(?:19|20)\d{2}\s?[-–\/]\s?(?:\d{2}|\d{4})\b/g, " #date "], [/\b(?:19|20)\d{2}\b/g, " #date "], [/\b\d{1,2}:\d{2}(?::\d{2})?\s?(?:am|pm|a\.m\.|p\.m\.|hrs?)?\b/gi, " #time "], [/\b\d{1,2}\s?(?:am|pm|a\.m\.|p\.m\.)/gi, " #time "], [/\b\d+\s?(?:h|hr|hrs|hours?)\s?\d*\s?(?:m|min|mins|minutes?)?\b/gi, " #time "], [/\b\d+\s?(?:m|min|mins|minutes?|sec|secs|seconds?)\b/gi, " #time "], [/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, " #id "], [/\b[0-9a-f]{12,}\b/gi, " #id "], [/\+?\d[\d\s-]{7,}\d/g, " #id "], [/\b[a-z]{1,4}\d{4,}[a-z0-9]*\b/gi, " #id "], [/\b\d{5,}\b/g, " #id "], [/\b\d+(?:[.,]\d+)?\s?%/g, " #n "], [/\b\d+(?:[.,]\d+)*\b/g, " #n "]];
+  var xr = /#(?:money|date|time|id|n)/;
   function gt(i) {
     let t = ` ${i.toLowerCase()} `;
-    for (let [e, n] of vr) t = t.replace(e, n);
+    for (let [e, n] of wr) t = t.replace(e, n);
     return t.replace(/(#(?:money|date|time|id|n))(?:\s*(?:[-–—,\/]|to|and|or)?\s*\1)+/g, "$1").replace(/[^\p{L}\p{N}#\s]/gu, " ").replace(/\s+/g, " ").trim();
   }
-  var wr = 0x100000001b3n;
-  var xr = (1n << 64n) - 1n;
-  function gi(i, t) {
+  var kr = 0x100000001b3n;
+  var Tr = (1n << 64n) - 1n;
+  function bi(i, t) {
     let e = t;
-    for (let n = 0; n < i.length; n++) e ^= BigInt(i.charCodeAt(n)), e = e * wr & xr;
+    for (let n = 0; n < i.length; n++) e ^= BigInt(i.charCodeAt(n)), e = e * kr & Tr;
     return e;
   }
-  function bi(i) {
+  function vi(i) {
     let t = typeof i == "string" ? i : JSON.stringify(i);
-    return gi(t, 0xcbf29ce484222325n).toString(16).padStart(16, "0") + gi(t, 0x84222325cbf29ce4n).toString(16).padStart(16, "0");
+    return bi(t, 0xcbf29ce484222325n).toString(16).padStart(16, "0") + bi(t, 0x84222325cbf29ce4n).toString(16).padStart(16, "0");
   }
-  var kr = (i) => {
+  var Er = (i) => {
     let t = gt(i);
-    return yr.test(t) && t.split(" ").length <= 12 ? t : null;
+    return xr.test(t) && t.split(" ").length <= 12 ? t : null;
   };
-  function Tr(i) {
-    return bi([i.headingPath.map(gt), gt(i.heading), i.state.map(gt), [...new Set(i.actions.map(gt))].sort(), [...new Set(i.docs.map(gt))].sort(), [...new Set(i.lines.map(kr).filter(Boolean))]]);
+  function Sr(i) {
+    return vi([i.headingPath.map(gt), gt(i.heading), i.state.map(gt), [...new Set(i.actions.map(gt))].sort(), [...new Set(i.docs.map(gt))].sort(), [...new Set(i.lines.map(Er).filter(Boolean))]]);
   }
-  var vi = (i) => bi(i.map(Tr));
+  var yi = (i) => vi(i.map(Sr));
   var Rt = /[\w.+-]+@[\w-]+\.[\w.]+|\d[\d\s-]{5,}\d|\b(hi|hello|welcome|namaste),?\s+\p{Lu}/iu;
-  var ki = "nav,header,footer,aside,[role=navigation],[role=banner],[role=contentinfo],[role=complementary]";
-  var Ge = /\b(log ?out|sign ?out|my account|my profile|dashboard)\b|लॉग ?आउट/;
-  var Er = "a[href],button,input,select,textarea,[role=button],[role=link],[role=tab],h1,h2,h3,summary";
-  function Ye(i) {
+  var Ti = "nav,header,footer,aside,[role=navigation],[role=banner],[role=contentinfo],[role=complementary]";
+  var Ye = /\b(log ?out|sign ?out|my account|my profile|dashboard)\b|लॉग ?आउट/;
+  var Mr = "a[href],button,input,select,textarea,[role=button],[role=link],[role=tab],h1,h2,h3,summary";
+  function Xe(i) {
     let t = i.querySelector('meta[name="voxio"]')?.content ?? "", e = i.querySelector('meta[name="robots"]')?.content ?? "";
     return /nomap/i.test(t) || /\bno(ai|imageai)\b/i.test(e);
   }
-  var Sr = (i) => {
+  var Lr = (i) => {
     let t = i.tagName.toLowerCase();
     return i.getAttribute("role") ?? (t === "a" ? "link" : /^h\d$/.test(t) ? "heading" : t === "input" ? i.type || "textbox" : t);
   };
   var W = (i) => S(i).replace(/\s+/g, " ").trim().slice(0, 80);
-  var Mr = (i, t) => `${i}|${w(t).replace(/\d+/g, "#").replace(/#( #)+/g, "#")}`;
-  function Ti(i, t) {
+  var Ar = (i, t) => `${i}|${k(t).replace(/\d+/g, "#").replace(/#( #)+/g, "#")}`;
+  function Ei(i, t) {
     try {
       let e = new URL(i, t.href);
       return e.origin !== t.origin ? null : e.pathname;
@@ -3609,45 +3623,45 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       return null;
     }
   }
-  function Ei(i) {
+  function Si(i) {
     let t = i.defaultView.location, e = i.querySelector("main,[role=main]") ?? i.body, n = [], s2 = /* @__PURE__ */ new Set(), o = /* @__PURE__ */ new Map(), r = false;
-    for (let u3 of T(e.querySelectorAll(Er))) {
-      if (!A(u3) || L(u3) || Y(u3) || u3.type === "hidden") continue;
+    for (let u3 of T(e.querySelectorAll(Mr))) {
+      if (!L(u3) || A(u3) || Y(u3) || u3.type === "hidden") continue;
       let h = W(u3);
-      if (Ge.test(w(h)) && (r = true), !h || Rt.test(h)) continue;
-      let p2 = Sr(u3), f2 = !!u3.closest(ki);
-      if (f2 || s2.add(Mr(p2, h)), n.length < 120 && !f2) {
-        let g2 = u3.closest("article,section,li,tr,[role=dialog]")?.querySelector("h1,h2,h3,h4"), y3 = g2 && g2 !== u3 ? W(g2) : "";
-        n.push({ role: p2, label: h, ...y3 && !Rt.test(y3) ? { within: y3 } : {} });
+      if (Ye.test(k(h)) && (r = true), !h || Rt.test(h)) continue;
+      let p2 = Lr(u3), f2 = !!u3.closest(Ti);
+      if (f2 || s2.add(Ar(p2, h)), n.length < 120 && !f2) {
+        let g2 = u3.closest("article,section,li,tr,[role=dialog]")?.querySelector("h1,h2,h3,h4"), w3 = g2 && g2 !== u3 ? W(g2) : "";
+        n.push({ role: p2, label: h, ...w3 && !Rt.test(w3) ? { within: w3 } : {} });
       }
       if (u3 instanceof HTMLAnchorElement && !f2 && o.size < 80) {
-        let g2 = Ti(u3.getAttribute("href") ?? "", t);
+        let g2 = Ei(u3.getAttribute("href") ?? "", t);
         g2 && !o.has(g2) && o.set(g2, h);
       }
     }
-    r || (r = T(i.querySelectorAll("a,button")).some((u3) => Ge.test(w(W(u3)))));
-    let a2 = T(e.querySelectorAll("form")).slice(0, 5).map((u3) => ({ name: W(u3) || (u3.querySelector("h1,h2,h3,legend")?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80), fields: T(u3.querySelectorAll("input,select,textarea")).filter((h) => !L(h) && h.type !== "hidden").slice(0, 30).map((h) => ({ label: W(h), kind: h.type || h.tagName.toLowerCase(), required: h.required })).filter((h) => h.label && !Rt.test(h.label)) })), l = le(t).split("?")[0] || "/", c = Rt.test(i.title) ? "" : i.title.slice(0, 120), d = [...s2].slice(0, 200);
-    return { path: l, title: c, fingerprint: d, elements: n, forms: a2, links: [...o].map(([u3, h]) => ({ label: h, to: u3 })), loggedIn: r, hash: Ar(l + `
+    r || (r = T(i.querySelectorAll("a,button")).some((u3) => Ye.test(k(W(u3)))));
+    let a2 = T(e.querySelectorAll("form")).slice(0, 5).map((u3) => ({ name: W(u3) || (u3.querySelector("h1,h2,h3,legend")?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80), fields: T(u3.querySelectorAll("input,select,textarea")).filter((h) => !A(h) && h.type !== "hidden").slice(0, 30).map((h) => ({ label: W(h), kind: h.type || h.tagName.toLowerCase(), required: h.required })).filter((h) => h.label && !Rt.test(h.label)) })), l = le(t).split("?")[0] || "/", c = Rt.test(i.title) ? "" : i.title.slice(0, 120), d = [...s2].slice(0, 200);
+    return { path: l, title: c, fingerprint: d, elements: n, forms: a2, links: [...o].map(([u3, h]) => ({ label: h, to: u3 })), loggedIn: r, hash: Cr(l + `
 ` + d.join(`
 `)) };
   }
-  function Si(i, t = 600) {
+  function Mi(i, t = 600) {
     let e = i.defaultView.location, n = /* @__PURE__ */ new Map(), s2 = [["nav", "nav,[role=navigation]"], ["header", "header,[role=banner]"], ["footer", "footer,[role=contentinfo]"]];
     for (let [o, r] of s2) for (let a2 of T(i.querySelectorAll(r))) for (let l of T(a2.querySelectorAll("a[href]"))) {
       if (n.size >= t) return [...n.values()];
-      let c = Ti(l.getAttribute("href") ?? "", e), d = (l.getAttribute("aria-label") || l.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
+      let c = Ei(l.getAttribute("href") ?? "", e), d = (l.getAttribute("aria-label") || l.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
       if (!c || !d || Rt.test(d)) continue;
       let u3 = `${c}|${d}`;
       n.has(u3) || n.set(u3, { label: d, path: c, section: o });
     }
     return [...n.values()];
   }
-  function Ar(i) {
+  function Cr(i) {
     let t = 2166136261;
     for (let e = 0; e < i.length; e++) t ^= i.charCodeAt(e), t = Math.imul(t, 16777619);
     return (t >>> 0).toString(16);
   }
-  function Xe(i) {
+  function Je(i) {
     let t = i ?? "https://voxio.in/api/site-map";
     try {
       let e = new URL(t), n = e.protocol === "https:" && (e.hostname === "voxio.in" || e.hostname.endsWith(".voxio.in")), s2 = e.protocol === "http:" && (e.hostname === "localhost" || e.hostname === "127.0.0.1");
@@ -3676,12 +3690,12 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     flush() {
       this.timer = null;
       try {
-        if (Ye(this.doc)) return;
-        let t = Ei(this.doc);
+        if (Xe(this.doc)) return;
+        let t = Si(this.doc);
         if (this.sent.has(t.hash) || !t.fingerprint.length && !t.elements.length) return;
         this.sent.add(t.hash);
         let e = { flow: this.flowKey, page: t };
-        this.navSent || (e.nav = Si(this.doc), this.navSent = true);
+        this.navSent || (e.nav = Mi(this.doc), this.navSent = true);
         let n = JSON.stringify(e);
         n.length > 6e4 && (n = JSON.stringify({ flow: this.flowKey, page: { ...t, elements: t.elements.slice(0, 40) } })), this.post(this.url, n);
       } catch {
@@ -3691,10 +3705,10 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       this.timer && clearTimeout(this.timer), this.timer = null;
     }
   };
-  var yi = "h1,h2,h3,h4,h5,h6,[role=heading]";
-  var wi = "p,li,dt,dd,tr,caption,figcaption,blockquote,label,summary,[role=row]";
-  var xi = "button,[role=button],input[type=submit],input[type=button],a[href]";
-  function Mi(i) {
+  var wi = "h1,h2,h3,h4,h5,h6,[role=heading]";
+  var xi = "p,li,dt,dd,tr,caption,figcaption,blockquote,label,summary,[role=row]";
+  var ki = "button,[role=button],input[type=submit],input[type=button],a[href]";
+  function Li(i) {
     let t = i.querySelector("main,[role=main]") ?? i.body;
     if (!t) return [];
     let e = [], n = [], s2 = null, o = (a2, l, c) => {
@@ -3713,32 +3727,32 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       }
       return l.filter(Boolean);
     };
-    for (let a2 of T(t.querySelectorAll(`${yi},${wi},${xi}`))) {
-      if (a2.closest(ki) || L(a2) || Y(a2)) continue;
-      if (a2.matches(yi)) {
+    for (let a2 of T(t.querySelectorAll(`${wi},${xi},${ki}`))) {
+      if (a2.closest(Ti) || A(a2) || Y(a2)) continue;
+      if (a2.matches(wi)) {
         let d = Number(a2.getAttribute("aria-level")) || Number(a2.tagName.slice(1)) || 2, u3 = W(a2);
         u3 && o(u3, d, r(a2));
         continue;
       }
       s2 || o("", 1, r(a2));
       let l = s2;
-      if (a2.matches(xi)) {
+      if (a2.matches(ki)) {
         let d = W(a2), u3 = a2.getAttribute("href") ?? "";
-        /\.(pdf|docx?|xlsx?|pptx?)(\?|$)/i.test(u3) ? l.docs.push(d) : d && (a2.tagName !== "A" || Lr.test(d)) && l.actions.push(d);
+        /\.(pdf|docx?|xlsx?|pptx?)(\?|$)/i.test(u3) ? l.docs.push(d) : d && (a2.tagName !== "A" || _r.test(d)) && l.actions.push(d);
         continue;
       }
-      if (a2.querySelector(wi)) continue;
+      if (a2.querySelector(xi)) continue;
       let c = (a2.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
       c && l.lines.push(c);
     }
     return e.filter((a2) => a2.heading || a2.lines.length || a2.actions.length);
   }
-  var Lr = /^(book|apply|register|enrol|enroll|sign ?up|subscribe|buy|add to|order|pay|donate|download|request|schedule|get (?:a )?quote|contact|enquire|inquire|start|try|join|check|track|submit)\b/i;
+  var _r = /^(book|apply|register|enrol|enroll|sign ?up|subscribe|buy|add to|order|pay|donate|download|request|schedule|get (?:a )?quote|contact|enquire|inquire|start|try|join|check|track|submit)\b/i;
   function Ai(i) {
-    let t = Mi(i);
-    return t.length ? vi(t) : null;
+    let t = Li(i);
+    return t.length ? yi(t) : null;
   }
-  function Li(i) {
+  function Ci(i) {
     let t = new URL(i);
     t.hash = "";
     for (let n of T(t.searchParams.keys())) /^(utm_\w+|fbclid|gclid|gbraid|wbraid|msclkid|_ga|_gl|yclid|igshid|mc_[ce]id)$/i.test(n) && t.searchParams.delete(n);
@@ -3760,9 +3774,9 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
     check() {
       try {
-        if (Ye(this.doc)) return "skipped";
-        let t = Li(this.doc.defaultView.location.href);
-        if (this.reported.has(t) || T(this.doc.querySelectorAll("a,button")).some((s2) => Ge.test(w(W(s2))))) return "skipped";
+        if (Xe(this.doc)) return "skipped";
+        let t = Ci(this.doc.defaultView.location.href);
+        if (this.reported.has(t) || T(this.doc.querySelectorAll("a,button")).some((s2) => Ye.test(k(W(s2))))) return "skipped";
         let e = Ai(this.doc);
         if (!e) return "skipped";
         let n = this.map.pages[t];
@@ -3773,7 +3787,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
   };
   var $t = class {
-    constructor(t = Cr) {
+    constructor(t = Rr) {
       this.createContext = t;
       this.ctx = null;
       this.analysers = {};
@@ -3831,7 +3845,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
   };
   $t.llm = "LevelMeter: measures mic (user) and agent audio loudness 0-1 via Web Audio. attach(side, stream), start(onTick), stop(), close(), read(). Drives VoxioSession's levels/speaking state and the widget's orb animation.";
-  function Cr() {
+  function Rr() {
     let i = typeof window < "u" ? window.AudioContext ?? window.webkitAudioContext : void 0;
     return i ? new i() : null;
   }
@@ -3898,76 +3912,82 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       }
     }
   };
-  function Ci(i) {
+  function _i(i) {
     return i.length ? `[Other tabs of this site are open: ${i.slice(0, 5).map((e) => `"${e.title || e.path}" (${e.path})`).join(", ")}. You see and act on this tab only, the one in front; the call moves with the visitor when they switch.]` : null;
   }
-  var Rr = 0.18;
-  var Hr = s.standard.voice;
-  var Ir = "web_actions";
-  var $r = 500;
-  var Or = 100;
-  var Pr = 400;
-  var Dr = 900;
-  var Wr = 22;
-  var Nr = 6e3;
-  var _i = "voxio_acks";
-  var Ri = 20;
-  var qr = 8e3;
-  var Ur = 1e4;
-  var Br = 5e3;
-  function Ot(i, t = false) {
-    let e = i.replace(/<\|[\w-]*\|>/g, "");
-    return t ? e.replace(/<(\|[\w-]*\|?)?$/, "") : e;
+  var Ir = 0.18;
+  var $r = s.standard.voice;
+  var Pr = "web_actions";
+  var Or = 500;
+  var Dr = 100;
+  var Wr = 400;
+  var Nr = 900;
+  var qr = 22;
+  var Ur = 6e3;
+  var Ri = "voxio_acks";
+  var Hi = 20;
+  var Br = 8e3;
+  var Fr = 1e4;
+  var Vr = 5e3;
+  function Pt(i, t = false, e = false) {
+    let n = i.replace(/<\|[\w-]*\|>/g, "");
+    return e || (n = n.replace(/\[[^\]\n]{0,40}\]/g, "").replace(/ {2,}/g, " ")), t ? (n = n.replace(/<(\|[\w-]*\|?)?$/, ""), e ? n : n.replace(/\[[^\]\n]{0,40}$/, "")) : n;
   }
-  var Je = (i) => typeof i == "number" ? i : void 0;
-  var Hi = 300;
-  var Fr = 1e3;
-  var Vr = 600 * 1e3;
-  var Pi = "voxio:ice:";
+  var de = (i) => typeof i == "number" ? i : void 0;
+  var Ii = 1500;
+  var $i = 300;
+  var Kr = 1e3;
+  var jr = 600 * 1e3;
+  var Wi = "voxio:ice:";
   var Qe = "voxio:path:";
-  function Kr(i) {
+  function zr(i) {
     try {
       return sessionStorage.getItem(Qe + i);
     } catch {
       return null;
     }
   }
-  function Ii(i, t) {
+  function Pi(i, t) {
     try {
       t ? sessionStorage.setItem(Qe + i, t) : sessionStorage.removeItem(Qe + i);
     } catch {
     }
   }
-  function jr(i) {
+  function Gr(i) {
     try {
       if (typeof sessionStorage > "u") return null;
-      let t = JSON.parse(sessionStorage.getItem(Pi + i) ?? "null");
-      return !t || !Array.isArray(t.servers) || Date.now() - t.at > Vr ? null : t.servers;
+      let t = JSON.parse(sessionStorage.getItem(Wi + i) ?? "null");
+      return !t || !Array.isArray(t.servers) || Date.now() - t.at > jr ? null : t.servers;
     } catch {
       return null;
     }
   }
-  function zr(i, t) {
+  function Yr(i, t) {
     try {
-      typeof sessionStorage < "u" && sessionStorage.setItem(Pi + i, JSON.stringify({ at: Date.now(), servers: t }));
+      typeof sessionStorage < "u" && sessionStorage.setItem(Wi + i, JSON.stringify({ at: Date.now(), servers: t }));
     } catch {
     }
   }
-  function $i() {
+  function Oi() {
     return typeof crypto < "u" && typeof crypto.randomUUID == "function" ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (i) => {
       let t = Math.random() * 16 | 0;
       return (i === "x" ? t : t & 3 | 8).toString(16);
     });
   }
-  var Oi = (i) => new Promise((t) => setTimeout(t, i));
-  function de() {
+  var Di = (i) => new Promise((t) => setTimeout(t, i));
+  function he() {
     return typeof location > "u" ? void 0 : location.pathname;
   }
-  var Pt = class extends V {
+  var Ot = class extends V {
     constructor(e) {
       super();
       this._state = "idle";
       this._muted = false;
+      this._talk = "idle";
+      this.talkHeld = false;
+      this.serverPtt = false;
+      this.talkTimer = null;
+      this.talkRelease = null;
       this.pc = null;
       this.channel = null;
       this.mic = null;
@@ -4011,7 +4031,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       this.faceStream = null;
       this.faceShown = false;
       this.acksFor = null;
-      if (this.options = e, this.voiceUrl = p("voice", e, e.baseUrl), e.debug !== void 0 && Nt(e.debug), this._sessionId = e.sessionId ?? $i(), this.env = { createAudioElement: () => {
+      if (this.options = e, this.voiceUrl = p("voice", e, e.baseUrl), e.debug !== void 0 && Nt(e.debug), this._sessionId = e.sessionId ?? Oi(), this.env = { createAudioElement: () => {
         let n = new Audio();
         return n.autoplay = true, n;
       }, ...e.env }, this.meter = new $t(this.env.createAudioContext), e.flowKey && e.resume !== false && typeof window < "u") {
@@ -4025,7 +4045,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       }
     }
     adoptTabMove(e) {
-      let n = Me();
+      let n = Le();
       if (!n || typeof document > "u") return;
       let s2 = Date.now(), o = { session_id: n.sessionId, resume_token: n.token, at: s2, issued: s2, base_url: this.baseUrl, flow: Q(e), consented: true };
       $.debug("tabs: opened from a live call in another tab; the call moves here when this tab is in front"), document.visibilityState === "visible" ? Z(o) : this.waitForFront(o);
@@ -4047,7 +4067,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         let o = this.tabToken;
         if (!o) return null;
         let r = new URL(s2, location.href);
-        return r.protocol !== "https:" || r.origin === location.origin || !Oe(r.hostname, location.hostname) ? null : (this.tabToken = null, this.send({ type: "tab_token" }), Se(r.href, o.token, o.sessionId));
+        return r.protocol !== "https:" || r.origin === location.origin || !Oe(r.hostname, location.hostname) ? null : (this.tabToken = null, this.send({ type: "tab_token" }), Me(r.href, o.token, o.sessionId));
       });
       let e = (s2) => {
         if (s2.button > 1) return;
@@ -4111,13 +4131,13 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       et();
     }
     undoLastFill() {
-      return He();
+      return Ie();
     }
     async start() {
       if (this.destroyed) throw new Error("This session was destroyed.");
       if (this._state !== "idle" && this._state !== "ended" && this._state !== "error") return;
-      if (!fe(this.options)) return this.fail(new M("auth", "A flowKey is required."));
-      this._state !== "idle" && !this.options.sessionId && (this._sessionId = $i());
+      if (!me(this.options)) return this.fail(new M("auth", "A flowKey is required."));
+      this._state !== "idle" && !this.options.sessionId && (this._sessionId = Oi());
       let e = ++this.generation;
       this.retries = 0, this.resumeToken = null, this._requiredInput = "user_input", this.setState("connecting"), this.setupRunner();
       let n = this.checkSupport();
@@ -4142,6 +4162,67 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
     mute(e = true) {
       this._muted !== e && (this._muted = e, this.applyMute(), this.emit("mute", e));
+    }
+    get talk() {
+      return this._talk;
+    }
+    get pushToTalk() {
+      return !!this.options.pushToTalk || this.serverPtt;
+    }
+    talkStart() {
+      return !this.pushToTalk || this.talkHeld || this._talk === "off" || !this.send({ type: "ptt_down" }) ? false : (this.talkHeld = true, this.clearTalkTimer(), this.watchTalkRelease(), this.setTalk("open"), true);
+    }
+    talkEnd() {
+      this.talkHeld && (this.talkHeld = false, this.unwatchTalkRelease(), this.send({ type: "ptt_up" }), this.setTalk("closing"), this.armTalkIdle(Ii));
+    }
+    onTalkState(e) {
+      if (e.state === "idle" && e.push_to_talk === true) {
+        let n = !this.pushToTalk;
+        this.serverPtt = true, this._talk === "off" && (this._talk = "idle"), n && this.emit("talk", this._talk);
+      } else if (e.state === "open") this.talkHeld && this.setTalk("open");
+      else if (e.state === "closing") {
+        if (this.talkHeld) return;
+        let n = de(e.commit_in_ms);
+        this.setTalk("closing"), this.armTalkIdle(n !== void 0 && n >= 0 ? n : Ii);
+      } else e.state === "off" && (this.talkHeld = false, this.unwatchTalkRelease(), this.clearTalkTimer(), $.warn("push-to-talk is not available for this session (voice server or flow); the call stays hands-free"), this.setTalk("off"));
+    }
+    setTalk(e) {
+      this._talk !== e && (this._talk = e, this.emit("talk", e));
+    }
+    armTalkIdle(e) {
+      this.clearTalkTimer(), this.talkTimer = setTimeout(() => {
+        this.talkTimer = null, !this.talkHeld && this._talk === "closing" && this.setTalk("idle");
+      }, e);
+    }
+    clearTalkTimer() {
+      this.talkTimer && clearTimeout(this.talkTimer), this.talkTimer = null;
+    }
+    watchTalkRelease() {
+      if (this.talkRelease || typeof window > "u") return;
+      let e = () => this.talkEnd(), n = () => {
+        typeof document < "u" && document.visibilityState === "hidden" && this.talkEnd();
+      };
+      window.addEventListener("blur", e), window.addEventListener("pagehide", e), typeof document < "u" && document.addEventListener("visibilitychange", n), this.talkRelease = () => {
+        window.removeEventListener("blur", e), window.removeEventListener("pagehide", e), typeof document < "u" && document.removeEventListener("visibilitychange", n);
+      };
+    }
+    unwatchTalkRelease() {
+      this.talkRelease?.(), this.talkRelease = null;
+    }
+    pttCustoms() {
+      let e = this.options.pushToTalk;
+      if (!e) return null;
+      let n = { "push-to-talk": true };
+      if (typeof e != "object") return n;
+      let s2 = [["preRollMs", "ptt-pre-roll-ms"], ["postRollMs", "ptt-post-roll-ms"], ["releaseGraceMs", "ptt-release-grace-ms"], ["maxHoldS", "ptt-max-hold-s"]];
+      for (let [o, r] of s2) {
+        let a2 = e[o];
+        if (a2 !== void 0) {
+          if (typeof a2 != "number" || !Number.isFinite(a2) || a2 < 0) throw new M("rejected", `pushToTalk.${o} must be a number of 0 or more.`);
+          n[r] = a2;
+        }
+      }
+      return n;
     }
     get canShareScreen() {
       return this.env.getDisplayMedia ? true : typeof navigator < "u" && typeof navigator.mediaDevices?.getDisplayMedia == "function";
@@ -4247,7 +4328,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       this.runner?.dispose(), this.runner = null, this.snapshot?.stop(), this.snapshot = null, this.siteMap?.stop(), this.siteMap = null, this.mapWatch = null;
       let e = this.options.webActions, n = typeof e == "object" ? e : { enabled: e !== false };
       if (n.enabled === false) return;
-      this.runner = new mt({ ...n, handlers: { request_screen: this.requestScreen, ...n.handlers } }, (o) => (o.navigating || this.snapshot?.now(), this.deliver({ ...o, page: de() })), (o, r, a2) => {
+      this.runner = new mt({ ...n, handlers: { request_screen: this.requestScreen, ...n.handlers } }, (o) => (o.navigating || this.snapshot?.now(), this.deliver({ ...o, page: he() })), (o, r, a2) => {
         this.snapshot?.notify(), this.emit("webActionResult", o, r, a2);
       }, (o) => this.expectPageLoad(o), () => {
         this.hush(), this.emit("webActionsStopped");
@@ -4264,10 +4345,10 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       }), n.snapshot !== false && typeof document < "u") {
         let o = n.root;
         this.snapshot = new _t(() => typeof o == "function" ? o() : o ?? document.body, (a2) => {
-          let l = this.tabs ? Ci(this.tabs.others()) : null, c = this.send({ ...a2, ...l ? { text: [{ text: l }, ...a2.text ?? []] } : {}, tab: { id: Ae(), title: typeof document < "u" ? document.title.slice(0, 80) : "" }, ...n.explore ? { explore: n.explore } : {}, ...n.siteKnowledge === false ? { knowledge: false } : {} });
+          let l = this.tabs ? _i(this.tabs.others()) : null, c = this.send({ ...a2, ...l ? { text: [{ text: l }, ...a2.text ?? []] } : {}, tab: { id: Ae(), title: typeof document < "u" ? document.title.slice(0, 80) : "" }, ...n.explore ? { explore: n.explore } : {}, ...n.siteKnowledge === false ? { knowledge: false } : {} });
           return this.siteMap?.seen(), this.mapWatch?.check(), c;
         });
-        let r = n.siteMap === false ? null : Xe(typeof n.siteMap == "string" ? n.siteMap : void 0);
+        let r = n.siteMap === false ? null : Je(typeof n.siteMap == "string" ? n.siteMap : void 0);
         if (r && this.options.flowKey && (this.siteMap = new Ht(r, this.options.flowKey)), r && this.options.flowKey) {
           let a2 = this.options.flowKey;
           fetch(r.replace(/site-map$/, "site-knowledge"), { method: "POST", body: JSON.stringify({ flow: a2, hashes: true }), credentials: "omit", headers: { "content-type": "text/plain" } }).then((l) => l.ok ? l.json() : null).then((l) => {
@@ -4289,7 +4370,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         let s2 = n instanceof M ? n : new M("network", "Could not reach the voice server.");
         if (s2.fatal || this.retries >= (this.options.maxRetries ?? 3)) return this.fail(s2);
         let o = (this.options.retryDelayMs ?? 1e3) * 2 ** this.retries;
-        if (this.retries++, $.debug(`connection failed, retry ${this.retries} in ${o}ms`), await Oi(o), e !== this.generation) return;
+        if (this.retries++, $.debug(`connection failed, retry ${this.retries} in ${o}ms`), await Di(o), e !== this.generation) return;
       }
     }
     async negotiate(e) {
@@ -4299,24 +4380,24 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       this.mark("ice servers");
       let o = this.env.RTCPeerConnection ?? RTCPeerConnection, r = new o({ iceServers: s2 });
       this.pc = r;
-      for (let m2 of this.mic.getTracks()) r.addTrack(m2, this.mic);
+      for (let y3 of this.mic.getTracks()) r.addTrack(y3, this.mic);
       if ((this.wantsAgentVideo() || this.options.media?.screen) && !this.mic.getVideoTracks().length) {
-        let m2 = (this.env.createBlankVideoTrack ?? Yr)();
-        m2 ? r.addTrack(m2, this.mic) : $.warn("could not create a video track; the avatar will not be shown");
+        let y3 = (this.env.createBlankVideoTrack ?? Jr)();
+        y3 ? r.addTrack(y3, this.mic) : $.warn("could not create a video track; the avatar will not be shown");
       }
-      let a2 = r.createDataChannel(Ir, { ordered: true });
-      this.channel = a2, a2.onmessage = (m2) => {
-        e === this.generation && this.onChannelMessage(m2.data);
+      let a2 = r.createDataChannel(Pr, { ordered: true });
+      this.channel = a2, a2.onmessage = (y3) => {
+        e === this.generation && this.onChannelMessage(y3.data);
       }, a2.onopen = () => {
-        e === this.generation && (this.mark("channel open"), this.send({ type: "client_caps", acks: "remembered" }), this.watchVisibility(), this.send({ type: "tab_token" }), this.watchTabLinks(), (this.options.media?.screen || this.mic?.getVideoTracks().length) && this.reportVideoSource(), this.flushAcks(), this.snapshot?.start(), this.reportTiming(r));
-      }, r.ontrack = (m2) => {
+        e === this.generation && (this.mark("channel open"), this.send({ type: "client_caps", acks: "remembered" }), this.watchVisibility(), this.send({ type: "tab_token" }), this.watchTabLinks(), (this.options.media?.screen || this.mic?.getVideoTracks().length) && this.reportVideoSource(), this.flushAcks(), this.talkHeld && this.send({ type: "ptt_down" }), this.snapshot?.start(), this.reportTiming(r));
+      }, r.ontrack = (y3) => {
         if (e !== this.generation) return;
-        let x3 = m2.streams[0] ?? new MediaStream([m2.track]), b3 = this.options.playoutBufferMs;
-        if (b3 && b3 > 0) try {
-          m2.receiver.jitterBufferTarget = Math.min(b3, 4e3);
+        let b3 = y3.streams[0] ?? new MediaStream([y3.track]), x3 = this.options.playoutBufferMs;
+        if (x3 && x3 > 0) try {
+          y3.receiver.jitterBufferTarget = Math.min(x3, 4e3);
         } catch {
         }
-        m2.track.kind === "audio" ? this.onAgentAudio(x3) : m2.track.kind === "video" && (this.faceStream = x3, this.runner?.face(x3), this.emit("agentVideo", x3), this.watchVideo(r, e));
+        y3.track.kind === "audio" ? this.onAgentAudio(b3) : y3.track.kind === "video" && (this.faceStream = b3, this.runner?.face(b3), this.emit("agentVideo", b3), this.watchVideo(r, e));
       }, r.onconnectionstatechange = () => {
         e === this.generation && this.onConnectionState(r.connectionState, e);
       };
@@ -4327,19 +4408,20 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       u3 && (d.resume = true, d.resume_token = u3);
       let h = this.options.resumeTimeout;
       if (h !== void 0 && (typeof h != "number" || !Number.isFinite(h) || h < 0 || h > 86400)) throw new M("rejected", `resumeTimeout must be a number of seconds from 0 to ${86400} (1 day).`);
-      (this.options.customs || h !== void 0) && (d.customs = { ...this.options.customs ?? {}, ...h !== void 0 ? { "resume-timeout": h } : {} }), this.options.recording !== void 0 && (d.recording = this.options.recording);
-      let p2 = this.participantsGraph();
-      p2 && (d.participants = p2);
-      let f2 = this.env.fetch ?? fetch, g2;
+      let p2 = this.pttCustoms();
+      (this.options.customs || h !== void 0 || p2) && (d.customs = { ...this.options.customs ?? {}, ...p2 ?? {}, ...h !== void 0 ? { "resume-timeout": h } : {} }), this.options.recording !== void 0 && (d.recording = this.options.recording);
+      let f2 = this.participantsGraph();
+      f2 && (d.participants = f2);
+      let g2 = this.env.fetch ?? fetch, w3;
       try {
-        g2 = await f2(`${this.baseUrl}/rtc/offer/audio`, { method: "POST", headers: { "Content-Type": "application/json", ...n }, body: JSON.stringify(d) });
+        w3 = await g2(`${this.baseUrl}/rtc/offer/audio`, { method: "POST", headers: { "Content-Type": "application/json", ...n }, body: JSON.stringify(d) });
       } catch {
         throw new M("network", "Could not reach the voice server.");
       }
-      if (!g2.ok) throw yt(g2.status, await wt(g2));
+      if (!w3.ok) throw yt(w3.status, await wt(w3));
       this.mark("server answered");
-      let y3 = await g2.json();
-      e === this.generation && (typeof y3.session_id == "string" && y3.session_id && (this._sessionId = y3.session_id), typeof y3.resume_timeout == "number" && (this.resumeTimeoutS = y3.resume_timeout), this.rememberResume(y3.resume_token), u3 && (y3.resumed === true ? (this.marks && (this.marks.resumed = true), this.reading(true), this.emit("resumed", { sessionId: this._sessionId })) : this.emit("resumeFailed")), await r.setRemoteDescription({ type: y3.type, sdp: y3.sdp }));
+      let m2 = await w3.json();
+      e === this.generation && (typeof m2.session_id == "string" && m2.session_id && (this._sessionId = m2.session_id), typeof m2.resume_timeout == "number" && (this.resumeTimeoutS = m2.resume_timeout), this.rememberResume(m2.resume_token), u3 && (m2.resumed === true ? (this.marks && (this.marks.resumed = true), this.reading(true), this.emit("resumed", { sessionId: this._sessionId })) : this.emit("resumeFailed")), await r.setRemoteDescription({ type: m2.type, sdp: m2.sdp }));
     }
     mark(e) {
       let n = this.marks;
@@ -4358,7 +4440,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         a2?.candidateType && (s2 = a2.candidateType === "relay" ? "relay" : "direct");
       } catch {
       }
-      s2 !== "unknown" && Ii(this.baseUrl, s2), this.emit("connectTiming", { steps: n.steps, path: s2, resumed: n.resumed });
+      s2 !== "unknown" && Pi(this.baseUrl, s2), this.emit("connectTiming", { steps: n.steps, path: s2, resumed: n.resumed });
     }
     wantsFace() {
       return this.options.media?.video ? true : !!this.options.participants?.participants?.some((e) => e.connections?.some((n) => n.video));
@@ -4375,7 +4457,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       return this.voiceUrl;
     }
     async fetchIceServers(e) {
-      let n = jr(this.baseUrl);
+      let n = Gr(this.baseUrl);
       if (n) return n;
       let s2 = this.env.fetch ?? fetch;
       for (let o = 0; o < 2; o++) {
@@ -4383,17 +4465,17 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
           let r = await s2(`${this.baseUrl}/rtc/ice-servers`, { headers: e });
           if (r.ok) {
             let l = (await r.json()).ice_servers ?? [];
-            return l.length && zr(this.baseUrl, l), l;
+            return l.length && Yr(this.baseUrl, l), l;
           }
         } catch {
         }
-        o === 0 && await Oi(500);
+        o === 0 && await Di(500);
       }
       return [];
     }
     waitForIce(e, n = []) {
       if (e.iceGatheringState === "complete") return Promise.resolve();
-      let o = n.flatMap((r) => Array.isArray(r.urls) ? r.urls : [r.urls]).some((r) => /^turns?:/i.test(r)) && Kr(this.baseUrl) !== "direct";
+      let o = n.flatMap((r) => Array.isArray(r.urls) ? r.urls : [r.urls]).some((r) => /^turns?:/i.test(r)) && zr(this.baseUrl) !== "direct";
       return new Promise((r) => {
         let a2, l = 1 / 0, c = () => {
           e.removeEventListener("icegatheringstatechange", u3), e.removeEventListener("icecandidate", h), clearTimeout(p2), clearTimeout(a2), r();
@@ -4404,23 +4486,23 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         }, h = (f2) => {
           if (!f2.candidate) return c();
           let g2 = f2.candidate.type ?? / typ (\w+)/.exec(f2.candidate.candidate)?.[1];
-          g2 === "relay" ? d(Hi) : g2 === "srflx" && d(o ? Fr : Hi);
+          g2 === "relay" ? d($i) : g2 === "srflx" && d(o ? Kr : $i);
         }, p2 = setTimeout(c, this.options.iceGatheringTimeoutMs ?? 5e3);
         e.addEventListener("icegatheringstatechange", u3), e.addEventListener("icecandidate", h);
       });
     }
     onConnectionState(e, n) {
       if (e === "connected") {
-        this.mark("connected"), this.clearTimer("disconnectTimer"), this._state === "connecting" && this.setState("listening"), this.clearTimer("stableTimer"), this.stableTimer = setTimeout(() => this.retries = 0, Ur), this.startMeter();
+        this.mark("connected"), this.clearTimer("disconnectTimer"), this._state === "connecting" && this.setState("listening"), this.clearTimer("stableTimer"), this.stableTimer = setTimeout(() => this.retries = 0, Fr), this.startMeter();
         return;
       }
       if (e === "disconnected") {
         this.clearTimer("disconnectTimer"), this.disconnectTimer = setTimeout(() => {
           n === this.generation && this.pc?.connectionState !== "connected" && this.reconnect(n);
-        }, Br);
+        }, Vr);
         return;
       }
-      e === "failed" && (Ii(this.baseUrl, null), this.reconnect(n));
+      e === "failed" && (Pi(this.baseUrl, null), this.reconnect(n));
     }
     watchVideo(e, n) {
       if (this.videoReadySent) return;
@@ -4432,7 +4514,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         }, 500), this.videoReadySent = true, this.faceShown = true, this.runner?.faceReady(true), this.emit("agentVideoReady", { ms: c, smooth: l });
       }, a2 = setInterval(async () => {
         if (n !== this.generation || this.pc !== e) return clearInterval(a2);
-        if (Date.now() - s2 > Nr) return r(false);
+        if (Date.now() - s2 > Ur) return r(false);
         let l = 0, c = 0;
         try {
           (await e.getStats()).forEach((p2) => {
@@ -4445,7 +4527,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         o.push({ at: d, decoded: l, freezes: c });
         let u3 = o.find((p2) => p2.at >= d - 1e3);
         if (!u3 || d - u3.at < 900 || o.indexOf(u3) === o.length - 1) return;
-        (l - u3.decoded) * 1e3 / (d - u3.at) >= Wr && c === u3.freezes && r(true);
+        (l - u3.decoded) * 1e3 / (d - u3.at) >= qr && c === u3.freezes && r(true);
       }, 200);
     }
     watchVisibility() {
@@ -4468,9 +4550,9 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
     startMeter() {
       this.runner && (this.runner.metered = this.meter.active), this.meter.start((e, n) => {
-        this.emit("level", e), this.runner?.level(this._state === "speaking" ? e.agent : e.user), this._state === "speaking" && this.runner?.over(e.user), this.hushed && e.user > Rr && this.unhush();
+        this.emit("level", e), this.runner?.level(this._state === "speaking" ? e.agent : e.user), this._state === "speaking" && this.runner?.over(e.user), this.hushed && e.user > Ir && this.unhush();
         let s2 = e.agent > 0.06;
-        this.runner?.tick(n, s2), s2 ? (this.agentLoudAt = Date.now(), this.agentQuietSince = 0, this._state === "listening" && this.setState("speaking")) : this._state === "speaking" && (this.agentQuietSince ? n - this.agentQuietSince > Pr && this.setState("listening") : this.agentQuietSince = n);
+        this.runner?.tick(n, s2), s2 ? (this.agentLoudAt = Date.now(), this.agentQuietSince = 0, this._state === "listening" && this.setState("speaking")) : this._state === "speaking" && (this.agentQuietSince ? n - this.agentQuietSince > Wr && this.setState("listening") : this.agentQuietSince = n);
       });
     }
     onChannelMessage(e) {
@@ -4493,6 +4575,8 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
             return;
           case "moved":
             return this.onMoved(n);
+          case "ptt_state":
+            return this.onTalkState(n);
           case "error":
             return this.onServerError(n);
           default:
@@ -4501,15 +4585,15 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       }
     }
     onAgentPacket(e) {
-      this.emit("agent", e), typeof e.chunk == "string" && (this.reply || (this.replyRaw = "", this.reply = { text: "", final: false, interrupted: false, node: typeof e.node == "string" ? e.node : void 0 }), this.replyRaw += e.chunk, this.reply = { ...this.reply, text: Ot(this.replyRaw, e.is_last !== true), final: e.is_last === true }, this.emit("reply", this.reply), e.is_last === true && (this.reply = null));
+      this.emit("agent", e), typeof e.chunk == "string" && (this.reply || (this.replyRaw = "", this.reply = { text: "", final: false, interrupted: false, node: typeof e.node == "string" ? e.node : void 0 }), this.replyRaw += e.chunk, this.reply = { ...this.reply, text: Pt(this.replyRaw, e.is_last !== true, this.options.keepCues === true), final: e.is_last === true }, this.emit("reply", this.reply), e.is_last === true && (this.reply = null));
       let n = e.out && typeof e.out == "object" ? e.out : void 0, s2 = typeof e.speak == "string" ? e.speak : typeof n?.speak == "string" ? n.speak : void 0;
       if (s2 !== void 0 && typeof e.chunk != "string") {
         this.closeReply(false);
-        let r = Ot(s2).replace(/\s+/g, " ").trim(), a2 = typeof e.node == "string" ? e.node : void 0;
+        let r = Pt(s2, false, this.options.keepCues === true).replace(/\s+/g, " ").trim(), a2 = typeof e.node == "string" ? e.node : void 0;
         r && this.emit("reply", { text: r, final: true, interrupted: false, node: a2 });
       }
       let o = n && s2 === void 0 ? n[this._requiredInput] ?? n.user_input : void 0;
-      typeof o == "string" && o.trim() && (this.unhush(), this.emit("transcript", { text: o.trim() })), e.waiting_for_input === true && (this.closeReply(false), typeof e.required_variable == "string" && e.required_variable && (this._requiredInput = e.required_variable), this.emit("inputRequest", { key: this._requiredInput })), (e.prompt_tokens !== void 0 || e.completion_tokens !== void 0 || e.total_time !== void 0) && this.emit("usage", { promptTokens: Je(e.prompt_tokens), completionTokens: Je(e.completion_tokens), totalTime: Je(e.total_time), raw: e });
+      typeof o == "string" && o.trim() && (this.unhush(), this.emit("transcript", { text: o.trim() })), e.waiting_for_input === true && (this.closeReply(false), typeof e.required_variable == "string" && e.required_variable && (this._requiredInput = e.required_variable), this.emit("inputRequest", { key: this._requiredInput })), (e.prompt_tokens !== void 0 || e.completion_tokens !== void 0 || e.total_time !== void 0) && this.emit("usage", { promptTokens: de(e.prompt_tokens), completionTokens: de(e.completion_tokens), totalTime: de(e.total_time), raw: e });
     }
     hush() {
       this.hushed = true, this.audioEl && (this.audioEl.muted = true), this.send({ type: "stop" }), this.runner?.voice("listening"), this.runner?.stopped(), this.closeReply(true);
@@ -4519,7 +4603,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
     closeReply(e) {
       if (!this.reply) return;
-      let n = { ...this.reply, text: Ot(this.replyRaw), final: true, interrupted: e };
+      let n = { ...this.reply, text: Pt(this.replyRaw, false, this.options.keepCues === true), final: true, interrupted: e };
       this.reply = null, this.emit("reply", n);
     }
     onServerError(e) {
@@ -4537,7 +4621,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         return;
       }
       if (this.hushed) {
-        this.deliver({ type: "web_action_ack", id: e.id, status: "error", reason: "stopped", page: de() });
+        this.deliver({ type: "web_action_ack", id: e.id, status: "error", reason: "stopped", page: he() });
         return;
       }
       if (this.runner) {
@@ -4546,7 +4630,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       }
       let s2 = false;
       this.emit("webAction", e, (o) => {
-        s2 || (s2 = true, this.deliver({ type: "web_action_ack", id: e.id, ...ie(o), page: de() }));
+        s2 || (s2 = true, this.deliver({ type: "web_action_ack", id: e.id, ...ie(o), page: he() }));
       });
     }
     rememberResume(e) {
@@ -4557,14 +4641,14 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       }, window.addEventListener("pagehide", this.onPageHide));
     }
     settleResume() {
-      this.resumeToken = null, Be(), (this.resumeTimeoutS ?? this.options.resumeTimeout ?? 30) > 30 ? tt({ ended: true, at: Date.now(), expected: false }) : et();
+      this.resumeToken = null, Fe(), (this.resumeTimeoutS ?? this.options.resumeTimeout ?? 30) > 30 ? tt({ ended: true, at: Date.now(), expected: false }) : et();
     }
     expectPageLoad(e) {
       if (this.options.resume === false || typeof window > "u") return () => {
       };
       tt({ expected: true, at: Date.now() });
       let n = () => {
-        this.send({ type: "navigating", id: e, page: de() }), this.runner?.voice("resuming");
+        this.send({ type: "navigating", id: e, page: he() }), this.runner?.voice("resuming");
       };
       return window.addEventListener("pagehide", n, { once: true }), () => {
         window.removeEventListener("pagehide", n), tt({ expected: false });
@@ -4572,12 +4656,12 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }
     async untilQuiet() {
       if (!this.meter.active) return;
-      let e = Date.now() + qr;
+      let e = Date.now() + Br;
       for (; Date.now() < e && this._state === "speaking"; ) await new Promise((n) => setTimeout(n, 50));
-      for (; Date.now() < e && Date.now() - this.agentLoudAt < Dr; ) await new Promise((n) => setTimeout(n, 50));
+      for (; Date.now() < e && Date.now() - this.agentLoudAt < Nr; ) await new Promise((n) => setTimeout(n, 50));
     }
     deliver(e) {
-      this.loadAcks(), e.type !== "web_action_pending" && (this.answered = [...this.answered.filter((s2) => s2.id !== e.id), e].slice(-Ri));
+      this.loadAcks(), e.type !== "web_action_pending" && (this.answered = [...this.answered.filter((s2) => s2.id !== e.id), e].slice(-Hi));
       let n = this.send(e);
       return !n && e.type !== "web_action_pending" && (this.outbox = [...this.outbox.filter((s2) => s2.id !== e.id), e]), this.saveAcks(), n;
     }
@@ -4588,8 +4672,8 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       if (!(!this._sessionId || this.acksFor === this._sessionId)) {
         this.acksFor !== null && (this.outbox = [], this.answered = []), this.acksFor = this._sessionId;
         try {
-          let e = typeof sessionStorage < "u" ? sessionStorage.getItem(_i) : null, n = e ? JSON.parse(e) : null;
-          n && n.session_id === this._sessionId && (this.outbox = [...n.outbox, ...this.outbox], this.answered = [...n.answered, ...this.answered].slice(-Ri));
+          let e = typeof sessionStorage < "u" ? sessionStorage.getItem(Ri) : null, n = e ? JSON.parse(e) : null;
+          n && n.session_id === this._sessionId && (this.outbox = [...n.outbox, ...this.outbox], this.answered = [...n.answered, ...this.answered].slice(-Hi));
         } catch {
         }
       }
@@ -4598,7 +4682,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       if (!(!this._sessionId || this.acksFor !== this._sessionId)) try {
         if (typeof sessionStorage > "u") return;
         let e = { session_id: this._sessionId, outbox: this.outbox, answered: this.answered };
-        sessionStorage.setItem(_i, JSON.stringify(e));
+        sessionStorage.setItem(Ri, JSON.stringify(e));
       } catch {
       }
     }
@@ -4621,7 +4705,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       this.generation++, this.settleResume(), this.closeReply(true), this.teardown(), this.setState("error"), this.emit("error", e), n && this.emit("ended", { reason: "error", seconds: Math.round((Date.now() - this.startedAt) / 1e3), sessionId: this._sessionId }), this.startedAt = 0;
     }
     teardown(e = false) {
-      this.unwatchTabLinks(), this.clearTimer("stableTimer"), this.clearTimer("disconnectTimer"), this.meter.stop(), this.runner?.clear(), this.snapshot?.stop(), this.siteMap?.flush(), this.closePeer(e), this.stopTracks(), this.audioEl && (this.audioEl.srcObject = null);
+      this.unwatchTabLinks(), this.talkHeld = false, this.unwatchTalkRelease(), this.clearTalkTimer(), this._talk = "idle", this.clearTimer("stableTimer"), this.clearTimer("disconnectTimer"), this.meter.stop(), this.runner?.clear(), this.snapshot?.stop(), this.siteMap?.flush(), this.closePeer(e), this.stopTracks(), this.audioEl && (this.audioEl.srcObject = null);
     }
     closePeer(e = false) {
       let n = this.pc, s2 = this.channel;
@@ -4636,8 +4720,8 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       if (!e || s2?.readyState !== "open") return o();
       let r = Date.now(), a2 = () => {
         let l = s2.readyState === "open" ? s2.bufferedAmount : 0;
-        if (Date.now() - r >= $r) return o();
-        if (l === 0) return void setTimeout(o, Or);
+        if (Date.now() - r >= Or) return o();
+        if (l === 0) return void setTimeout(o, Dr);
         setTimeout(a2, 20);
       };
       a2();
@@ -4657,30 +4741,30 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       return n && this.options.resume !== false && q(n, this.baseUrl) ? "resuming" : "connecting";
     }
     reading(e) {
-      this.readingTimer && clearTimeout(this.readingTimer), this.readingTimer = e ? setTimeout(() => this.reading(false), Gr) : null, this.readingPage !== e && (this.readingPage = e, this.runner?.voice(this.voiceFor(this._state)));
+      this.readingTimer && clearTimeout(this.readingTimer), this.readingTimer = e ? setTimeout(() => this.reading(false), Xr) : null, this.readingPage !== e && (this.readingPage = e, this.runner?.voice(this.voiceFor(this._state)));
     }
     setState(e) {
       this._state !== e && (this._state = e, (e === "speaking" || e === "idle" || e === "ended" || e === "error") && this.reading(false), $.debug(`state: ${e}`), this.runner?.present(e === "connecting" || e === "listening" || e === "speaking"), this.runner?.voice(this.hushed && e === "speaking" ? "listening" : this.voiceFor(e)), this.emit("state", e));
     }
   };
-  Pt.llm = "VoxioSession: one browser voice call with a flow's agent over WebRTC. new VoxioSession({flowKey, environment?, media?, webActions?}) or createSession(). Methods: start() (from a click), stop(), destroy(), mute(), setMicrophone(id), sendText(text), sendAgentInput(obj). Getters: state, muted, sessionId, requiredInput, localStream. Events: state, reply, agent, inputRequest, level, mute, agentAudio, agentVideo, webAction, webActionResult, message, ended, error. Related: <voxio-agent> widget and useVoxioSession (wrap it), WebActionRunner (runs page actions), Voxio (server SDK).";
-  var Gr = 2e4;
-  function Di(i) {
-    return new Pt(i);
+  Ot.llm = "VoxioSession: one browser voice call with a flow's agent over WebRTC. new VoxioSession({flowKey, environment?, media?, webActions?}) or createSession(). Methods: start() (from a click), stop(), destroy(), mute(), setMicrophone(id), sendText(text), sendAgentInput(obj). Getters: state, muted, sessionId, requiredInput, localStream. Events: state, reply, agent, inputRequest, level, mute, agentAudio, agentVideo, webAction, webActionResult, message, ended, error. Related: <voxio-agent> widget and useVoxioSession (wrap it), WebActionRunner (runs page actions), Voxio (server SDK).";
+  var Xr = 2e4;
+  function Ni(i) {
+    return new Ot(i);
   }
-  function Yr() {
+  function Jr() {
     if (typeof document > "u") return null;
     let i = document.createElement("canvas");
     i.width = 2, i.height = 2;
     let t = i.captureStream;
     return typeof t != "function" ? null : (i.getContext("2d")?.fillRect(0, 0, 2, 2), t.call(i, 1).getVideoTracks()[0] ?? null);
   }
-  Ot.llm = "cleanAgentText(text, streaming?): removes <|marker|> tokens from agent text; with streaming, also hides a half-sent marker at the end. Used for AgentReply.text. Related: VoxioSession 'reply' event.";
-  Di.llm = "createSession(options): returns new VoxioSession(options). Related: VoxioSession, the <voxio-agent> widget (wraps it), useVoxioSession (React hook).";
-  function Xr() {
+  Pt.llm = "cleanAgentText(text, streaming?, keepCues?): removes <|marker|> tokens and, unless keepCues (SessionOptions.keepCues), [cue] tags; with streaming, also hides a half-sent marker at the end. Used for AgentReply.text. Related: VoxioSession 'reply' event.";
+  Ni.llm = "createSession(options): returns new VoxioSession(options). Related: VoxioSession, the <voxio-agent> widget (wraps it), useVoxioSession (React hook).";
+  function Qr() {
     return typeof crypto < "u" && typeof crypto.randomUUID == "function" ? crypto.randomUUID() : `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   }
-  var he = class extends V {
+  var ue = class extends V {
     constructor(e) {
       super();
       this.options = e;
@@ -4716,7 +4800,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       let r = new Promise((h) => o.onopen = () => h());
       o.onmessage = (h) => this.onMessage(h.data), o.onclose = () => this.close(), s2.ontrack = (h) => this.emit("audio", h.streams[0] ?? new MediaStream([h.track])), s2.onconnectionstatechange = () => {
         (s2.connectionState === "failed" || s2.connectionState === "closed") && this.close();
-      }, await s2.setLocalDescription(await s2.createOffer()), await Jr(s2);
+      }, await s2.setLocalDescription(await s2.createOffer()), await Zr(s2);
       let a2 = e.fetch ?? fetch, l;
       try {
         l = await a2(`${this.voiceUrl}/rtc/offer/supervisor`, { method: "POST", headers: { "Content-Type": "application/json", token: this.options.token }, body: JSON.stringify({ sdp: s2.localDescription?.sdp, type: s2.localDescription?.type }) });
@@ -4762,7 +4846,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     command(e) {
       let n = this.channel;
       if (!n || n.readyState !== "open") return Promise.reject(new M("network", "The supervisor connection is not open."));
-      let s2 = e.id ?? Xr();
+      let s2 = e.id ?? Qr();
       return new Promise((o, r) => {
         let a2 = setTimeout(() => {
           this.pending.delete(s2), r(new M("network", `No answer to "${e.type}".`));
@@ -4817,8 +4901,8 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       return this.emit("error", e), this.close(), e;
     }
   };
-  he.llm = "SupervisorSession (voxioagent/client): the supervisor's browser in a live takeover. new SupervisorSession({token, iceServers, environment}) with a token from voxio.takeover.token(sessionId) (server). connect(); whisper(text) (next agent turn), adopt(text) (every turn), say(text) (spoken in the agent's voice), hold('relay'|'direct'), resume(), status(), mute(), close(). Events: open, state, timeoutWarning, audio, closed, error. Each command resolves with a TakeoverAck ({ok, code, error}). Related: VoxioSession (the caller's side), Takeover (server).";
-  function Jr(i) {
+  ue.llm = "SupervisorSession (voxioagent/client): the supervisor's browser in a live takeover. new SupervisorSession({token, iceServers, environment}) with a token from voxio.takeover.token(sessionId) (server). connect(); whisper(text) (next agent turn), adopt(text) (every turn), say(text) (spoken in the agent's voice), hold('relay'|'direct'), resume(), status(), mute(), close(). Events: open, state, timeoutWarning, audio, closed, error. Each command resolves with a TakeoverAck ({ok, code, error}). Related: VoxioSession (the caller's side), Takeover (server).";
+  function Zr(i) {
     return i.iceGatheringState === "complete" ? Promise.resolve() : new Promise((t) => {
       let e = () => {
         clearTimeout(s2), i.removeEventListener("icegatheringstatechange", n), t();
@@ -5781,7 +5865,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
           return scriptUrl;
         }
       });
-    } catch (_3) {
+    } catch (_2) {
       console.warn("TrustedTypes policy " + policyName + " could not be created.");
       return null;
     }
@@ -6210,7 +6294,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       arrayPush(DOMPurify.removed, { element: node });
       try {
         getParentNode(node).removeChild(node);
-      } catch (_3) {
+      } catch (_2) {
         remove(node);
         if (!getParentNode(node)) throw typeErrorCreate("a node selected for removal could not be detached from its tree and cannot be safely returned; refusing to sanitize in place");
       }
@@ -6218,10 +6302,10 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     const _stripAttributeNode = function _stripAttributeNode2(element, attribute, name) {
       try {
         removeAttributeNode(element, attribute);
-      } catch (_3) {
+      } catch (_2) {
         try {
           element.removeAttribute(name);
-        } catch (_4) {
+        } catch (_3) {
         }
       }
     };
@@ -6236,7 +6320,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         arrayForEach(snapshot, (child) => {
           try {
             remove(child);
-          } catch (_3) {
+          } catch (_2) {
           }
         });
       }
@@ -6250,7 +6334,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     const _removeAttribute = function _removeAttribute2(name, element, attr) {
       if (!attr) try {
         attr = element.getAttributeNode(name);
-      } catch (_3) {
+      } catch (_2) {
         attr = null;
       }
       arrayPush(DOMPurify.removed, {
@@ -6260,20 +6344,20 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       try {
         if (attr) removeAttributeNode(element, attr);
         else element.removeAttribute(name);
-      } catch (_3) {
+      } catch (_2) {
         try {
           element.removeAttribute(name);
-        } catch (_4) {
+        } catch (_3) {
         }
       }
       if (name === "is") {
         if (RETURN_DOM || RETURN_DOM_FRAGMENT) try {
           _forceRemove(element);
-        } catch (_3) {
+        } catch (_2) {
         }
         else try {
           element.setAttribute(name, "");
-        } catch (_3) {
+        } catch (_2) {
         }
       }
     };
@@ -6310,7 +6394,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
         if (nodeType === NODE_TYPE.processingInstruction || nodeType === NODE_TYPE.comment && regExpTest(COMMENT_MARKUP_PROBE, node.data)) {
           try {
             remove(node);
-          } catch (_3) {
+          } catch (_2) {
           }
           continue;
         }
@@ -6320,7 +6404,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
           try {
             if (element.hasAttribute && element.hasAttribute("patchsrc")) element.removeAttribute("patchsrc");
             if (element.hasAttribute && element.hasAttribute("for") && _isPatchLinkageAttribute("for", lcTag)) element.removeAttribute("for");
-          } catch (_3) {
+          } catch (_2) {
           }
         }
         const childNodes = getChildNodes(node);
@@ -6339,13 +6423,13 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       const dirtyPayload = trustedTypesPolicy ? _createTrustedHTML(dirty) : dirty;
       if (NAMESPACE === HTML_NAMESPACE) try {
         doc = new DOMParser2().parseFromString(dirtyPayload, PARSER_MEDIA_TYPE);
-      } catch (_3) {
+      } catch (_2) {
       }
       if (!doc || !doc.documentElement) {
         doc = implementation.createDocument(NAMESPACE, "template", null);
         try {
           doc.documentElement.innerHTML = IS_EMPTY_INPUT ? emptyHTML : dirtyPayload;
-        } catch (_3) {
+        } catch (_2) {
         }
       }
       const body = doc.body || doc.documentElement;
@@ -6388,7 +6472,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       if (!getNodeType || typeof value !== "object" || value === null) return false;
       try {
         return getNodeType(value) === NODE_TYPE.documentFragment;
-      } catch (_3) {
+      } catch (_2) {
         return false;
       }
     };
@@ -6396,7 +6480,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
       if (!getNodeType || typeof value !== "object" || value === null) return false;
       try {
         return typeof getNodeType(value) === "number";
-      } catch (_3) {
+      } catch (_2) {
         return false;
       }
     };
@@ -6535,7 +6619,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
           return false;
         }
         return true;
-      } catch (_3) {
+      } catch (_2) {
         _removeAttribute(name, currentNode);
         return false;
       }
@@ -6813,7 +6897,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     O2 = u3;
   }
   var _ = { exec: () => null };
-  function k(u3, e = "") {
+  function k2(u3, e = "") {
     let t = typeof u3 == "string" ? u3 : u3.source, n = { replace: (r, i) => {
       let s2 = typeof i == "string" ? i : i.source;
       return s2 = s2.replace(m.caret, "$1"), t = t.replace(r, s2), n;
@@ -6835,22 +6919,22 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
   var we2 = /^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/;
   var Q2 = / {0,3}(?:[*+-]|\d{1,9}[.)])/;
   var se2 = /^(?!bull |blockCode|fences|blockquote|heading|html|table)((?:.|\n(?!\s*?\n|bull |blockCode|fences|blockquote|heading|html|table))+?)\n {0,3}(=+|-+) *(?:\n+|$)/;
-  var ie2 = k(se2).replace(/bull/g, Q2).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}/).replace(/html/g, / {0,3}<[^\n>]+>\n/).replace(/\|table/g, "").getRegex();
-  var ye2 = k(se2).replace(/bull/g, Q2).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}/).replace(/html/g, / {0,3}<[^\n>]+>\n/).replace(/table/g, / {0,3}\|?(?:[:\- ]*\|)+[\:\- ]*\n/).getRegex();
+  var ie2 = k2(se2).replace(/bull/g, Q2).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}/).replace(/html/g, / {0,3}<[^\n>]+>\n/).replace(/\|table/g, "").getRegex();
+  var ye2 = k2(se2).replace(/bull/g, Q2).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}/).replace(/html/g, / {0,3}<[^\n>]+>\n/).replace(/table/g, / {0,3}\|?(?:[:\- ]*\|)+[\:\- ]*\n/).getRegex();
   var j2 = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table| +\n)[^\n]+)*)/;
   var Pe2 = /^[^\n]+/;
   var F = /(?!\s*\])(?:\\[\s\S]|[^\[\]\\])+/;
-  var Se2 = k(/^ {0,3}\[(label)\]: *(?:\n[ \t]*)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n[ \t]*)?| *\n[ \t]*)(title))? *(?:\n+|$)/).replace("label", F).replace("title", /(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex();
-  var $e2 = k(/^(bull)([ \t][^\n]+?)?(?:\n|$)/).replace(/bull/g, Q2).getRegex();
+  var Se2 = k2(/^ {0,3}\[(label)\]: *(?:\n[ \t]*)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n[ \t]*)?| *\n[ \t]*)(title))? *(?:\n+|$)/).replace("label", F).replace("title", /(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex();
+  var $e2 = k2(/^(bull)([ \t][^\n]+?)?(?:\n|$)/).replace(/bull/g, Q2).getRegex();
   var v2 = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul";
   var U2 = /<!--(?:-?>|[\s\S]*?(?:-->|$))/;
-  var _e2 = k("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n+|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>\\n*|$)|<![A-Z][\\s\\S]*?(?:>\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$))", "i").replace("comment", U2).replace("tag", v2).replace("attribute", / +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex();
-  var oe2 = k(j2).replace("hr", C2).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("|table", "").replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)])[ \\t]").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", v2).getRegex();
-  var Le2 = k(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph", oe2).getRegex();
+  var _e2 = k2("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n+|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>\\n*|$)|<![A-Z][\\s\\S]*?(?:>\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$))", "i").replace("comment", U2).replace("tag", v2).replace("attribute", / +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex();
+  var oe2 = k2(j2).replace("hr", C2).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("|table", "").replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)])[ \\t]").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", v2).getRegex();
+  var Le2 = k2(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph", oe2).getRegex();
   var K2 = { blockquote: Le2, code: Oe2, def: Se2, fences: Te2, heading: we2, hr: C2, html: _e2, lheading: ie2, list: $e2, newline: Re2, paragraph: oe2, table: _, text: Pe2 };
-  var ne2 = k("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr", C2).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("blockquote", " {0,3}>").replace("code", "(?: {4}| {0,3}	)[^\\n]").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)])[ \\t]").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", v2).getRegex();
-  var Me2 = { ...K2, lheading: ye2, table: ne2, paragraph: k(j2).replace("hr", C2).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("table", ne2).replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)])[ \\t]").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", v2).getRegex() };
-  var ze2 = { ...K2, html: k(`^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:"[^"]*"|'[^']*'|\\s[^'"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))`).replace("comment", U2).replace(/tag/g, "(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(), def: /^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/, heading: /^(#{1,6})(.*)(?:\n+|$)/, fences: _, lheading: /^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/, paragraph: k(j2).replace("hr", C2).replace("heading", ` *#{1,6} *[^
+  var ne2 = k2("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr", C2).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("blockquote", " {0,3}>").replace("code", "(?: {4}| {0,3}	)[^\\n]").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)])[ \\t]").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", v2).getRegex();
+  var Me2 = { ...K2, lheading: ye2, table: ne2, paragraph: k2(j2).replace("hr", C2).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("table", ne2).replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)])[ \\t]").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", v2).getRegex() };
+  var ze2 = { ...K2, html: k2(`^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:"[^"]*"|'[^']*'|\\s[^'"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))`).replace("comment", U2).replace(/tag/g, "(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(), def: /^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/, heading: /^(#{1,6})(.*)(?:\n+|$)/, fences: _, lheading: /^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/, paragraph: k2(j2).replace("hr", C2).replace("heading", ` *#{1,6} *[^
 ]`).replace("lheading", ie2).replace("|table", "").replace("blockquote", " {0,3}>").replace("|fences", "").replace("|list", "").replace("|html", "").replace("|tag", "").getRegex() };
   var Ee2 = /^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/;
   var Ie2 = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/;
@@ -6859,35 +6943,35 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
   var z2 = /[\p{P}\p{S}]/u;
   var H2 = /[\s\p{P}\p{S}]/u;
   var W2 = /[^\s\p{P}\p{S}]/u;
-  var Ce2 = k(/^((?![*_])punctSpace)/, "u").replace(/punctSpace/g, H2).getRegex();
+  var Ce2 = k2(/^((?![*_])punctSpace)/, "u").replace(/punctSpace/g, H2).getRegex();
   var le2 = /(?!~)[\p{P}\p{S}]/u;
   var Be2 = /(?!~)[\s\p{P}\p{S}]/u;
   var De2 = /(?:[^\s\p{P}\p{S}]|~)/u;
-  var qe2 = k(/link|precode-code|html/, "g").replace("link", /\[(?:[^\[\]`]|(?<a>`+)[^`]+\k<a>(?!`))*?\]\((?:\\[\s\S]|[^\\\(\)]|\((?:\\[\s\S]|[^\\\(\)])*\))*\)/).replace("precode-", be2 ? "(?<!`)()" : "(^^|[^`])").replace("code", /(?<b>`+)[^`]+\k<b>(?!`)/).replace("html", /<(?! )[^<>]*?>/).getRegex();
-  var ue = /^(?:\*+(?:((?!\*)punct)|([^\s*]))?)|^_+(?:((?!_)punct)|([^\s_]))?/;
-  var ve2 = k(ue, "u").replace(/punct/g, z2).getRegex();
-  var He2 = k(ue, "u").replace(/punct/g, le2).getRegex();
+  var qe2 = k2(/link|precode-code|html/, "g").replace("link", /\[(?:[^\[\]`]|(?<a>`+)[^`]+\k<a>(?!`))*?\]\((?:\\[\s\S]|[^\\\(\)]|\((?:\\[\s\S]|[^\\\(\)])*\))*\)/).replace("precode-", be2 ? "(?<!`)()" : "(^^|[^`])").replace("code", /(?<b>`+)[^`]+\k<b>(?!`)/).replace("html", /<(?! )[^<>]*?>/).getRegex();
+  var ue2 = /^(?:\*+(?:((?!\*)punct)|([^\s*]))?)|^_+(?:((?!_)punct)|([^\s_]))?/;
+  var ve2 = k2(ue2, "u").replace(/punct/g, z2).getRegex();
+  var He2 = k2(ue2, "u").replace(/punct/g, le2).getRegex();
   var pe = "^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)punctSpace(\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|notPunctSpace(\\*+)(?=notPunctSpace)";
-  var Ze = k(pe, "gu").replace(/notPunctSpace/g, W2).replace(/punctSpace/g, H2).replace(/punct/g, z2).getRegex();
-  var Ge2 = k(pe, "gu").replace(/notPunctSpace/g, De2).replace(/punctSpace/g, Be2).replace(/punct/g, le2).getRegex();
-  var Ne2 = k("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)punctSpace(_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)", "gu").replace(/notPunctSpace/g, W2).replace(/punctSpace/g, H2).replace(/punct/g, z2).getRegex();
-  var Qe2 = k(/^~~?(?:((?!~)punct)|[^\s~])/, "u").replace(/punct/g, z2).getRegex();
+  var Ze = k2(pe, "gu").replace(/notPunctSpace/g, W2).replace(/punctSpace/g, H2).replace(/punct/g, z2).getRegex();
+  var Ge2 = k2(pe, "gu").replace(/notPunctSpace/g, De2).replace(/punctSpace/g, Be2).replace(/punct/g, le2).getRegex();
+  var Ne2 = k2("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)punctSpace(_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)", "gu").replace(/notPunctSpace/g, W2).replace(/punctSpace/g, H2).replace(/punct/g, z2).getRegex();
+  var Qe2 = k2(/^~~?(?:((?!~)punct)|[^\s~])/, "u").replace(/punct/g, z2).getRegex();
   var je2 = "^[^~]+(?=[^~])|(?!~)punct(~~?)(?=[\\s]|$)|notPunctSpace(~~?)(?!~)(?=punctSpace|$)|(?!~)punctSpace(~~?)(?=notPunctSpace)|[\\s](~~?)(?!~)(?=punct)|(?!~)punct(~~?)(?!~)(?=punct)|notPunctSpace(~~?)(?=notPunctSpace)";
-  var Fe2 = k(je2, "gu").replace(/notPunctSpace/g, W2).replace(/punctSpace/g, H2).replace(/punct/g, z2).getRegex();
-  var Ue2 = k(/\\(punct)/, "gu").replace(/punct/g, z2).getRegex();
-  var Ke2 = k(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme", /[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email", /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex();
-  var We2 = k(U2).replace("(?:-->|$)", "-->").getRegex();
-  var Xe2 = k("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment", We2).replace("attribute", /\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex();
+  var Fe2 = k2(je2, "gu").replace(/notPunctSpace/g, W2).replace(/punctSpace/g, H2).replace(/punct/g, z2).getRegex();
+  var Ue2 = k2(/\\(punct)/, "gu").replace(/punct/g, z2).getRegex();
+  var Ke2 = k2(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme", /[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email", /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex();
+  var We2 = k2(U2).replace("(?:-->|$)", "-->").getRegex();
+  var Xe2 = k2("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment", We2).replace("attribute", /\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex();
   var q2 = /(?:\[(?:\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\])|[^\[\]\\`])*?/;
-  var Je2 = k(/^!?\[(label)\]\(\s*(href)(?:(?:[ \t]+(?:\n[ \t]*)?|\n[ \t]*)(title))?\s*\)/).replace("label", q2).replace("href", /<(?:\\.|[^\n<>\\])+>|[^ \t\n\x00-\x1f]*/).replace("title", /"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex();
-  var ce2 = k(/^!?\[(label)\]\[(ref)\]/).replace("label", q2).replace("ref", F).getRegex();
-  var he2 = k(/^!?\[(ref)\](?:\[\])?/).replace("ref", F).getRegex();
-  var Ve2 = k("reflink|nolink(?!\\()", "g").replace("reflink", ce2).replace("nolink", he2).getRegex();
+  var Je2 = k2(/^!?\[(label)\]\(\s*(href)(?:(?:[ \t]+(?:\n[ \t]*)?|\n[ \t]*)(title))?\s*\)/).replace("label", q2).replace("href", /<(?:\\.|[^\n<>\\])+>|[^ \t\n\x00-\x1f]*/).replace("title", /"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex();
+  var ce2 = k2(/^!?\[(label)\]\[(ref)\]/).replace("label", q2).replace("ref", F).getRegex();
+  var he2 = k2(/^!?\[(ref)\](?:\[\])?/).replace("ref", F).getRegex();
+  var Ve2 = k2("reflink|nolink(?!\\()", "g").replace("reflink", ce2).replace("nolink", he2).getRegex();
   var re2 = /[hH][tT][tT][pP][sS]?|[fF][tT][pP]/;
   var X = { _backpedal: _, anyPunctuation: Ue2, autolink: Ke2, blockSkip: qe2, br: ae2, code: Ie2, del: _, delLDelim: _, delRDelim: _, emStrongLDelim: ve2, emStrongRDelimAst: Ze, emStrongRDelimUnd: Ne2, escape: Ee2, link: Je2, nolink: he2, punctuation: Ce2, reflink: ce2, reflinkSearch: Ve2, tag: Xe2, text: Ae2, url: _ };
-  var Ye2 = { ...X, link: k(/^!?\[(label)\]\((.*?)\)/).replace("label", q2).getRegex(), reflink: k(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label", q2).getRegex() };
-  var N = { ...X, emStrongRDelimAst: Ge2, emStrongLDelim: He2, delLDelim: Qe2, delRDelim: Fe2, url: k(/^((?:protocol):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/).replace("protocol", re2).replace("email", /[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])/).getRegex(), _backpedal: /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/, del: /^(~~?)(?=[^\s~])((?:\\[\s\S]|[^\\])*?(?:\\[\s\S]|[^\s~\\]))\1(?=[^~]|$)/, text: k(/^([`~]+|[^`~])(?:(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|protocol:\/\/|www\.|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)))/).replace("protocol", re2).getRegex() };
-  var et2 = { ...N, br: k(ae2).replace("{2,}", "*").getRegex(), text: k(N.text).replace("\\b_", "\\b_| {2,}\\n").replace(/\{2,\}/g, "*").getRegex() };
+  var Ye2 = { ...X, link: k2(/^!?\[(label)\]\((.*?)\)/).replace("label", q2).getRegex(), reflink: k2(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label", q2).getRegex() };
+  var N = { ...X, emStrongRDelimAst: Ge2, emStrongLDelim: He2, delLDelim: Qe2, delRDelim: Fe2, url: k2(/^((?:protocol):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/).replace("protocol", re2).replace("email", /[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])/).getRegex(), _backpedal: /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/, del: /^(~~?)(?=[^\s~])((?:\\[\s\S]|[^\\])*?(?:\\[\s\S]|[^\s~\\]))\1(?=[^~]|$)/, text: k2(/^([`~]+|[^`~])(?:(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|protocol:\/\/|www\.|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)))/).replace("protocol", re2).getRegex() };
+  var et2 = { ...N, br: k2(ae2).replace("{2,}", "*").getRegex(), text: k2(N.text).replace("\\b_", "\\b_| {2,}\\n").replace(/\{2,\}/g, "*").getRegex() };
   var B2 = { normal: K2, gfm: Me2, pedantic: ze2 };
   var E2 = { normal: X, gfm: N, breaks: et2, pedantic: Ye2 };
   var tt2 = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -6945,7 +7029,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     } else n += r, t++;
     return n;
   }
-  function fe2(u3, e, t, n, r) {
+  function fe(u3, e, t, n, r) {
     let i = e.href, s2 = e.title || null, a2 = u3[1].replace(r.other.outputLinkReplace, "$1");
     n.state.inLink = true;
     let o = { type: u3[0].charAt(0) === "!" ? "image" : "link", raw: t, href: i, title: s2, text: a2, tokens: n.inlineTokens(a2) };
@@ -6964,7 +7048,7 @@ button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
     }).join(`
 `);
   }
-  var w2 = class {
+  var w = class {
     constructor(e) {
       __publicField(this, "options");
       __publicField(this, "rules");
@@ -7181,7 +7265,7 @@ ${c}` : c;
           let s2 = this.rules.other.pedanticHrefTitle.exec(r);
           s2 && (r = s2[1], i = s2[3]);
         } else i = t[3] ? t[3].slice(1, -1) : "";
-        return r = r.trim(), this.rules.other.startAngleBracket.test(r) && (this.options.pedantic && !this.rules.other.endAngleBracket.test(n) ? r = r.slice(1) : r = r.slice(1, -1)), fe2(t, { href: r && r.replace(this.rules.inline.anyPunctuation, "$1"), title: i && i.replace(this.rules.inline.anyPunctuation, "$1") }, t[0], this.lexer, this.rules);
+        return r = r.trim(), this.rules.other.startAngleBracket.test(r) && (this.options.pedantic && !this.rules.other.endAngleBracket.test(n) ? r = r.slice(1) : r = r.slice(1, -1)), fe(t, { href: r && r.replace(this.rules.inline.anyPunctuation, "$1"), title: i && i.replace(this.rules.inline.anyPunctuation, "$1") }, t[0], this.lexer, this.rules);
       }
     }
     reflink(e, t) {
@@ -7192,7 +7276,7 @@ ${c}` : c;
           let s2 = n[0].charAt(0);
           return { type: "text", raw: s2, text: s2 };
         }
-        return fe2(n, i, n[0], this.lexer, this.rules);
+        return fe(n, i, n[0], this.lexer, this.rules);
       }
     }
     emStrong(e, t, n = "") {
@@ -7287,7 +7371,7 @@ ${c}` : c;
       __publicField(this, "state");
       __publicField(this, "inlineQueue");
       __publicField(this, "tokenizer");
-      this.tokens = [], this.tokens.links = /* @__PURE__ */ Object.create(null), this.options = e || O2, this.options.tokenizer = this.options.tokenizer || new w2(), this.tokenizer = this.options.tokenizer, this.tokenizer.options = this.options, this.tokenizer.lexer = this, this.inlineQueue = [], this.state = { inLink: false, inRawBlock: false, top: true };
+      this.tokens = [], this.tokens.links = /* @__PURE__ */ Object.create(null), this.options = e || O2, this.options.tokenizer = this.options.tokenizer || new w(), this.tokenizer = this.options.tokenizer, this.tokenizer.options = this.options, this.tokenizer.lexer = this, this.inlineQueue = [], this.state = { inLink: false, inRawBlock: false, top: true };
       let t = { other: m, block: B2.normal, inline: E2.normal };
       this.options.pedantic ? (t.block = B2.pedantic, t.inline = E2.pedantic) : this.options.gfm && (t.block = B2.gfm, this.options.breaks ? t.inline = E2.breaks : t.inline = E2.gfm), this.tokenizer.rules = t;
     }
@@ -7827,7 +7911,7 @@ ${e}</tr>
       __publicField(this, "Renderer", y);
       __publicField(this, "TextRenderer", $2);
       __publicField(this, "Lexer", x);
-      __publicField(this, "Tokenizer", w2);
+      __publicField(this, "Tokenizer", w);
       __publicField(this, "Hooks", P2);
       this.use(...e);
     }
@@ -7888,7 +7972,7 @@ ${e}</tr>
           r.renderer = i;
         }
         if (n.tokenizer) {
-          let i = this.defaults.tokenizer || new w2(this.defaults);
+          let i = this.defaults.tokenizer || new w(this.defaults);
           for (let s2 in n.tokenizer) {
             if (!(s2 in i)) throw new Error(`tokenizer '${s2}' does not exist`);
             if (["options", "rules", "lexer"].includes(s2)) continue;
@@ -8000,7 +8084,7 @@ Please report this to https://github.com/markedjs/marked.`, e) {
   g.TextRenderer = $2;
   g.Lexer = x;
   g.lexer = x.lex;
-  g.Tokenizer = w2;
+  g.Tokenizer = w;
   g.Hooks = P2;
   g.parse = g;
   var Qt2 = g.options;
@@ -8011,10 +8095,10 @@ Please report this to https://github.com/markedjs/marked.`, e) {
   var Xt2 = b.parse;
   var Jt2 = x.lex;
 
-  // ../../voice-bot-sdk/packages/voxioagent/dist/chunk-HJ6SWDPQ.esm.js
+  // ../../voice-bot-sdk/packages/voxioagent/dist/chunk-L237MTLN.esm.js
   var ct2 = { idle: [], connecting: ["idle"], listening: ["idle"], speaking: ["listening", "idle"], muted: ["listening", "idle"], ended: ["idle"], error: ["idle"] };
   var dt2 = { builtIn: "orb" };
-  function _2(n, i) {
+  function O3(n, i) {
     let t = n[i];
     if (t) return t;
     for (let e of ct2[i]) if (n[e]) return n[e];
@@ -8043,9 +8127,9 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     let t = new DOMParser().parseFromString(n, "image/svg+xml").documentElement;
     if (!t || t.nodeName.toLowerCase() !== "svg") return "";
     t.querySelectorAll("script, foreignObject").forEach((e) => e.remove());
-    for (let e of [t, ...Array.from(t.querySelectorAll("*"))]) for (let s2 of Array.from(e.attributes)) {
-      let o = s2.value.trim().toLowerCase();
-      (s2.name.toLowerCase().startsWith("on") || o.startsWith("javascript:")) && e.removeAttribute(s2.name);
+    for (let e of [t, ...Array.from(t.querySelectorAll("*"))]) for (let o of Array.from(e.attributes)) {
+      let s2 = o.value.trim().toLowerCase();
+      (o.name.toLowerCase().startsWith("on") || s2.startsWith("javascript:")) && e.removeAttribute(o.name);
     }
     return new XMLSerializer().serializeToString(t);
   }
@@ -8053,8 +8137,8 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     n.textContent = "";
     let e = document.createElement("span");
     if (e.className = "look", e.setAttribute("part", "look"), n.appendChild(e), typeof i == "string" || "src" in i) {
-      let s2 = document.createElement("img");
-      s2.src = typeof i == "string" ? i : i.src, s2.alt = typeof i == "string" ? "" : i.alt ?? "", s2.decoding = "async", e.appendChild(s2);
+      let o = document.createElement("img");
+      o.src = typeof i == "string" ? i : i.src, o.alt = typeof i == "string" ? "" : i.alt ?? "", o.decoding = "async", e.appendChild(o);
       return;
     }
     if ("svg" in i) {
@@ -8071,12 +8155,12 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     let i = {};
     return n.idleIcon && (i.idle = n.idleIcon), n.listeningIcon && (i.listening = n.listeningIcon), n.speakingIcon && (i.speaking = n.speakingIcon), n.connectingIcon && (i.connecting = n.connectingIcon), n.errorIcon && (i.error = n.errorIcon), i;
   }
-  _2.llm = "lookFor(looks, state): the Look to show in a state (falls back to idle, then orb). Related: renderLook.";
+  O3.llm = "lookFor(looks, state): the Look to show in a state (falls back to idle, then orb). Related: renderLook.";
   V3.llm = "sanitizeSvg(svg): strips <script>, <foreignObject>, on* handlers and javascript: URLs from custom SVG before rendering. Related: renderLook.";
   A2.llm = "renderLook(container, look, state): draws a built-in look, image, SVG or video into the button; returns cleanup. Related: lookFor, sanitizeSvg, VoxioVoiceButton.";
   et3.llm = "looksFromLegacyIcons(icons): converts the 1.x icon config to Looks. Related: initVoxioAgent.";
-  var it2 = { start: "Talk to us", stop: "End call", guiding: "Assistant is guiding you", present: "Assistant is with you", finding: "Finding \u201C{name}\u201D\u2026", stopActions: "Stop", carryOn: "Carry on?", waiting: "Go ahead, I'll wait", yes: "Yes", confirmStep: "Press Yes to go ahead: \u201C{name}\u201D", connecting: "Connecting\u2026", reconnecting: "Reconnecting\u2026", listening: "Listening\u2026", speaking: "Speaking\u2026", muted: "Muted", ended: "Call ended", retry: "Tap to try again", mute: "Mute", unmute: "Unmute", consent: "This call may be recorded to improve our service.", consentAccept: "Continue", consentCancel: "Cancel", pictureInPicture: "Picture in picture", typeMessage: "Type a message", send: "Send", errors: { "mic-denied": "Allow microphone access to talk.", "no-device": "No microphone was found.", "insecure-context": "Voice only works on a secure (https) page.", unsupported: "This browser can't make voice calls.", auth: "This assistant isn't available right now.", rejected: "This assistant isn't available right now.", network: "We couldn't connect. Check your internet and try again.", "connection-lost": "The call dropped. Tap to try again." } };
-  var ht2 = { start: "\u0939\u092E\u0938\u0947 \u092C\u093E\u0924 \u0915\u0930\u0947\u0902", stop: "\u0915\u0949\u0932 \u0938\u092E\u093E\u092A\u094D\u0924 \u0915\u0930\u0947\u0902", guiding: "\u0938\u0939\u093E\u092F\u0915 \u0906\u092A\u0915\u093E \u092E\u093E\u0930\u094D\u0917\u0926\u0930\u094D\u0936\u0928 \u0915\u0930 \u0930\u0939\u093E \u0939\u0948", present: "\u0938\u0939\u093E\u092F\u0915 \u0906\u092A\u0915\u0947 \u0938\u093E\u0925 \u0939\u0948", finding: "\u201C{name}\u201D \u0922\u0942\u0901\u0922 \u0930\u0939\u093E \u0939\u0948\u2026", stopActions: "\u0930\u094B\u0915\u0947\u0902", carryOn: "\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902?", waiting: "\u0906\u092A \u0915\u0930\u0947\u0902, \u0939\u092E \u0930\u0941\u0915\u0947 \u0939\u0948\u0902", yes: "\u0939\u093E\u0901", confirmStep: "\u0906\u0917\u0947 \u092C\u0922\u093C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0939\u093E\u0901 \u0926\u092C\u093E\u090F\u0901: \u201C{name}\u201D", connecting: "\u091C\u0941\u0921\u093C \u0930\u0939\u093E \u0939\u0948\u2026", reconnecting: "\u092B\u093F\u0930 \u0938\u0947 \u091C\u0941\u0921\u093C \u0930\u0939\u093E \u0939\u0948\u2026", listening: "\u0938\u0941\u0928 \u0930\u0939\u093E \u0939\u0948\u2026", speaking: "\u092C\u094B\u0932 \u0930\u0939\u093E \u0939\u0948\u2026", muted: "\u092E\u094D\u092F\u0942\u091F", ended: "\u0915\u0949\u0932 \u0938\u092E\u093E\u092A\u094D\u0924", retry: "\u092B\u093F\u0930 \u0938\u0947 \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u091F\u0948\u092A \u0915\u0930\u0947\u0902", mute: "\u092E\u094D\u092F\u0942\u091F \u0915\u0930\u0947\u0902", unmute: "\u0905\u0928\u092E\u094D\u092F\u0942\u091F \u0915\u0930\u0947\u0902", consent: "\u0938\u0947\u0935\u093E \u092C\u0947\u0939\u0924\u0930 \u092C\u0928\u093E\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092F\u0939 \u0915\u0949\u0932 \u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u0915\u0940 \u091C\u093E \u0938\u0915\u0924\u0940 \u0939\u0948\u0964", consentAccept: "\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902", consentCancel: "\u0930\u0926\u094D\u0926 \u0915\u0930\u0947\u0902", pictureInPicture: "\u092A\u093F\u0915\u094D\u091A\u0930 \u0907\u0928 \u092A\u093F\u0915\u094D\u091A\u0930", typeMessage: "\u0938\u0902\u0926\u0947\u0936 \u0932\u093F\u0916\u0947\u0902", send: "\u092D\u0947\u091C\u0947\u0902", errors: { "mic-denied": "\u092C\u093E\u0924 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092E\u093E\u0907\u0915\u094D\u0930\u094B\u092B\u093C\u094B\u0928 \u0915\u0940 \u0905\u0928\u0941\u092E\u0924\u093F \u0926\u0947\u0902\u0964", "no-device": "\u0915\u094B\u0908 \u092E\u093E\u0907\u0915\u094D\u0930\u094B\u092B\u093C\u094B\u0928 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E\u0964", "insecure-context": "\u0935\u0949\u0907\u0938 \u0915\u0947\u0935\u0932 \u0938\u0941\u0930\u0915\u094D\u0937\u093F\u0924 (https) \u092A\u0947\u091C \u092A\u0930 \u0915\u093E\u092E \u0915\u0930\u0924\u093E \u0939\u0948\u0964", unsupported: "\u092F\u0939 \u092C\u094D\u0930\u093E\u0909\u091C\u093C\u0930 \u0935\u0949\u0907\u0938 \u0915\u0949\u0932 \u0928\u0939\u0940\u0902 \u0915\u0930 \u0938\u0915\u0924\u093E\u0964", auth: "\u092F\u0939 \u0938\u0939\u093E\u092F\u0915 \u0905\u092D\u0940 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964", rejected: "\u092F\u0939 \u0938\u0939\u093E\u092F\u0915 \u0905\u092D\u0940 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964", network: "\u0915\u0928\u0947\u0915\u094D\u091F \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E\u0964 \u0907\u0902\u091F\u0930\u0928\u0947\u091F \u091C\u093E\u0901\u091A\u0947\u0902 \u0914\u0930 \u092B\u093F\u0930 \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0947\u0902\u0964", "connection-lost": "\u0915\u0949\u0932 \u0915\u091F \u0917\u0908\u0964 \u092B\u093F\u0930 \u0938\u0947 \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u091F\u0948\u092A \u0915\u0930\u0947\u0902\u0964" } };
+  var it2 = { start: "Talk to us", stop: "End call", guiding: "Assistant is guiding you", present: "Assistant is with you", finding: "Finding \u201C{name}\u201D\u2026", stopActions: "Stop", carryOn: "Carry on?", waiting: "Go ahead, I'll wait", yes: "Yes", confirmStep: "Press Yes to go ahead: \u201C{name}\u201D", connecting: "Connecting\u2026", reconnecting: "Reconnecting\u2026", listening: "Listening\u2026", speaking: "Speaking\u2026", muted: "Muted", ended: "Call ended", retry: "Tap to try again", mute: "Mute", unmute: "Unmute", holdToTalk: "Hold to talk", tapToTalk: "Tap to talk", talking: "Listening\u2026 release to send", sending: "Sending\u2026", consent: "This call may be recorded to improve our service.", consentAccept: "Continue", consentCancel: "Cancel", pictureInPicture: "Picture in picture", typeMessage: "Type a message", send: "Send", errors: { "mic-denied": "Allow microphone access to talk.", "no-device": "No microphone was found.", "insecure-context": "Voice only works on a secure (https) page.", unsupported: "This browser can't make voice calls.", auth: "This assistant isn't available right now.", rejected: "This assistant isn't available right now.", network: "We couldn't connect. Check your internet and try again.", "connection-lost": "The call dropped. Tap to try again." } };
+  var ht2 = { start: "\u0939\u092E\u0938\u0947 \u092C\u093E\u0924 \u0915\u0930\u0947\u0902", stop: "\u0915\u0949\u0932 \u0938\u092E\u093E\u092A\u094D\u0924 \u0915\u0930\u0947\u0902", guiding: "\u0938\u0939\u093E\u092F\u0915 \u0906\u092A\u0915\u093E \u092E\u093E\u0930\u094D\u0917\u0926\u0930\u094D\u0936\u0928 \u0915\u0930 \u0930\u0939\u093E \u0939\u0948", present: "\u0938\u0939\u093E\u092F\u0915 \u0906\u092A\u0915\u0947 \u0938\u093E\u0925 \u0939\u0948", finding: "\u201C{name}\u201D \u0922\u0942\u0901\u0922 \u0930\u0939\u093E \u0939\u0948\u2026", stopActions: "\u0930\u094B\u0915\u0947\u0902", carryOn: "\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902?", waiting: "\u0906\u092A \u0915\u0930\u0947\u0902, \u0939\u092E \u0930\u0941\u0915\u0947 \u0939\u0948\u0902", yes: "\u0939\u093E\u0901", confirmStep: "\u0906\u0917\u0947 \u092C\u0922\u093C\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0939\u093E\u0901 \u0926\u092C\u093E\u090F\u0901: \u201C{name}\u201D", connecting: "\u091C\u0941\u0921\u093C \u0930\u0939\u093E \u0939\u0948\u2026", reconnecting: "\u092B\u093F\u0930 \u0938\u0947 \u091C\u0941\u0921\u093C \u0930\u0939\u093E \u0939\u0948\u2026", listening: "\u0938\u0941\u0928 \u0930\u0939\u093E \u0939\u0948\u2026", speaking: "\u092C\u094B\u0932 \u0930\u0939\u093E \u0939\u0948\u2026", muted: "\u092E\u094D\u092F\u0942\u091F", ended: "\u0915\u0949\u0932 \u0938\u092E\u093E\u092A\u094D\u0924", retry: "\u092B\u093F\u0930 \u0938\u0947 \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u091F\u0948\u092A \u0915\u0930\u0947\u0902", mute: "\u092E\u094D\u092F\u0942\u091F \u0915\u0930\u0947\u0902", unmute: "\u0905\u0928\u092E\u094D\u092F\u0942\u091F \u0915\u0930\u0947\u0902", holdToTalk: "\u092C\u094B\u0932\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0926\u092C\u093E\u0915\u0930 \u0930\u0916\u0947\u0902", tapToTalk: "\u092C\u094B\u0932\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u091F\u0948\u092A \u0915\u0930\u0947\u0902", talking: "\u0938\u0941\u0928 \u0930\u0939\u093E \u0939\u0948\u2026 \u091B\u094B\u0921\u093C\u0947\u0902 \u0924\u094B \u092D\u0947\u091C\u0947\u0902", sending: "\u092D\u0947\u091C \u0930\u0939\u0947 \u0939\u0948\u0902\u2026", consent: "\u0938\u0947\u0935\u093E \u092C\u0947\u0939\u0924\u0930 \u092C\u0928\u093E\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092F\u0939 \u0915\u0949\u0932 \u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u0915\u0940 \u091C\u093E \u0938\u0915\u0924\u0940 \u0939\u0948\u0964", consentAccept: "\u091C\u093E\u0930\u0940 \u0930\u0916\u0947\u0902", consentCancel: "\u0930\u0926\u094D\u0926 \u0915\u0930\u0947\u0902", pictureInPicture: "\u092A\u093F\u0915\u094D\u091A\u0930 \u0907\u0928 \u092A\u093F\u0915\u094D\u091A\u0930", typeMessage: "\u0938\u0902\u0926\u0947\u0936 \u0932\u093F\u0916\u0947\u0902", send: "\u092D\u0947\u091C\u0947\u0902", errors: { "mic-denied": "\u092C\u093E\u0924 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u092E\u093E\u0907\u0915\u094D\u0930\u094B\u092B\u093C\u094B\u0928 \u0915\u0940 \u0905\u0928\u0941\u092E\u0924\u093F \u0926\u0947\u0902\u0964", "no-device": "\u0915\u094B\u0908 \u092E\u093E\u0907\u0915\u094D\u0930\u094B\u092B\u093C\u094B\u0928 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E\u0964", "insecure-context": "\u0935\u0949\u0907\u0938 \u0915\u0947\u0935\u0932 \u0938\u0941\u0930\u0915\u094D\u0937\u093F\u0924 (https) \u092A\u0947\u091C \u092A\u0930 \u0915\u093E\u092E \u0915\u0930\u0924\u093E \u0939\u0948\u0964", unsupported: "\u092F\u0939 \u092C\u094D\u0930\u093E\u0909\u091C\u093C\u0930 \u0935\u0949\u0907\u0938 \u0915\u0949\u0932 \u0928\u0939\u0940\u0902 \u0915\u0930 \u0938\u0915\u0924\u093E\u0964", auth: "\u092F\u0939 \u0938\u0939\u093E\u092F\u0915 \u0905\u092D\u0940 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964", rejected: "\u092F\u0939 \u0938\u0939\u093E\u092F\u0915 \u0905\u092D\u0940 \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964", network: "\u0915\u0928\u0947\u0915\u094D\u091F \u0928\u0939\u0940\u0902 \u0939\u094B \u0938\u0915\u093E\u0964 \u0907\u0902\u091F\u0930\u0928\u0947\u091F \u091C\u093E\u0901\u091A\u0947\u0902 \u0914\u0930 \u092B\u093F\u0930 \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0947\u0902\u0964", "connection-lost": "\u0915\u0949\u0932 \u0915\u091F \u0917\u0908\u0964 \u092B\u093F\u0930 \u0938\u0947 \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u091F\u0948\u092A \u0915\u0930\u0947\u0902\u0964" } };
   var R2 = { en: it2, hi: ht2 };
   function E3(n = "en", i = {}) {
     let t = R2[n] ?? R2[n.split("-")[0]] ?? it2;
@@ -8097,29 +8181,29 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     } catch {
     }
   }
-  function C3(n, i, t, e = {}) {
-    let s2 = e.snap !== false, o = e.remember !== false, r = `voxio:pos:${t}`, l = (p2, u3) => {
+  function k3(n, i, t, e = {}) {
+    let o = e.snap !== false, s2 = e.remember !== false, a2 = `voxio:pos:${t}`, r = (p2, u3) => {
       n.setAttribute("dragged", ""), n.style.left = `${p2}px`, n.style.top = `${u3}px`;
     }, c = (p2) => Math.max(8, Math.min(p2, window.innerHeight - n.offsetHeight - 8));
-    if (o) {
-      let p2 = pt2(r);
+    if (s2) {
+      let p2 = pt2(a2);
       if (p2) {
         let u3 = p2.side === "left" ? 16 : window.innerWidth - n.offsetHeight - 16;
-        l(u3, c(p2.top));
+        r(u3, c(p2.top));
       }
     }
-    let a2 = null, d = false, h = (p2) => {
+    let l = null, d = false, h = (p2) => {
       if (p2.button !== 0) return;
       let u3 = n.getBoundingClientRect();
-      a2 = { x: p2.clientX, y: p2.clientY, left: u3.left, top: u3.top }, d = false, i.setPointerCapture?.(p2.pointerId);
+      l = { x: p2.clientX, y: p2.clientY, left: u3.left, top: u3.top }, d = false, i.setPointerCapture?.(p2.pointerId);
     }, g2 = (p2) => {
-      if (!a2) return;
-      let u3 = p2.clientX - a2.x, S2 = p2.clientY - a2.y;
-      !d && Math.hypot(u3, S2) < 5 || (d = true, l(a2.left + u3, a2.top + S2));
+      if (!l) return;
+      let u3 = p2.clientX - l.x, S2 = p2.clientY - l.y;
+      !d && Math.hypot(u3, S2) < 5 || (d = true, r(l.left + u3, l.top + S2));
     }, N2 = (p2) => {
-      if (!a2 || (i.releasePointerCapture?.(p2.pointerId), a2 = null, !d)) return;
-      let u3 = n.getBoundingClientRect(), S2 = u3.left + u3.width / 2 < window.innerWidth / 2 ? "left" : "right", F2 = c(u3.top);
-      s2 && l(S2 === "left" ? 16 : window.innerWidth - u3.width - 16, F2), o && ut2(r, { side: S2, top: F2 });
+      if (!l || (i.releasePointerCapture?.(p2.pointerId), l = null, !d)) return;
+      let u3 = n.getBoundingClientRect(), S2 = u3.left + u3.width / 2 < window.innerWidth / 2 ? "left" : "right", K3 = c(u3.top);
+      o && r(S2 === "left" ? 16 : window.innerWidth - u3.width - 16, K3), s2 && ut2(a2, { side: S2, top: K3 });
     }, U3 = (p2) => {
       d && (p2.stopImmediatePropagation(), p2.preventDefault(), d = false);
     };
@@ -8135,43 +8219,43 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     };
     if (n.scrollDepth === void 0 && n.afterSeconds === void 0) return i(), () => {
     };
-    let t = false, e = [], s2 = () => {
-      t || (t = true, e.forEach((o) => o()), i());
+    let t = false, e = [], o = () => {
+      t || (t = true, e.forEach((s2) => s2()), i());
     };
     if (n.afterSeconds !== void 0) {
-      let o = setTimeout(s2, n.afterSeconds * 1e3);
-      e.push(() => clearTimeout(o));
+      let s2 = setTimeout(o, n.afterSeconds * 1e3);
+      e.push(() => clearTimeout(s2));
     }
     if (n.scrollDepth !== void 0) {
-      let o = Math.max(0, Math.min(1, n.scrollDepth)), r = () => {
-        let l = document.documentElement.scrollHeight - window.innerHeight;
-        (l <= 0 ? 1 : window.scrollY / l) >= o && s2();
+      let s2 = Math.max(0, Math.min(1, n.scrollDepth)), a2 = () => {
+        let r = document.documentElement.scrollHeight - window.innerHeight;
+        (r <= 0 ? 1 : window.scrollY / r) >= s2 && o();
       };
-      window.addEventListener("scroll", r, { passive: true }), e.push(() => window.removeEventListener("scroll", r)), r();
+      window.addEventListener("scroll", a2, { passive: true }), e.push(() => window.removeEventListener("scroll", a2)), a2();
     }
     return () => {
-      t = true, e.forEach((o) => o());
+      t = true, e.forEach((s2) => s2());
     };
   }
   function x2(n, i) {
     typeof customElements < "u" && !customElements.get(n) && customElements.define(n, i);
   }
-  function M3(n) {
+  function C3(n) {
     return n.replace(/[&<>"']/g, (i) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[i]);
   }
-  C3.llm = "makeDraggable(host, handle, key, opts): lets the visitor drag a floating widget by `handle`, remembering the spot under `key`. Returns cleanup. Related: watchShowWhen, watchMobile.";
+  k3.llm = "makeDraggable(host, handle, key, opts): lets the visitor drag a floating widget by `handle`, remembering the spot under `key`. Returns cleanup. Related: watchShowWhen, watchMobile.";
   H3.llm = "watchShowWhen(when, show): calls show() once the delay/scroll/URL condition is met. Returns cleanup. Related: makeDraggable.";
   x2.llm = "define(name, ctor): customElements.define unless already defined. Used for every <voxio-*> element.";
-  M3.llm = `escapeHtml(s): HTML-escapes & < > " '. Use before putting text into innerHTML.`;
+  C3.llm = `escapeHtml(s): HTML-escapes & < > " '. Use before putting text into innerHTML.`;
   var f = (n, i) => n === void 0 ? i : typeof n == "number" ? `${n}px` : n;
   function D3(n) {
     let i = {}, t = n.colors ?? {};
     return t.primary && (i["--voxio-primary"] = t.primary), t.onPrimary && (i["--voxio-on-primary"] = t.onPrimary), t.surface && (i["--voxio-surface"] = t.surface), t.text && (i["--voxio-text"] = t.text), t.danger && (i["--voxio-danger"] = t.danger), n.radius && (i["--voxio-radius"] = n.radius), n.fontFamily && (i["--voxio-font"] = n.fontFamily), i;
   }
-  function $3(n) {
+  function P3(n) {
     return { "--voxio-x": f(n.offset?.x, "20px"), "--voxio-y": f(n.offset?.y, "20px"), "--voxio-mobile-x": f(n.mobile?.offset?.x ?? n.offset?.x, "16px"), "--voxio-mobile-y": f(n.mobile?.offset?.y ?? n.offset?.y, "16px"), "--voxio-z": String(n.zIndex ?? 2147483e3) };
   }
-  function P3(n, i) {
+  function $3(n, i) {
     for (let [t, e] of Object.entries(i)) n.style.setProperty(t, e);
   }
   var st2 = `
@@ -8230,8 +8314,8 @@ button { font: inherit; color: inherit; }
     return t(), i.addEventListener?.("change", t), () => i.removeEventListener?.("change", t);
   }
   D3.llm = "themeVars(opts): ThemeOptions -> CSS custom properties (--voxio-primary, ...). Related: placementVars, applyVars.";
-  $3.llm = "placementVars(opts): PlacementOptions -> CSS position variables. Related: themeVars, applyVars.";
-  P3.llm = "applyVars(el, vars): sets CSS variables on el. Related: themeVars, placementVars.";
+  P3.llm = "placementVars(opts): PlacementOptions -> CSS position variables. Related: themeVars, applyVars.";
+  $3.llm = "applyVars(el, vars): sets CSS variables on el. Related: themeVars, placementVars.";
   z3.llm = "watchMobile(onChange): calls onChange(isMobile) now and when the screen crosses the mobile width. Returns cleanup.";
   var b2 = class extends HTMLElement {
     constructor() {
@@ -8251,13 +8335,16 @@ button { font: inherit; color: inherit; }
       this.captionEl = null;
       this.chatForm = null;
       this.captionText = "";
+      this.talkBtn = null;
+      this.talkPointer = null;
+      this.unbindTalkKey = null;
       this.dodgeTimer = null;
       this.behaviourKey = "";
       this.attachShadow({ mode: "open" });
     }
     configure(t) {
       let e = t.session && t.session !== this._session;
-      return this.opts = { ...this.opts, ...t }, t.debug !== void 0 && Nt(t.debug), this.strings = E3(this.opts.locale, this.opts.strings), e ? this.bindSession(t.session, false) : this.ownsSession && this._session && !this.isLive() && (this.unsubs.forEach((s2) => s2()), this.unsubs = [], this._session.destroy(), this._session = null), this.isConnected && this.rendered && (this.refresh(), this.setupBehaviour()), this;
+      return this.opts = { ...this.opts, ...t }, t.debug !== void 0 && Nt(t.debug), this.strings = E3(this.opts.locale, this.opts.strings), e ? this.bindSession(t.session, false) : this.ownsSession && this._session && !this.isLive() && (this.unsubs.forEach((o) => o()), this.unsubs = [], this._session.destroy(), this._session = null), this.isConnected && this.rendered && (this.refresh(), this.setupBehaviour()), this;
     }
     get options() {
       return this.opts;
@@ -8266,23 +8353,23 @@ button { font: inherit; color: inherit; }
       this.configure(t);
     }
     get session() {
-      return this._session || this.bindSession(Di(this.sessionOptions()), true), this._session;
+      return this._session || this.bindSession(Ni(this.sessionOptions()), true), this._session;
     }
     sessionOptions() {
       let t = this.opts.webActions;
       if (t === false) return this.opts;
-      let e = this.strings, s2 = { guiding: e.guiding, present: e.present, finding: e.finding, stop: e.stopActions, carryOn: e.carryOn, waiting: e.waiting, yes: e.yes, confirm: e.confirmStep }, o = typeof t == "object" ? t : {}, r = (l) => {
-        this.dodge(l), o.onTarget?.(l);
+      let e = this.strings, o = { guiding: e.guiding, present: e.present, finding: e.finding, stop: e.stopActions, carryOn: e.carryOn, waiting: e.waiting, yes: e.yes, confirm: e.confirmStep }, s2 = typeof t == "object" ? t : {}, a2 = (r) => {
+        this.dodge(r), s2.onTarget?.(r);
       };
-      return { ...this.opts, webActions: { ...o, onTarget: r, labels: { ...s2, ...o.labels } } };
+      return { ...this.opts, webActions: { ...s2, onTarget: a2, labels: { ...o, ...s2.labels } } };
     }
     dodge(t) {
       let e = this.getAttribute("placement");
       if (!e || e === "inline") return;
-      let s2 = this.getBoundingClientRect(), o = t.getBoundingClientRect();
-      if (!(s2.left < o.right && o.left < s2.right && s2.top < o.bottom && o.top < s2.bottom)) return;
-      let l = e.endsWith("right") ? e.replace("right", "left") : e.replace("left", "right");
-      this.setAttribute("placement", l), this.dodgeTimer && clearTimeout(this.dodgeTimer), this.dodgeTimer = setTimeout(() => {
+      let o = this.getBoundingClientRect(), s2 = t.getBoundingClientRect();
+      if (!(o.left < s2.right && s2.left < o.right && o.top < s2.bottom && s2.top < o.bottom)) return;
+      let r = e.endsWith("right") ? e.replace("right", "left") : e.replace("left", "right");
+      this.setAttribute("placement", r), this.dodgeTimer && clearTimeout(this.dodgeTimer), this.dodgeTimer = setTimeout(() => {
         this.dodgeTimer = null, this.setPlacement(typeof matchMedia == "function" && matchMedia("(max-width: 640px)").matches);
       }, 4e3);
     }
@@ -8290,27 +8377,27 @@ button { font: inherit; color: inherit; }
       return this._session?.state ?? "idle";
     }
     connectedCallback() {
-      this.rendered || (this.rendered = true, this.renderShell()), this.refresh(), this.setupBehaviour(), this.autoResume();
+      this.rendered || (this.rendered = true, this.renderShell()), this.refresh(), this.setupBehaviour(), this.autoResume(), this.bindTalkKey();
     }
     autoResume() {
       if (this.autoResumeTried) return;
       this.autoResumeTried = true;
       let t = this.opts.webActions;
       if (t === false || typeof t == "object" && (t.autoResume === false || t.enabled === false)) return;
-      let e = Pt.pendingResume(this.opts);
+      let e = Ot.pendingResume(this.opts);
       e && (this.opts.consent && !e.consented || (e.consented && (this.consentGiven = true), this.resuming = true, this.refresh(), this.session.start().finally(() => {
         this.resuming = false, this.refresh();
       })));
     }
     disconnectedCallback() {
-      this.cleanups.forEach((t) => t()), this.cleanups = [], this.behaviourKey = "";
+      this.cleanups.forEach((t) => t()), this.cleanups = [], this.behaviourKey = "", this.unbindTalkKey?.(), this.unbindTalkKey = null, this._session?.talkEnd();
     }
     setupBehaviour() {
       let t = this.opts, e = JSON.stringify([t.hidden, t.showWhen && { ...t.showWhen, urlMatch: String(t.showWhen.urlMatch) }, t.placement, t.draggable]);
       if (e === this.behaviourKey) return;
-      this.behaviourKey = e, this.cleanups.forEach((o) => o()), this.cleanups = [], (t.hidden || t.showWhen) && (this.hidden = true), t.showWhen && !t.hidden && this.cleanups.push(H3(t.showWhen, () => this.hidden = false)), t.placement !== "inline" && this.cleanups.push(z3((o) => this.setPlacement(o)));
-      let s2 = this.dragHandle();
-      t.draggable && s2 && t.placement !== "inline" && this.cleanups.push(C3(this, s2, this.localName, typeof t.draggable == "object" ? t.draggable : {}));
+      this.behaviourKey = e, this.cleanups.forEach((s2) => s2()), this.cleanups = [], (t.hidden || t.showWhen) && (this.hidden = true), t.showWhen && !t.hidden && this.cleanups.push(H3(t.showWhen, () => this.hidden = false)), t.placement !== "inline" && this.cleanups.push(z3((s2) => this.setPlacement(s2)));
+      let o = this.dragHandle();
+      t.draggable && o && t.placement !== "inline" && this.cleanups.push(k3(this, o, this.localName, typeof t.draggable == "object" ? t.draggable : {}));
     }
     async start() {
       await this.askConsent() && (await this.session.start(), this.consentGiven && tt({ consented: true }));
@@ -8336,13 +8423,74 @@ button { font: inherit; color: inherit; }
         this.toggle();
       };
       t.addEventListener("click", e), t.setAttribute("aria-pressed", String(this.isLive()));
-      let s2 = { el: t, onClick: e };
-      return this.attached.push(s2), () => {
-        t.removeEventListener("click", e), t.removeAttribute("aria-pressed"), this.attached = this.attached.filter((o) => o !== s2);
+      let o = { el: t, onClick: e };
+      return this.attached.push(o), () => {
+        t.removeEventListener("click", e), t.removeAttribute("aria-pressed"), this.attached = this.attached.filter((s2) => s2 !== o);
       };
     }
+    pushToTalkOn() {
+      return !!(this.opts.pushToTalk ?? this._session?.pushToTalk);
+    }
+    talkStart() {
+      return this.isLive() ? !!this._session?.talkStart() : false;
+    }
+    talkEnd() {
+      this._session?.talkEnd();
+    }
+    bindTalkKey() {
+      if (this.unbindTalkKey || typeof document > "u") return;
+      let t = () => this.opts.talkKey === false ? null : this.opts.talkKey || "Space", e = (a2) => {
+        if (!this.pushToTalkOn() || !this.isLive() || a2.code !== t() || a2.ctrlKey || a2.metaKey || a2.altKey) return false;
+        let r = a2.composedPath?.()[0] ?? a2.target;
+        return !(r && typeof r.closest == "function" && (r.isContentEditable || r.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']") || a2.code === "Space" && r.closest("button, [role='button'], a[href], summary")));
+      }, o = (a2) => {
+        e(a2) && (a2.preventDefault(), !a2.repeat && (this.opts.talkToggle && this._session?.talk === "open" ? this.talkEnd() : this.talkStart()));
+      }, s2 = (a2) => {
+        e(a2) && (a2.preventDefault(), this.opts.talkToggle || this.talkEnd());
+      };
+      document.addEventListener("keydown", o, true), document.addEventListener("keyup", s2, true), this.unbindTalkKey = () => {
+        document.removeEventListener("keydown", o, true), document.removeEventListener("keyup", s2, true);
+      };
+    }
+    talkButton() {
+      let t = document.createElement("button");
+      t.type = "button", t.className = "talk", t.setAttribute("part", "talk"), t.hidden = true;
+      let e = () => {
+        this.opts.talkToggle && this._session?.talk === "open" ? this.talkEnd() : this.talkStart();
+      }, o = (s2) => {
+        this.talkPointer === s2.pointerId && (this.talkPointer = null, this.opts.talkToggle || this.talkEnd());
+      };
+      return t.addEventListener("pointerdown", (s2) => {
+        if (!(s2.button !== 0 || this.talkPointer !== null)) {
+          s2.preventDefault(), this.talkPointer = s2.pointerId;
+          try {
+            t.setPointerCapture(s2.pointerId);
+          } catch {
+          }
+          e();
+        }
+      }), t.addEventListener("pointerup", o), t.addEventListener("pointercancel", o), t.addEventListener("lostpointercapture", o), t.addEventListener("contextmenu", (s2) => s2.preventDefault()), t.addEventListener("keydown", (s2) => {
+        s2.code !== "Space" && s2.code !== "Enter" || (s2.preventDefault(), s2.repeat || e());
+      }), t.addEventListener("keyup", (s2) => {
+        s2.code !== "Space" && s2.code !== "Enter" || (s2.preventDefault(), this.opts.talkToggle || this.talkEnd());
+      }), t.addEventListener("blur", () => {
+        this.opts.talkToggle || this.talkEnd();
+      }), t.addEventListener("click", (s2) => {
+        s2.detail === 0 && (this._session?.talk === "open" ? this.talkEnd() : this.talkStart());
+      }), this.talkBtn = t, t;
+    }
+    updateTalk() {
+      let t = this.talkBtn;
+      if (!t) return;
+      let e = this._session?.talk ?? "idle", o = this.pushToTalkOn() && this.isLive() && this.state !== "connecting" && e !== "off";
+      t.hidden = !o, this.setAttribute("talk", o ? e : "none");
+      let s2 = this.strings, a2 = e === "open" ? s2.talking : e === "closing" ? s2.sending : this.opts.talkToggle ? s2.tapToTalk : s2.holdToTalk;
+      t.textContent !== a2 && (t.textContent = a2), t.setAttribute("aria-pressed", String(e === "open"));
+      let r = this.opts.talkKey === false ? "" : (this.opts.talkKey || "Space").replace(/^Key/, "");
+      r ? t.setAttribute("aria-keyshortcuts", r === "Space" ? "Space" : r) : t.removeAttribute("aria-keyshortcuts");
+    }
     destroy() {
-      this.attached.forEach(({ el: t, onClick: e }) => t.removeEventListener("click", e)), this.attached = [], this.unsubs.forEach((t) => t()), this.unsubs = [], this.ownsSession ? this._session?.destroy() : this._session?.stop(), this._session = null, this.remove();
+      this.unbindTalkKey?.(), this.unbindTalkKey = null, this.attached.forEach(({ el: t, onClick: e }) => t.removeEventListener("click", e)), this.attached = [], this.unsubs.forEach((t) => t()), this.unsubs = [], this.ownsSession ? this._session?.destroy() : this._session?.stop(), this._session = null, this.remove();
     }
     dragHandle() {
       return null;
@@ -8358,23 +8506,23 @@ button { font: inherit; color: inherit; }
       t.className = "conversation", t.setAttribute("part", "conversation");
       let e = document.createElement("div");
       e.className = "captions", e.setAttribute("part", "captions"), e.setAttribute("aria-live", "polite");
-      let s2 = document.createElement("form");
-      s2.className = "chat-input", s2.setAttribute("part", "chat-input");
-      let o = document.createElement("input");
-      o.type = "text", o.autocomplete = "off";
-      let r = document.createElement("button");
-      return r.type = "submit", s2.append(o, r), s2.addEventListener("submit", (l) => {
-        l.preventDefault();
-        let c = o.value.trim();
-        c && this._session?.sendText(c) && (o.value = "");
-      }), t.append(e, s2), this.captionEl = e, this.chatForm = s2, t;
+      let o = document.createElement("form");
+      o.className = "chat-input", o.setAttribute("part", "chat-input");
+      let s2 = document.createElement("input");
+      s2.type = "text", s2.autocomplete = "off";
+      let a2 = document.createElement("button");
+      return a2.type = "submit", o.append(s2, a2), o.addEventListener("submit", (r) => {
+        r.preventDefault();
+        let c = s2.value.trim();
+        c && this._session?.sendText(c) && (s2.value = "");
+      }), t.append(e, o, this.talkButton()), this.captionEl = e, this.chatForm = o, t;
     }
     updateConversation() {
       let t = this.isLive();
       if (t || (this.captionText = ""), this.captionEl && (this.captionEl.hidden = !this.opts.captions || !t || !this.captionText, this.captionEl.textContent !== this.captionText && (this.captionEl.textContent = this.captionText)), this.chatForm) {
         this.chatForm.hidden = !this.opts.chatInput || !t || this.state === "connecting";
-        let [e, s2] = [this.chatForm.querySelector("input"), this.chatForm.querySelector("button")];
-        e.placeholder = this.strings.typeMessage, e.setAttribute("aria-label", this.strings.typeMessage), s2.textContent = this.strings.send;
+        let [e, o] = [this.chatForm.querySelector("input"), this.chatForm.querySelector("button")];
+        e.placeholder = this.strings.typeMessage, e.setAttribute("aria-label", this.strings.typeMessage), o.textContent = this.strings.send;
       }
     }
     isLive() {
@@ -8404,7 +8552,7 @@ ${this.opts.customStyles ?? ""}`;
       }
     }
     refresh() {
-      this.setAttribute("theme", this.opts.theme ?? "auto"), P3(this, { ...D3(this.opts), ...$3(this.opts) }), this.setPlacement(false), this.setAttribute("state", this._session?.muted && this.isLive() ? "muted" : this.state), this.rendered && this.update(), this.updateConversation();
+      this.setAttribute("theme", this.opts.theme ?? "auto"), $3(this, { ...D3(this.opts), ...P3(this.opts) }), this.setPlacement(false), this.setAttribute("state", this._session?.muted && this.isLive() ? "muted" : this.state), this.rendered && this.update(), this.updateConversation(), this.updateTalk();
       for (let { el: t } of this.attached) t.setAttribute("aria-pressed", String(this.isLive()));
     }
     setPlacement(t) {
@@ -8412,20 +8560,22 @@ ${this.opts.customStyles ?? ""}`;
       this.setAttribute("placement", e);
     }
     bindSession(t, e) {
-      this.unsubs.forEach((o) => o()), this._session = t, this.ownsSession = e, this.unsubs = [t.on("state", (o) => {
-        o === "connecting" && (this.lastError = null), this.refresh(), this.fire("voxio-state", { state: o, muted: t.muted });
-      }), t.on("mute", (o) => {
-        this.refresh(), this.fire("voxio-state", { state: t.state, muted: o });
-      }), t.on("error", (o) => {
-        this.lastError = o, this.refresh(), this.fire("voxio-error", o);
-      }), t.on("ended", (o) => this.fire("voxio-ended", o)), t.on("webActionResult", (o, r, l) => this.fire("voxio-web-action", { action: o.action, status: r, reason: l?.reason })), t.on("level", ({ user: o, agent: r }) => {
-        let l = Math.max(o * 0.6, r);
-        this.style.setProperty("--voxio-level", l.toFixed(3)), this.onLevel(l);
-      }), t.on("agentVideo", (o) => this.onAgentVideo(o)), t.on("reply", (o) => {
-        this.captionText = o.text, this.updateConversation();
+      this.unsubs.forEach((s2) => s2()), this._session = t, this.ownsSession = e, this.unsubs = [t.on("state", (s2) => {
+        s2 === "connecting" && (this.lastError = null), this.refresh(), this.fire("voxio-state", { state: s2, muted: t.muted });
+      }), t.on("mute", (s2) => {
+        this.refresh(), this.fire("voxio-state", { state: t.state, muted: s2 });
+      }), t.on("error", (s2) => {
+        this.lastError = s2, this.refresh(), this.fire("voxio-error", s2);
+      }), t.on("ended", (s2) => this.fire("voxio-ended", s2)), t.on("webActionResult", (s2, a2, r) => this.fire("voxio-web-action", { action: s2.action, status: a2, reason: r?.reason })), t.on("level", ({ user: s2, agent: a2 }) => {
+        let r = Math.max(s2 * 0.6, a2);
+        this.style.setProperty("--voxio-level", r.toFixed(3)), this.onLevel(r);
+      }), t.on("agentVideo", (s2) => this.onAgentVideo(s2)), t.on("reply", (s2) => {
+        this.captionText = s2.text, this.updateConversation();
+      }), t.on("talk", (s2) => {
+        this.updateTalk(), this.fire("voxio-talk", { talk: s2 });
       })];
-      let s2 = this.onSessionBound(t);
-      s2 && this.unsubs.push(s2);
+      let o = this.onSessionBound(t);
+      o && this.unsubs.push(o);
     }
     fire(t, e) {
       this.dispatchEvent(new CustomEvent(t, { detail: e, bubbles: true, composed: true }));
@@ -8434,18 +8584,18 @@ ${this.opts.customStyles ?? ""}`;
       if (!this.opts.consent || this.consentGiven) return Promise.resolve(true);
       let t = typeof this.opts.consent == "string" ? this.opts.consent : this.strings.consent;
       return new Promise((e) => {
-        let s2 = document.createElement("div");
-        s2.className = "consent", s2.setAttribute("part", "consent"), s2.setAttribute("role", "dialog"), s2.setAttribute("aria-modal", "false");
-        let o = document.createElement("p");
-        o.textContent = t;
+        let o = document.createElement("div");
+        o.className = "consent", o.setAttribute("part", "consent"), o.setAttribute("role", "dialog"), o.setAttribute("aria-modal", "false");
+        let s2 = document.createElement("p");
+        s2.textContent = t;
+        let a2 = document.createElement("button");
+        a2.type = "button", a2.className = "consent-accept", a2.setAttribute("part", "consent-accept"), a2.textContent = this.strings.consentAccept;
         let r = document.createElement("button");
-        r.type = "button", r.className = "consent-accept", r.setAttribute("part", "consent-accept"), r.textContent = this.strings.consentAccept;
-        let l = document.createElement("button");
-        l.type = "button", l.className = "consent-cancel", l.setAttribute("part", "consent-cancel"), l.textContent = this.strings.consentCancel;
-        let c = (a2) => {
-          s2.remove(), a2 && (this.consentGiven = true), e(a2);
+        r.type = "button", r.className = "consent-cancel", r.setAttribute("part", "consent-cancel"), r.textContent = this.strings.consentCancel;
+        let c = (l) => {
+          o.remove(), l && (this.consentGiven = true), e(l);
         };
-        r.addEventListener("click", () => c(true)), l.addEventListener("click", () => c(false)), s2.append(o, r, l), this.shadowRoot.appendChild(s2), r.focus();
+        a2.addEventListener("click", () => c(true)), r.addEventListener("click", () => c(false)), o.append(s2, a2, r), this.shadowRoot.appendChild(o), a2.focus();
       });
     }
   };
@@ -8467,6 +8617,15 @@ ${this.opts.customStyles ?? ""}`;
 .chat-input { display: flex; gap: 6px; background: var(--_surface); border-radius: 999px; box-shadow: var(--_shadow); padding: 4px; }
 .chat-input input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--_text); font: inherit; font-size: 14px; padding: 6px 10px; outline: none; }
 .chat-input button { border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; background: var(--_primary); color: var(--_on-primary); font-weight: 600; }
+.talk { border: 0; border-radius: 999px; min-height: 48px; padding: 12px 18px; cursor: pointer; font: inherit; font-size: 15px;
+  font-weight: 600; background: var(--_surface); color: var(--_text); box-shadow: var(--_shadow);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  transition: background .15s ease, transform .1s ease; }
+.talk:focus-visible { outline: 2px solid var(--_primary); outline-offset: 2px; }
+:host([talk="open"]) .talk { background: var(--_primary); color: var(--_on-primary); transform: scale(.98);
+  box-shadow: var(--_shadow), 0 0 0 calc(4px + var(--voxio-level, 0) * 14px) color-mix(in srgb, var(--_primary) 30%, transparent); }
+:host([talk="closing"]) .talk { opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .talk { transition: none; } :host([talk="open"]) .talk { transform: none; } }
 [hidden] { display: none !important; }
 `;
   var mt2 = `
@@ -8521,7 +8680,7 @@ ${I2}
 `;
   var ft2 = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>';
   var vt2 = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 11h-2a5 5 0 0 1-.64 2.46l1.46 1.46A6.96 6.96 0 0 0 19 11ZM15 11V5a3 3 0 0 0-5.94-.6L15 10.34V11ZM4.27 3 3 4.27l6 6V11a3 3 0 0 0 4.5 2.6l1.53 1.53A5 5 0 0 1 7 11H5a7 7 0 0 0 6 6.92V21h2v-3.08a6.9 6.9 0 0 0 3.5-1.43L19.73 21 21 19.73Z"/></svg>';
-  var k2 = class extends b2 {
+  var T3 = class extends b2 {
     constructor() {
       super(...arguments);
       this.shownLook = null;
@@ -8543,7 +8702,7 @@ ${I2}
         </div>
         <span class="sr-only" aria-live="polite"></span>
       </div>`;
-      let e = (s2) => t.querySelector(s2);
+      let e = (o) => t.querySelector(o);
       this.button = e("button.button"), this.icon = e(".icon"), this.pillLabel = e(".pill-label"), this.label = e(".label"), this.tooltip = e(".tooltip"), this.muteBtn = e("button.mute"), this.status = e(".status"), this.live = e(".sr-only"), e(".root").insertBefore(this.conversationUI(), this.status), this.button.addEventListener("click", () => {
         this.toggle();
       }), this.label.addEventListener("click", () => {
@@ -8554,30 +8713,30 @@ ${I2}
       return this.button;
     }
     update() {
-      let t = this.opts, s2 = this.shadowRoot.querySelector("style"), o = this.css(mt2);
-      s2.textContent !== o && (s2.textContent = o), this.setAttribute("shape", t.shape ?? "circle"), this.syncLauncher(), t.size !== void 0 && this.style.setProperty("--voxio-size", f(t.size, "64px")), t.mobileSize !== void 0 && this.style.setProperty("--voxio-mobile-size", f(t.mobileSize, "56px")), this.toggleAttribute("pulse", t.motion?.pulse !== false), this.setAttribute("glow", t.motion?.glow === false ? "off" : "on"), this.toggleAttribute("hide-label-mobile", !!t.hideLabelOnMobile);
-      let r = this.isLive(), l = r ? this.strings.stop : this.state === "error" ? this.strings.retry : this.strings.start, c = t.label === false || r ? "" : t.label ?? "";
-      this.label.textContent = c, this.pillLabel.textContent = t.shape === "pill" ? r ? this.statusText() || this.strings.stop : t.label || this.strings.start : "", this.tooltip.textContent = t.tooltip ?? "", this.button.setAttribute("aria-label", t.label && !r ? t.label : l), this.button.setAttribute("aria-pressed", String(r));
-      let a2 = !!this._session?.muted;
-      this.muteBtn.hidden = !r || t.showMute === false || this.state === "connecting", this.muteBtn.innerHTML = a2 ? vt2 : ft2, this.muteBtn.setAttribute("aria-label", a2 ? this.strings.unmute : this.strings.mute), this.muteBtn.setAttribute("aria-pressed", String(a2));
+      let t = this.opts, o = this.shadowRoot.querySelector("style"), s2 = this.css(mt2);
+      o.textContent !== s2 && (o.textContent = s2), this.setAttribute("shape", t.shape ?? "circle"), this.syncLauncher(), t.size !== void 0 && this.style.setProperty("--voxio-size", f(t.size, "64px")), t.mobileSize !== void 0 && this.style.setProperty("--voxio-mobile-size", f(t.mobileSize, "56px")), this.toggleAttribute("pulse", t.motion?.pulse !== false), this.setAttribute("glow", t.motion?.glow === false ? "off" : "on"), this.toggleAttribute("hide-label-mobile", !!t.hideLabelOnMobile);
+      let a2 = this.isLive(), r = a2 ? this.strings.stop : this.state === "error" ? this.strings.retry : this.strings.start, c = t.label === false || a2 ? "" : t.label ?? "";
+      this.label.textContent = c, this.pillLabel.textContent = t.shape === "pill" ? a2 ? this.statusText() || this.strings.stop : t.label || this.strings.start : "", this.tooltip.textContent = t.tooltip ?? "", this.button.setAttribute("aria-label", t.label && !a2 ? t.label : r), this.button.setAttribute("aria-pressed", String(a2));
+      let l = !!this._session?.muted;
+      this.muteBtn.hidden = !a2 || t.showMute === false || this.state === "connecting", this.muteBtn.innerHTML = l ? vt2 : ft2, this.muteBtn.setAttribute("aria-label", l ? this.strings.unmute : this.strings.mute), this.muteBtn.setAttribute("aria-pressed", String(l));
       let d = this.state === "idle" ? "" : this.statusText();
       this.status.textContent = t.shape === "pill" ? this.state === "error" ? d : "" : d, this.live.textContent !== d && (this.live.textContent = d);
-      let h = this.getAttribute("state") ?? "idle", g2 = _2(t.looks ?? {}, h);
+      let h = this.getAttribute("state") ?? "idle", g2 = O3(t.looks ?? {}, h);
       (!this.shownLook || this.shownLook.look !== g2) && (typeof this.lookCleanup == "function" && this.lookCleanup(), this.lookCleanup = A2(this.icon, g2, h), this.shownLook = { look: g2, state: h });
     }
     syncLauncher() {
-      let t = this.opts.webActions, e = typeof t == "object" ? t : {}, s2 = e.indicator ?? "island", o = this.opts.launcher !== "button" && t !== false && e.enabled !== false && s2 !== "none" && this.isConnected;
-      this.setAttribute("launcher", o ? "indicator" : "button");
-      let r = o && !this.isLive();
-      if (r && !this.restOverlay && typeof document < "u" && typeof document.documentElement?.attachShadow == "function") try {
-        this.restOverlay = new ft({ cursor: false, indicator: s2, position: e.position, island: { ...e.island, labels: { start: this.opts.label || void 0, ...e.island?.labels } }, color: e.color, labels: e.labels }, () => {
+      let t = this.opts.webActions, e = typeof t == "object" ? t : {}, o = e.indicator ?? "island", s2 = this.opts.launcher !== "button" && t !== false && e.enabled !== false && o !== "none" && this.isConnected;
+      this.setAttribute("launcher", s2 ? "indicator" : "button");
+      let a2 = s2 && !this.isLive();
+      if (a2 && !this.restOverlay && typeof document < "u" && typeof document.documentElement?.attachShadow == "function") try {
+        this.restOverlay = new ft({ cursor: false, indicator: o, position: e.position, island: { ...e.island, labels: { start: this.opts.label || void 0, ...e.island?.labels } }, color: e.color, labels: e.labels }, () => {
         }), this.restOverlay.rest(true, () => {
           this.start();
         });
       } catch {
         this.restOverlay = null;
       }
-      else !r && this.restOverlay && (this.restOverlay.dispose(), this.restOverlay = null);
+      else !a2 && this.restOverlay && (this.restOverlay.dispose(), this.restOverlay = null);
     }
     disconnectedCallback() {
       super.disconnectedCallback(), this.restOverlay?.dispose(), this.restOverlay = null;
@@ -8586,8 +8745,8 @@ ${I2}
       this.restOverlay?.dispose(), this.restOverlay = null, typeof this.lookCleanup == "function" && this.lookCleanup(), super.destroy();
     }
   };
-  k2.llm = "VoxioVoiceButton <voxio-voice-button>: floating or inline button that starts a voice call with the flow's agent, animated by the audio level, with mute, captions and a text box. configure, start, stop, toggle, mute, destroy. Related: VoxioAvatar (video), VoxioChat (text), mountVoiceButton, VoxioAgentsToki (1.x name)";
-  x2("voxio-voice-button", k2);
+  T3.llm = "VoxioVoiceButton <voxio-voice-button>: floating or inline button that starts a voice call with the flow's agent, animated by the audio level, with mute, captions and a text box. configure, start, stop, toggle, mute, destroy. Related: VoxioAvatar (video), VoxioChat (text), mountVoiceButton, VoxioAgentsToki (1.x name)";
+  x2("voxio-voice-button", T3);
   function ot2(n) {
     let { container: i, ...t } = n, e = document.createElement("voxio-voice-button");
     return e.configure(t), (i ?? document.body).appendChild(e), e;
@@ -8645,7 +8804,7 @@ ${I2}
         </div>
         <div class="status" part="status" aria-live="polite"></div>
       </div>`;
-      let e = (s2) => t.querySelector(s2);
+      let e = (o) => t.querySelector(o);
       this.agentVideo = e("video.agent"), this.selfVideo = e("video.self"), this.stage = e(".stage"), this.main = e("button.main"), this.muteBtn = e("button.mute"), this.pipBtn = e("button.pip"), this.title_ = e(".title"), this.status = e(".status"), this.status.after(this.conversationUI()), this.main.addEventListener("click", () => {
         this.toggle();
       }), this.muteBtn.addEventListener("click", () => this.mute(!this._session?.muted)), this.pipBtn.addEventListener("click", () => {
@@ -8657,20 +8816,20 @@ ${I2}
       return this.stage;
     }
     onAgentVideo(t) {
-      this.agentVideo.setAttribute("data-live", ""), this.idleLoop ?? (this.idleLoop = We(this.agentVideo)), this.agentVideo.srcObject = t, this.agentVideo.play?.()?.catch?.(() => {
+      this.agentVideo.setAttribute("data-live", ""), this.idleLoop ?? (this.idleLoop = Ne(this.agentVideo)), this.agentVideo.srcObject = t, this.agentVideo.play?.()?.catch?.(() => {
       });
     }
     update() {
-      let t = this.opts, e = this.shadowRoot.querySelector("style"), s2 = this.css(bt);
-      e.textContent !== s2 && (e.textContent = s2), this.setAttribute("shape", t.shape ?? "card"), t.size !== void 0 && this.style.setProperty("--voxio-avatar-size", f(t.size, "240px")), this.stage.style.backgroundImage = t.poster ? `url("${t.poster.replace(/"/g, "%22")}")` : "", this.title_.textContent = t.title ?? "";
-      let o = this.isLive();
-      this.main.textContent = o ? this.strings.stop : this.state === "error" ? this.strings.retry : this.strings.start, this.main.setAttribute("aria-pressed", String(o));
-      let r = !!this._session?.muted;
-      this.muteBtn.hidden = !o || this.state === "connecting", this.muteBtn.textContent = r ? this.strings.unmute : this.strings.mute, this.muteBtn.setAttribute("aria-pressed", String(r));
-      let l = typeof document < "u" && "pictureInPictureEnabled" in document && document.pictureInPictureEnabled;
-      this.pipBtn.hidden = !o || t.pictureInPicture === false || !l, this.pipBtn.textContent = this.strings.pictureInPicture, this.status.textContent = this.state === "idle" ? "" : this.statusText();
-      let c = this._session?.localStream, a2 = !!(t.showCamera && o && c && c.getVideoTracks().length);
-      this.selfVideo.hidden = !a2, a2 && this.selfVideo.srcObject !== c && (this.selfVideo.srcObject = c), o || (this.selfVideo.srcObject = null, this.agentVideo.removeAttribute("data-live"), this.agentVideo.srcObject = null);
+      let t = this.opts, e = this.shadowRoot.querySelector("style"), o = this.css(bt);
+      e.textContent !== o && (e.textContent = o), this.setAttribute("shape", t.shape ?? "card"), t.size !== void 0 && this.style.setProperty("--voxio-avatar-size", f(t.size, "240px")), this.stage.style.backgroundImage = t.poster ? `url("${t.poster.replace(/"/g, "%22")}")` : "", this.title_.textContent = t.title ?? "";
+      let s2 = this.isLive();
+      this.main.textContent = s2 ? this.strings.stop : this.state === "error" ? this.strings.retry : this.strings.start, this.main.setAttribute("aria-pressed", String(s2));
+      let a2 = !!this._session?.muted;
+      this.muteBtn.hidden = !s2 || this.state === "connecting", this.muteBtn.textContent = a2 ? this.strings.unmute : this.strings.mute, this.muteBtn.setAttribute("aria-pressed", String(a2));
+      let r = typeof document < "u" && "pictureInPictureEnabled" in document && document.pictureInPictureEnabled;
+      this.pipBtn.hidden = !s2 || t.pictureInPicture === false || !r, this.pipBtn.textContent = this.strings.pictureInPicture, this.status.textContent = this.state === "idle" ? "" : this.statusText();
+      let c = this._session?.localStream, l = !!(t.showCamera && s2 && c && c.getVideoTracks().length);
+      this.selfVideo.hidden = !l, l && this.selfVideo.srcObject !== c && (this.selfVideo.srcObject = c), s2 || (this.selfVideo.srcObject = null, this.agentVideo.removeAttribute("data-live"), this.agentVideo.srcObject = null);
     }
   };
   L3.llm = "VoxioAvatar <voxio-avatar>: a floating/inline card that runs a VoxioSession with the agent's video avatar. configure(opts), start(), stop(), toggle(), mute(), destroy(). Related: VoxioVoiceButton (audio only), VoxioSessionElement (shared base), mountAvatar, React <VoxioAvatar>";
@@ -8699,12 +8858,12 @@ ${I2}
       return this.listeners.add(i), () => this.listeners.delete(i);
     }
     async *[Symbol.asyncIterator]() {
-      let i = null, t = [], e = this.subscribe((s2) => {
-        i ? (i(s2), i = null) : t.push(Promise.resolve(s2));
+      let i = null, t = [], e = this.subscribe((o) => {
+        i ? (i(o), i = null) : t.push(Promise.resolve(o));
       });
       try {
-        for (; ; ) t.length > 0 ? yield await t.shift() : yield await new Promise((s2) => {
-          i = s2;
+        for (; ; ) t.length > 0 ? yield await t.shift() : yield await new Promise((o) => {
+          i = o;
         });
       } finally {
         e();
@@ -8713,7 +8872,7 @@ ${I2}
   };
   y2.llm = "MessageQueue: bounded list of chat messages with subscribe(listener) and async iteration. enqueue, getAll, clear, subscribe. Used by VoxioChat (getMessages/onMessage)";
   var B3 = s.standard.chat;
-  function at2(n) {
+  function rt2(n) {
     let i;
     try {
       i = new URL(n).origin;
@@ -8729,20 +8888,21 @@ ${I2}
       this.apiKey = "";
       this.STORAGE_KEY_SESSION = "voxio_session_id";
       this.STORAGE_KEY_HISTORY = "voxio_chat_history";
-      this.onUnload = () => this.deleteSession();
+      this.onUnload = () => this.endOnUnload();
+      this.ended = false;
       this.greeting = null;
       g.setOptions({ breaks: true, gfm: true });
       let t = p("chat", i, i.baseUrl);
-      this.endpoints = { CONNECTION: `${t}/agents/start_session`, MESSAGE: `${t}/agents/process_input`, DELETE_SESSION: `${t}/agents/session` }, this.fetchFn = i.fetch ?? ((...e) => fetch(...e)), typeof window < "u" && window.addEventListener("beforeunload", this.onUnload);
+      this.endpoints = { CONNECTION: `${t}/agents/start_session`, MESSAGE: `${t}/agents/process_input`, DELETE_SESSION: `${t}/agents/session` }, this.fetchFn = i.fetch ?? ((...e) => fetch(...e)), typeof window < "u" && (window.addEventListener("pagehide", this.onUnload), window.addEventListener("beforeunload", this.onUnload));
     }
     dispose() {
-      typeof window < "u" && window.removeEventListener("beforeunload", this.onUnload), this.deleteSession();
+      typeof window < "u" && (window.removeEventListener("pagehide", this.onUnload), window.removeEventListener("beforeunload", this.onUnload)), this.deleteSession();
     }
     async authHeaders() {
       return this.apiKey ? { flow_api_key: this.apiKey } : {};
     }
     initSession() {
-      if (typeof window > "u") return this.sessionId = this.generateUUID(), this.sessionId;
+      if (this.ended = false, typeof window > "u") return this.sessionId = this.generateUUID(), this.sessionId;
       try {
         let i = sessionStorage.getItem(this.STORAGE_KEY_SESSION);
         return i || (i = this.generateUUID(), sessionStorage.setItem(this.STORAGE_KEY_SESSION, i)), sessionStorage.removeItem(this.STORAGE_KEY_HISTORY), this.sessionId = i, i;
@@ -8778,12 +8938,33 @@ ${I2}
       }
     }
     deleteSession() {
-      if (!this.sessionId) return;
+      if (!this.sessionId || this.ended) return;
+      this.ended = true;
       let i = `${this.endpoints.DELETE_SESSION}/${encodeURIComponent(this.sessionId)}`;
       try {
-        this.fetchFn(i, { method: "DELETE", keepalive: true }).catch(() => $.debug("could not end the chat session"));
+        this.fetchFn(i, { method: "DELETE", headers: { ...this.apiKey ? { flow_api_key: this.apiKey } : {} }, keepalive: true }).catch(() => $.debug("could not end the chat session"));
       } catch {
         $.debug("could not end the chat session");
+      }
+      this.forgetSession();
+    }
+    endOnUnload() {
+      if (!this.sessionId || this.ended) return;
+      let i = `${this.endpoints.DELETE_SESSION}/${encodeURIComponent(this.sessionId)}/end`;
+      try {
+        if (typeof navigator < "u" && typeof navigator.sendBeacon == "function" && navigator.sendBeacon(i, "")) {
+          this.ended = true, this.forgetSession();
+          return;
+        }
+      } catch {
+        $.debug("beacon unavailable");
+      }
+      this.deleteSession();
+    }
+    forgetSession() {
+      try {
+        typeof window < "u" && sessionStorage.removeItem(this.STORAGE_KEY_SESSION);
+      } catch {
       }
     }
     generateUUID() {
@@ -8795,14 +8976,14 @@ ${I2}
     async connect(i) {
       this.greeting = null;
       try {
-        let t = i ? at2(i) : this.endpoints.CONNECTION, e = { session_id: this.sessionId };
+        let t = i ? rt2(i) : this.endpoints.CONNECTION, e = { session_id: this.sessionId };
         this.apiKey && (e.api_key = this.apiKey);
-        let s2 = await this.fetchFn(t, { method: "POST", headers: { "Content-Type": "application/json", ...await this.authHeaders() }, body: JSON.stringify(e) });
-        if (!s2.ok) throw new Error("Connection failed");
-        if (s2.body) {
-          let { text: o, error: r } = await this.readStream(s2.body);
-          if (r) throw new Error(r);
-          this.greeting = o || null;
+        let o = await this.fetchFn(t, { method: "POST", headers: { "Content-Type": "application/json", ...await this.authHeaders() }, body: JSON.stringify(e) });
+        if (!o.ok) throw new Error("Connection failed");
+        if (o.body) {
+          let { text: s2, error: a2 } = await this.readStream(o.body);
+          if (a2) throw new Error(a2);
+          this.greeting = s2 || null;
         }
         return true;
       } catch {
@@ -8811,37 +8992,37 @@ ${I2}
     }
     async sendMessage(i, t, e) {
       try {
-        let s2 = i ? at2(i) : this.endpoints.MESSAGE, o = await this.fetchFn(s2, { method: "POST", headers: { "Content-Type": "application/json", ...await this.authHeaders() }, body: JSON.stringify({ session_id: this.sessionId, user_input: { user_input: t } }) });
-        if (!o.ok) throw new Error("API request failed");
-        if (!o.body) throw new Error("ReadableStream not supported");
-        let { text: r, error: l } = await this.readStream(o.body, e);
-        return l && !r ? { success: false, text: null, error: l } : r ? { success: true, text: r } : { success: true, text: null, error: "Empty response" };
-      } catch (s2) {
-        return $.debug("chat message failed"), { success: false, text: null, error: s2 instanceof Error ? s2.message : "Unknown error" };
+        let o = i ? rt2(i) : this.endpoints.MESSAGE, s2 = await this.fetchFn(o, { method: "POST", headers: { "Content-Type": "application/json", ...await this.authHeaders() }, body: JSON.stringify({ session_id: this.sessionId, user_input: { user_input: t } }) });
+        if (!s2.ok) throw new Error("API request failed");
+        if (!s2.body) throw new Error("ReadableStream not supported");
+        let { text: a2, error: r } = await this.readStream(s2.body, e);
+        return r && !a2 ? { success: false, text: null, error: r } : a2 ? { success: true, text: a2 } : { success: true, text: null, error: "Empty response" };
+      } catch (o) {
+        return $.debug("chat message failed"), { success: false, text: null, error: o instanceof Error ? o.message : "Unknown error" };
       }
     }
     async readStream(i, t) {
-      let e = i.getReader(), s2 = new TextDecoder("utf-8"), o = "", r = "", l, c = () => {
-        let a2 = this.processStreamBuffer(o);
-        o = a2.remainingBuffer, a2.error && (l = a2.error), a2.extractedText && (r += a2.extractedText, t?.(a2.extractedText));
+      let e = i.getReader(), o = new TextDecoder("utf-8"), s2 = "", a2 = "", r, c = () => {
+        let l = this.processStreamBuffer(s2);
+        s2 = l.remainingBuffer, l.error && (r = l.error), l.extractedText && (a2 += l.extractedText, t?.(l.extractedText));
       };
       for (; ; ) {
-        let { value: a2, done: d } = await e.read();
-        if (a2 && (o += s2.decode(a2, { stream: true }), c()), d) break;
+        let { value: l, done: d } = await e.read();
+        if (l && (s2 += o.decode(l, { stream: true }), c()), d) break;
       }
-      return o.trim() && c(), { text: r, error: l };
+      return s2.trim() && c(), { text: a2, error: r };
     }
     processStreamBuffer(i) {
-      let t = "", e, s2 = 0, o = 0, r = false, l = false;
+      let t = "", e, o = 0, s2 = 0, a2 = false, r = false;
       for (let c = 0; c < i.length; c++) {
-        let a2 = i[c];
-        if (a2 === '"' && !l && (r = !r), r) {
-          l = a2 === "\\" && !l;
+        let l = i[c];
+        if (l === '"' && !r && (a2 = !a2), a2) {
+          r = l === "\\" && !r;
           continue;
         }
-        if (l = false, a2 === "{") s2++;
-        else if (a2 === "}" && (s2--, s2 === 0)) {
-          let d = i.substring(o, c + 1);
+        if (r = false, l === "{") o++;
+        else if (l === "}" && (o--, o === 0)) {
+          let d = i.substring(s2, c + 1);
           try {
             let h = JSON.parse(d);
             h.error && typeof h.error == "object" && (e = String(h.error.message ?? h.error.code ?? "The agent failed."));
@@ -8849,10 +9030,10 @@ ${I2}
             g2 && (t += g2);
           } catch {
           }
-          o = c + 1;
+          s2 = c + 1;
         }
       }
-      return { remainingBuffer: i.substring(o), extractedText: t, error: e };
+      return { remainingBuffer: i.substring(s2), extractedText: t, error: e };
     }
     parseConfig(i, t) {
       let e = {};
@@ -8866,33 +9047,33 @@ ${I2}
     renderMessageContent(i, t, e) {
       if (t) return purify_default.sanitize(i, { ALLOWED_TAGS: ["br"], ALLOWED_ATTR: [] });
       if (i.trim().startsWith("<") && (i.includes("<!DOCTYPE") || i.includes("<html"))) try {
-        let a2 = new DOMParser().parseFromString(i, "text/html"), d = "";
-        a2.querySelectorAll("style").forEach((g2) => {
+        let l = new DOMParser().parseFromString(i, "text/html"), d = "";
+        l.querySelectorAll("style").forEach((g2) => {
           d += (g2.textContent || "").replace(/</g, "\\3C ");
         });
-        let h = purify_default.sanitize(a2.body.innerHTML);
+        let h = purify_default.sanitize(l.body.innerHTML);
         return d ? `<style>${d}</style>${h}` : h;
       } catch {
         return $.debug("could not parse an HTML reply"), purify_default.sanitize(i);
       }
-      let o = g.parse(i);
-      e.enableRichMedia && (o = this.enhanceMediaElements(o, e));
-      let r = { ALLOWED_TAGS: ["b", "i", "em", "strong", "a", "p", "br", "ul", "ol", "li", "code", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "hr", "div", "span", "table", "thead", "tbody", "tr", "th", "td", "img", "video", "audio", "source"], ALLOWED_ATTR: ["href", "src", "alt", "title", "class", "target", "width", "height", "controls", "autoplay", "loop", "muted", "poster", "preload", "type", "id", "style"], ALLOWED_URI_REGEXP: /^(?:(?:https?|data|#):)?/i };
+      let s2 = g.parse(i);
+      e.enableRichMedia && (s2 = this.enhanceMediaElements(s2, e));
+      let a2 = { ALLOWED_TAGS: ["b", "i", "em", "strong", "a", "p", "br", "ul", "ol", "li", "code", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "hr", "div", "span", "table", "thead", "tbody", "tr", "th", "td", "img", "video", "audio", "source"], ALLOWED_ATTR: ["href", "src", "alt", "title", "class", "target", "width", "height", "controls", "autoplay", "loop", "muted", "poster", "preload", "type", "id", "style"], ALLOWED_URI_REGEXP: /^(?:(?:https?|data|#):)?/i };
       purify_default.addHook("afterSanitizeAttributes", (c) => {
         if (c.tagName === "A") {
-          let a2 = c.getAttribute("href");
-          a2 && !a2.startsWith("#") && (c.setAttribute("target", "_blank"), c.setAttribute("rel", "noopener noreferrer"));
+          let l = c.getAttribute("href");
+          l && !l.startsWith("#") && (c.setAttribute("target", "_blank"), c.setAttribute("rel", "noopener noreferrer"));
         }
       });
-      let l = purify_default.sanitize(o, r);
-      return purify_default.removeAllHooks(), l;
+      let r = purify_default.sanitize(s2, a2);
+      return purify_default.removeAllHooks(), r;
     }
     enhanceMediaElements(i, t) {
       return i = i.replace(/<video(?![^>]*controls)([^>]*)>/gi, "<video controls$1>"), i = i.replace(/<audio(?![^>]*controls)([^>]*)>/gi, "<audio controls$1>"), i = i.replace(/<img(?![^>]*loading=)([^>]*)>/gi, '<img loading="lazy"$1>'), i;
     }
   };
   v3.llm = "ChatbotLogic: the text chat client without UI - session id, connect(), sendMessage streaming, message storage. Used by VoxioChat. Related: VoxioSession (voice instead of text)", v3.ENDPOINTS = { CONNECTION: `${B3}/agents/start_session`, MESSAGE: `${B3}/agents/process_input`, DELETE_SESSION: `${B3}/agents/session` }, v3.DEFAULT_CONFIG = { primaryColor: "#667eea", secondaryColor: "#764ba2", botMessageBg: "#ffffff", userMessageBg: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", botMessageText: "#1f2937", userMessageText: "#ffffff", backgroundColor: "#f9fafb", botName: "AI Chat Helper", botAvatar: xt2, botStatus: "Online", chatWidth: "380px", chatHeight: "550px", expandedMaxWidth: "1024px", expandedHeight: "90vh", position: { bottom: "1.5rem", right: "1.5rem" }, placeholder: "Type your message...", welcomeMessage: "Hi there! \u{1F44B} How can I help you today?", errorMessage: "Sorry, there was an error. Please try again.", connectionErrorMessage: "Failed to connect to the chat service. Please try again later.", showExpandButton: true, showAvatar: true, showStatus: true, enableRichMedia: true, maxImageWidth: "100%", maxVideoWidth: "100%", borderRadius: "24px", messageBorderRadius: "18px", shadow: "0 4px 30px rgba(0, 0, 0, 0.3)", iconShape: "circle", iconSize: "60px", fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif', fontSize: "14px" };
-  var T3 = class extends HTMLElement {
+  var M3 = class extends HTMLElement {
     constructor() {
       super();
       this.isOpen = false;
@@ -8923,7 +9104,7 @@ ${I2}
     connectedCallback() {
       this.isUIInitialized || (this.initUI(), this.isUIInitialized = true);
       let t = this.flowKey();
-      this.logic.setApiKey(t), (this.opts.draggable || this.hasAttribute("draggable")) && !this.undrag && (this.undrag = C3(this.chatButton, this.chatButton, "voxio-chat")), (async () => t && !this.isChatConnected && !this.isConnecting && await this.connect())();
+      this.logic.setApiKey(t), (this.opts.draggable || this.hasAttribute("draggable")) && !this.undrag && (this.undrag = k3(this.chatButton, this.chatButton, "voxio-chat")), (async () => t && !this.isChatConnected && !this.isConnecting && await this.connect())();
     }
     destroy() {
       this.undrag?.(), this.undrag = null, this._logic?.dispose(), this._logic = null, this.remove();
@@ -8969,18 +9150,18 @@ ${I2}
       let t = this.inputElement.value.trim();
       if (!t || !this.isChatConnected || this.isTyping) return;
       this.addMessage(t, true), this.inputElement.value = "", this.inputElement.style.height = "auto", this.setTyping(true);
-      let e = this.opts.messageEndpoint ?? this.getAttribute("message-endpoint"), s2 = "", o = null, r = null, l = true, c = await this.logic.sendMessage(e, t, (a2) => {
-        l && (this.setTyping(false), o = document.createElement("div"), o.className = "message bot", r = document.createElement("div"), r.className = "message-content", o.appendChild(r), this.messagesContainer.appendChild(o), l = false), s2 += a2, r && (r.innerHTML = this.logic.renderMessageContent(s2, false, this.config)), this.scrollToBottom();
+      let e = this.opts.messageEndpoint ?? this.getAttribute("message-endpoint"), o = "", s2 = null, a2 = null, r = true, c = await this.logic.sendMessage(e, t, (l) => {
+        r && (this.setTyping(false), s2 = document.createElement("div"), s2.className = "message bot", a2 = document.createElement("div"), a2.className = "message-content", s2.appendChild(a2), this.messagesContainer.appendChild(s2), r = false), o += l, a2 && (a2.innerHTML = this.logic.renderMessageContent(o, false, this.config)), this.scrollToBottom();
       });
       if (this.setTyping(false), c.success) {
-        let a2 = c.text || s2;
-        if (a2) {
-          let d = { text: a2, isUser: false, timestamp: Date.now() };
+        let l = c.text || o;
+        if (l) {
+          let d = { text: l, isUser: false, timestamp: Date.now() };
           this.messages.push(d), this.logic.saveMessages(this.messages), this.messageQueue.enqueue({ type: "text", data: d, timestamp: d.timestamp });
         }
       } else {
-        let a2 = o;
-        a2 && a2.parentElement && a2.parentElement.removeChild(a2), this.addMessage(this.config.errorMessage, false);
+        let l = s2;
+        l && l.parentElement && l.parentElement.removeChild(l), this.addMessage(this.config.errorMessage, false);
       }
     }
     setTyping(t) {
@@ -8993,14 +9174,14 @@ ${I2}
       }
     }
     addMessage(t, e) {
-      let s2 = { text: t, isUser: e, timestamp: Date.now() };
-      this.messages.push(s2), this.logic.saveMessages(this.messages), this.messageQueue.enqueue({ type: "text", data: s2, timestamp: s2.timestamp }), this.renderMessageToDOM(s2);
+      let o = { text: t, isUser: e, timestamp: Date.now() };
+      this.messages.push(o), this.logic.saveMessages(this.messages), this.messageQueue.enqueue({ type: "text", data: o, timestamp: o.timestamp }), this.renderMessageToDOM(o);
     }
     renderMessageToDOM(t) {
       let e = document.createElement("div");
       e.className = `message ${t.isUser ? "user" : "bot"}`;
-      let s2 = document.createElement("div");
-      s2.className = "message-content", s2.innerHTML = this.logic.renderMessageContent(t.text, t.isUser, this.config), e.appendChild(s2), this.messagesContainer.appendChild(e), this.scrollToBottom();
+      let o = document.createElement("div");
+      o.className = "message-content", o.innerHTML = this.logic.renderMessageContent(t.text, t.isUser, this.config), e.appendChild(o), this.messagesContainer.appendChild(e), this.scrollToBottom();
     }
     scrollToBottom() {
       this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
@@ -9008,7 +9189,7 @@ ${I2}
     configureChat(t) {
       this.config = this.logic.parseConfig(JSON.stringify(t), { ...this.config });
       let e = this.shadowRoot;
-      e && (e.innerHTML = "", this.applyStyles(e), this.buildChatUI(), e.appendChild(this.chatButton), e.appendChild(this.backdrop), e.appendChild(this.chatContainer), this.messages.forEach((s2) => this.renderMessageToDOM(s2)));
+      e && (e.innerHTML = "", this.applyStyles(e), this.buildChatUI(), e.appendChild(this.chatButton), e.appendChild(this.backdrop), e.appendChild(this.chatContainer), this.messages.forEach((o) => this.renderMessageToDOM(o)));
     }
     getMessages() {
       return this.messageQueue.getAll();
@@ -9024,10 +9205,10 @@ ${I2}
       let t = document.createElement("div");
       t.className = "chat-header", t.innerHTML = `
       <div class="chat-header-left">
-        ${this.config.showAvatar ? `<div class="chat-avatar"><img src="${M3(this.config.botAvatar)}" alt="" /></div>` : ""}
+        ${this.config.showAvatar ? `<div class="chat-avatar"><img src="${C3(this.config.botAvatar)}" alt="" /></div>` : ""}
         <div class="chat-info">
-          <h3>${M3(this.config.botName)}</h3>
-          ${this.config.showStatus ? `<p>${M3(this.config.botStatus)}</p>` : ""}
+          <h3>${C3(this.config.botName)}</h3>
+          ${this.config.showStatus ? `<p>${C3(this.config.botStatus)}</p>` : ""}
         </div>
       </div>
       <div class="chat-header-right">
@@ -9038,8 +9219,8 @@ ${I2}
       let e = document.createElement("div");
       e.className = "chat-input-container", this.inputElement.className = "chat-input", this.inputElement.setAttribute("rows", "1"), this.inputElement.placeholder = this.config.placeholder, this.inputElement.disabled = true, this.inputElement.setAttribute("aria-label", "Type message"), this.sendButton.className = "send-btn", this.sendButton.disabled = true, this.sendButton.setAttribute("aria-label", "Send message"), this.sendButton.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>', e.appendChild(this.inputElement), e.appendChild(this.sendButton), this.chatContainer.appendChild(t), this.chatContainer.appendChild(this.messagesContainer), this.chatContainer.appendChild(e), t.querySelector(".expand-btn")?.addEventListener("click", () => this.toggleExpand()), t.querySelector(".close-btn")?.addEventListener("click", () => this.closeChat()), this.backdrop.addEventListener("click", () => this.toggleExpand()), this.sendButton.addEventListener("click", () => this.sendMessage()), this.inputElement.addEventListener("input", () => {
         this.adjustTextareaHeight();
-      }), this.inputElement.addEventListener("keydown", (s2) => {
-        s2.key === "Enter" && !s2.shiftKey && (s2.preventDefault(), this.sendMessage());
+      }), this.inputElement.addEventListener("keydown", (o) => {
+        o.key === "Enter" && !o.shiftKey && (o.preventDefault(), this.sendMessage());
       });
     }
     applyStyles(t) {
@@ -9215,8 +9396,8 @@ ${I2}
     `, t.appendChild(e);
     }
   };
-  T3.llm = "VoxioChat <voxio-chat>: text chat window with the flow's agent (streaming answers, saved across reloads). configureChat, getMessages, clearMessages, onMessage, sessionId. Uses ChatbotLogic and MessageQueue. Related: VoxioVoiceButton (voice), mountChat, VoxioAgentsChatbot (1.x name)";
-  x2("voxio-chat", T3);
+  M3.llm = "VoxioChat <voxio-chat>: text chat window with the flow's agent (streaming answers, saved across reloads). configureChat, getMessages, clearMessages, onMessage, sessionId. Uses ChatbotLogic and MessageQueue. Related: VoxioVoiceButton (voice), mountChat, VoxioAgentsChatbot (1.x name)";
+  x2("voxio-chat", M3);
   function lt2(n) {
     let { container: i, ...t } = n, e = document.createElement("voxio-chat");
     return e.configure(t), (i ?? document.body).appendChild(e), e;
@@ -9224,7 +9405,7 @@ ${I2}
   lt2.llm = "mountChat({flowKey, container?, ...}): creates and attaches a <voxio-chat> text chat window. Related: mountVoiceButton (voice), VoxioChat, ChatbotLogic (no UI), initVoxioChatbot (1.x API).";
 
   // scripts/webnav-lab/gui/.cache/visit-entry.ts
-  var w3 = window;
+  var w2 = window;
   var cfg = window.__VX_VISIT;
   var fetchFn = (input, init) => {
     if (!cfg.userKey) return fetch(input, init);
@@ -9256,14 +9437,14 @@ ${I2}
       ] } } : {}
     });
     bind(button.session);
-    w3.__vxLearning = (p2, done) => {
+    w2.__vxLearning = (p2, done) => {
       learning = p2 ? { p: p2 } : null;
       try {
-        w3.__voxio && w3.__voxio.learning(p2, done);
+        w2.__voxio && w2.__voxio.learning(p2, done);
       } catch {
       }
     };
-    w3.__vxRestart = async (c) => {
+    w2.__vxRestart = async (c) => {
       cfg.customs = c;
       button.configure({ customs: c });
       const live = state === "listening" || state === "speaking" || state === "connecting";
@@ -9273,7 +9454,7 @@ ${I2}
   }
   var TALKED = "vx-lab-talked";
   function bind(s2) {
-    w3.__voxio = s2;
+    w2.__voxio = s2;
     let asked = false;
     s2.on("state", (st3) => {
       state = st3;
@@ -9281,7 +9462,7 @@ ${I2}
       log("state:", st3);
       if (!asked && (st3 === "listening" || st3 === "speaking")) {
         asked = true;
-        void w3.__vxMapStart?.().then((r) => {
+        void w2.__vxMapStart?.().then((r) => {
           if (r?.state === "running") s2.learning(r.progress ?? { fetched: 0, known: 0 });
         });
       }

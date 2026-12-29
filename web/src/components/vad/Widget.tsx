@@ -4,26 +4,19 @@
 // show more rows when taller.
 
 import { useEffect, useRef, useState } from 'react'
+import { fmtDate, fmtDay, fmtMonth, num } from '#/lib/dashboard/format'
 import { useNavigate } from '@tanstack/react-router'
 import Icon from '#/components/dashboard/Icon'
 
-import { AreaChart, Area } from '#/components/bklit/area-chart'
-import { BarChart } from '#/components/bklit/bar-chart'
-import { Bar } from '#/components/bklit/bar'
-import { BarXAxis } from '#/components/bklit/bar-x-axis'
-import { Grid } from '#/components/bklit/grid'
-import { XAxis } from '#/components/bklit/x-axis'
-import { ChartTooltip } from '#/components/bklit/tooltip/chart-tooltip'
+import { SeriesChart, SparkChart } from '#/components/dashboard/kit/DashCharts'
 import { Markdown } from '#/components/assistant/Markdown'
 import { fieldLabel, type Format, type Range, type Where, type Widget as W, type WidgetResult } from '#/lib/vad/spec'
-
-const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)']
 
 export function fmt(v: number | null | undefined, f: Format = 'number') {
   if (v === null || v === undefined || Number.isNaN(v)) return '—'
   if (f === 'percent') return `${(v * 100).toFixed(v < 0.1 ? 1 : 0)}%`
   if (f === 'duration') { const s = Math.round(v); return s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s` : `${s}s` }
-  return Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : String(Math.round(v * 10) / 10)
+  return Math.abs(v) >= 1000 ? num(Math.round(v)) : String(Math.round(v * 10) / 10)
 }
 
 /** Fetches a widget's numbers; refetches when the range or filters change, and every 60 s. */
@@ -102,61 +95,41 @@ function Kpi({ w, d, h, width }: { w: Extract<W, { type: 'kpi' }>; d: Extract<Wi
       {w.goal !== undefined && d.value !== null && h > 90 && (
         <span className="vad-kpi-goal"><i style={{ width: `${Math.min(100, (d.value / w.goal) * 100)}%` }} /><em>Goal {fmt(w.goal, w.format)}</em></span>
       )}
-      {spark && spark.length > 1 && <Spark values={spark} />}
+      {spark && spark.length > 1 && <span className="vad-spark" aria-hidden><SparkChart values={spark} /></span>}
     </div>
   )
-}
-
-function Spark({ values }: { values: number[] }) {
-  const max = Math.max(...values, 1)
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${30 - (v / max) * 28}`).join(' ')
-  return <svg className="vad-spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points={pts} fill="none" stroke="var(--chart-line-primary)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" /></svg>
 }
 
 /** "2026-12-04" as "4 Dec", "2026-12" as "Dec 2026". */
 const dayLabel = (l: string) => {
   const month = l.length === 7, t = new Date(month ? `${l}-01` : l)
-  return Number.isNaN(t.getTime()) ? l : t.toLocaleDateString(undefined, month ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
+  return Number.isNaN(t.getTime()) ? l : month ? fmtMonth(t) : fmtDay(t)
 }
 
 function Chart({ w, d, width, height }: { w: Extract<W, { type: 'chart' }>; d: Extract<WidgetResult, { kind: 'series' }>; width: number; height: number }) {
   const rows = d.labels.map((l, i) => ({ label: d.time ? dayLabel(l) : l, ...(d.time ? { date: new Date(l.length === 7 ? `${l}-01` : l) } : {}), ...Object.fromEntries(d.series.map((s) => [s.key, s.values[i]])) }))
-  const tip = (p: Record<string, unknown>) => d.series.map((s, i) => ({ color: COLORS[i], label: s.key === 'value' ? w.title : s.key, value: fmt(Number(p[s.key]), w.format) }))
   if (!rows.length) return <p className="vad-w-note">No sessions in this range.</p>
+  const time = w.chart !== 'bar' && d.time
   return (
     <div className="vad-chart">
-      {d.series.length > 1 && width >= 360 && (
-        <div className="vad-legend">{d.series.map((s, i) => <span key={s.key}><i style={{ background: COLORS[i] }} />{s.key}</span>)}</div>
-      )}
-      {(w.chart === 'line' || w.chart === 'area') && d.time ? (
-        <AreaChart className="vad-plot" data={rows} aspectRatio="auto" animationDuration={400}>
-          <Grid horizontal />
-          {d.series.map((s, i) => <Area key={s.key} dataKey={s.key} fill={COLORS[i]} fillOpacity={w.chart === 'line' ? 0 : 0.35} />)}
-          {height > 160 && <XAxis />}
-          <ChartTooltip rows={(p) => tip(p as Record<string, unknown>)} />
-        </AreaChart>
-      ) : (
-        <BarChart className="vad-plot" data={rows} xDataKey="label" aspectRatio="auto" stacked={!!w.stacked} orientation={w.horizontal ? 'horizontal' : 'vertical'} animationDuration={500}>
-          <Grid horizontal={!w.horizontal} />
-          {d.series.map((s, i) => <Bar key={s.key} dataKey={s.key} fill={COLORS[i]} />)}
-          {height > 160 && <BarXAxis maxLabels={Math.max(3, Math.floor(width / 90))} />}
-          <ChartTooltip rows={(p) => tip(p as Record<string, unknown>)} />
-        </BarChart>
-      )}
+      <SeriesChart className="vad-plot" kind={time ? (w.chart === 'line' ? 'line' : 'area') : 'bar'} rows={rows}
+        series={d.series.map((s) => ({ key: s.key, label: s.key === 'value' ? w.title ?? 'Value' : s.key }))}
+        format={(v) => fmt(v, w.format)} stacked={!!w.stacked && !time} horizontal={!!w.horizontal && !time}
+        legend={d.series.length > 1 && width >= 360} axes={height > 160 && width >= 240} labels={Math.max(3, Math.floor(width / 90))} />
     </div>
   )
 }
 
 function Table({ d, height, width }: { d: Extract<WidgetResult, { kind: 'rows' }>; height: number; width: number }) {
   const navigate = useNavigate()
-  // A row opens that call on its flow's page (the same resolver Ask Voxio's links use).
+  // A row opens that call on its flow's page (the same resolver Ask VAvo's links use).
   const openSession = async (id: string) => {
     const r = await fetch(`/api/assistant?open=${encodeURIComponent(`vx:session/${id}`)}`).then((x) => x.json()).catch(() => null) as { ok: boolean; data?: { path: string } } | null
     if (r?.ok && r.data) void navigate({ href: r.data.path })
   }
   // Narrow: keep the first columns (the order in the spec is their priority).
   const cols = d.columns.slice(0, Math.max(2, Math.floor(width / 120)))
-  const cell = (c: string, v: unknown) => (v === null || v === undefined ? '—' : c === 'startTime' ? new Date(String(v)).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : c === 'duration' ? fmt(Number(v), 'duration') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v))
+  const cell = (c: string, v: unknown) => (v === null || v === undefined ? '—' : c === 'startTime' ? fmtDate(String(v)) : c === 'duration' ? fmt(Number(v), 'duration') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v))
   if (!d.rows.length) return <p className="vad-w-note">No sessions match.</p>
   return (
     <div className="vad-table" style={{ maxHeight: Math.max(80, height) }}>

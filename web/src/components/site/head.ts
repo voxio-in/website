@@ -1,7 +1,7 @@
 const SITE = 'https://voxio.in'
 
 /** The head of a public page: title, description, and its own address for search and sharing. */
-export function pageHead({ path, title, description, bar = '#f7f4ec' }: {
+export function pageHead({ path, title, description, bar = '#f5ecda' }: {
   path: string
   title: string
   description: string

@@ -1,10 +1,10 @@
-// "Settings for this test": a side panel in the test dialog with every setting
+// "Settings for this test": every setting
 // a call can take, in tabs. Nothing here is saved to the flow; it rides along
 // as customs for this test only. Each tab shows how many settings differ from
 // the flow, and each changed setting can be put back on its own or all at once.
 
 import { useState } from 'react'
-import { RotateCcwIcon, XIcon } from 'lucide-react'
+import { XIcon } from 'lucide-react'
 
 import ProviderEditor from '../ProviderEditor'
 import { KnobList } from '../KnobInput'
@@ -27,14 +27,11 @@ export function changedCount(o: TestOverrides) {
   return (o.tts ? 1 : 0) + (o.stt ? 1 : 0) + Object.keys(o.knobs).length
 }
 
-export default function TestSettings({ flow, voices, value, onChange, locked, onClose }: {
+export default function TestSettings({ flow, voices, value, onChange }: {
   flow: FlowDoc
   voices: VoicePreset[]
   value: TestOverrides
   onChange: (v: TestOverrides) => void
-  /** While a call runs, settings can't change. */
-  locked: boolean
-  onClose: () => void
 }) {
   const [tab, setTab] = useState<Tab>('speaking')
   const flowVal = (k: string) => (flow as Record<string, unknown>)[k]
@@ -75,20 +72,7 @@ export default function TestSettings({ flow, voices, value, onChange, locked, on
   }
 
   return (
-    <aside className="db-tset" aria-label="Settings for this test">
-      <header className="db-tset-head">
-        <div>
-          <b>Settings for this test</b>
-          <small>{locked ? 'End the call to change these.' : 'Not saved to the agent.'}</small>
-        </div>
-        {changedCount(value) > 0 && (
-          <button type="button" className="db-btn db-btn-sm db-btn-icon" disabled={locked} onClick={() => onChange({ knobs: {} })}>
-            <RotateCcwIcon size={15} />Reset {changedCount(value)}
-          </button>
-        )}
-        <button type="button" className="db-iconbtn" onClick={onClose} aria-label="Close settings"><XIcon size={18} /></button>
-      </header>
-
+    <div className="db-tset">
       <nav className="db-tset-tabs" role="tablist">
         {TABS.map((t) => {
           const n = countFor(t)
@@ -100,7 +84,7 @@ export default function TestSettings({ flow, voices, value, onChange, locked, on
         })}
       </nav>
 
-      <div className={`db-tset-body${locked ? ' is-locked' : ''}`} inert={locked || undefined}>
+      <div className="db-tset-body">
         {tab === 'speaking' && voiceTab('tts')}
         {tab === 'listening' && voiceTab('stt')}
         {knobsIn(current.groups).length > 0 && (
@@ -118,6 +102,6 @@ export default function TestSettings({ flow, voices, value, onChange, locked, on
           </div>
         )}
       </div>
-    </aside>
+    </div>
   )
 }

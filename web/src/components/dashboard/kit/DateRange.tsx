@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { CalendarIcon, ChevronDownIcon, ClockIcon } from 'lucide-react'
 
+import { fmtDay } from '#/lib/dashboard/format'
 import { Button } from '@/components/base-ui/button'
 import { Calendar } from '@/components/base-ui/calendar'
 import { Label } from '@/components/base-ui/label'
@@ -16,10 +17,9 @@ import { ClockPicker } from './ClockPicker'
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const asDate = (s: string) => new Date(`${s}T00:00:00`)
-const fmtDay = (s: string) => asDate(s).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })
 const fmtTime = (t: string) => {
   const [h, m] = t.split(':').map(Number)
-  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'pm' : 'am'}`
 }
 
 type Point = { day: string; time: string }
@@ -66,7 +66,7 @@ export function DateRangeButton({ from, to, active, onPick, value, earliest, cel
     setOpen(false)
   }
 
-  const label = active ? `${asDate(iso(from)).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} – ${asDate(iso(to)).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : null
+  const label = active ? `${fmtDay(from)} – ${fmtDay(to)}` : null
 
   return (
     <Popover open={open} onOpenChange={onOpen}>

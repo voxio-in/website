@@ -8,6 +8,7 @@ import { buildJeremyCustoms } from './roleplays/jeremyCustoms'
 import { buildMarciaCustoms } from './roleplays/marciaCustoms'
 import { buildMuthuCustoms } from './roleplays/muthuCustoms'
 import { buildVoiceCustoms, setRoleplayWebhook } from './roleplays/shared'
+import { buildPersonCustoms } from './roleplays/people'
 import { buildTanCustoms } from './roleplays/tanCustoms'
 import { buildVpsCustoms } from './roleplays/vpsCustoms'
 import type { SurfaceId } from '#/lib/surfaces'
@@ -21,6 +22,8 @@ const ROLEPLAYS: Partial<
   mm: buildMuthuCustoms,
   tn: buildTanCustoms,
   pr: buildCherylCustoms,
+  sr: buildPersonCustoms('sr'),
+  sv: buildPersonCustoms('sv'),
   vps: buildVpsCustoms,
   jl: buildJeremyCustoms,
   mc: buildMarciaCustoms,
@@ -29,6 +32,7 @@ const ROLEPLAYS: Partial<
 /** Browser demos that are a /calling desk heard through the page. */
 const PHONE_DESKS: Partial<Record<DemoId, DeskId>> = {
   lab: 'lab',
+  clinic: 'clinic',
 }
 
 export function buildRoomCustoms(
@@ -51,7 +55,7 @@ export function buildRoomCustoms(
   // The phone desk's own graph, so the room gets its Hindi and English ears and voice.
   const desk = PHONE_DESKS[id]
   if (desk) {
-    return buildNimcCustoms({ desk, brand: deskById(desk).defaultBrand, webhookUrl })
+    return buildNimcCustoms({ desk, brand: deskById(desk).defaultBrand, webhookUrl, language: desk === 'clinic' ? 'caller' : 'hinglish' })
   }
 
   return {

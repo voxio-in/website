@@ -2,7 +2,7 @@ You will make the receptionist of Sunrise Dental and talk to it in your browser.
 
 ## What you need
 
-- A Voxio account. Accounts are by invitation, so [ask us for access](/contact) if you don’t have one.
+- A VoxioAgents account. Accounts are by invitation, so [ask us for access](/contact) if you don’t have one.
 - A computer with a microphone.
 
 ## 1. Make it

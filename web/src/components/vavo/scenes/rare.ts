@@ -66,7 +66,7 @@ export const RARE: Record<string, Script> = {
   'silent-film': async (k) => {
     const s = await sky(k, '#e9e2cf', 200)
     const t = k.put('board', 120, 60, { w: 120, h: 50, t: 'Chapter 1', c: '#1c1c1c', z: 2 }); t.o = 0; await k.to(t, { o: 1 }, 200); await k.wait(700); await k.gone(t)
-    const b = k.twin(-30); const tb = k.put('table', 120, G, { w: 60 }); void tb
+    const b = k.twin(-30); const tb = k.put('table', 120, G, { w: 60, z: -1 }); void tb
     for (let i = 0; i < 2; i++) await k.all(k.walk(200, 200), k.walk(200, 260, b)).then(() => k.all(k.walk(40, 200), k.walk(60, 260, b)))
     void s
   },
@@ -95,7 +95,7 @@ export const RARE: Record<string, Script> = {
   },
   'rain-on-the-roof': async (k) => {
     const roof = k.draw(120, 30, () => p('M-110 0L0 -20L110 0', 'none', C.INK, 4), { z: -1 }); await k.fade(roof, 1, 200)
-    const cups = [60, 120, 180].map((x) => k.put('cup', x, G - 8, { s: 1.2 }))
+    const cups = [32, 72, 190].map((x) => k.put('cup', x, G - 8, { s: 1.2 }))
     await k.all(...cups.map((c) => k.fade(c, 1, 160)))
     let n = 0
     await k.during(3000, (_, dt) => { n -= dt; if (n < 0) { n = 0.35; const c = k.pick(cups); const d = k.put('drop', c.x, 30); void k.to(d, { y: G - 16 }, 400, 'in').then(() => { k.drop(d); const nt = k.put('note', c.x, G - 30, { c: C.GOLD, s: 0.7 }); return k.to(nt, { y: 30, o: 0 }, 800).then(() => k.drop(nt)) }).catch(() => {}) } k.a.lx = Math.sin(k.time * 3) })
@@ -156,8 +156,8 @@ export const RARE: Record<string, Script> = {
     await k.to(w, { x: 260 }, 400); k.drop(w); await k.to(k.a, { o: 1 }, 300)
   },
   'snow-plough': async (k) => {
-    const snow = k.draw(120, G, (i) => `<rect x="${-120 + i.v}" y="-10" width="${240 - i.v}" height="10" fill="#f4fbfb" stroke="${C.SOFT}"/>`, { z: 1 })
-    const num = k.put('text', 170, G - 3, { t: String(k.int(10, 99)), h: 10, z: 0 })
+    const snow = k.draw(120, G, (i) => `<rect x="${-120 + i.v}" y="-18" width="${240 - i.v}" height="18" fill="#f4fbfb" stroke="${C.SOFT}"/>`, { z: 1 })
+    const num = k.put('text', 170, G - 8, { t: String(k.int(10, 99)), h: 16, z: 0 })
     await k.fade(snow, 1, 200); k.a.x = -30
     await k.during(2400, (t) => { k.a.x = -30 + t * 290; snow.v = Math.max(0, k.a.x + 20); }); void num
     await k.look(170, G); await k.wait(200)

@@ -6,9 +6,9 @@ import { at, box, C, p } from '../props'
 
 export const FIND: Record<string, Script> = {
   'dog-on-a-trail': async (k) => {
-    const dots = Array.from({ length: 9 }, (_, i) => k.put('ball', 30 + i * 22, G - 2 - Math.sin(i) * 4, { w: 2, c: C.TEAL }))
+    const dots = Array.from({ length: 9 }, (_, i) => k.put('ball', 30 + i * 16, G - 2 - Math.sin(i) * 4, { w: 2, c: C.TEAL }))
     await k.all(...dots.map((d) => k.fade(d, 1, 120)))
-    const end = k.put('card', 222, 96, { w: 30, h: 22, v: 2, s: 0 })
+    const end = k.put('card', 212, 96, { w: 30, h: 22, v: 2, s: 0 })
     await k.to(k.a, { x: 30, r: 20, ly: 1 }, 300)
     for (const d of dots) { await k.to(k.a, { x: d.x, r: 20 + k.rnd(-4, 4) }, 120, 'line'); d.c = C.GOLD }
     await k.to(k.a, { r: 0, ly: 0 }, 140)
@@ -44,16 +44,17 @@ export const FIND: Record<string, Script> = {
     const items = [0, 1, 2, 3, 4].map((i) => k.put('card', 120 + (i % 3) * 36, 104 + Math.floor(i / 3) * 14, { w: 26, h: 12, t: ' ', c: i === 2 ? C.GOLD : C.SOFT, z: -1 }))
     await k.all(...items.map((i) => k.fade(i, 1, 140)))
     const m = k.put('magnet', 150, 10, { s: 0.8 }), l = k.put('line', 60, 6, { x2: 90, y2: 0, w: 2, v: 1 })
-    k.watch(m); await k.all(k.fade(m, 1, 120), k.fade(l, 1, 120))
-    for (const x of [130, 180, 192]) { await k.to(m, { x, y: 86 }, 380); await k.to(m, { y: 40 }, 260); l.x2 = x - 60 }
+    const line = k.draw(0, 0, () => p(`M${m.x} 6V${m.y - 8}`, 'none', C.TEAL, 1.8), { z: -1 })
+    k.watch(m); await k.all(k.fade(m, 1, 120), k.fade(l, 1, 120), k.fade(line, 1, 120))
+    for (const x of [130, 180, 192]) { await k.all(k.to(m, { x, y: 86 }, 380), k.to(l, { x2: x - 60 }, 380)); await k.to(m, { y: 40 }, 260) }
     const g = items[2]!
-    await k.to(m, { x: g.x, y: g.y - 14 }, 360); l.x2 = g.x - 60
+    await k.all(k.to(m, { x: g.x, y: g.y - 14 }, 360), k.to(l, { x2: g.x - 60 }, 360))
     await k.all(k.to(m, { y: 30 }, 420), k.to(g, { y: 44 }, 420)); await glad(k)
   },
   'link-bridge': async (k) => {
     const gap = k.draw(120, G, () => `<rect x="-40" y="0" width="80" height="30" fill="${C.NIGHT}"/>`, { z: -1 })
     await k.all(k.fade(gap, 1, 140), k.walk(46, 140))
-    const plank = k.put('rod', 60, G - 30, { w: 90, h: 7, c: C.GOLD, r: -80 })
+    const plank = k.put('rod', 84, G - 46, { w: 90, h: 7, c: C.GOLD, r: -80, z: -1 })
     await k.fade(plank, 1, 120); await k.to(plank, { r: 0, x: 120, y: G - 2 }, 360, 'in'); await k.squash(0.9)
     await k.walk(194, 110); await glad(k)
   },
@@ -102,7 +103,7 @@ export const FIND: Record<string, Script> = {
     await k.all(k.fade(door, 1, 160), k.fade(b, 1, 160), k.walk(54, 140))
     await k.to(b, { x: 170 }, 400); await k.to(b, { x: 164 }, 120); await k.wait(300)
     await k.gaze(0.6, -0.4); await k.to(b, { r: 90, y: G - 25 }, 400, 'back')
-    await k.to(b, { x: 300 }, 600, 'in'); k.drop(b); await glad(k)
+    await k.to(b, { x: 196, s: 0.25, o: 0 }, 600, 'in'); k.drop(b); await glad(k)
   },
   'quiet-goodbye': async (k) => {
     const c = await desk(k, 'card', { w: 44, h: 30, v: 3, s: 1.3 }, 166, 90)
@@ -143,7 +144,7 @@ export const FIND: Record<string, Script> = {
     await k.all(...slots.map((s) => k.fade(s, 1, 140)))
     for (let i = 0; i < 4; i++) {
       const s = k.pick(slots)
-      const pkt = await k.pop('box3', 120, 104, { w: 16, h: 12, t: '' }, 120)
+      const pkt = await k.pop('box3', 120, 74, { w: 16, h: 12, t: '' }, 120)
       const lbl = k.put('text', 0, 3, { t: s.t, h: 8, on: pkt })
       await k.look(s.x, s.y, 120); await k.arc(pkt, s.x, s.y - 2, 20, 300); await k.gone(pkt, lbl)
     }

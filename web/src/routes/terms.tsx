@@ -9,7 +9,7 @@ import { Page, PlainTop } from '#/components/site/Page'
 export const Route = createFileRoute('/terms')({
   head: () => ({
     meta: [
-      { title: 'Terms of Service | Voxio Agents' },
+      { title: 'Terms of Service | VoxioAgents' },
       {
         name: 'description',
         content:
@@ -30,7 +30,7 @@ function Terms() {
           <h2>1. Who these terms are between</h2>
 
           <p>
-            They are between you and Voxio Agents (&ldquo;we&rdquo;, &ldquo;us&rdquo;), and they
+            They are between you and VoxioAgents (&ldquo;we&rdquo;, &ldquo;us&rdquo;), and they
             apply to <strong>voxio.in</strong>, its pages, and the live demos it hosts. Using
             the site means you accept them. If you do not, please do not use it.
           </p>

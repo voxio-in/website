@@ -2,6 +2,7 @@
 // A new entry opens for a few seconds so it's clear each row holds its JSON,
 // then folds away; clicking a row keeps it open.
 
+import { CopyButton, ExpandButton } from '#/components/dashboard/kit/ExpandButton'
 import { useEffect, useRef, useState } from 'react'
 
 import Icon from '../Icon'
@@ -15,7 +16,6 @@ export default function WirePanel({ entries, onClear }: { entries: WireEntry[]; 
   const [filter, setFilter] = useState<'all' | 'out' | 'in'>('all')
   const [pinned, setPinned] = useState<Set<number>>(() => new Set())
   const [peek, setPeek] = useState<Set<number>>(() => new Set())
-  const [copied, setCopied] = useState(false)
   const shown = filter === 'all' ? entries : entries.filter((e) => e.dir === filter)
 
   // Open each new entry briefly, then fold it again.
@@ -56,12 +56,7 @@ export default function WirePanel({ entries, onClear }: { entries: WireEntry[]; 
     setPeek((s) => { const n = new Set(s); n.delete(id); return n })
     setPinned((s) => { const n = new Set(s); open ? n.delete(id) : n.add(id); return n })
   }
-  const copy = () => {
-    const text = shown.map((e) => `${e.dir === 'out' ? '→ sent' : '← received'} ${e.label}\n${JSON.stringify(e.data ?? null, null, 2)}`).join('\n\n')
-    navigator.clipboard?.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1200)
-  }
+  const logText = () => shown.map((e) => `${e.dir === 'out' ? '→ sent' : '← received'} ${e.label}\n${JSON.stringify(e.data ?? null, null, 2)}`).join('\n\n')
 
   return (
     <aside className="db-wire">
@@ -74,9 +69,9 @@ export default function WirePanel({ entries, onClear }: { entries: WireEntry[]; 
             </button>
           ))}
         </div>
-        <span className="db-wire-tools">
-          <button className="db-iconbtn" onClick={copy} title="Copy" aria-label="Copy the log"><Icon name={copied ? 'check' : 'copy'} size={16} /></button>
-          {onClear && <button className="db-iconbtn" onClick={onClear} title="Clear" aria-label="Clear the log"><Icon name="trash" size={16} /></button>}
+        <span className="db-wire-tools db-btngroup">
+          <CopyButton text={logText} aria-label="Copy the log" />
+          {onClear && <ExpandButton icon={<Icon name="trash" size={20} />} label="Clear" aria-label="Clear the log" onClick={onClear} />}
         </span>
       </div>
       <p className="db-wire-hint">Click any row to see its JSON. The time on a received row is how long after its request it arrived.</p>

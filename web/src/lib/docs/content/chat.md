@@ -46,7 +46,7 @@ These go in `config`.
 @set welcomeMessage | First message | text | “Hi there! 👋 How can I help you today?” | Shown before the visitor types anything.
 @set placeholder | Hint in the box | text | “Type your message...” | Shown where the visitor types.
 @set errorMessage | If an answer fails | text | a short apology | Shown instead of the answer.
-@set connectionErrorMessage | If there is no connection | text | a short apology | Shown when Voxio can’t be reached.
+@set connectionErrorMessage | If there is no connection | text | a short apology | Shown when VoxioAgents can’t be reached.
 
 ### Colours
 
@@ -90,8 +90,8 @@ These go in `config`.
 
 @set flowKey | Which agent | your flow key | required | See [Your keys](authentication).
 @set draggable | Let people move it | `true` or `false` | `false` | They can drag the button to another place.
-@set connectionEndpoint | Where to start a chat | an address | Voxio | Only if you send messages through your own server.
-@set messageEndpoint | Where to send messages | an address | Voxio | Only if you send messages through your own server.
+@set connectionEndpoint | Where to start a chat | an address | VoxioAgents | Only if you send messages through your own server.
+@set messageEndpoint | Where to send messages | an address | VoxioAgents | Only if you send messages through your own server.
 @set debug | Show what is happening | `true` or `false` | `false` | Writes details in the browser’s console.
 
 ## Use it from your code

@@ -90,7 +90,7 @@ export const Route = createFileRoute('/api/assistant')({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        if (!ASSISTANT_ON) return json({ ok: false, reason: 'Ask Voxio is turned off.' }, 404)
+        if (!ASSISTANT_ON) return json({ ok: false, reason: 'Ask VAvo is turned off.' }, 404)
         const me = await currentUser()
         if (!me) return json({ ok: false, reason: 'Please log in again.' }, 401)
         const url = new URL(request.url)
@@ -105,7 +105,7 @@ export const Route = createFileRoute('/api/assistant')({
       },
 
       POST: async ({ request }) => {
-        if (!ASSISTANT_ON) return json({ ok: false, reason: 'Ask Voxio is turned off.' }, 404)
+        if (!ASSISTANT_ON) return json({ ok: false, reason: 'Ask VAvo is turned off.' }, 404)
         const me = await currentUser()
         if (!me) return json({ ok: false, reason: 'Please log in again.' }, 401)
         const body = (await request.json()) as { files?: unknown; model?: string; history?: Msg[]; ctx?: Context; mentions?: Mention[]; act?: { id: string; action: 'apply' | 'discard' | 'undo'; chat?: string }; chat?: string; chatAction?: { id: string; rename?: string; remove?: boolean } }

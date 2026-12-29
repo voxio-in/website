@@ -10,7 +10,7 @@ import { AiGlow, Toggle } from '#/components/dashboard/ui'
 import { GrowArea } from './GrowArea'
 import { INTERRUPT_OPTIONS, MODELS, PROVIDERS, SPECIAL_OUTPUTS, friendlyVar, prettyName, speaksAi, type Field } from '#/lib/workflow/registry'
 import { useModels } from '#/lib/workflow/useModels'
-import { ago } from '#/lib/dashboard/flowStatus'
+import { ago } from '#/lib/dashboard/format'
 import { SegmentTabs } from '#/components/dashboard/kit/SegmentTabs'
 import { toast } from '#/components/ui/halo-toast'
 

@@ -1,6 +1,7 @@
+import { CopyButton } from '#/components/dashboard/kit/ExpandButton'
 import { createFileRoute } from '@tanstack/react-router'
 
-import { CopyJson, Dropdown, Label, NumberUnit } from '#/components/dashboard/controls'
+import { Dropdown, Label, NumberUnit } from '#/components/dashboard/controls'
 import { AiGlow, SaveBar, Toggle, useDraft } from '#/components/dashboard/ui'
 
 export const Route = createFileRoute('/dashboard/flows/$flowId/vision')({
@@ -46,7 +47,7 @@ function VisionTab() {
       <section className="db-setcard">
         <div className="db-setcard-head">
           <h2 className="db-h2">Camera understanding</h2>
-          {v && <CopyJson value={v} />}
+          {v && <CopyButton solo text={() => JSON.stringify(v, null, 2)} label="Copy JSON" />}
         </div>
         <div className="db-knobs">
           <div className="db-knob-row">

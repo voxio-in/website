@@ -1,4 +1,4 @@
-// The enquiry form on /contact.
+// Messages to us: the form on /contact, and the one on /access for a password or an account.
 //
 // This used to compose a mailto: draft and hand it to the visitor's mail app,
 // which meant every enquiry depended on them having a mail client configured
@@ -12,13 +12,16 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 
-import { reachProblem } from '#/lib/reach'
+import { emailProblem, loginProblem, reachProblem } from '#/lib/reach'
+import { isAbout, type About } from '#/lib/topics'
 import { db, withDb } from '#/server/db'
 
 export type ContactInput = {
+  /** What it is about, when they chose something. */
+  about: About | null
   /** Empty when they didn't give one. */
   name: string
-  /** A phone number or an email address, whichever they gave. */
+  /** A phone number or an email address, whichever they gave. For a password: what they log in with. */
   reach: string
   org: string
   message: string
@@ -50,8 +53,9 @@ export const submitContact = createServerFn({ method: 'POST' })
     const name = clean(data.name, LIMITS.name)
     const reach = clean(data.reach, LIMITS.reach)
     const byEmail = reach.includes('@')
+    const about = isAbout(data.about) ? data.about : null
 
-    const wrong = reachProblem(reach)
+    const wrong = (about === 'password' ? loginProblem : about === 'account' ? emailProblem : reachProblem)(reach)
     if (wrong) return { ok: false, reason: wrong }
 
     const ip = clientIp()
@@ -78,7 +82,8 @@ export const submitContact = createServerFn({ method: 'POST' })
           // This column is required too, so a phone-only enquiry leaves it empty and puts the number first in the message.
           email: byEmail ? reach : '',
           org: clean(data.org, LIMITS.org) || null,
-          message: [!byEmail && `Phone: ${reach}`, clean(data.message, LIMITS.message)].filter(Boolean).join('\n\n') || null,
+          surface: about,
+          message: [!byEmail && `${about === 'password' ? 'Username' : 'Phone'}: ${reach}`, clean(data.message, LIMITS.message)].filter(Boolean).join('\n\n') || null,
           ip,
           userAgent: getRequest().headers.get('user-agent'),
         },

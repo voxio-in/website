@@ -1,6 +1,6 @@
-// Ask Voxio's test tool: puts a test of a flow into the chat. The test itself runs
+// Ask VAvo's test tool: puts a test of a flow into the chat. The test itself runs
 // in the panel with the Test tab's own components (ChatTest / BrowserTest, the
-// Voxio SDK and widget), started by the user; the model only says which flow and how.
+// VoxioAgents SDK and widget), started by the user; the model only says which flow and how.
 
 import type { AuthUser } from '#/server/session.server'
 import { db, withDb } from '#/server/db'

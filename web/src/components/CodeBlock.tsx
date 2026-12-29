@@ -1,4 +1,4 @@
-// A code block in Voxio's own look, after Cult UI's Code Block: tabs with a
+// A code block in VoxioAgents' own look, after Cult UI's Code Block: tabs with a
 // sliding underline, code that slides and unblurs in the direction you switch,
 // and an animated copy button. Syntax colours come from the brand palette as
 // CSS variables (codeblock.css), so the dashboard's light theme gets its own

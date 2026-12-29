@@ -1,6 +1,7 @@
 // An agent's Overview answers "is it working, and what do I do now?": its state and the one way
 // to try it, what it is made of (each part opens where it is changed), then its conversations.
 
+import { ago, num, plural } from '#/lib/dashboard/format'
 import { Link, createFileRoute, getRouteApi, useNavigate } from '@tanstack/react-router'
 import { CopyPlusIcon, DownloadIcon, EarIcon, GlobeIcon, KeyRoundIcon, MicIcon, PencilIcon, ScrollTextIcon, Share2Icon, Volume2Icon, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -9,20 +10,20 @@ import { AgentPic } from '#/components/dashboard/AgentPic'
 import { DaysCard } from '#/components/dashboard/Bars'
 import { ConversationDialog, type ConvoAgent } from '#/components/dashboard/Conversation'
 import { ConvoRow, ConvoRows, useFinder } from '#/components/dashboard/ConversationList'
-import Icon from '#/components/dashboard/Icon'
+import { CopyButton, ExpandButton } from '#/components/dashboard/kit/ExpandButton'
 import { ShareAgent } from '#/components/dashboard/ShareAgent'
 import { MenuButton, MoreMenu } from '#/components/dashboard/MoreMenu'
-import { Dialog, EmptyState, Notice, useFlow } from '#/components/dashboard/ui'
+import { Dialog, DialogActions, EmptyState, Notice, useFlow } from '#/components/dashboard/ui'
 import { toast } from '#/components/ui/halo-toast'
 import { ExportDialog } from '#/components/workflow/Transfer'
 import { maskKey, unwire } from '#/lib/dashboard/client'
-import { LIVE_DAYS, ago, connectionsOf, statusOf } from '#/lib/dashboard/flowStatus'
+import { LIVE_DAYS, connectionsOf, statusOf } from '#/lib/dashboard/flowStatus'
 import { languageNames, voiceOf } from '#/lib/dashboard/providers'
 import { unpackPoints } from '#/lib/dashboard/points'
 import { duplicateFlow, getAgentHome, rotateFlowKey, type AgentHome, type Found } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/flows/$flowId/')({
-  // ?session=<id> opens that conversation (from the Test page and Ask Voxio), ?session=last the newest.
+  // ?session=<id> opens that conversation (from the Test page and Ask VAvo), ?session=last the newest.
   validateSearch: (s: Record<string, unknown>): { session?: string } => (typeof s.session === 'string' ? { session: s.session } : {}),
   // Conversations are not part of the agent: list rows from server/sessions.server.ts, labelled there.
   loader: async ({ params }) => unwire<AgentHome>(await getAgentHome({ data: { key: params.flowId, limit: 8 } })),
@@ -31,7 +32,6 @@ export const Route = createFileRoute('/dashboard/flows/$flowId/')({
 
 const dashboard = getRouteApi('/dashboard')
 const DAY = 86_400_000
-const plural = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`
 
 function Overview() {
   const { labs } = dashboard.useRouteContext()
@@ -88,9 +88,9 @@ function Overview() {
             <span className="db-muted" suppressHydrationWarning>{line}{flow.owner ? `. This is ${flow.owner}’s agent.` : ''}</span>
           </p>
           <span className="db-btngroup" role="group" aria-label="This agent">
-            <CopyKey value={flow.key} />
+            <CopyButton text={flow.key} label="Copy key" title="The key your website or app uses to reach this agent" />
             <button type="button" className="db-gbtn" onClick={duplicate} disabled={busy} aria-busy={busy}><CopyPlusIcon size={20} /><span>Duplicate</span></button>
-            {labs && <button type="button" className="db-gbtn" onClick={() => setSharing(true)}><Share2Icon size={20} /><span>Share</span></button>}
+            {labs && <ExpandButton icon={<Share2Icon size={20} />} label="Share" onClick={() => setSharing(true)} />}
             <MoreMenu label="More for this agent">
               <MenuButton icon={<PencilIcon size={20} />} onClick={() => setNaming(true)}>Rename</MenuButton>
               <MenuButton icon={<DownloadIcon size={20} />} onClick={() => setExporting(true)}>Export</MenuButton>
@@ -124,10 +124,7 @@ function Overview() {
       {rekey && (
         <Dialog title="Make a new key?" onClose={() => setRekey(false)}>
           <p>The current key, <code>{maskKey(flow.key)}</code>, stops working straight away. Put the new one everywhere this agent is used, such as your website.</p>
-          <div className="db-btngroup db-dialog-split is-two" role="group">
-            <button type="button" className="db-gbtn" onClick={() => setRekey(false)}>Keep this key</button>
-            <button type="button" className="db-gbtn is-danger" disabled={busy} onClick={rotate}>{busy ? 'Making it…' : 'Make a new key'}</button>
-          </div>
+          <DialogActions danger cancel="Keep this key" onCancel={() => setRekey(false)} busy={busy} onAction={rotate} action={busy ? 'Making it…' : 'Make a new key'} />
         </Dialog>
       )}
     </div>
@@ -164,7 +161,7 @@ function Parts({ connections }: { connections: string[] }) {
     { to: 'voice', Icon: EarIcon, title: 'Hears', value: languageNames(flow.stt) || (flow.stt ? 'Any language' : 'Not set up yet'), small: words ? `Plus ${plural(words, 'word')} it must not miss` : 'No special words yet' },
     { to: 'workflow', Icon: ScrollTextIcon, title: 'Says', value: steps ? plural(steps, 'step') : 'Nothing yet', small: steps ? 'Read it or change it' : 'Add the first step' },
     { to: 'voice', Icon: Volume2Icon, title: 'Sounds like', value: voice?.name ?? 'Not set up yet', small: voice?.about ?? 'Choose a voice' },
-    { to: 'numbers', Icon: GlobeIcon, title: 'Connected to', value: first ?? 'No phone number', small: others.length ? `And ${others.join(', ')}` : first ? 'Numbers and calls' : 'Add one, or use its key on your website' },
+    { to: 'numbers', Icon: GlobeIcon, title: 'Connected to', value: first ?? 'No phone number', small: others.length ? `And ${num(others.length)} more` : first ? 'Numbers and calls' : 'Add one, or use its key on your website' },
   ]
   return (
     <nav className="db-parts" aria-label="How it works">
@@ -175,16 +172,6 @@ function Parts({ connections }: { connections: string[] }) {
         </Link>
       ))}
     </nav>
-  )
-}
-
-function CopyKey({ value }: { value: string }) {
-  const [done, setDone] = useState(false)
-  return (
-    <button type="button" className="db-gbtn" title="The key your website or app uses to reach this agent"
-      onClick={() => { void navigator.clipboard?.writeText(value); setDone(true); setTimeout(() => setDone(false), 1400) }}>
-      <Icon name={done ? 'check' : 'copy'} size={20} /><span>{done ? 'Copied' : 'Copy key'}</span>
-    </button>
   )
 }
 

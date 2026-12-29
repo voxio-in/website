@@ -30,3 +30,8 @@ const videoOf = (file: string): string | null => VIDEOS[`../assets/recordings/${
 export const CONVERSATION = videoOf('conversation.mp4')
 /** The website helper on a real website, for /webnav. Add website.mp4 when it is filmed. */
 export const WEBSITE_VIDEO = videoOf('website.mp4')
+
+const PICS = import.meta.glob<string>('../assets/recordings/*.{png,webp,jpg}', { eager: true, query: '?url', import: 'default' })
+
+/** The real review screen a person sees after a talk. Add review.png when it is captured. */
+export const REVIEW_SHOT: string | null = PICS['../assets/recordings/review.png'] ?? PICS['../assets/recordings/review.webp'] ?? null

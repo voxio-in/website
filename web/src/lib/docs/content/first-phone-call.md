@@ -2,7 +2,7 @@ A phone number lets anyone reach your agent without a website.
 
 ## 1. Get a number
 
-The Voxio team adds numbers to your account. [Ask us for one](/contact), and it appears in your dashboard.
+The VoxioAgents team adds numbers to your account. [Ask us for one](/contact), and it appears in your dashboard.
 
 ## 2. Connect it to your agent
 

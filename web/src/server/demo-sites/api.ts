@@ -25,7 +25,7 @@ const view = (r: { code: string; site: string; flowKey: string; expiresAt: Date;
 
 export const listDemoSites = createServerFn({ method: 'GET' }).handler(async (): Promise<Res<{ sites: DemoSite[]; links: DemoLinkView[] }>> => {
   const me = await admin()
-  if (!me) return { ok: false, reason: 'Only the Voxio team can do this.' }
+  if (!me) return { ok: false, reason: 'Only the VoxioAgents team can do this.' }
   const base = siteOrigin()
   const rows = await liveLinks(me, { site: { notIn: [AGENT, SESSION] } })
   return { ok: true, data: { sites: DEMO_SITES.map(({ id, name, what }) => ({ id, name, what })), links: rows.map((r) => view(r, base)) } }
@@ -35,7 +35,7 @@ export const createDemoLink = createServerFn({ method: 'POST' })
   .inputValidator((d: { site: string; ttlMinutes: number; look?: Record<string, unknown> }) => d)
   .handler(async ({ data }): Promise<Res<DemoLinkView>> => {
     const me = await admin()
-    if (!me) return { ok: false, reason: 'Only the Voxio team can do this.' }
+    if (!me) return { ok: false, reason: 'Only the VoxioAgents team can do this.' }
     if (!isDemoSite(data.site)) return { ok: false, reason: 'Pick one of the sample sites.' }
     const flowKey = await labFlowKey()
     if (!flowKey) return { ok: false, reason: 'The web-nav lab flow isn’t in the database.' }
@@ -48,6 +48,6 @@ export const revokeDemoLink = createServerFn({ method: 'POST' })
   .inputValidator((d: { code: string }) => d)
   .handler(async ({ data }): Promise<Res<null>> => {
     const me = await admin()
-    if (!me) return { ok: false, reason: 'Only the Voxio team can do this.' }
+    if (!me) return { ok: false, reason: 'Only the VoxioAgents team can do this.' }
     return (await endLink(me, data.code)) ? { ok: true, data: null } : { ok: false, reason: 'No such link.' }
   })

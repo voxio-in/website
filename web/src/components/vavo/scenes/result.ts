@@ -9,7 +9,7 @@ export const RESULT: Record<string, Script> = {
   'very-good-call': async (k) => {
     const fr = k.draw(176, 70, () => `<rect x="-36" y="-50" width="72" height="100" rx="6" fill="${C.PAPER}" stroke="${C.INK}" stroke-width="2.6"/><path d="M-36 -10H36" stroke="${C.INK}" stroke-width="2"/>`, { z: -2 })
     await k.all(k.fade(fr, 1, 160), k.walk(80, 130))
-    const sc = await k.pop('card', 110, 60, { w: 30, h: 24, t: '9/10' })
+    const sc = await k.pop('card', 110, 60, { w: 30, h: 24, t: '90%+' })
     await k.arc(sc, 176, 40, 20, 300)
     const mg = await k.pop('ball', 176, 28, { w: 4, c: C.GOLD }, 140); void mg
     await glad(k)
@@ -28,19 +28,19 @@ export const RESULT: Record<string, Script> = {
     void nw; await k.to(k.a, { sy: 1 }, 200); await k.look(166, G - 64); await glad(k)
   },
   'same-as-last-time': async (k) => {
-    const a = await k.pop('card', 60, 70, { w: 34, h: 24, t: '7' }), b = await k.pop('card', 180, 70, { w: 34, h: 24, t: '7' })
+    const a = await k.pop('card', 60, 70, { w: 34, h: 24, t: '=' }), b = await k.pop('card', 180, 70, { w: 34, h: 24, t: '=' })
     await k.look(60, 70); await k.wait(300); await k.look(180, 70); await k.wait(300)
     await k.to(k.a, { y: G - 5, sy: 1.06 }, 120); await k.to(k.a, { y: G, sy: 1 }, 200); void a; void b
   },
   'needs-work': async (k) => {
-    const sc = await k.pop('card', 176, 80, { w: 40, h: 26, t: '4/10', s: 1.2 })
-    const ch = k.put('chair', 136, G, { s: 0.9 }); await k.fade(ch, 1, 160)
-    await k.walk(130, 100); await k.look(176, 80); await k.wait(400); await k.nod(1); void sc
+    const sc = await k.pop('card', 176, 80, { w: 40, h: 26, t: '< 50%', s: 1.2 })
+    const ch = k.put('chair', 60, G, { s: 1.1, z: -1 }); await k.fade(ch, 1, 160)
+    await k.to(ch, { x: 124 }, 360); await k.arc(k.a, 124, G - 18, 14, 260); await k.look(176, 80); await k.wait(400); await k.nod(1); void sc
   },
   'caller-was-upset': async (k) => {
     await k.to(k.a, { y: G + 2, sy: 0.92, ly: 0.8, blink: 0.3 }, 500); await k.wait(1200); await k.to(k.a, { sy: 1, y: G, ly: 0, blink: 0 }, 500)
   },
-  'very-short-call': async (k) => { const c = await k.pop('card', 120, 50, { w: 42, h: 24, t: '0:06' }); void c; await k.gaze(0, -0.8); await k.wait(600) },
+  'very-short-call': async (k) => { const c = await k.pop('card', 120, 50, { w: 42, h: 24, t: '< 0:20' }); void c; await k.gaze(0, -0.8); await k.wait(600) },
   'very-long-call': async (k) => {
     const ph = await k.pop('phone', 30, 4, { on: k.a }, 160)
     k.face('sleep'); await k.to(k.a, { r: -8 }, 600)

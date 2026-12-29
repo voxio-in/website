@@ -14,7 +14,6 @@
 
 /* The line at the very end of the page that knows which shape it is on (SiteFooter.tsx). */
 .vx-foot [data-shape] { display: none; }
-.vx-foot [data-shape="any"] { display: block; }
 /* What stands in for a live demo on a watch (BigScreen.tsx). */
 .vx-wrist { display: none; }
 
@@ -41,9 +40,10 @@
 @media (max-width: 640px) and (orientation: portrait) {
   /* The open menu sits at the bottom of the screen, where the thumb is. */
   .vx-menu-links::before { content: ""; margin-top: auto; }
-  /* The avatars are one row to swipe along; the next name is cut off so you know there is more. */
-  .vx-show .vx-tabs { flex-wrap: nowrap; justify-content: flex-start; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .vx-show .vx-tabs button { flex: none; padding: 0 20px; }
+  /* The characters are one row to swipe along; the next name is cut off so you know there is more. */
+  .vx-meet .vx-tabs { flex-wrap: nowrap; justify-content: flex-start; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .vx-meet .vx-tabs button { flex: none; padding: 0 15px; }
+  .vx-words { font-size: 17px; }
 }
 
 /* ---- sideways ---- */
@@ -61,11 +61,14 @@
   .vx-scene--mid { min-height: 118svh; margin-top: 70px; }
   .vx-scene--mid .vx-scene-words { padding-top: 46px; }
   .vx-sec { padding-top: 64px; }
-  /* The avatar fills the height, as on a video call, with the names beside it. */
-  .vx-show { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 22px; margin-top: 22px; scroll-margin: 10px; }
-  .vx-show .vx-stage { width: min(calc((100svh - 20px) * 16 / 9), calc(100vw - 240px)); margin: 0; }
-  .vx-show .vx-tabs { flex-direction: column; align-items: flex-start; margin: 0; }
-  .vx-founder { grid-template-columns: 1fr 1.3fr; padding-top: 80px; gap: 36px; }
+  /* The character fills the height, as on a video call, with the words, the controls and the names beside it. */
+  .vx-meet { display: grid; grid-template-columns: auto minmax(0, 270px); justify-content: center; align-items: center; gap: 22px; margin-top: 22px; scroll-margin: 10px; text-align: left; }
+  .vx-meet .vx-stage { width: min(calc((100svh - 20px) * 16 / 9), calc(100vw - 340px)); margin: 0; }
+  .vx-meet-side > :first-child { margin-top: 0; }
+  .vx-meet .vx-tabs { flex-direction: column; align-items: flex-start; margin: 12px 0 0; }
+  .vx-meet :is(.vx-words, .vx-say, .vx-after) { margin-inline: 0; }
+  .vx-meet .vx-words { font-size: 16px; }
+  .vx-meet :is(.vx-talkbar-turn, .vx-talkbar-row) { justify-content: flex-start; }
   .vx-portrait { aspect-ratio: 1; }
   .vx-foot [data-shape] { display: none; }
   .vx-foot [data-shape="sideways"] { display: block; }
@@ -104,7 +107,6 @@
   /* Two columns, like an open notebook. */
   .vx-split, .vx-founder { grid-template-columns: 1fr 1fr; gap: 34px; }
   .vx-split .vx-rows dl > div { grid-template-columns: 1fr; gap: 0; }
-  .vx-founder h1 { font-size: 42px; }
   .vx-portrait { aspect-ratio: 4 / 5; }
   .vx-cols { grid-template-columns: repeat(2, 1fr); }
   .vx-cols li { display: block; }
@@ -138,7 +140,7 @@
   .vx-sec > .vx-sec-head { grid-column: 1; grid-row: 1 / span 9; position: sticky; top: 100px; margin-inline: 28px; }
   .vx-sec h2 { font-size: 38px; }
   .vx-stage { margin-inline: 0; }
-  .vx-show .vx-tabs { flex-wrap: wrap; justify-content: center; margin-inline: 0; overflow: visible; }
+  .vx-meet .vx-tabs { flex-wrap: wrap; justify-content: center; margin-inline: 0; overflow: visible; }
   .vx-split, .vx-cols, .vx-demo-fields { grid-template-columns: 1fr; }
   .vx-demo-links { grid-template-columns: 1fr 1fr; }
   .vx-demo-say { flex-direction: column; align-items: flex-start; }
@@ -160,12 +162,13 @@
   .vx-scene--top:not(.vx-scene--form) .vx-scene-words { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; height: var(--upper); padding-block: 76px 22px; position: relative; }
   .vx-scene--top:not(.vx-scene--form) .vx-scene-words h1 { font-size: clamp(34px, calc(var(--upper) * 0.14), 64px); }
   .vx-scene--top:not(.vx-scene--form) .vx-scene-go { position: absolute; top: calc(100% + var(--crease) + 40px); left: 0; margin: 0; }
-  /* The avatar stands up in the top half and its controls lie flat in the bottom one. */
-  .vx-show { display: grid; grid-template-rows: var(--upper) 1fr; row-gap: var(--crease); min-height: 100svh; margin-top: 30px; scroll-snap-align: start; }
-  .vx-show .vx-stage { display: grid; place-items: center; width: min(100%, calc((var(--upper) - 76px) * 16 / 9)); max-width: none; margin: 76px auto 0; }
-  .vx-show .vx-tabs { flex-flow: row wrap; align-content: center; justify-content: center; margin: 0; overflow: visible; }
-  .vx-show .vx-tabs button { min-height: 60px; padding: 0 28px; font-size: 20px; }
-  html:has(.vx-show) { scroll-snap-type: y proximity; }
+  /* The character stands up in the top half; the words and controls lie flat in the bottom one. */
+  .vx-meet { display: grid; grid-template-rows: var(--upper) 1fr; row-gap: var(--crease); min-height: 100svh; margin-top: 30px; scroll-snap-align: start; }
+  .vx-meet .vx-stage { display: grid; place-items: center; width: min(100%, calc((var(--upper) - 76px) * 16 / 9)); max-width: none; margin: 76px auto 0; }
+  .vx-meet-side { align-self: center; }
+  .vx-meet .vx-tabs { flex-flow: row wrap; align-content: center; justify-content: center; margin: 16px 0 0; overflow: visible; }
+  .vx-meet .vx-tabs button { min-height: 60px; padding: 0 28px; font-size: 20px; }
+  html:has(.vx-meet) { scroll-snap-type: y proximity; }
   .vx-foot [data-shape] { display: none; }
   .vx-foot [data-shape="laptop"] { display: block; }
 }
@@ -183,8 +186,9 @@
   .vx-scene h2 { font-size: 84px; }
   .vx-scene .vx-lead { font-size: 24px; }
   .vx-scene--mid { min-height: 940px; }
-  .vx-sec { max-width: 1400px; padding-top: 160px; }
-  .vx-sec h2 { font-size: 72px; }
+  .vx-sec { max-width: 1400px; padding-top: 120px; }
+  .vx-sec h2 { font-size: 56px; }
+  .vx-sec--small h2 { font-size: 38px; }
   .vx-stage { max-width: 1280px; }
 }
 
@@ -195,9 +199,12 @@
   .vx-scene h1 br { display: none; }
   .vx-scene--top { min-height: 100svh; }
   .vx-scene--top .vx-scene-words { padding-top: 22svh; }
-  .vx-show { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 48px; margin-top: 38px; }
-  .vx-show .vx-stage { width: 100%; margin: 0; }
-  .vx-show .vx-tabs { flex-direction: column; align-items: flex-start; margin: 0; }
+  .vx-meet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: center; gap: 48px; margin-top: 38px; text-align: left; }
+  .vx-meet .vx-stage { width: 100%; margin: 0; }
+  .vx-meet-side > :first-child { margin-top: 0; }
+  .vx-meet .vx-tabs { flex-direction: column; align-items: flex-start; margin: 16px 0 0; }
+  .vx-meet :is(.vx-words, .vx-say, .vx-after) { margin-inline: 0; }
+  .vx-meet :is(.vx-talkbar-turn, .vx-talkbar-row) { justify-content: flex-start; }
   .vx-foot [data-shape] { display: none; }
   .vx-foot [data-shape="wide"] { display: block; }
 }
@@ -230,13 +237,13 @@
   .vx-site :is(.vx-cols, .vx-story, .vx-split) { grid-template-columns: minmax(0, 1fr); }
   .vx-site :is(h1, h2, h3, p) { overflow-wrap: anywhere; }
   .vx-story img { max-width: 100%; height: auto; }
-  .vx-phone-top { flex-wrap: wrap; }
   .vx-sec { padding: 46px 14px 0; }
   .vx-stage { margin-inline: -14px; }
   /* Closer to the person: on a wrist a whole room is too small to see. */
   .vx-stage, .vx-stage :is(img, video) { aspect-ratio: 1; object-fit: cover; }
-  .vx-show .vx-tabs { margin-inline: -14px; padding-inline: 14px; }
-  .vx-show .vx-tabs button { padding: 0 16px; font-size: 16px; }
+  .vx-meet .vx-tabs { margin-inline: -14px; padding-inline: 14px; }
+  .vx-meet .vx-tabs button { padding: 0 16px; font-size: 16px; }
+  .vx-words { font-size: 15px; padding: 10px 14px; }
   .vx-big { display: none; }
   .vx-wrist { display: block; margin-top: 18px; text-align: center; }
   .vx-total { font-size: 34px; }

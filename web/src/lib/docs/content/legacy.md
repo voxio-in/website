@@ -1,4 +1,4 @@
-Some pages still use Voxio’s first version, the 1.x package. Those pages keep working. This page helps you read that code and move it to the new version.
+Some pages still use the first version of VoxioAgents, the 1.x package. Those pages keep working. This page helps you read that code and move it to the new version.
 
 ## Why move
 

@@ -1,21 +1,25 @@
-// Numbers, for the Voxio team: every number Voxio rents, who owns it, and which
+// Numbers, for the VoxioAgents team: every number VoxioAgents rents, who owns it, and which
 // flow answers it. The one decision made here is "who gets this number"; a
 // customer then attaches it to a flow from that flow's Numbers & calls tab.
 // Admins only (the server checks too). See docs/NUMBER_OWNERSHIP.md.
 
+import { MoreMenu, MenuButton } from '#/components/dashboard/MoreMenu'
+import { useMore } from '#/components/dashboard/MoreList'
+import { When } from '#/components/dashboard/When'
+import { num, plural } from '#/lib/dashboard/format'
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
+import { Trash2Icon, UserRoundIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Dropdown } from '#/components/dashboard/controls'
 import Icon from '#/components/dashboard/Icon'
 import { TableCard, TableFilter } from '#/components/dashboard/TableCard'
-import { Dialog, Notice } from '#/components/dashboard/ui'
-import { fmtDate, unwire } from '#/lib/dashboard/client'
+import { Dialog, DialogActions, Notice } from '#/components/dashboard/ui'
+import { unwire } from '#/lib/dashboard/client'
 import { addNumber, getNumberAdmin, removeLegacyAttachment, removeNumber, setNumberOwner, type AdminNumber, type NumberAdmin } from '#/server/dashboard/numbers'
 
 export const Route = createFileRoute('/dashboard/numbers')({
   staleTime: 5_000,
-  pendingMs: 800,
   loader: async () => unwire<NumberAdmin>(await getNumberAdmin()),
   component: Numbers,
 })
@@ -45,7 +49,7 @@ function Numbers() {
   const data = res.ok ? res.data : null
   const users = data?.users ?? []
   const userOptions = useMemo(() => [
-    { value: NOBODY, label: 'Nobody', hint: 'Voxio keeps it' },
+    { value: NOBODY, label: 'Nobody', hint: 'VoxioAgents keeps it' },
     ...users.map((u) => ({ value: u.id, label: u.email, hint: u.name || undefined })),
   ], [users])
   const nameOf = (id: string) => users.find((u) => u.id === id)?.email ?? 'nobody'
@@ -59,6 +63,8 @@ function Numbers() {
       return !t || `${n.phone_number} ${n.owner?.email ?? ''} ${n.owner?.name ?? ''} ${n.flow?.name ?? ''}`.toLowerCase().replace(/[\s-]/g, '').includes(t)
     })
   }, [data, q, show])
+
+  const { shown, more } = useMore(rows)
 
   if (!res.ok) {
     return (
@@ -79,14 +85,6 @@ function Numbers() {
     return r.ok
   }
 
-  // Changing the owner of an attached number detaches it, so say so first.
-  const changeOwner = (n: AdminNumber, userId: string) => {
-    if ((n.owner?.id ?? NOBODY) === userId) return
-    if (n.flow) return setAsk({ kind: 'owner', n, userId })
-    void run(() => setNumberOwner({ data: { phone: n.phone_number, userId: userId || null } }),
-      userId ? `${n.phone_number} now belongs to ${nameOf(userId)}.` : `${n.phone_number} is back with Voxio.`)
-  }
-
   const add = async () => {
     const ok = await run(() => addNumber({ data: { phone, userId: newOwner || null } }),
       newOwner ? `Added, and given to ${nameOf(newOwner)}.` : 'Added. Give it to someone below.')
@@ -103,7 +101,7 @@ function Numbers() {
       <header className="db-pagehead">
         <div>
           <h1 className="db-h1">Numbers</h1>
-          <p className="db-sub">Every number Voxio rents. Give one to a customer, and they can attach it to their agents on the agent’s Numbers page.</p>
+          <p className="db-sub">Every number VoxioAgents rents. Give one to a customer, and they can attach it to their agents on the agent’s Numbers page.</p>
         </div>
       </header>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
@@ -112,7 +110,7 @@ function Numbers() {
         <div className="db-setcard-head">
           <div>
             <h2 className="db-h2">Add a number</h2>
-            <p className="db-setcard-sub">A number Voxio has rented from the carrier. Calls to it still need the carrier pointed at Voxio.</p>
+            <p className="db-setcard-sub">A number VoxioAgents has rented from the carrier. Calls to it still need the carrier pointed at VoxioAgents.</p>
           </div>
         </div>
         <div className="db-attach-row db-numadd">
@@ -125,33 +123,32 @@ function Numbers() {
 
       <TableCard
         title="All numbers"
-        description={counts.total ? `${counts.total} number${counts.total === 1 ? '' : 's'}, ${counts.free} not given to anyone.` : undefined}
-        search={counts.total ? { value: q, onChange: setQ, placeholder: 'Search by number, owner or agent', count: `${rows.length} of ${counts.total}` } : undefined}
+        description={counts.total ? `${plural(counts.total, 'number')}, ${num(counts.free)} not given to anyone.` : undefined}
+        search={counts.total ? { value: q, onChange: setQ, placeholder: 'Search by number, owner or agent', count: rows.length === counts.total ? undefined : `${num(rows.length)} of ${num(counts.total)}` } : undefined}
         filters={counts.total ? <TableFilter label="Show" value={show} options={SHOW} onChange={setShow} /> : undefined}
       >
         {!counts.total ? <p className="db-tcard-empty">No numbers yet. Add the first one above.</p>
           : !rows.length ? <p className="db-tcard-empty">No numbers match. Try another search or filter.</p> : (
           <table className="db-table db-numtable">
             <thead>
-              <tr><th>Number</th><th>Belongs to</th><th>Answering</th><th>Added</th><th aria-label="Remove" /></tr>
+              <tr><th>Number</th><th>Belongs to</th><th>Answering</th><th>Added</th><th aria-label="More" /></tr>
             </thead>
             <tbody>
-              {rows.map((n) => (
+              {shown.map((n) => (
                 <tr key={n.phone_number}>
-                  <td className="db-mono">{n.phone_number}<span className="db-muted"> · {n.provider}</span></td>
-                  <td className="db-ownercell">
-                    <Dropdown value={n.owner?.id ?? NOBODY} options={userOptions} onChange={(v) => changeOwner(n, v)} aria-label={`Who owns ${n.phone_number}`} />
-                  </td>
+                  <td><b className="db-numcell">{n.phone_number}</b><small className="db-muted">{n.provider}</small></td>
+                  <td>{n.owner ? <span className="db-name" title={n.owner.email}>{n.owner.email}</span> : <span className="db-muted">Nobody</span>}</td>
                   <td>
                     {n.flow
-                      ? <Link to="/dashboard/flows/$flowId/numbers" params={{ flowId: n.flow.key }} className="db-textlink">{n.flow.name}</Link>
+                      ? <Link to="/dashboard/flows/$flowId/numbers" params={{ flowId: n.flow.key }} className="db-textlink db-name" title={n.flow.name}>{n.flow.name}</Link>
                       : <span className="db-muted">{n.owner ? 'Not attached yet' : '—'}</span>}
                   </td>
-                  <td className="db-whencell">{fmtDate(n.added_at)}</td>
+                  <td className="db-whencell"><When day at={n.added_at} /></td>
                   <td className="db-actcell">
-                    <button className="db-iconbtn is-danger" title="Remove from the list" aria-label={`Remove ${n.phone_number}`} onClick={() => setAsk({ kind: 'remove', n })}>
-                      <Icon name="trash" size={17} />
-                    </button>
+                    <MoreMenu label={`More for ${n.phone_number}`} className="db-iconbtn">
+                      <MenuButton icon={<UserRoundIcon size={20} />} onClick={() => setAsk({ kind: 'owner', n, userId: n.owner?.id ?? NOBODY })}>{n.owner ? 'Change who has it' : 'Give it to someone'}</MenuButton>
+                      <MenuButton danger icon={<Trash2Icon size={20} />} onClick={() => setAsk({ kind: 'remove', n })}>Remove</MenuButton>
+                    </MoreMenu>
                   </td>
                 </tr>
               ))}
@@ -159,10 +156,11 @@ function Numbers() {
           </table>
         )}
       </TableCard>
+      {more}
 
       {data!.legacy.length > 0 && (
         <TableCard title="Attached, but not on the list"
-          description="These are attached to an account but aren't on the list of numbers Voxio rents; they were attached before ownership existed. Keep the real ones (they're added to the list, owned by that account, and keep answering). Detach the rest.">
+          description="These are attached to an account but aren't on the list of numbers VoxioAgents rents; they were attached before ownership existed. Keep the real ones (they're added to the list, owned by that account, and keep answering). Detach the rest.">
           <table className="db-table db-numtable">
             <thead><tr><th>Number</th><th>Account</th><th>Answering</th><th aria-label="Actions" /></tr></thead>
             <tbody>
@@ -190,23 +188,21 @@ function Numbers() {
         </TableCard>
       )}
 
-      {ask && (
-        <Dialog title={ask.kind === 'remove' ? `Remove ${ask.n.phone_number}?` : `Give ${ask.n.phone_number} to ${nameOf(ask.userId)}?`} onClose={() => setAsk(null)}>
-          <p>
-            {ask.kind === 'remove'
-              ? <>It comes off the list{ask.n.flow ? <> and stops answering <b>{ask.n.flow.name}</b></> : null}. Do this only when Voxio no longer rents it.</>
-              : <>It answers <b>{ask.n.flow!.name}</b> ({ask.n.flow!.ownerEmail}) right now. Changing who owns it detaches it, so that agent stops answering at once.</>}
-          </p>
-          <div className="db-btngroup db-dialog-split" role="group">
-            <button type="button" className="db-gbtn" onClick={() => setAsk(null)}>Cancel</button>
-            <button type="button" className="db-gbtn is-lead is-danger" disabled={busy}
-              onClick={() => ask.kind === 'remove'
-                ? run(() => removeNumber({ data: { phone: ask.n.phone_number } }), `${ask.n.phone_number} removed.`)
-                : run(() => setNumberOwner({ data: { phone: ask.n.phone_number, userId: ask.userId || null } }),
-                  ask.userId ? `${ask.n.phone_number} now belongs to ${nameOf(ask.userId)}.` : `${ask.n.phone_number} is back with Voxio.`)}>
-              {ask.kind === 'remove' ? 'Remove' : 'Change owner'}
-            </button>
-          </div>
+      {ask?.kind === 'remove' && (
+        <Dialog title={`Remove ${ask.n.phone_number}?`} onClose={() => setAsk(null)}>
+          <p>It comes off the list{ask.n.flow ? <> and stops answering <b>{ask.n.flow.name}</b></> : null}. Do this only when VoxioAgents no longer rents it.</p>
+          <DialogActions danger cancel="Keep it" onCancel={() => setAsk(null)} busy={busy} onAction={() => run(() => removeNumber({ data: { phone: ask.n.phone_number } }), `${ask.n.phone_number} removed.`)} action="Remove" />
+        </Dialog>
+      )}
+      {ask?.kind === 'owner' && (
+        <Dialog title={`Who has ${ask.n.phone_number}?`} onClose={() => setAsk(null)}>
+          <Dropdown value={ask.userId} options={userOptions} onChange={(userId) => setAsk({ ...ask, userId })} aria-label="Who has it" />
+          {ask.n.flow && ask.userId !== (ask.n.owner?.id ?? NOBODY) && (
+            <Notice>It answers <b>{ask.n.flow.name}</b> ({ask.n.flow.ownerEmail}) right now. Changing who has it detaches it, so that agent stops answering at once.</Notice>
+          )}
+          <DialogActions onCancel={() => setAsk(null)} busy={busy} disabled={ask.userId === (ask.n.owner?.id ?? NOBODY)} action={busy ? 'Saving…' : 'Save'}
+            onAction={() => run(() => setNumberOwner({ data: { phone: ask.n.phone_number, userId: ask.userId || null } }),
+              ask.userId ? `${ask.n.phone_number} now belongs to ${nameOf(ask.userId)}.` : `${ask.n.phone_number} is back with VoxioAgents.`)} />
         </Dialog>
       )}
     </div>

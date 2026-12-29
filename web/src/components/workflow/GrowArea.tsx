@@ -2,12 +2,14 @@
 // scrolls. "Open large" morphs the box into a full-screen editor (Motion shared
 // layout), and closing morphs it back. Escape closes.
 
+import { ExpandButton } from '#/components/dashboard/kit/ExpandButton'
+import { plural } from '#/lib/dashboard/format'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Maximize2Icon, XIcon } from 'lucide-react'
 
-export function GrowArea({ value, onChange, placeholder, title, className = '', glow, minRows = 2 }: {
+export function GrowArea({ value, onChange, placeholder, title, className = '', glow, minRows = 2, bare }: {
   value: string
   onChange: (v: string) => void
   placeholder?: string
@@ -17,6 +19,8 @@ export function GrowArea({ value, onChange, placeholder, title, className = '', 
   /** Wraps the small box, e.g. the AI glow. */
   glow?: (area: React.ReactNode) => React.ReactNode
   minRows?: number
+  /** Only the words: no count or "Open large", for a line or two of speech. */
+  bare?: boolean
 }) {
   const id = useId()
   const [big, setBig] = useState(false)
@@ -49,10 +53,10 @@ export function GrowArea({ value, onChange, placeholder, title, className = '', 
     <div className="wf-grow-wrap">
       {!big && (glow ? glow(small) : small)}
       {big && <div className="wf-grow-ghost" />}
-      <div className="wf-prompt-foot">
-        <span>{words ? `${words.toLocaleString()} word${words === 1 ? '' : 's'}` : 'Empty'}</span>
-        <button type="button" className="db-copyjson" onClick={() => setBig(true)}><Maximize2Icon size={14} />Open large</button>
-      </div>
+      {!bare && <div className="wf-prompt-foot">
+        <span>{words ? plural(words, 'word') : 'Empty'}</span>
+        <ExpandButton solo icon={<Maximize2Icon size={18} />} label="Open large" onClick={() => setBig(true)} />
+      </div>}
       {typeof document !== 'undefined' && createPortal(
         <AnimatePresence>
           {big && (
@@ -61,7 +65,7 @@ export function GrowArea({ value, onChange, placeholder, title, className = '', 
                 <motion.div className="wf-big-inner" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ delay: 0.12, duration: 0.2 }}>
                   <div className="wf-big-head">
                     <h2 className="db-h2">{title}</h2>
-                    <span className="db-muted">{words ? `${words.toLocaleString()} words` : 'Empty'}</span>
+                    <span className="db-muted">{words ? plural(words, 'word') : 'Empty'}</span>
                     <button type="button" className="db-iconbtn" onClick={() => setBig(false)} aria-label="Close"><XIcon size={20} /></button>
                   </div>
                   <textarea className="db-in wf-big-text" value={value} placeholder={placeholder} spellCheck autoFocus

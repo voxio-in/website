@@ -25,4 +25,4 @@ runtime: { "voice-isolation": 0.4, "remove_tts_tags": true }
 ## Advanced
 
 @set xml | Your own Plivo instructions | XML text | written for you | The instructions Plivo, the phone company behind the numbers, follows to connect a call.
-Voxio writes this for you. Only send your own if our team asked you to.
+VoxioAgents writes this for you. Only send your own if our team asked you to.

@@ -1,8 +1,10 @@
-// Web-nav lab, for the Voxio team: pick a flow and open the sample clinic site
+// Web-nav lab, for the VoxioAgents team: pick a flow and open the sample clinic site
 // (/lab/$page) with the voice button on it. That site runs the SDK's own web
 // actions, so this is where web navigation is tested end to end. Admins only
 // (the rail hides it and /lab checks again).
 
+import { copyText } from '#/lib/dashboard/copy'
+import { fmtDate, fmtTime } from '#/lib/dashboard/format'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 
@@ -21,7 +23,6 @@ import { closeWebsite, listOpenWebsites, openWebsite, sessionLogOf } from '#/ser
 export const Route = createFileRoute('/dashboard/webnav-lab')({
   beforeLoad: ({ context }) => { if (!context.labs) throw redirect({ to: '/dashboard' }) },
   staleTime: 30_000,
-  pendingMs: 800,
   loader: async () => unwire<FlowSummary[]>(await listFlows()),
   component: WebNavLab,
 })
@@ -199,7 +200,7 @@ function WebNavLab() {
                 { value: 'map', label: 'Maps the whole site first', hint: '2–3 min' },
               ]} />
           </Row>
-          <Row label="Use what Voxio knows about the site" info="Off: she acts as if she has never seen the site. The map is still recorded.">
+          <Row label="Use what VoxioAgents knows about the site" info="Off: she acts as if she has never seen the site. The map is still recorded.">
             <Toggle on={look.siteData === 'use'} onChange={(on) => setLook({ siteData: on ? 'use' : 'none' })} />
           </Row>
         </Section>
@@ -233,35 +234,6 @@ type Opened = { id: string; url: string; startedAt: string; state: 'running' | '
  * A window's whole log, every line with its time, as the terminal shows it. Follows new lines while you are at the
  * bottom; scroll up to read and it stays put. Copy takes all of it.
  */
-/**
- * Copies text. The clipboard API exists only on secure pages (https, or localhost by name); opened by IP or another
- * host name it is missing, and Copy did nothing. The fallback copies through a hidden text box, which works anywhere.
- */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text)
-      return true
-    }
-  } catch {
-    // denied: the fallback below
-  }
-  const ta = document.createElement('textarea')
-  ta.value = text
-  ta.setAttribute('readonly', '')
-  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none'
-  document.body.appendChild(ta)
-  ta.select()
-  let ok = false
-  try {
-    ok = document.execCommand('copy')
-  } catch {
-    ok = false
-  }
-  ta.remove()
-  return ok
-}
-
 /** A copy button that says whether it worked. `get` may fetch the text first (the session log). */
 function CopyBtn({ get, label, small }: { get: () => string | Promise<string | null>; label: string; small?: boolean }) {
   const [said, setSaid] = useState('')
@@ -380,7 +352,7 @@ function OpenWebsite() {
             <div key={o.id} className="db-lab-win">
               <div className="db-lab-win-head">
                 <strong>{o.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</strong>
-                <span className="db-sub">{o.state === 'running' ? 'Open' : `Closed${o.exitCode ? ` (code ${o.exitCode})` : ''}`} · {new Date(o.startedAt).toLocaleTimeString()}</span>
+                <span className="db-sub">{o.state === 'running' ? 'Open' : `Closed${o.exitCode ? ` (code ${o.exitCode})` : ''}`} · {fmtTime(o.startedAt)}</span>
                 {o.state === 'running' && <button type="button" className="db-btn" onClick={() => void closeWebsite({ data: { id: o.id } }).then(refresh)}>Close</button>}
               </div>
               {o.tail.length > 0 && <FullLog id={o.id} lines={o.tail} log={o.log} sessionLog={o.sessionLog} />}
@@ -461,7 +433,7 @@ function DemoLinks({ look }: { look: Look }) {
                 <tr key={l.code}>
                   <td><a href={l.url} target="_blank" rel="noreferrer"><code>/d/{l.code}</code></a></td>
                   <td>{l.siteName}</td>
-                  <td title={new Date(l.expiresAt).toLocaleString()}>{timeLeft(l.expiresAt)}</td>
+                  <td title={fmtDate(l.expiresAt)}>{timeLeft(l.expiresAt)}</td>
                   <td className="db-lab-acts"><CopyBtn small label="Copy" get={() => l.url} /> <button type="button" className="db-lab-linecopy" onClick={() => void revoke(l.code)}>Revoke</button></td>
                 </tr>
               ))}

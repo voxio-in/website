@@ -5,6 +5,10 @@
 #   bash scripts/db-to-rds.sh
 # Passwords are read from .env and Secrets Manager and never printed.
 set -euo pipefail
+
+# The site runs on RDS since 2026-12-18: another copy would replace live data with old data.
+echo "Stopped: the site already runs on RDS. Copying Neon over it would lose live data."
+exit 1
 cd "$(dirname "$0")/.."
 
 B="${PG_BIN:-/c/Program Files/PostgreSQL/18/pgAdmin 4/runtime}"

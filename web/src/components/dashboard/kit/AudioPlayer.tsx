@@ -5,6 +5,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { DownloadIcon, Volume1Icon, Volume2Icon, VolumeXIcon } from 'lucide-react'
 
+import { SkipIcon } from './SkipIcon'
+
 const SPEEDS = [1, 1.25, 1.5, 2]
 
 const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
@@ -37,6 +39,7 @@ export function AudioPlayer({ src, bars = 72, autoPlay = true, compact = false, 
   useEffect(() => {
     let dead = false
     setPeaks(null)
+    setDur(0)
     setFailed(false)
     ;(async () => {
       try {
@@ -44,6 +47,8 @@ export function AudioPlayer({ src, bars = 72, autoPlay = true, compact = false, 
         const ctx = new AudioContext()
         const audio = await ctx.decodeAudioData(buf)
         ctx.close()
+        // Some recordings don't say how long they are; the sound itself does.
+        if (!dead) setDur(audio.duration)
         const data = audio.getChannelData(0)
         const step = Math.floor(data.length / bars)
         const out: number[] = []
@@ -120,7 +125,7 @@ export function AudioPlayer({ src, bars = 72, autoPlay = true, compact = false, 
     <div className={`db-player${compact ? ' is-compact' : ''}`}>
       <audio ref={ref} src={src} preload="auto"
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => setFailed(true)}
-        onTimeUpdate={(e) => { setT(e.currentTarget.currentTime); onTime?.(e.currentTarget.currentTime) }} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} />
+        onTimeUpdate={(e) => { setT(e.currentTarget.currentTime); onTime?.(e.currentTarget.currentTime) }} onDurationChange={(e) => { if (Number.isFinite(e.currentTarget.duration)) setDur(e.currentTarget.duration) }} />
       <button className="db-playbtn" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
         {playing
           ? <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2" /><rect x="14" y="5" width="4" height="14" rx="1.2" /></svg>
@@ -159,15 +164,5 @@ export function AudioPlayer({ src, bars = 72, autoPlay = true, compact = false, 
         </>
       )}
     </div>
-  )
-}
-
-/** A circular arrow with 10 in it. */
-function SkipIcon({ back }: { back?: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={back ? undefined : { transform: 'scaleX(-1)' }}>
-      <path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4.5h4.5" />
-      <text x="12" y="15.5" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="currentColor" stroke="none" style={back ? undefined : { transform: 'scaleX(-1)', transformOrigin: '12px 12px' }}>10</text>
-    </svg>
   )
 }

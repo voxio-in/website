@@ -2,7 +2,7 @@
 // src/lib/voice/roleplays\cherylCustoms.ts — the graph the running deployment
 // sends — copied with two edits and no others:
 
-import { accentSpeech, type AccentId } from '#/lib/accents';
+import { accentSpeech, type AccentId, elevenlabs } from '#/lib/accents';
 import { buildVoiceCustoms, roleplayWebhook, sttForAccent } from './shared';
 import {
   CHERYL_FEEDBACK_PROMPT,
@@ -12,25 +12,26 @@ import {
   type CherylFrame,
 } from "./cherylPrompt";
 
-/** The two avatar faces, by the labels the model returns as `frame`. */
+/** Her face, by the labels the model returns as `frame`. Both moods use the one resting clip: she has no
+    separate settled face yet, and Home hands over to this clip's first frame (components/home/SitDown). */
 export const CHERYL_FACES: { uuid: string; label: CherylFrame; usage: string }[] =
   [
     {
-      uuid: "11f6dbe7-797c-4a1b-8da1-12164c5dfeae",
+      uuid: "3435d6fa-5db3-498b-8041-358c053d1a4f",
       label: "main",
       usage:
-        "default and idle — firm, impatient, arms crossed. Levels 3 to 5. The session opens here.",
+        "default and idle — firm, impatient, waiting at the counter. Levels 3 to 5. The session opens here.",
     },
     {
-      uuid: "de60e205-5aff-49e4-809d-bd51679ed65c",
+      uuid: "3435d6fa-5db3-498b-8041-358c053d1a4f",
       label: "normal",
       usage:
-        "settled and cooperative — levels 1 and 2, once the trainee has handled him well. Revertible.",
+        "settled and cooperative — levels 1 and 2, once the trainee has handled her well. Revertible.",
     },
   ];
 
 /** Who the trainee is talking to, for every label the room puts on screen. */
-export const CHERYL_NAME = "Mr Cheryl";
+export const CHERYL_NAME = "Mrs Lim";
 
 export function buildCherylCustoms(userName: string, accent?: AccentId) {
   const systemPrompt = `${CHERYL_PROMPT}
@@ -69,12 +70,12 @@ ${accentSpeech(accent)}`;
               input_variables: {
                 user_input: {
                   type: "str",
-                  description: "What the trainee just said to Mr Cheryl.",
+                  description: "What the trainee just said to Mrs Lim.",
                 },
                 score: {
                   type: "str",
                   description:
-                    "Mr Cheryl's running judgement of the trainee so far, in STATUS_VALUE form (e.g. \"retry_5\"). Carry it forward and return it updated.",
+                    "Mrs Lim's running judgement of the trainee so far, in STATUS_VALUE form (e.g. \"retry_5\"). Carry it forward and return it updated.",
                 },
               },
               prompt_template: "base_llm",
@@ -87,22 +88,22 @@ ${accentSpeech(accent)}`;
                 speak: {
                   type: "str",
                   description:
-                    "Mr Cheryl's next spoken line — short, clipped, in character. Plain text, numbers written as words, and never any bracketed tag.",
+                    "Mrs Lim's next spoken line — short, clipped, in character. Plain text, numbers written as words, and never any bracketed tag.",
                 },
                 frame: {
                   type: "str",
                   description:
-                    "Which face Mr Cheryl is wearing for this line. EXACTLY one of: \"main\" (firm, impatient, hostile — emotional levels three to five, the default, and where the conversation starts) or \"normal\" (settled and cooperative — levels one and two, once the trainee has handled him politely; revert to \"main\" the moment they stonewall, blame him, or use a prohibited phrase). Required on every reply. Never any other word.",
+                    "Which face Mrs Lim is wearing for this line. EXACTLY one of: \"main\" (firm, impatient, hostile — emotional levels three to five, the default, and where the conversation starts) or \"normal\" (settled and cooperative — levels one and two, once the trainee has handled her politely; revert to \"main\" the moment they stonewall, blame her, or use a prohibited phrase). Required on every reply. Never any other word.",
                 },
                 actions: {
                   type: "list",
                   description:
-                    "The physical things Mr Cheryl does this turn, as a list of strings. Empty list [] on most turns. Allowed values, and ONLY these five: \"receipt\" (the turn he hands over his receipt, after being asked for proof of purchase), \"shirt\" (the turn the trainee asks to inspect/see/check/examine the shirt or the defect — required on that turn even if he is complaining while he passes it over), \"get-details\" (the exact turn the trainee FIRST mentions or offers an escalation form, service alert or supervisor review — not at the end of the session), \"phone\" (only if pushed to level five and he raises his phone to threaten a post), \"turn-away\" (only on the exit turn, when he gives up and walks out). Fire each at most once per session.",
+                    "The physical things Mrs Lim does this turn, as a list of strings. Empty list [] on most turns. Allowed values, and ONLY these five: \"receipt\" (the turn she hands over her receipt, after being asked for proof of purchase), \"shirt\" (the turn the trainee asks to inspect/see/check/examine the shirt or the defect — required on that turn even if she is complaining while she passes it over), \"get-details\" (the exact turn the trainee FIRST mentions or offers an escalation form, service alert or supervisor review — not at the end of the session), \"phone\" (only if pushed to level five and she raises her phone to threaten a post), \"turn-away\" (only on the exit turn, when she gives up and walks out). Fire each at most once per session.",
                 },
                 end_diagnosis: {
                   type: "str",
                   description:
-                    "Whether the scenario is now over. EXACTLY the lowercase word \"yes\" or the lowercase word \"no\" — never capitalised, never \"true\". \"no\" on almost every turn. \"yes\" only when the trainee confirms the escalation form has been submitted, or calls the manager proactively (both passes), or when Mr Cheryl walks out on hostility (a fail).",
+                    "Whether the scenario is now over. EXACTLY the lowercase word \"yes\" or the lowercase word \"no\" — never capitalised, never \"true\". \"no\" on almost every turn. \"yes\" only when the trainee confirms the escalation form has been submitted, or calls the manager proactively (both passes), or when Mrs Lim walks out on hostility (a fail).",
                 },
                 score: {
                   type: "str",
@@ -147,7 +148,7 @@ ${accentSpeech(accent)}`;
                 conversation_history: {
                   type: "list",
                   description:
-                    "The full transcript of the exchange between the trainee and Mr Cheryl.",
+                    "The full transcript of the exchange between the trainee and Mrs Lim.",
                 },
               },
               prompt_template: "base_llm",
@@ -178,7 +179,7 @@ ${accentSpeech(accent)}`;
                 conversation_history: {
                   type: "list",
                   description:
-                    "The full transcript of the exchange between the trainee and Mr Cheryl.",
+                    "The full transcript of the exchange between the trainee and Mrs Lim.",
                 },
               },
               prompt_template: "base_llm",
@@ -234,11 +235,12 @@ ${accentSpeech(accent)}`;
     },
     ...buildVoiceCustoms({
       accent,
-      ttsModel: "aura-2-odysseus-en",
       preFire: false,
       inactivityMessage:
         "Hello? I am still standing here. There are people waiting behind me, you know.",
     }),
+    // Her own voice, whatever accent the visitor picked: the accent voices are men's.
+    tts_id: elevenlabs("6qpxBH5KUSDb40bij36w"),
     stt_id: sttForAccent(accent),
   };
 }

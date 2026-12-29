@@ -1,12 +1,18 @@
 /* live.css: the live demos on /avatar, /calling and /webnav. They keep their own dark look on a
    plain dark panel. The demo itself is styled in avatar.css, demo.css, webnav.css, sites.css. */
 
-.vx-live { max-width: 760px; margin: 44px auto 0; border-radius: 4px; background: #071f24; color: #fff; text-align: left; scroll-margin-top: 90px; }
-.vx-live h2 { max-width: none; margin: 0; font: 600 21px/1.3 "Geologica", "Figtree", sans-serif; letter-spacing: -0.01em; }
+.vx-live { max-width: 760px; margin: 44px auto 0; border-radius: 32px; background: #071f24; color: #fff; text-align: left; scroll-margin-top: 90px; }
+.vx-live:has(.room) { text-align: center; }
+.vx-live:has(.room) .room-actions { justify-content: center; }
+/* The section around it sets its own headings larger on wide screens; this one names the demo and stays small. */
+.vx-live.vx-live h2 { max-width: none; margin: 0; font: 600 21px/1.3 "Geologica", "Figtree", sans-serif; letter-spacing: -0.01em; }
 
 /* inside a live demo: the panel, its inputs and its buttons */
-.sheet-box { padding: 28px; border-radius: 4px; background: #071f24; }
-.sheet-box > :is(h2, h3) { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.sheet-box { padding: 28px; border-radius: 32px; background: #071f24; }
+/* The next person slides in from the edge of the panel, not of the text. */
+.sheet-box .vx-slide { margin: 18px -28px 0; padding-inline: 28px; }
+.sheet-box > .vx-tabs { margin-top: 0; }
+.sheet-box > :is(h2, h3), .sheet-box > .vx-slide > h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
 .sheet-box > p { margin-top: 8px; font-size: 16px; line-height: 1.5; color: #c3cfcf; }
 .sheet-box > p.fine { margin-top: 14px; font-size: 14px; color: #a9b8b8; }
 .pick { display: grid; gap: 8px; margin-top: 18px; }
@@ -30,9 +36,6 @@
 .vx-live :is(.room-state, .room-clock) { margin-top: 10px; font-size: 16px; letter-spacing: 0; text-transform: none; text-align: left; color: #d3dddd; }
 .vx-live .room-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; justify-content: flex-start; }
 .vx-live .dasks-k { font-size: 14px; }
-.who-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.who-tabs button { min-height: 44px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 16px; cursor: pointer; }
-.who-tabs button[aria-pressed="true"] { background: #f4f8f8; color: #07181c; }
 .wa-dock--type { flex-wrap: wrap; font-size: 16px; }
 .wa-dock--type .wa-dock-line { flex: 1 1 260px; white-space: normal; }
 .wa-dock--type .say { flex: 1 1 320px; margin: 0; }
@@ -42,3 +45,97 @@
 .vx-live :is(button, input):focus-visible { outline: 3px solid #f2bd4f; outline-offset: 2px; }
 
 .act-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* ---------- A live talk in a Stage: the hero on Home and the try-it block on /avatar ----------
+   The picture is the character's first live frame; the live face lies over it, clear until it
+   plays smoothly. When the talk starts the frame moves a little closer instead of anything
+   moving on the face (components/LiveRoom.tsx). */
+.vx-stage { position: relative; }
+.vx-stage > :is(img, video, p) { transition: transform 0.4s var(--ease); }
+.vx-stage[data-live] > :is(img, video, p) { transform: scale(1.025); }
+.vx-stage > .vx-stage-live { position: absolute; top: 0; left: 0; opacity: 0; pointer-events: none; transition: opacity 0.25s var(--ease), transform 0.4s var(--ease); }
+.vx-stage > .vx-stage-live[data-ready] { opacity: 1; }
+/* Someone greets you, then steps into their part (site/Greeting). */
+.vx-greet { opacity: 0; transition: opacity 0.35s linear; pointer-events: none; }
+.vx-greet[data-on] { opacity: 1; transition: none; }
+.vx-stage > .vx-greet { position: absolute; top: 0; left: 0; }
+.vx-stage > .vx-greet[data-on] { transition: transform 0.4s var(--ease); }
+@media (prefers-reduced-motion: reduce) {
+  .vx-stage > :is(img, video, p), .vx-stage > .vx-stage-live { transition: none; }
+  .vx-stage[data-live] > :is(img, video, p) { transform: none; }
+}
+
+/* The first screen: heading, one button, then the character. The button sits above the picture,
+   so the picture takes the rest of the screen. */
+.vx-meet { scroll-margin-top: 84px; scroll-margin-bottom: 16px; }
+.vx-meet-who { margin-top: 12px; font-size: 15px; color: var(--soft); }
+.vx-meet-note { max-width: 40em; margin: 10px auto 0; font-size: 14px; }
+.vx-meet .vx-tabs { margin-top: 16px; }
+.vx-meet .vx-price-line { margin-top: 18px; }
+.vx-meet-fine { max-width: 34em; margin: 14px auto 0; }
+.vx-meet-fine button.vx-link { min-height: 0; padding: 10px 0; margin: -10px 0; font-size: inherit; color: var(--ink); }
+/* While the talk runs the button gives way to this line, the same height, so nothing below moves. */
+.vx-meet-status { display: inline-flex; align-items: center; gap: 10px; min-height: 58px; margin: 0; padding: 0 28px; border-radius: 99px; background: var(--pale); font-size: 18px; }
+.vx-meet-status:not([data-live]) { visibility: hidden; }
+.vx-meet-status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); animation: vx-live-dot 2s ease-out infinite; }
+@keyframes vx-live-dot {
+  0% { box-shadow: 0 0 0 0 rgb(47 125 132 / 0.45); }
+  70% { box-shadow: 0 0 0 9px rgb(47 125 132 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(47 125 132 / 0); }
+}
+@media (prefers-reduced-motion: reduce) { .vx-meet-status::before { animation: none; } }
+
+/* The line under the face, on a solid band: the brief, whose turn it is, the character's words
+   (two lines of about 42 characters), and after the talk the one thing to take away. */
+.vx-words { max-width: 26em; min-height: calc(2 * 1.45em + 26px); margin: 14px auto 0; padding: 13px 24px; border-radius: 18px; background: var(--ink); color: var(--on-ink); font-size: 19px; line-height: 1.45; text-wrap: balance; }
+.vx-words b { font-weight: 600; color: var(--gold); }
+
+.vx-talkbar { margin-top: 14px; }
+.vx-talkbar-turn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 16px; color: var(--soft); }
+.vx-talkbar-turn[hidden] { display: none; }
+.vx-talkbar-turn::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); }
+.vx-talkbar-turn:has([data-speaking])::before { background: var(--gold); }
+.vx-talkbar-clock { font-variant-numeric: tabular-nums; }
+.vx-talkbar-clock::before { content: "·"; margin-right: 8px; }
+.vx-talkbar-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.vx-talkbar-row button { min-height: 48px; padding: 0 20px; border: 1px solid var(--edge); border-radius: 99px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
+@media (hover: hover) { .vx-talkbar-row button:hover { background: var(--mist); } }
+.vx-talkbar-row button[aria-pressed="true"], .vx-talkbar-row .vx-talkbar-end { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
+@media (hover: hover) { .vx-talkbar-row .vx-talkbar-end:hover, .vx-talkbar-row button[aria-pressed="true"]:hover { background: #1b5059; } }
+
+.vx-say { display: flex; gap: 8px; max-width: 32em; margin: 12px auto 0; }
+.vx-say input { flex: 1; min-width: 0; min-height: 52px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 99px; background: var(--paper); color: var(--ink); font: inherit; font-size: 17px; }
+.vx-say button { flex: none; min-height: 52px; padding: 0 22px; border: 0; border-radius: 99px; background: var(--ink); color: var(--on-ink); font: inherit; font-size: 17px; cursor: pointer; }
+.vx-say button:disabled { opacity: 0.5; cursor: default; }
+
+.vx-after { max-width: 36em; margin: 12px auto 0; }
+.vx-after details { text-align: left; }
+.vx-after summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; text-decoration: underline 2px var(--gold); text-underline-offset: 6px; }
+.vx-after summary::-webkit-details-marker { display: none; }
+.vx-after h3 { margin-top: 14px; font-size: 20px; }
+.vx-after ul { margin: 8px 0 0; padding-left: 1.1em; list-style: disc; }
+.vx-after li + li { margin-top: 6px; }
+.vx-after-text { white-space: pre-line; }
+.vx-after-share { display: block; margin: 4px auto 0; }
+
+/* A whole session, for people who would rather watch than talk. */
+.vx-watch { margin-top: 38px; text-align: center; }
+.vx-watch .vx-stage { margin-top: 0; }
+.vx-watch .vx-stage > :is(img, video, p) { overflow: hidden; border-radius: 20px; }
+.vx-watch > .vx-btn { margin-top: 20px; }
+
+/* The same parts in the dark try-it panel on /avatar. */
+.room .vx-stage { margin-top: 0; }
+.vx-live .vx-stage > :is(img, video, p) { overflow: hidden; border-radius: 12px; }
+.vx-live .vx-stage > p { background: #0d2a30; color: #a9b8b8; }
+.sheet-box .room { margin-top: 16px; }
+.vx-live .vx-words { display: grid; place-content: center; max-width: none; margin: 0; background: rgba(255, 255, 255, 0.07); color: #fff; font-size: 17px; }
+.vx-live .room-actions { align-items: center; column-gap: 20px; }
+.vx-live .vx-words b { color: #f2bd4f; }
+.vx-live .vx-talkbar-turn { color: #d3dddd; }
+.vx-live .vx-talkbar-row button { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+@media (hover: hover) { .vx-live .vx-talkbar-row button:hover { background: rgba(255, 255, 255, 0.1); } }
+.vx-live .vx-talkbar-row button[aria-pressed="true"], .vx-live .vx-talkbar-row .vx-talkbar-end { border-color: #f4f8f8; background: #f4f8f8; color: #07181c; }
+.vx-live .vx-say input { border-color: rgba(255, 255, 255, 0.28); background: #04161a; color: #fff; }
+.vx-live .vx-say button { background: #f4f8f8; color: #07181c; }
+.vx-live :is(.vx-after, .vx-after h3, .room-actions .vx-link) { color: #fff; }

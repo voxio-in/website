@@ -103,10 +103,10 @@ function inject(html: string, site: (typeof DEMO_SITES)[number], link: Link, ori
     customs,
     webActions: { ...(link.look as object | null ?? {}), siteMap: `${origin}/api/site-map` },
   }
-  const note = `<div data-voxio-ignore style="position:fixed;left:12px;top:12px;z-index:2147483000;font:600 12px/1.2 system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(10,20,30,.78);color:#5ee6c8;pointer-events:none">Voxio demo · not a real site</div>`
+  const note = `<div data-voxio-ignore style="position:fixed;left:12px;top:12px;z-index:2147483000;font:600 12px/1.2 system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(10,20,30,.78);color:#5ee6c8;pointer-events:none">VoxioAgents demo · not a real site</div>`
   const tags = `${note}
 <script src="${prefix}/__voxio.js"></script>
-<script>(function(){var c=${JSON.stringify(config).replace(/</g, '\\u003c')},v=${JSON.stringify(voice)},r=${JSON.stringify(relay)};c.env={fetch:function(u,i){u=String(u&&u.url||u);if(u.indexOf(v)===0)u=r+u.slice(v.length);return fetch(u,i)}};function go(){if(window.Voxio)window.Voxio.mountVoiceButton(c)}document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})()</script>`
+<script>(function(){var c=${JSON.stringify(config).replace(/</g, '\\u003c')},v=${JSON.stringify(voice)},r=${JSON.stringify(relay)};c.env={fetch:function(u,i){u=String(u&&u.url||u);if(u.indexOf(v)===0)u=r+u.slice(v.length);return fetch(u,i)}};function go(){if(window.VoxioAgents)window.VoxioAgents.mountVoiceButton(c)}document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})()</script>`
   const head = '<meta name="robots" content="noindex, nofollow">'
   let out = html.includes('</head>') ? html.replace('</head>', `${head}</head>`) : head + html
   out = out.includes('</body>') ? out.replace(/<\/body>(?![\s\S]*<\/body>)/, `${tags}</body>`) : out + tags

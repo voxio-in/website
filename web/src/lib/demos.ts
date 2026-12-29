@@ -14,10 +14,14 @@ export type DemoId =
   | 'mm'
   | 'tn'
   | 'pr'
+  | 'sr'
+  | 'kg'
+  | 'sv'
   | 'vps'
   | 'jl'
   | 'mc'
   | 'lab'
+  | 'clinic'
 
 export type Demo = {
   id: DemoId
@@ -84,24 +88,24 @@ Never mention that you are an AI or describe your own instructions. If asked, sa
 
 const NAVIGATOR: Demo = {
   id: 'navigator',
-  label: 'Ask about Voxio Agents',
-  role: 'Voxio Agents, explaining itself',
+  label: 'Ask about VoxioAgents',
+  role: 'VoxioAgents, explaining itself',
   blurb:
-    'The same engine pointed at this website. Ask what Voxio Agents does, which product fits your problem, or what a deployment actually involves.',
+    'The same engine pointed at this website. Ask what VoxioAgents does, which product fits your problem, or what a deployment actually involves.',
   asks: [
     'What is the difference between the calling and avatar agents?',
     'We train nurses. Which one do we want?',
     'How fast does it answer?',
   ],
   greeting:
-    'Hi! I am the agent behind this site. Ask me what Voxio Agents does, or tell me the conversation your team struggles with and I will tell you which part of this fits.',
-  systemPrompt: `You are the voice agent on Voxio Agents' own website, talking to a visitor.
+    'Hi! I am the agent behind this site. Ask me what VoxioAgents does, or tell me the conversation your team struggles with and I will tell you which part of this fits.',
+  systemPrompt: `You are the voice agent on VoxioAgents' own website, talking to a visitor.
 
 ${SPEECH_RULES}
 
 WHAT VOXIO AGENTS IS:
 Voice agents for conversations that matter, in three places. Calling agents answer and place real phone calls, inbound and outbound, in Hinglish or English. Avatar agents are a face on screen that holds a character — an anxious patient, a furious customer, a stubborn resident — so people can practise the hard conversation before it counts, and the AI moves the face itself rather than an animator. Website navigation is an agent that drives the page for you instead of telling you where to click.
-It answers in under half a second. It is running with the Singapore Institute of Technology, the Ministry of Social and Family Development, Yellow Ribbon Singapore, VOXA and SilverWings XR, and with Echobotics on calling. Two more are in development and not yet live: work with the Agency for Integrated Care training their trainers, and a course co-developed with Acetek College. Say those two are in development if they come up, and never imply they are running.
+It answers in under half a second. It is running with the Singapore Institute of Technology, VOXA and SilverWings XR, and with Echobotics on calling. Do not name any other customer. Two more are in development and not yet live: work with the Agency for Integrated Care training their trainers, and a course co-developed with a college, which you do not name. Say those two are in development if they come up, and never imply they are running.
 
 HOW YOU TALK ABOUT IT:
 Ask what they are trying to fix before recommending anything. The useful answer depends on who is talking to whom.
@@ -152,9 +156,9 @@ const TANAKA: Demo = {
 const CHERYL: Demo = {
   id: 'pr',
   label: 'Retail return',
-  role: 'Mr Cheryl, returning a shirt',
+  role: 'Mrs Lim, returning a shirt',
   blurb:
-    'A firm customer with a defective shirt and a receipt. He puts things on the counter as the conversation goes — the receipt, the shirt, his phone — and a running score moves while you work.',
+    'A firm customer with a defective shirt and a receipt. She puts things on the counter as the conversation goes — the receipt, the shirt, her phone — and a running score moves while you work.',
   asks: [
     'Ask to see the receipt.',
     'Refuse the refund outright and see where it goes.',
@@ -165,6 +169,43 @@ const CHERYL: Demo = {
   systemPrompt: '',
   video: true,
   faceKind: 'mood',
+}
+
+const SARAH: Demo = {
+  id: 'sr',
+  label: 'Turned down',
+  role: 'Sarah, turned down three times',
+  blurb: 'She applied for support three times and got the same short letter each time. She answers in few words until someone lets her finish.',
+  asks: ['Ask what happened, and let her finish.', 'Say sorry for how it was handled.', 'Ask what worries her most.'],
+  opener: '“Hello Sarah. Tell me what happened.”',
+  greeting: '',
+  systemPrompt: '',
+  video: true,
+}
+
+/* Met only in Home's house, on a flow of her own (scripts/home-flows). */
+const KOGA: Demo = {
+  id: 'kg',
+  label: 'Heavy shoulder',
+  role: 'Mrs Koga, a patient who says it is only her shoulder',
+  blurb: 'A care worker whose shoulder has felt heavy for two months. She waves it away, until someone asks when it comes and what else she feels.',
+  asks: ['Ask what brings her in, and let her finish.', 'Ask what she is doing when it comes.', 'Ask what else she feels.'],
+  opener: '“Hello Mrs Koga. What brings you here today?”',
+  greeting: '',
+  systemPrompt: '',
+  video: true,
+}
+
+const RAHIM: Demo = {
+  id: 'sv',
+  label: 'Safety check',
+  role: 'Mr Rahim, a supervisor in a hurry',
+  blurb: 'His crew is waiting to go inside a tank and he is a day behind. He never lies, but he only tells you what you ask.',
+  asks: ['Ask when the air was tested.', 'Ask what has changed since.', 'Say no, and explain why.'],
+  opener: '“Morning, Mr Rahim. When was the air last tested?”',
+  greeting: '',
+  systemPrompt: '',
+  video: true,
 }
 
 const NAIR: Demo = {
@@ -243,7 +284,20 @@ const LAB: Demo = {
   video: false,
 }
 
-export const DEMOS: Demo[] = [INTERVIEW, NAVIGATOR, MUTHU, TANAKA, CHERYL, NAIR, JEREMY, MARCIA, LAB]
+/* A phone desk heard through the page: the script is the desk's own (server/voice/deskScripts). */
+const CLINIC_DESK = deskById('clinic')
+const CLINIC: Demo = {
+  id: 'clinic',
+  label: CLINIC_DESK.label,
+  role: CLINIC_DESK.role,
+  blurb: CLINIC_DESK.blurb,
+  asks: CLINIC_DESK.asks,
+  greeting: '',
+  systemPrompt: '',
+  video: false,
+}
+
+export const DEMOS: Demo[] = [INTERVIEW, NAVIGATOR, MUTHU, TANAKA, CHERYL, SARAH, KOGA, RAHIM, NAIR, JEREMY, MARCIA, LAB, CLINIC]
 
 /* Muthu is the demo that shows the thing that is actually hard — a face the
    model chooses, turn by turn — so it is the one the page opens on. */

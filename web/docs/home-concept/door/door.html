@@ -1,0 +1,57 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#888}</style>
+<script type="importmap">{"imports":{"three":"/js/node_modules/three/build/three.module.js","three/examples/jsm/":"/js/node_modules/three/examples/jsm/","three/addons/":"/js/node_modules/three/examples/jsm/","three-mesh-bvh":"/js/node_modules/three-mesh-bvh/src/index.js","three-gpu-pathtracer":"/js/node_modules/three-gpu-pathtracer/src/index.js"}}</script>
+<script type="module">
+// One real door, drawn at every angle: each picture is the average of hundreds, with the lamp, the sky and the
+// light of the room moved a little every time, which gives soft shadows and shaded corners. Metres: x right, y up, z towards the visitor. The picture is the
+// opening in the wall photograph with the frame around it (SIDE, TOP, FOOT beyond the opening), seen from in front of the door; what is behind the door stays transparent.
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+const W=.85,H=.85*1611/664,DEPTH=.13,THICK=.045,FRONT=.035,GAP=.003,J=.012,OPEN=88,SIDE=.066,TOP=.073,FOOT=.014,PW=W+2*SIDE,PH=H+TOP+FOOT,EYE=1.35,D=3.4
+window.setup=async(look,width)=>{
+const height=Math.round(width*PH/PW),r=new THREE.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(width,height);r.setClearAlpha(0);r.toneMapping=THREE.NoToneMapping;document.body.append(r.domElement)
+const scene=new THREE.Scene(),skin=new THREE.MeshPhysicalMaterial({roughness:.5,metalness:0})
+const [pic,...tint]=look.split(':'),oak=pic.endsWith('.png');if(oak){if(tint[0])skin.color.setRGB(...tint[0].split(',').map(Number));const t=await new THREE.TextureLoader().loadAsync('/'+pic);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;skin.map=t}else skin.color.setRGB(...look.split(',').map(Number))
+const brass=new THREE.MeshPhysicalMaterial({color:0xd9ae6c,metalness:1,roughness:.26}),floor=new THREE.MeshPhysicalMaterial({color:0xc39a68,roughness:.6})
+// y0,z0 … : z is given as the distance behind the wall's face
+const box=(a,b,mat,bev=.0015,to=scene,o=[0,0,0])=>{const s=b.map((v,i)=>v-a[i]),g=bev?new RoundedBoxGeometry(...s,3,bev):new THREE.BoxGeometry(...s);const c=[(a[0]+b[0])/2,(a[1]+b[1])/2,-(a[2]+b[2])/2],p=g.attributes.position,u=g.attributes.uv;const across=s[0]>s[1]
+for(let i=0;i<p.count;i++){const x=p.getX(i)+c[0],y=p.getY(i)+c[1],z=p.getZ(i)+c[2];across?u.setXY(i,(y*1.7-z+.05)/1.2,(x+.7)/2.2):u.setXY(i,(x-z+.55+(to===scene?.1:0))/1.2,(y+.06)/2.25)}
+const m=new THREE.Mesh(g,mat);m.position.set(c[0]-o[0],c[1]-o[1],c[2]-o[2]);to.add(m);return m}
+const L=-W/2,R=W/2
+box([L-.1,0,0],[L+J,H+.1,DEPTH],skin);box([R-J,0,0],[R+.1,H+.1,DEPTH],skin);box([L-.1,H-J,0],[R+.1,H+.1,DEPTH],skin);box([L-.1,-.05,0],[R+.1,.001,DEPTH],floor,0)
+// the frame, standing 2 cm out from the wall, with a step towards the opening
+for(const [p,q] of [[[L-SIDE,-FOOT,-.02],[L-.012,H+TOP,.01]],[[R+.012,-FOOT,-.02],[R+SIDE,H+TOP,.01]],[[L-SIDE,H+.012,-.02],[R+SIDE,H+TOP,.01]],[[L-.014,-FOOT,-.008],[L+.002,H+.014,.01]],[[R-.002,-FOOT,-.008],[R+.014,H+.014,.01]],[[L-.014,H-.002,-.008],[R+.014,H+.014,.01]]])box(p,q,skin,.0025)
+const l=L+J+GAP,rr=R-J-GAP,b=.006,t=H-J-GAP,f=FRONT,k=FRONT+THICK,hinge=new THREE.Group(),O=[l,0,-k];hinge.position.set(...O);scene.add(hinge)
+const S=.115,T=.105,B=.2,IN=.011
+box([l,b,f],[l+S,t,k],skin,.0015,hinge,O);box([rr-S,b,f],[rr,t,k],skin,.0015,hinge,O);box([l+S,t-T,f],[rr-S,t,k],skin,.0015,hinge,O);box([l+S,b,f],[rr-S,b+B,k],skin,.0015,hinge,O);box([l+S-.005,b+B-.005,f+IN],[rr-S+.005,t-T+.005,k-IN],skin,0,hinge,O)
+const kx=rr-.06,ky=H*.505
+for(const [s,z] of [[1,f],[-1,k]]){const put=(g,off,rot)=>{const m=new THREE.Mesh(g,brass);m.position.set(kx-O[0],ky,-z+s*off-O[2]);if(rot)m.rotation.x=Math.PI/2;hinge.add(m);return m};put(new THREE.CylinderGeometry(.03,.032,.008,64),.004,1);put(new THREE.CylinderGeometry(.011,.013,.04,48),.024,1);put(new THREE.SphereGeometry(.029,64,32),.052).scale.z=.74}
+for(const y of [.22,H*.5,H-.24]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.09,24),brass);m.position.set(l-.002,y,-k-.004);scene.add(m)}
+
+// the wall itself, only for its shadow
+for(const [p,q] of [[[-4,-.05,0],[L-.1,4,DEPTH]],[[R+.1,-.05,0],[4,4,DEPTH]],[[L-.1,H+.1,0],[R+.1,4,DEPTH]]])box(p,q,skin,0)
+scene.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true})
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap
+brass.envMap=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.03).texture;brass.envMapIntensity=.75
+const lamp=(c)=>{const d=new THREE.DirectionalLight(c,1);d.castShadow=true;d.shadow.mapSize.set(2048,2048);Object.assign(d.shadow.camera,{left:-1.7,right:1.7,top:1.7,bottom:-1.7,near:.1,far:9});d.shadow.bias=-.0004;d.shadow.normalBias=.002;d.target.position.set(0,1,-.4);scene.add(d,d.target);return d}
+const key=lamp(0xfff1e0),sky=lamp(0xfff8ee),back=lamp(0xfffaf2);key.intensity=window.KEY??2.1;sky.intensity=(window.SKY??1.5)*2;back.intensity=window.BACK??.9
+scene.add(new THREE.AmbientLight(0xfff0dd,window.FILL??.22))
+const full=EYE*2,fw=PW/full*1e4,fh=PH/full*1e4,ft=(full-H-TOP)/full*1e4,cam=new THREE.PerspectiveCamera(2*Math.atan(EYE/D)*180/Math.PI,1,.5,8);cam.position.set(0,EYE,D)
+const mk=(type)=>new THREE.WebGLRenderTarget(width,height,{type,depthBuffer:true,samples:type==THREE.HalfFloatType?4:0}),one=mk(THREE.HalfFloatType),sum=mk(THREE.FloatType)
+const quad=(frag,uni,o)=>{const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:uni,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D t;uniform float n;'+frag,depthTest:false,depthWrite:false,transparent:true,...o})));return s}
+const uAdd={t:{value:one.texture},n:{value:1}},uOut={t:{value:sum.texture},n:{value:1}},flat=new THREE.OrthographicCamera(-1,1,1,-1,0,1)
+const add=quad('void main(){gl_FragColor=texture2D(t,v);}',uAdd,{blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneFactor})
+const out=quad('void main(){vec4 c=texture2D(t,v)/n;vec3 l=c.rgb/max(c.a,.0001);l=mix(l*12.92,1.055*pow(max(l,0.),vec3(1./2.4))-.055,step(.0031308,l));gl_FragColor=vec4(clamp(l,0.,1.)*c.a,c.a);}',uOut,{blending:THREE.NoBlending})
+const hal=(i,b)=>{let f=1,x=0;while(i>0){f/=b;x+=f*(i%b);i=Math.floor(i/b)}return x},P=new THREE.Vector3(0,1,-.4),v=new THREE.Vector3()
+r.autoClear=false
+window.shoot=async(turn,n)=>{hinge.rotation.y=turn*OPEN*Math.PI/180;scene.updateMatrixWorld(true);const t0=performance.now();r.setRenderTarget(sum);r.setClearColor(0,0);r.clear()
+for(let i=1;i<=n;i++){const [a,b,c,d,e,g]=[2,3,5,7,11,13].map(q=>hal(i,q))
+key.position.copy(P).add(v.set(-2.4+(a-.5)*1.5,1.9+(b-.5)*1.5,2.5+(c-.5)*.8).normalize().multiplyScalar(4.5))
+const y=1-2*(c*.5+d*.0),z=Math.sqrt(1-y*y),w=2*Math.PI*b;sky.position.copy(P).add(v.set(z*Math.cos(w),y,z*Math.sin(w)).multiplyScalar(4.5))
+back.position.copy(P).add(v.set(.9+(d-.5)*1.4,.9+(e-.5)*1.2,-2.4).normalize().multiplyScalar(4.5))
+cam.setViewOffset(1e4,1e4,5e3-fw/2+(a-.5)*fw/width,ft+(g-.5)*fh/height,fw,fh)
+r.setRenderTarget(one);r.clear();r.render(scene,cam);r.setRenderTarget(sum);r.render(add,flat);if(i%32==0)await new Promise(q=>setTimeout(q))}
+uOut.n.value=n;r.setRenderTarget(null);r.clear();r.render(out,flat);return {png:r.domElement.toDataURL('image/png'),n,ms:Math.round(performance.now()-t0)}}
+return [width,height]}
+window.ready=1
+</script>

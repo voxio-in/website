@@ -13,7 +13,6 @@ import { getAccount } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/flows/$flowId/voice')({
   staleTime: 30_000,
-  pendingMs: 800,
   loader: async () => unwire<Account>(await getAccount()),
   component: VoiceTab,
 })

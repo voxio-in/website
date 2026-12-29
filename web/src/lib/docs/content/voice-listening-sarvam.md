@@ -27,7 +27,7 @@ If callers mix Hindi and English, try `codemix`. With `translate`, the AI no lon
 @set high-vad-sensitivity | Hear quiet speakers | `true` or `false` | `false` | Notices soft voices, and more background noise too.
 @set positive-speech-threshold | Speech threshold | `0` to `1` | `0.7` | How sure it must be that a sound is speech. Higher ignores more noise.
 @set negative-speech-threshold | Silence threshold | `0` to `1` | `0.45` | Below this, the sound counts as silence. Keep it lower than the speech threshold.
-@set vad-signals | Start and end signals | `true` or `false` | `true` | Tells Voxio when speech starts and stops. Leave it on, because turns depend on it.
+@set vad-signals | Start and end signals | `true` or `false` | `true` | Tells VoxioAgents when speech starts and stops. Leave it on, because turns depend on it.
 
 ## Common mistakes
 

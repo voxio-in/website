@@ -1,4 +1,4 @@
-// Uncommon stories: any wait over two seconds, and the Home card. Seen now and then.
+// Uncommon stories: any wait over two seconds. Seen now and then.
 
 import { G, type Script } from '../engine'
 import { each, glad } from '../moves'
@@ -12,10 +12,10 @@ export const UNCOMMON: Record<string, Script> = {
     const e = await k.reach(185, 89, 500); await k.to(e, { s: 2.4 }, 200); pz.v = 1; await k.wait(400); await k.back(); await glad(k)
   },
   'snail-race': async (k) => {
-    const a = k.put('snail', 20, 60, { c: C.TEAL, s: 1.4 }), b = k.put('snail', 20, 96, { c: C.GOLD, s: 1.4 })
+    const a = k.put('snail', 24, 28, { c: C.TEAL, s: 1.4 }), b = k.put('snail', 24, 64, { c: C.GOLD, s: 1.4 })
     await k.all(k.fade(a, 1, 160), k.fade(b, 1, 160)); k.watch(b)
-    await k.during(3000, (t) => { a.x = 20 + t * 180; b.x = 20 + t * 140 + Math.sin(t * 8) * 4; k.a.y = G - Math.abs(Math.sin(t * 14)) * 6 })
-    await k.to(b, { x: 220 }, 700); await glad(k)
+    await k.during(3000, (t) => { a.x = 24 + t * 182; b.x = 24 + t * 130 + Math.sin(t * 8) * 4; k.a.y = G - Math.abs(Math.sin(t * 14)) * 6 })
+    await k.to(b, { x: 206 }, 700); await glad(k)
   },
   'vending-machine': async (k) => {
     const m = k.put('machine', 170, G, { s: 1.3 }); await k.all(k.fade(m, 1, 160), k.walk(96, 130))
@@ -109,7 +109,7 @@ export const UNCOMMON: Record<string, Script> = {
     b.v = 1; await k.to(b, { x: -30, y: 10 }, 800, 'in'); await k.gaze(-1, -0.6)
   },
   'spinning-plates': async (k) => {
-    const sticks = [60, 120, 180].map((x) => k.put('pole', x, G - 30, { h: 50 }))
+    const sticks = [60, 120, 180].map((x) => k.put('pole', x, G, { h: 80, z: -1 }))
     const plates = [60, 120, 180].map((x) => k.put('plate', x, G - 82, {}))
     await k.all(k.to(k.a, { x: 30 }, 300), ...[...sticks, ...plates].map((s) => k.fade(s, 1, 160)))
     const wob = [0, 0, 0]
@@ -120,9 +120,10 @@ export const UNCOMMON: Record<string, Script> = {
     await glad(k)
   },
   sleepwalking: async (k) => {
-    const ob = [70, 150].map((x) => k.put('box3', x, G - 10, { w: 20, h: 20, c: C.SOFT }))
+    const ob = [70, 150].map((x) => k.put('box3', x, G - 8, { w: 16, h: 16, c: C.SOFT, z: -1 }))
     await k.all(...ob.map((o) => k.fade(o, 1, 160))); k.face('sleep'); k.a.x = -30
-    for (const x of [50, 90, 130, 170]) { if (x === 90 || x === 170) { await k.arc(k.a, x, G, 26, 400) } else await k.walk(x, 50) }
+    await k.walk(30, 50)
+    for (const x of [110, 190]) { await k.arc(k.a, x, G, 46, 700, 0); await k.wait(250) }
     await k.walk(260, 50); k.face('eyes')
   },
   'statue-game': async (k) => {

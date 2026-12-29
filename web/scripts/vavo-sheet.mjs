@@ -11,7 +11,8 @@ import { chromium } from 'playwright'
 const [only, out = 'vavo-sheets'] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
 const tmp = resolve(out, '.build')
-await build({ configFile: false, logLevel: 'error', build: { ssr: 'src/components/vavo/all.ts', outDir: tmp, emptyOutDir: true, rollupOptions: { output: { entryFileNames: 'all.mjs' } } } })
+await build({ configFile: false, logLevel: 'error', build: { ssr: true, outDir: tmp, emptyOutDir: true, rollupOptions: { input: { all: 'src/components/vavo/all.ts', known: 'src/lib/vavo/known.ts' }, output: { entryFileNames: '[name].mjs' } } } })
+Object.assign((await import(pathToFileURL(resolve(tmp, 'known.mjs')))).known, { names: ['Asha', 'Front desk'], week: [0, 3, 5, 2, 9, 4, 1] })
 const { ALL, ahead } = await import(pathToFileURL(resolve(tmp, 'all.mjs')))
 
 let bad = 0

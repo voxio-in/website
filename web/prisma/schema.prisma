@@ -182,10 +182,51 @@ model Flow {
   numbers      PhoneNumber[]
   deliveries   WebhookDelivery[]
   testSessions TestSession[]
+  oldKeys      FlowKeyHistory[]
 
   @@index([userId])
   @@index([agentId])
   @@map("flows")
+}
+
+// Keys a flow had before: rotated, or replaced when the flow was deleted. Only saving a
+// session may use one, so a chat that started under the old key is still filed under its
+// flow. The database writes these itself (trigger on flows.api_key, migration
+// 20261226090000_session_usage).
+model FlowKeyHistory {
+  apiKey    String   @id @map("api_key")
+  flowId    String   @map("flow_id")
+  flow      Flow     @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  retiredAt DateTime @default(now()) @map("retired_at")
+
+  @@index([flowId])
+  @@map("flow_key_history")
+}
+
+// The permanent record of what every session used: one row per session, kept forever.
+// No foreign keys on purpose, so deleting a flow, a user or a session's transcript leaves
+// the tokens counted. The database writes it itself whenever a session row is saved
+// (trigger on sessions, migration 20261226090000_session_usage); tokens and talk time only
+// ever grow. `source` is 'session', or where a recovered record came from; `meta` says more.
+model SessionUsage {
+  sessionId        String   @id @map("session_id")
+  flowId           String?  @map("flow_id")
+  userId           String?  @map("user_id")
+  flowName         String?  @map("flow_name")
+  type             String
+  startTime        DateTime @map("start_time")
+  endTime          DateTime @map("end_time")
+  connectedSeconds Float    @default(0) @map("connected_seconds")
+  humanTokens      Int      @default(0) @map("human_tokens")
+  aiTokens         Int      @default(0) @map("ai_tokens")
+  source           String   @default("session")
+  meta             Json     @default("{}")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([userId, startTime])
+  @@index([flowId, startTime])
+  @@map("session_usage")
 }
 
 // The one record of which sessions are tests (started from the dashboard's Test

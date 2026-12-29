@@ -1,4 +1,4 @@
-// The `pr` roleplay script — Mr Cheryl, a firm retail customer with a defective
+// The `pr` roleplay script — Mrs Lim, a firm retail customer with a defective
 // shirt.
 
 import { md } from '../prompts/render';

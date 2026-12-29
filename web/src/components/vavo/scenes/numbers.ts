@@ -7,7 +7,7 @@ import { C, p } from '../props'
 export const NUMBERS: Record<string, Script> = {
   'bar-carpenter': async (k) => {
     await k.walk(30, 140)
-    const bars = [0, 1, 2, 3].map((i) => k.put('bar', 76 + i * 40, G, { w: 26, v: 4, c: i === 3 ? C.GOLD : C.TEAL }))
+    const bars = [0, 1, 2, 3].map((i) => k.put('bar', 76 + i * 40, G, { w: 26, v: 4, c: i === 3 ? C.GOLD : C.TEAL, z: -1 }))
     await k.all(...bars.map((b) => k.fade(b, 1, 140)))
     for (const b of bars) {
       await k.walk(b.x - 4, 150)
@@ -15,7 +15,6 @@ export const NUMBERS: Record<string, Script> = {
       await k.to(k.a, { sy: 0.82 }, 100)
       await k.all(k.to(k.a, { sy: 1.1, y: G - 8 }, 160, 'out'), k.to(b, { v: h }, 260, 'back'))
       await k.to(k.a, { sy: 1, y: G }, 140, 'in')
-      b.z = -1
     }
     await k.walk(30, 150); await glad(k)
   },
@@ -36,7 +35,7 @@ export const NUMBERS: Record<string, Script> = {
     void line; await k.nod(1); await k.wait(200)
   },
   telescope: async (k) => {
-    const t = await k.pop('telescope', 88, 84, { r: -14, s: 1.2 })
+    const t = await k.pop('telescope', 114, 84, { r: -14, s: 1.2 })
     await k.walk(60, 140); await k.gaze(1, -0.6)
     const far = k.put('calendar', 212, 28, { t: k.pick(['May', 'Jun', 'Jul']), s: 0.3, o: 0 })
     await k.all(k.to(far, { o: 1, s: 0.75 }, 900), k.to(t, { r: -18 }, 900))
@@ -69,10 +68,10 @@ export const NUMBERS: Record<string, Script> = {
   },
   'night-watch': async (k) => {
     await sky(k)
-    const rows = [0, 1, 2, 3, 4].map((i) => k.put('card', 30 + i * 46, 92, { w: 38, h: 26, v: 2, c: '#0d3a41', z: -1 }))
+    const rows = [0, 1, 2, 3, 4].map((i) => k.put('card', 30 + i * 42, 62, { w: 36, h: 26, v: 2, c: '#0d3a41', z: -1 }))
     await k.all(...rows.map((r) => k.fade(r, 1, 200)))
-    const lamp = k.put('lantern', 18, -14, { on: k.a, s: 0.9 })
-    await k.to(k.a, { x: 20, s: 0.8 }, 300)
+    const lamp = k.put('lantern', 36, -4, { on: k.a, s: 0.9 })
+    await k.to(k.a, { x: 30, s: 0.8 }, 300)
     const pick = k.int(1, 3)
     for (const [i, r] of rows.entries()) {
       await k.walk(r.x, 70)

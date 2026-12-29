@@ -1,19 +1,24 @@
 /* base.css: colours, type and movement of the public pages. Everything the public pages use
    starts with vx-, so none of it can reach the dashboard. The docs use it too (styles/docs.css).
 
-   Gold is where light falls, dark cyan is the shade, ivory is most of every page. */
+   Gold is where light falls, dark cyan is the shade, cream is most of every page. */
 
-:is(.vx-site, .vx-menu) {
+:is(.vx-site, .vx-menu, .vx-broke) {
   --ink: #0a3138;    /* text, buttons */
   --cyan: #2f7d84;   /* small details, focus */
   --gold: #f2bd4f;   /* light, and buttons on dark */
-  --pale: #fff0c9;   /* soft highlight */
-  --ivory: #f7f4ec;  /* the ground */
-  --paper: #fffdf7;  /* form fields */
+  --pale: #ffe8b3;   /* soft highlight */
+  --ivory: #f5ecda;  /* the ground: cream */
+  --on-ink: #fbf5e8; /* text on an ink fill; dark parts swap it (tone.css) */
+  --paper: #fffaf0;  /* form fields */
+  /* One size scale for every public page: page heading, section heading, small heading, gap between sections. */
+  --h2: clamp(30px, 3.4vw, 44px);
+  --h2-small: clamp(24px, 2.3vw, 30px);
+  --sec-gap: clamp(64px, 8vw, 88px);
   --soft: #41636a;   /* quieter text */
-  --line: #d8dacd;
-  --mist: #dfe8e2;   /* second buttons */
-  --mist-2: #cbdad4;
+  --line: #dccfb3;
+  --mist: #e8dcc1;   /* second buttons */
+  --mist-2: #d8c69d; /* hover on second buttons: a clear step darker */
   --edge: #8aa0a1;   /* borders you need to see */
   --dark: #071f24;
   --head: #062a30;   /* the logo's head on this ground */
@@ -23,7 +28,8 @@
 }
 
 /* The menu marks a public page, so its ground is right before anything else loads. */
-html:has(.vx-menu, .dx), html:has(.vx-menu, .dx) body { background: #f7f4ec !important; color: #0a3138; }
+html:has(.vx-menu) .boot { background: #f5ecda; }
+html:has(.vx-menu, .dx), html:has(.vx-menu, .dx) body { background: #f5ecda !important; color: #0a3138; }
 
 .vx-site { position: relative; interpolate-size: allow-keywords; overflow-x: clip; }
 .vx-site :is(h1, h2) { font-weight: 300; letter-spacing: -0.045em; line-height: 1.04; text-wrap: balance; }
@@ -48,12 +54,12 @@ button.vx-link { min-height: 44px; border: 0; background: none; color: inherit; 
 }
 .vx-btn:active { transform: scale(0.97); }
 .vx-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
-.vx-btn--ink { background: var(--ink); color: var(--ivory); }
+.vx-btn--ink { background: var(--ink); color: var(--on-ink); }
 @media (hover: hover) { .vx-btn--ink:hover:enabled, a.vx-btn--ink:hover { background: #1b5059; } }
 .vx-btn--gold { background: var(--gold); color: var(--ink); }
-@media (hover: hover) { .vx-btn--gold:hover:enabled, a.vx-btn--gold:hover { background: #ffd273; } }
-.vx-btn--line { border-color: var(--ink); background: transparent; color: var(--ink); }
-@media (hover: hover) { .vx-btn--line:hover:enabled, a.vx-btn--line:hover { background: var(--ink); color: var(--ivory); } }
+@media (hover: hover) { .vx-btn--gold:hover:enabled, a.vx-btn--gold:hover { background: #e3a83a; } }
+.vx-btn--line { border-color: var(--ink); background: transparent; color: var(--ink); corner-shape: round; } /* a thin border on a superellipse pill draws broken in Chrome */
+@media (hover: hover) { .vx-btn--line:hover:enabled, a.vx-btn--line:hover { background: var(--ink); color: var(--on-ink); } }
 .vx-btn--small { min-height: 46px; padding: 10px 24px; font-size: 16px; }
 
 .vx-btn--soft { background: var(--mist); color: var(--ink); }
@@ -70,12 +76,12 @@ button.vx-link { min-height: 44px; border: 0; background: none; color: inherit; 
 /* ---- movement ---- */
 
 /* Rises in on scroll (components/site/Reveal.tsx). Without scripts nothing is ever hidden. */
-:is(.vx-reveal, .vx-reveal-each > *) { transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
-.vx-reveal[data-reveal="wait"], .vx-reveal-each[data-reveal="wait"] > * { opacity: 0; transform: translateY(22px); }
-.vx-reveal-each > :nth-child(2) { transition-delay: 0.08s; }
-.vx-reveal-each > :nth-child(3) { transition-delay: 0.16s; }
-.vx-reveal-each > :nth-child(4) { transition-delay: 0.24s; }
-.vx-reveal-each > :nth-child(n + 5) { transition-delay: 0.32s; }
+:is(.vx-reveal, .vx-reveal-each > *) { transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); }
+.vx-reveal[data-reveal="wait"], .vx-reveal-each[data-reveal="wait"] > * { opacity: 0; transform: translateY(12px); }
+.vx-reveal-each > :nth-child(2) { transition-delay: 0.04s; }
+.vx-reveal-each > :nth-child(3) { transition-delay: 0.08s; }
+.vx-reveal-each > :nth-child(4) { transition-delay: 0.12s; }
+.vx-reveal-each > :nth-child(n + 5) { transition-delay: 0.16s; }
 
 @keyframes vx-rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes vx-fade { from { opacity: 0; } }

@@ -18,13 +18,156 @@ The problem or reason behind it.
 What works, what's still open or half-finished.
 ```
 
+## 2026-12-28 — Gentler page endings, Jobseeker first
+
+**What changed**
+- The scenes at the end of each page turn about 6 degrees instead of 25. The clips hold only the middle of the camera move, with in-between pictures so it stays smooth (`docs/home-concept/clips/gentle.sh`).
+- /avatar, "You decide who sits there": Jobseeker comes first and is open. The Patient has a new picture and description.
+
+**Why**
+The big turn pulled the eye off the words. The patient picture did not feel good.
+
+## 2026-12-28 — People greet you, a younger website helper, and one shared slide
+
+**What changed**
+- The people behind the doors on Home, and in the talk card on /avatar, first greet you as themselves. When you step in or press Talk, a short clip takes them into the part they play and ends on their first live frame (`components/site/Greeting.tsx`, `public/assets/greet`). The signs say who they play.
+- The website helper is no longer shown with older people: new pictures on Home, Pricing and /webnav, a new turning clip at the end of /webnav, and a new picture for "They press the last button" (`last-button.webp` replaces `last-key.webp`).
+- /avatar: a new "Patient" picture and description, and a brighter "Customer" picture.
+- Both pickers on /avatar slide left or right like the dashboard. The slide is one shared piece now: `lib/slide.ts` and `styles/slide.css`; the dashboard uses it too. The talk card uses the shared `Tabs`, which stay one row on phones.
+
+**Why**
+Angry faces in the doorways were not welcoming, and the helper is for everyone.
+
+## 2026-12-28 — Real 3D instead of bent photographs
+
+**What changed**
+- **Doors** (`components/site/DoorLeaf.tsx`): each door and its frame is a modelled solid object, drawn at 40 angles, and swings on its hinges. Before, a flat piece of the wall photo was tilted by CSS, with the frame's shadow stuck to it. Pressing the shut "Yours" door now opens it first, then you walk in. The model: `docs/home-concept/door`.
+- **Page endings** (`components/site/Orbit.tsx`): each is a real camera move around a scene that stands still, and the pointer (or scrolling, on a phone) says where on the arc you are. This replaces `Viewpoint`, which pushed one photograph around by a guessed depth picture and so stretched people and chairs. `Viewpoint`, its depth pictures and their scripts are deleted. The clips: `docs/home-concept/clips/orbit.mjs`.
+- **Someone is in every ending**, a different person on each page.
+
+**Why**
+The doors bent and the people and chairs squeezed instead of turning.
+
+**State now**
+Each ending clip is 4 to 7 MB (1 to 3 MB on a phone), fetched only when the reader comes near the end of the page. With reduced motion there is a still picture. Not deployed.
+
+## 2026-12-28 — Home: people first, not furniture
+
+**What changed**
+- **The four people's doors open one after another and stay open**, so the people are in view the whole time. Only "Yours" is shut; it opens by itself now and then. This replaces the random opening described below. It now works on phones too, where the doors never opened by themselves before.
+- **SIT, with its logo, is in the line under that heading.** The small note over Mr Chen's door is gone.
+- **The empty desk is now a man on the phone** (`home/caller.webp`), and a woman sits in one of the two forest chairs. Her place in the depth picture comes from `docs/home-concept/clips/sitter.mjs`.
+- "An example, written for this page" is removed from Home.
+- **The walk:** the room is moved with `transform` only; it was cut with a clip-path, which trailed the wall by a frame. The clip starts on arrival and pauses on leaving, because playing while it grows halved the frame rate.
+
+**Why**
+Closed doors, an empty desk and two empty chairs made the page look like a furniture shop.
+
+**State now**
+Checked on a separate real build. The other pages still end on empty chairs. Not deployed.
+
+## 2026-12-28 — Home: five doors, new people, prices off
+
+**What changed**
+- **Doors instead of the SIT section** (`components/site/Doors.tsx`): Mr Chen, Mr Muthu, Mr Rahim, Sarah, and "Yours". A door opens when pointed at, and one opens by itself now and then. Pressing it walks you in and the talk starts. The picture behind each door is the first frame of that person's live clip on the voice server; change one and the other must change too.
+- **Two new people to talk to:** Mr Chen (`el`) and Mr Rahim (`sv`). Someone who runs on one persona, one face and one voice is now a row in `server/voice/roleplays/people.ts`; Sarah moved there. Mr Muthu uses one clip for both moods.
+- **SIT** is one line under the first heading and one line over the first door.
+- **Nobody repeats:** new AI-made people in `public/assets/people` for "opens up if you ask well", "Tell us who you need" and the avatar page.
+- **Prices are off** through one switch, `PRICES_SHOWN` in `lib/price.ts`. /pricing leads to Contact meanwhile. Two public files don't read the switch: the line in `public/sitemap.xml` is commented out, and the one in `public/llms.txt` was removed.
+- The phone and website part has a heading, and the questions are read from the left on every page that has them.
+- The chair and the doors share `TalkPanel`. Starting a second talk on the page ends the first.
+
+**Why**
+The section read as if SIT was the product, and the same few faces came back everywhere.
+
+**State now**
+All four people were talked to live, typed, from a test copy with its own database. The wall photo has its fade baked in on purpose: a CSS mask on it made Chrome crash while walking through. Prompts for the pictures: `docs/home-concept/clips`. Not deployed.
+
+## 2026-12-27 — Dashboard: the test call and the conversation page rebuilt
+
+**What changed**
+- **Test page:** the three tiles are one card: the agent's picture, one gold button, and Chat, Call my phone and the test's settings quietly under it. Phone tests that aren't available take no room.
+- **The call:** that one click starts it. The agent's picture or live face stays on screen from "Connecting" to the end, the words beside it, the buttons in one row at the bottom with End last. "Words" hides the written side. The two extra layouts, the floating window, the draggable divider and the glow (`voice-glow`) are gone.
+- **The end:** how long it took, the score if there is one, what was said, then Copy, See the conversation, Change what it says, Talk again. A call that never started says why and offers Try again.
+- **Chat test:** shows the agent's opening line, which it used to drop, and Cancel while connecting now really cancels.
+- **Conversation page:** the list and the open conversation each scroll on their own. The transcript no longer scrolls in a box inside a box, which was cutting it off. The player stays at the top, the words follow it, and leave you alone for 5 seconds when you scroll by hand.
+- **"What it wrote down"** sits before the transcript: what, the answer, and the time, which plays from there.
+- **Video calls:** the times can be pressed and the words follow the picture, as audio calls already did.
+- **Players:** one `SkipIcon` for both, with the 10 clear of the arrow; the seek bar is as wide as the video; a recording that doesn't state its length no longer shows "Infinity:NaN".
+
+**State now**
+Checked on a real build with a stand-in voice server. Not checked: a call to the real servers, and the phone test, which isn't available on the test copy.
+
+## 2026-12-27 — Dashboard: VAvo no longer opens by himself
+
+- The box that played a long scene after 5 minutes without input is gone, and so is the one at midnight. Scenes a person sets off on purpose stay, and the long ones can still be watched in the list of scenes.
+
+## 2026-12-27 — Dashboard: pages slide
+
+- Going to a place further right in the menu slides the page in from the right; further left, from the left. The menu stays still. The same goes for the Library's row, opening an agent, and the browser's back button. The order comes from `lib/dashboard/menu.ts`, which the menu itself is now drawn from. It starts at the click (`lib/dashboard/slide.ts`): if the data isn't ready in a moment the loading page slides in, and the data fades in after. Uses the browser's page transitions; without them, or with less movement asked for, the page just changes.
+
+## 2026-12-27 — Dashboard: shared copy button, dialog footer and chart
+
+- One of each, used everywhere, and the hand-made ones deleted: `ExpandButton` / `CopyButton` (`kit/ExpandButton.tsx`, only an icon until pointed at; the name always shows on a touch screen), `useCopy` (`lib/dashboard/copy.ts`, also works on pages without https), `DialogActions` (`ui.tsx`), `SeriesChart` (`kit/DashCharts.tsx`, bklit: grid, both axes, legend, hover card) for Home, VADs and VAvo's answers.
+- Dialogs: narrower, light blurred background, the decision in its own band at the bottom, and they ease to their new size when their content changes.
+- Text: a fixed set of sizes in `tokens.css` (`--t-meta` to `--t-page`), headings heavier and smaller.
+- Share this conversation: three lines of explanation removed. VAvo's eyes on Home follow the mouse, and pointing at him shows one of eight short notes (`lib/vavo/hover.ts`).
+- Fixed in the bklit files: stacked bars were cut off at the top, long names on sideways bars were cut short, dates overlapped on narrow charts.
+
+## 2026-12-27 — Dashboard: one way to show lists, names and dates; "What it says", Knowledge and Settings redesigned
+
+**What changed**
+- Long lists show the first dozen and a "Show more" button (`components/dashboard/MoreList.tsx`), with a search past 8 items. Names stop at two lines (`.db-name`), with the full name on hover.
+- Dates and numbers come from `lib/dashboard/format.ts`; times on a page use `<When>`, which shows UTC until the browser takes over, then the reader's own time zone.
+- "What it says" opens as a script that reads like a conversation. Script/Map, undo, checks, Test and Save stay in view; everything else is in the "…" menu. The page menu folds to icons only beside the map. Steps with technical names show what kind of step they are.
+- Knowledge: one line per knowledge base, opened for its files; the technical choices are under Advanced.
+- Voices: speaking and listening are two tabs. Numbers: one dialog changes who has a number, and warns if an agent will stop answering.
+- Settings links to VAvo's scenes on their own page, `/dashboard/vavo`, now open to everyone. A person sees only the scenes they have found.
+- Fixed: the agent Numbers page failed to render on the server; saving hand-offs could get stuck or show a note as an error; "Vavo.tsx" moved to `components/vavo/` because it clashed with that folder's name on Windows and broke dev mode.
+- Removed: the unused pager and its three `base-ui` files; about 200 lines of duplicated editor styles.
+
+**Why**
+With hundreds of items, pages ran to 57,000 px, names overflowed and the same date looked different from page to page.
+
+**State now**
+Checked in dev mode with a test database: every page at computer and phone size with very large data, and the main ones in the dark theme. Not built for production, not deployed.
+
+## 2026-12-19 — Messages page (local only)
+
+**What changed**
+- New admin-only page `/dashboard/messages`, in the profile menu: everything sent from the Contact page, newest first, with a button to reply by email or call. New ones are marked per browser. The server also checks for admin (`src/server/messages.ts`).
+
+**Why**
+Contact messages were saved but shown nowhere.
+
+**State now**
+Not deployed. No email is sent for a new message.
+
+## 2026-12-19 — Every VAvo movement can happen (local only)
+
+**What changed**
+- All 363 movements can now appear. 284 come up by ordinary chance while something loads, or in an empty or idle screen. The other 79 (milestones, call results, holidays, secrets) have a one in a million chance in those same places, and only when they are true for that person (`src/lib/vavo/when.ts`). Nothing pops up by itself.
+- Clicking VAvo on the Home card plays one the person has not seen. Nothing on screen says so.
+- "vavo" in a search box and a very narrow window now set off their secrets.
+- Every drawing was looked at beside its description and the faulty ones redrawn: props over his face, things cut off at the edge, unreadable words, made-up scores. Film credits, the party and "Your week" use the person's real agents and calls.
+- `npm run check:vavo` fails if a movement has no way to happen or does not play to its end.
+
+**Good to know**
+- Holi and Diwali dates are a table in `when.ts` that ends in 2030.
+- "Hello" and "Low on credit" have no condition to check, so only the secret odds in `pick.ts` apply to them.
+
+## 2026-12-19 — Every chart is drawn with bklit (local only)
+
+- Conversations a day (Home and each agent), the 14-day bars in the Agents list and the small trend in dashboard widgets were hand-made. They now use bklit through `src/components/dashboard/kit/BarCharts.tsx`; the old drawing code and styles are deleted.
+- The busiest day is named under the chart's title. Hovering a bar shows its conversations and minutes. The arrow keys no longer step through the bars; "Show as table" has the same numbers.
+
 ## 2026-12-18 — VAvo scenes replace the loading orb (local only)
 
 - 363 VAvo scenes in `src/components/vavo/scenes/`, listed in `scripts/vavo-scenes.txt`. `node scripts/vavo-catalog.mjs` rebuilds `src/lib/vavo/catalog.ts` and `notes.ts`. `node scripts/vavo-sheet.mjs <group> <dir>` checks that each scene ends where it started and draws contact sheets.
 - The thinking orb is gone everywhere: page loading, buttons, uploads, faces, the live call (which shows the real call state). `thinking-orbs` is removed from the packages.
-- Home card stories, logo habits, empty screens, a short scene after saving, and a corner for moments, secrets and the long scenes after 5 minutes idle.
-- Settings shows the scenes each person has found; the others show as "?". Admins see all of them at `/dashboard/vavo`.
-- New table `vavo_scenes` (migration `20261218090000_vavo_scenes`, adds only). **Not applied yet**: Neon refused because the account is over its quota.
+- Scenes only fill waits and empty screens, plus small logo habits, secrets, and a long scene in the corner after 5 minutes idle. Nothing pops up on arrival, after saving or on the Home card.
+- Settings shows the scenes each person has found; the others show as "?". Admins see all 363 there, and at `/dashboard/vavo`.
+- New table `vavo_scenes` (migration `20261218090000_vavo_scenes`, adds only). Applied to Neon and copied to RDS on 2026-12-18.
 
 ## 2026-12-18 — A faster dashboard (local only)
 
@@ -4837,3 +4980,40 @@ Measured, no guessing (no paid calls):
 - Seven researchers plus a writer. Report: `D:\vx\research\reports\Genuine Reddit marketing and ChatGPT visibility.md`; notes in `D:\vx\research\research_notes\Genuine Reddit marketing and ChatGPT visibility\`.
 - Result: Reddit suits the web-nav SDK and learning about Indian phone calls, not school/hospital/government sales. ChatGPT shows Reddit in about 0.4-1% of citations since August 2026. 12-week plan from 4 January 2027.
 - Open: reddit.com was blocked to the tools, so every subreddit rule and size needs a manual check before posting.
+
+## 2026-12-21: Japanese versions of the SFBC documents (no code)
+
+- Six PDFs in `D:\Downloads\SFBC Deck\` now have `(日本語)` copies: both plans and engagement packs, avatar one-pager, client references (7 pages), website helper one-pager and how-it-works. English originals untouched.
+- Made by replacing each English text run in place with Japanese (Yu Gothic), keeping images, colours and layout. Scripts and translations: scratchpad `ja\` (`place2.py`, `out*2.json`, `glossary.md`).
+- Not reviewed by a Japanese speaker. Two scrambled paragraphs (Yellow Ribbon situation, SFBC patients) were rewritten as whole sentences; SFBC uses its Japanese name さいたま市産業創造財団.
+- Blogging research: 9 researchers done; 2 gap-fill researchers stopped at the usage limit (TRAI 1601 Phase II, buyer data). Report not yet written.
+
+## 2026-12-28: rooms on Home, doors on Customers
+
+- Home: `House` replaces the doors. Seven rooms: Mrs Koga, Sarah, Mr Muthu, Mr Rahim, phone agent, website helper, "Yours". Each person really sits on the gold chair; you walk in, end up opposite them, and the talk starts. The separate phone/website section is gone, both have a room now.
+- Customers: `Doors` now has one door per customer (five); going in tells their story. Prices and names unchanged.
+- Shared: `WalkIn` (the walk in and back, used by both), `Call` (the phone call, used by Home and /calling). Escape while still walking in turns you round; Escape at a door that is still opening calls it off.
+- Home's house is one photograph of a wooden model house (`public/assets/house`), still until you go in. The way out runs the film of the way in backwards while the camera leaves the room. Made with `docs/home-concept/clips/house-rooms`.
+- /avatar keeps its own videos and avatars (`assets/sit`, `assets/greet`, `assets/avatars`). Home's people get workflows of their own, made for their room (`scripts/home-flows`); `server/voice/avatarFlows.ts` picks the key when a talk starts with `useRoom(id, { house: true })`.
+- Sarah is first: four clips (rests, looks away, upset, softens) and her own workflow. Mrs Koga, Mr Muthu and Mr Rahim have theirs written the same way (`scripts/home-flows`, clips in `docs/home-concept/clips/home-people`).
+- "Home: Sarah" is on the Voxio account (gpu); its key is `VOXIO_FLOW_API_KEY_HOME_SARAH` in `.env`. The live server needs the same line. Mrs Koga, Mr Muthu and Mr Rahim: `VOXIO_FLOW_API_KEY_HOME_KOGA`, `_MUTHU`, `_RAHIM`, same rule. The phone agent and the website helper have no face, so nothing changed for them.
+- The patient on Home is Mrs Koga, not Mr Chen: a care worker who says it is only her shoulder, while it is her heart. Face and case from our Japanese patients, here in English; the client is not named. She is met only on Home (`HOUSE_ONLY` in `lib/characters.ts` and `avatarFlows.ts`). Mr Chen is gone from /avatar too, which opens on Mr Muthu.
+- Removed at the owner's request: the AI line in the footer, the "example review" note, the microphone and transcript line on /avatar, the "can make mistakes" line on the website helper, "our sister company" and "we run this company too" for Echobotics, the "illustrations" line on Customers. The college is only "College", also in llms.txt and the site guide's prompt; its logo file is deleted.
+- Every live face now waits for its first real picture (`lib/firstPicture.ts`): the voice server sends black until the clip has loaded, and that black was shown for a moment.
+- Sarah on /avatar was silent. Our settings are laid over the flow's own voice, and that flow's `language: en-IN` stayed in; ElevenLabs then gave no sound. `elevenlabs()` in `lib/accents.ts` now clears it, and it is the one place these voices are built (`people.ts`, `cherylCustoms.ts`).
+- Seen once in five talks on /avatar: sound came but her mouth stayed shut. Cause not known.
+- Open: while someone talks, the area around the mouth is softer than the film. The sharper setting is in the backend repo but not on gpu. A small Sarah was tried against this and refused.
+- Sections are built as a chain: each one answers the question the one before it raises, for the person who trains staff or students, never for a developer. New on Home: "Who is it for?" (four groups; a click goes into the matching room, `goIntoRoom` in House.tsx) and "You describe. We build. They talk." /avatar and /calling only changed order. Customers tells each story as the problem, what we built, now. Study behind it: `research/reports/lemonslice_website_study.md`.
+- About is what the company built, in "we", with no founder story: `Scenes` (a picture that stays while the words pass) and `Film` (a silent film that runs only while it is seen). Mrs Koga's hand is her avatar's own movement; the form is a recording of the real demo on /webnav, so record it again if that demo changes. The people, struggles and questions parts are gone, with `lib/people.ts`; `BOOKING_URL` moved to `lib/contact.ts`. New pictures: `docs/home-concept/clips/questions.mjs`.
+- About opens with five of our people in frames, so nobody takes Mrs Koga for the founder; then hers opens into the whole screen ("Meet Mrs Koga, one of our AI patients"). It is all one stage: her frame closes into the window of the website, and the window opens into the night desk (`--window` in front.css). The three talks about timing say in words what goes wrong (`note` in Messages).
+- Questions are only on Home. The phone and website pages got `Moments` (calls or requests that are not simple; every one is something the product does, see the docs), `Fit` ("Who is it for?") and `Steps` (who does what) in their place. All three are shared with Home and About. New faces: `docs/home-concept/clips/uses.mjs`. The stories in words on Customers are left-aligned.
+- No count of talks is on the site: our records cannot tell our own tests from real use.
+- `site.css`: the phone rule `html, body { overflow-y: auto }` is removed. It stopped every `position: sticky` part from staying in place below 900 px.
+
+## 2026-12-29: contact, password and access, admin alert
+
+- /contact keeps its look and has four choices on top (`lib/topics.ts`). The choice changes the question and starts on the product looked at last (`lib/tried.ts`). What a message is about is kept in `ContactSubmission.surface`, a column that was always there and empty.
+- /access is new: a forgotten password, or no account yet. Log in and sign up lead there. It never says whether an account exists. `Sending` holds what both forms share.
+- Admins see new messages: a number beside their name and on Messages, and a line on the dashboard's Home (`lib/dashboard/newMessages.ts`, asked once a minute, kept per browser). Email alerts: later.
+- Docs is in the public menu.
+- Only the person, the telephone or a room's name can be clicked on Home, /avatar and /calling. Before, the whole picture started a talk.

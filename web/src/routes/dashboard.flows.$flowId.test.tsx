@@ -1,23 +1,25 @@
-// The Test tab: try the flow for real — by voice in the browser, by chat, or
-// on your phone — through the Voxio SDK. Three tiles, one button each; the
-// test itself runs in a large dialog that can also show, as code, everything
-// sent and received. See docs/FLOW_TEST_PLAN.md.
+// The Test tab: try the flow for real, by voice in the browser, by chat, or on your phone,
+// through the VoxioAgents SDK. The agent and one main button: that click is the start, and the call
+// opens already connecting. The call can also show, as code, everything sent and received.
 
+import { CopyButton, ExpandButton } from '#/components/dashboard/kit/ExpandButton'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'motion/react'
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react'
 
+import { AgentPic } from '#/components/dashboard/AgentPic'
 import Icon, { type IconName } from '#/components/dashboard/Icon'
 import type { BrowserResult } from '#/components/dashboard/test/BrowserTest'
 import type { ParticipantsGraph } from 'voxioagent/client'
 import { facesOn } from '#/lib/dashboard/participants'
 import type { ChatResult } from '#/components/dashboard/test/ChatTest'
+import LivePanel from '#/components/dashboard/test/LivePanel'
 import PhoneTest, { type PhoneResult } from '#/components/dashboard/test/PhoneTest'
 import WirePanel from '#/components/dashboard/test/WirePanel'
 import TestSettings, { changedCount, type TestOverrides } from '#/components/dashboard/test/TestSettings'
 import { useWire } from '#/components/dashboard/test/wire'
-import { Dialog, Loading, Notice, Toggle, useFlow } from '#/components/dashboard/ui'
-import { clipName, fmtDur, showsData, unwire } from '#/lib/dashboard/client'
+import { Dialog, DialogActions, Loading, Notice, Toggle, useFlow } from '#/components/dashboard/ui'
+import { clipName, showsData, unwire } from '#/lib/dashboard/client'
 import { hasSteps, importedCustoms, isSet } from '#/lib/dashboard/testCall'
 import type { Account, TestSetup } from '#/lib/dashboard/types'
 import { getAccount, getTestSetup, saveTestSession } from '#/server/dashboard/api'
@@ -28,7 +30,6 @@ const ChatTest = lazy(() => import('#/components/dashboard/test/ChatTest'))
 
 export const Route = createFileRoute('/dashboard/flows/$flowId/test')({
   staleTime: 10_000,
-  pendingMs: 800,
   loader: async ({ params }) => {
     const [setup, acct] = await Promise.all([getTestSetup({ data: { key: params.flowId } }), getAccount()])
     return { setup: unwire<TestSetup>(setup), acct: unwire<Account>(acct) }
@@ -46,8 +47,6 @@ type Result = (BrowserResult | PhoneResult | ChatResult) & { note?: string }
 
 type Gap = { key: 'stt' | 'tts' | 'agent'; title: string; text: string; page: 'voice' | 'workflow'; action: string }
 
-const TITLES: Record<Kind, string> = { browser: 'Talk to', chat: 'Chat with', phone: 'Call me from' }
-
 function TestTab() {
   const { setup: setupRes, acct } = Route.useLoaderData()
   const { flow, reload } = useFlow()
@@ -61,15 +60,11 @@ function TestTab() {
   const [camera, setCamera] = useState(false)
   const [open, setOpen] = useState<Kind | null>(null)
   const [live, setLive] = useState(false)
-  // The dialog opens small and grows once a test starts (or the code view opens), then stays big.
-  const [started, setStarted] = useState(false)
-  useEffect(() => { if (live) setStarted(true) }, [live])
-  const [showCode] = useState(false)
+  const [showCode, setShowCode] = useState(false)
   const wire = useWire()
   const wireNow = useRef(wire.entries)
   wireNow.current = wire.entries
   const [result, setResult] = useState<Result | null>(null)
-  const [copied, setCopied] = useState(false)
 
   // "Settings for this test": never saved to the flow; kept while the page is open.
   const [tsetOpen, setTsetOpen] = useState(false)
@@ -94,8 +89,6 @@ function TestTab() {
   if (!hasSteps(flow)) gaps.push({ key: 'agent', title: 'The workflow is empty', text: 'The agent has nothing to say or do yet.', page: 'workflow', action: 'Build the workflow' })
   const voiceReady = !gaps.length
   const chatReady = !gaps.some((g) => g.key === 'agent')
-  // Only a missing voice can be patched from the dialog; an empty workflow can't.
-  const voiceFixable = chatReady
 
   // The browser session is built once per set of options; they only change while idle.
   // Who sees and hears whom, from the Participants tab; the SDK's default when none are saved.
@@ -113,19 +106,11 @@ function TestTab() {
   const openTest = (k: Kind) => {
     wire.clear()
     setResult(null)
-    setStarted(false)
     setOpen(k)
   }
   const close = useCallback(() => { setOpen(null); setLive(false) }, [])
 
-  const turns = result ? result.transcript.filter((t) => t.role === 'user').length : 0
-  const copyTranscript = () => {
-    if (!result) return
-    const text = result.transcript.map((t) => `${t.role === 'user' ? 'You' : 'Agent'}: ${t.content}`).join('\n')
-    navigator.clipboard?.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1200)
-  }
+  const transcriptText = () => (result?.transcript ?? []).map((t) => `${t.role === 'user' ? 'You' : 'Agent'}: ${t.content}`).join('\n')
 
   if (!setup) {
     return (
@@ -136,144 +121,98 @@ function TestTab() {
     )
   }
 
-  const off = (why: string | false) => (why ? why : null)
-  const tiles: { kind: Kind; icon: IconName; title: string; text: string; button: string; blocked: string | null }[] = [
-    {
-      kind: 'browser', icon: 'voice', title: 'Talk in the browser', text: 'Speak to it with your microphone, like a web call.', button: 'Start talking',
-      blocked: off(!setup.testable ? 'Not on the voice servers yet' : !voiceFixable ? 'Write what it says first' : false),
-    },
-    {
-      kind: 'chat', icon: 'list', title: 'Chat with it', text: 'Type to it, like a chat window on your site.', button: 'Start chatting',
-      blocked: off(!setup.testable ? 'Not on the voice servers yet' : !setup.chatUrl ? 'No chat server is configured' : !chatReady ? 'Write what it says first' : false),
-    },
-    {
-      kind: 'phone', icon: 'phone', title: 'Call my phone', text: 'It rings you from this agent’s number.', button: 'Call me',
-      blocked: off(!setup.testable ? 'Not on the voice servers yet' : !setup.phone ? 'Coming soon' : !flow.numbers.length ? 'Attach a number first' : !voiceFixable ? 'Write what it says first' : false),
-    },
-  ]
-  // One filled button: the first test that can run.
-  const lead = tiles.find((t) => !t.blocked)?.kind
+  const who = { name: flow.flow_name, id: flow.key, face: flow.face }
+  // Why each one can't run now; null when it can.
+  const gate = !setup.testable ? 'Not on the voice servers yet' : null
+  const ways: Record<Kind, { icon: IconName; button: string; blocked: string | null }> = {
+    browser: { icon: 'voice', button: 'Start talking', blocked: gate ?? (!chatReady ? 'Write what it says first' : !voiceReady ? 'Finish its voice first' : null) },
+    chat: { icon: 'list', button: 'Chat instead', blocked: gate ?? (!setup.chatUrl ? 'No chat server is configured' : !chatReady ? 'Write what it says first' : null) },
+    phone: { icon: 'phone', button: 'Call my phone', blocked: gate ?? (!flow.numbers.length ? 'Attach a number first' : !voiceReady ? 'Finish its voice first' : null) },
+  }
+  // One filled button: talking, or chatting while its voice isn't ready.
+  const lead: Kind = ways.browser.blocked && !ways.chat.blocked ? 'chat' : 'browser'
+  // Phone tests that aren't there yet take no room.
+  const others = (['browser', 'chat', 'phone'] as const).filter((k) => k !== lead && !ways[k].blocked && (k !== 'phone' || setup.phone))
 
-  const gapList = (compact = false) => (
-    <ul className={`db-testgaps-list${compact ? ' is-compact' : ''}`}>
+  const gapList = (
+    <ul className="db-testgaps-list">
       {gaps.map((g) => (
         <li key={g.key}>
-          <Icon name={g.key === 'agent' ? 'flows' : 'voice'} size={18} />
+          <Icon name={g.key === 'agent' ? 'flows' : 'voice'} size={20} />
           <span><b>{g.title}</b><span className="db-muted">{g.text}</span></span>
-          <Link to={`/dashboard/flows/$flowId/${g.page}` as '/dashboard/flows/$flowId'} params={{ flowId: flow.key }} className="db-btn db-btn-icon">
-            {g.action}<Icon name="back" size={15} className="db-flip" />
-          </Link>
+          <Link to={`/dashboard/flows/$flowId/${g.page}` as '/dashboard/flows/$flowId'} params={{ flowId: flow.key }} className="db-btn">{g.action}</Link>
         </li>
       ))}
     </ul>
   )
 
-  const settingsButton = (
-    <button type="button" className={`db-btn db-btn-icon db-tset-open${changedCount(over) ? ' is-on' : ''}`} onClick={() => setTsetOpen(!tsetOpen)} aria-expanded={tsetOpen}>
-      <Icon name="sliders" size={18} />Settings for this test{changedCount(over) > 0 && <span className="db-tset-n">{changedCount(over)} changed</span>}
-    </button>
+  // After a call: read it back, or change what it says. Talk again comes last, from the call itself.
+  const after = result && (
+    <>
+      {result.transcript.length > 0 && <CopyButton text={transcriptText} />}
+      <Link to="/dashboard/conversations" search={{ id: result.sessionId }} className="db-gbtn"><Icon name="list" size={20} />See the conversation</Link>
+      <Link to="/dashboard/flows/$flowId/workflow" params={{ flowId: flow.key }} className="db-gbtn"><Icon name="flows" size={20} />Change what it says</Link>
+    </>
   )
-  const resultCard = result && !live && (
-    <section className="db-testresult">
-      <Icon name="check" size={18} />
-      <span><b>{fmtDur(result.seconds)}</b> · {turns} turn{turns === 1 ? '' : 's'}</span>
-      {result.note && <span className="db-muted">{result.note}</span>}
-      <span className="db-testresult-actions db-btngroup" role="group">
-        <Link to="/dashboard/flows/$flowId" params={{ flowId: flow.key }} search={{ session: result.sessionId }} className="db-gbtn">
-          <Icon name="list" size={18} />See the conversation
-        </Link>
-        {result.transcript.length > 0 && (
-          <button className="db-gbtn" onClick={copyTranscript}><Icon name={copied ? 'check' : 'copy'} size={18} />{copied ? 'Copied' : 'Copy transcript'}</button>
-        )}
-      </span>
-    </section>
-  )
-
-  // Voice needs listening and speaking; the dialog can patch those for one test.
-  const voiceBlocked = open !== 'chat' && !voiceReady
+  const changed = changedCount(over)
+  const main = ways[lead]
 
   return (
     <div className="db-page db-test">
-      <header className="db-pagehead">
-        <div>
-          <h1 className="db-h1">Talk to it</h1>
-          <p className="db-sub">Try it the way people will. Every test is kept under Conversations.</p>
-        </div>
-      </header>
+      <section className="db-card db-callcard">
+        <AgentPic id={flow.key} face={flow.face} size={176} />
+        <h1 className="db-h1">{lead === 'chat' ? 'Chat with it' : 'Talk to it'}</h1>
+        <p>{lead === 'chat' ? 'Type to it, the way people will on your site.' : avatar ? 'A video call with its face, in your browser. You speak, it answers.' : 'A voice call in your browser. You speak, it answers.'} It is kept under Conversations.</p>
+        {hasVision && lead === 'browser' && (
+          <label className="db-testopt"><Toggle on={camera} onChange={setCamera} /><span>Let it see my camera</span></label>
+        )}
+        {gaps.length > 0 && setup.testable && gapList}
+        {/* The button grows into the call and shrinks back on close (Dialog's layoutId).
+            While the call is open, a hidden copy keeps its place. */}
+        {open === lead ? (
+          <span className="db-btn db-btn-lg db-morph-ghost" aria-hidden="true"><Icon name={main.icon} size={22} />{main.button}</span>
+        ) : (
+          <motion.span layoutId={`test-${lead}`} className="db-morph-from" style={{ borderRadius: 32 }}>
+            <button type="button" className="db-btn db-primary db-btn-icon db-btn-lg" disabled={!!main.blocked} onClick={() => openTest(lead)}>
+              <Icon name={main.icon} size={22} />{lead === 'chat' ? 'Start chatting' : main.button}
+            </button>
+          </motion.span>
+        )}
+        {main.blocked && !(gaps.length > 0 && setup.testable) && <p>{setup.testable ? `${main.blocked}.` : setup.reason}</p>}
+        <span className="db-btngroup db-callcard-more" role="group" aria-label="Other ways">
+          {others.map((k) => <button key={k} type="button" className="db-gbtn" onClick={() => openTest(k)}><Icon name={ways[k].icon} size={20} />{ways[k].button}</button>)}
+          {setup.testable && chatReady && (
+            <button type="button" className={`db-gbtn${changed ? ' is-on' : ''}`} onClick={() => setTsetOpen(true)}>
+              <Icon name="sliders" size={20} />{changed ? `${changed} setting${changed === 1 ? '' : 's'} changed for this test` : 'Settings for this test'}
+            </button>
+          )}
+        </span>
+      </section>
 
-      {!setup.testable && <Notice>{setup.reason}</Notice>}
-
-      {setup.testable && gaps.length > 0 && (
-        <section className="db-setcard db-testgaps">
-          <h2 className="db-h2">Finish setting it up first</h2>
-          <p className="db-muted">
-            {chatReady ? 'Voice tests need these. You can still test it by chat.' : 'This agent can’t be tested until these are done.'}
-            {gaps.some((g) => g.key === 'stt' || g.key === 'tts') && ' For one test, you can also pick a saved voice under “Try different settings” in the test.'}
-          </p>
-          {gapList()}
-        </section>
+      {tsetOpen && (
+        <Dialog title="Settings for this test" sub="Only for tests on this page. The agent itself stays as it is." onClose={() => setTsetOpen(false)} wide>
+          <TestSettings flow={flow} voices={voices} value={over} onChange={setOver} />
+          <DialogActions cancel="Put them back" onCancel={() => setOver({ knobs: {} })} action="Done" onAction={() => setTsetOpen(false)} />
+        </Dialog>
       )}
-
-      {/* The three ways to test, as one connected group: each stays its own card. */}
-      <div className="db-testtiles" role="group" aria-label="Ways to test">
-        {tiles.map((t) => (
-          <div key={t.kind} className={`db-testtile${t.blocked ? ' is-off' : ''}`}>
-            <span className="db-testtile-icon"><Icon name={t.icon} size={26} /></span>
-            <h2 className="db-h2">{t.title}</h2>
-            <p className="db-muted">{t.text}</p>
-            {/* The button grows into the test's dialog and shrinks back on close
-                (Dialog's layoutId). While the dialog is open, a hidden copy keeps the tile's size. */}
-            {open === t.kind ? (
-              <span className="db-btn db-btn-lg db-morph-ghost" aria-hidden="true"><Icon name={t.icon} size={18} />{t.button}</span>
-            ) : (
-              <motion.span layoutId={`test-${t.kind}`} className="db-morph-from" style={{ borderRadius: 12 }}>
-                <button className={`db-btn db-btn-icon db-btn-lg${t.kind === lead ? ' db-primary' : ''}`} disabled={!!t.blocked} onClick={() => openTest(t.kind)}>
-                  <Icon name={t.icon} size={18} />{t.button}
-                </button>
-              </motion.span>
-            )}
-            {t.blocked && <span className="db-testtile-why">{t.blocked}</span>}
-          </div>
-        ))}
-      </div>
-
-      {result && !open && resultCard}
 
       <AnimatePresence>
       {open && setup.flowKey && (
-        <Dialog key={open} layoutId={`test-${open}`} big={started || showCode || tsetOpen} title={`${TITLES[open]} “${clipName(flow.flow_name)}”`} onClose={close}
-          sub={open === 'chat' ? 'Type to your agent. Uses the agent’s own settings.' : open === 'phone' ? 'It rings the number you enter, from this agent’s number.' : undefined}
->
-          <div className={`db-testdlg${showCode || (tsetOpen && open !== 'chat') ? ' has-code' : ''}${started || showCode || tsetOpen ? '' : ' is-small'}`}>
-            <div className="db-testdlg-main">
-              {open === 'browser' && hasVision && (
-                <div className="db-testopts">
-                  {hasVision && (
-                    <label className="db-testopt">
-                      <Toggle on={camera} onChange={(v) => !live && setCamera(v)} />
-                      <span>Let it see my camera</span>
-                    </label>
-                  )}
-                </div>
-              )}
-
-              {open !== 'chat' && <div className="db-tset-bar">{settingsButton}</div>}
-              {voiceBlocked && !live && gapList(true)}
-
-              <Suspense fallback={<Loading inline label="Getting ready" />}>
-                {open === 'browser' && !(voiceBlocked && !live) && (
-                  <BrowserTest key={sessionKey} flowKey={setup.flowKey} setup={setup} video={avatar} camera={camera} customs={customs} participants={participants} showData={showsData(flow)} log={wire.log} onLive={setLive} onDone={onDone} />
+        <Dialog key={open} layoutId={`test-${open}`} big={open !== 'phone' || live || showCode} title={clipName(flow.flow_name)} onClose={close}
+          sub={open === 'phone' && !live ? 'It rings the number you enter, from this agent’s number.' : undefined}
+          actions={open !== 'phone' && <ExpandButton solo icon={<Icon name="code" size={20} />} open={showCode} label={showCode ? 'Hide messages' : 'Messages'} aria-pressed={showCode} onClick={() => setShowCode(!showCode)} />}>
+          <div className={`db-call${showCode ? ' has-log' : ''}`}>
+            <div className="db-call-main">
+              <Suspense fallback={open === 'phone' ? <Loading inline label="Getting ready" /> : <LivePanel state="connecting" startedAt={null} lines={[]} voice who={who} />}>
+                {open === 'browser' && (
+                  <BrowserTest key={sessionKey} flowKey={setup.flowKey} setup={setup} video={avatar} camera={camera} customs={customs} participants={participants} showData={showsData(flow)} who={who} autoStart after={after} log={wire.log} onLive={setLive} onDone={onDone} />
                 )}
-                {open === 'chat' && <ChatTest flowKey={setup.flowKey} chatUrl={setup.chatUrl} showData={showsData(flow)} log={wire.log} onLive={setLive} onDone={onDone} />}
-                {open === 'phone' && <PhoneTest flow={flow} setup={setup} customs={customs} blocked={voiceBlocked} log={wire.log} onLive={setLive} onDone={onDone} />}
+                {open === 'chat' && <ChatTest flowKey={setup.flowKey} chatUrl={setup.chatUrl} showData={showsData(flow)} who={who} autoStart after={after} log={wire.log} onLive={setLive} onDone={onDone} />}
+                {open === 'phone' && <PhoneTest flow={flow} setup={setup} customs={customs} who={who} log={wire.log} onLive={setLive} onDone={onDone} />}
               </Suspense>
-
-              {resultCard}
+              {result?.note && !live && <Notice kind="err">{result.note}</Notice>}
             </div>
             {showCode && <WirePanel entries={wire.entries} onClear={wire.clear} />}
-            {tsetOpen && open !== 'chat' && !showCode && (
-              <TestSettings flow={flow} voices={voices} value={over} onChange={setOver} locked={live} onClose={() => setTsetOpen(false)} />
-            )}
           </div>
         </Dialog>
       )}
@@ -281,4 +220,3 @@ function TestTab() {
     </div>
   )
 }
-

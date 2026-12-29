@@ -1,4 +1,4 @@
-Every request to Voxio carries a key. The key says who is asking, so strangers can’t use your agents.
+Every request to VoxioAgents carries a key. The key says who is asking, so strangers can’t use your agents.
 
 ## The two keys
 

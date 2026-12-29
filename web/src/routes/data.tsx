@@ -13,7 +13,7 @@ export const Route = createFileRoute('/data')({
     if (!import.meta.env.DEV) throw notFound()
   },
   head: () => {
-    const h = pageHead({ path: '/data', title: 'Data and Safety | Voxio', description: 'What Voxio agents record, where it goes and who can see it.' })
+    const h = pageHead({ path: '/data', title: 'Data and Safety | VoxioAgents', description: 'What VoxioAgents agents record, where it goes and who can see it.' })
     return { ...h, meta: [...h.meta, { name: 'robots', content: 'noindex' }] }
   },
   component: Data,

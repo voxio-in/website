@@ -5,21 +5,26 @@
 //   avatar → the agent's video beside the caller's camera, played in sync
 //   web    → the steps the agent took on the page
 
+import { When } from '#/components/dashboard/When'
+import { fmtDate } from '#/lib/dashboard/format'
 import { getRouteApi } from '@tanstack/react-router'
 import { DownloadIcon, Share2Icon } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 
-import { channelOf, fmtDate, unwire } from '#/lib/dashboard/client'
+import { channelOf, unwire } from '#/lib/dashboard/client'
 import type { AgentFace, Session, WebActionEvent } from '#/lib/dashboard/types'
 import { transcript } from '#/lib/dashboard/transcript'
 import { getSessionDetail, getSessionRecording } from '#/server/dashboard/api'
 import type { Parts } from '#/server/share/api'
 import Icon from './Icon'
+import { useFollow } from '#/lib/dashboard/follow'
 import { AudioPlayer } from './kit/AudioPlayer'
 import { VideoPlayer } from './kit/VideoPlayer'
 import { MenuButton, MoreMenu } from './MoreMenu'
+import { CopyButton, ExpandButton } from './kit/ExpandButton'
 import { ShareSession } from './ShareSession'
 import WirePanel from './test/WirePanel'
+import { openedCall } from '#/lib/vavo/facts'
 import { takeResult } from '#/lib/dashboard/result'
 import { ResultCard } from './kit/ResultCard'
 import { Dialog, Loading, Notice } from './ui'
@@ -31,6 +36,9 @@ export const CHANNEL = {
   browser: { short: 'Website', title: 'Website call' },
   chat: { short: 'Chat', title: 'Chat' },
 } as const
+
+/** How a talk ended, for the ones that didn't simply finish. */
+const ENDED: Record<string, string> = { 'no-answer': 'Nobody answered.', busy: 'The line was busy.', failed: 'The call didn’t go through.', canceled: 'It was cancelled.' }
 
 /** The words the person searched for, marked in gold wherever they were said. */
 export function Marked({ text, find }: { text: string; find?: string }) {
@@ -114,7 +122,7 @@ export function ConversationView({ s: given, flowKey, showData, onShare, only, f
     setAsking(true)
     getSessionRecording({ data: { key: flowKey, id: given.sessionId } }).then((raw) => {
       if (gone) return
-      const r = unwire<{ recordingUrl?: string; cameraUrl?: string; transcript: { role: string; content: string }[] }>(raw)
+      const r = unwire<{ recordingUrl?: string; cameraUrl?: string; transcript: { role: string; content: string; at?: number }[] }>(raw)
       if (r.ok) setS((x) => ({
         ...x,
         recordingUrl: r.data.recordingUrl ?? x.recordingUrl,
@@ -133,36 +141,36 @@ export function ConversationView({ s: given, flowKey, showData, onShare, only, f
   const hasData = allTurns.some((t) => t.data)
   const turns = dataOn ? allTurns : allTurns.filter((t) => !t.data)
   const steps = s.webActions ?? []
+  // VAvo may react to the last conversation opened, so he is told only what really happened in it.
+  useEffect(() => {
+    if (!flowKey) return
+    openedCall({
+      flow: flowKey, at: Date.parse(s.startTime), score: result?.score?.part, seconds: s.totalConnectedTime,
+      said: allTurns.filter((t) => !t.ai && !t.data).map((t) => t.text).join('\n'),
+      acted: steps.some((x) => x.status === 'ok'), failed: steps.some((x) => x.status === 'error'),
+    })
+    // Once for each conversation, and again when its recording's transcript arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s, flowKey])
   // Who the agent talked to, named for the channel.
   const them = kind === 'phone' ? 'Caller' : 'User'
   // Read back like the live test: copy the transcript, see what it did on the page, open the raw log.
   const actions = s.actions ?? []
   const wireLog = s.wire ?? []
   const [raw, setRaw] = useState(false)
-  const [copied, setCopied] = useState(false)
   // Playback position, so the transcript can follow the audio and jump it.
   const [now, setNow] = useState<number | null>(null)
   const seekRef = useRef<((sec: number) => void) | null>(null)
   const current = now == null ? -1 : turns.reduce((at, t, i) => (t.at != null && t.at <= now + 0.25 ? i : at), -1)
   const listRef = useRef<HTMLDivElement>(null)
   // Opened from a search: start at the first place it was said.
-  useEffect(() => { listRef.current?.querySelector('mark')?.scrollIntoView({ block: 'nearest' }) }, [find])
-  useEffect(() => {
-    const box = listRef.current
-    const el = box?.querySelector<HTMLElement>('.db-turn.is-now')
-    if (!box || !el) return
-    const top = el.offsetTop - box.offsetTop
-    if (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTo({ top: top - 24, behavior: 'smooth' })
-  }, [current])
-  const copyTranscript = () => {
-    const text = [
+  useEffect(() => { listRef.current?.querySelector('mark')?.scrollIntoView({ block: 'center' }) }, [find])
+  const mediaRef = useRef<HTMLElement>(null)
+  useFollow(listRef, '.db-turn.is-now', mediaRef, current)
+  const transcriptText = () => [
       ...turns.map((t) => `${t.ai ? 'Agent' : them}: ${t.text}`),
       ...(result?.score ? [`Score: ${result.score.text}`] : []), ...(result?.feedback ? [`Feedback: ${result.feedback}`] : []),
     ].join('\n')
-    void navigator.clipboard?.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1200)
-  }
   // Avatar sessions show the video; their audio recording is a separate file, offered here.
   const fileName = `session-${fmtDate(s.startTime).replace(/[^\w]+/g, '-')}`
   const audioToo = !!(s.avatarVideoUrl && s.recordingUrl && s.recordingUrl !== s.avatarVideoUrl)
@@ -185,8 +193,8 @@ export function ConversationView({ s: given, flowKey, showData, onShare, only, f
   // Beside the reading: copy and the audio file are always useful; data and the raw log are for developers.
   const tools = (
     <span className="db-btngroup" role="group" aria-label="This conversation">
-      {onShare && <button type="button" className="db-gbtn" onClick={onShare}><Share2Icon size={20} />Share</button>}
-      {turns.length > 0 && <button type="button" className="db-gbtn" onClick={copyTranscript}><Icon name={copied ? 'check' : 'copy'} size={20} />{copied ? 'Copied' : 'Copy'}</button>}
+      {onShare && <ExpandButton icon={<Share2Icon size={20} />} label="Share" onClick={onShare} />}
+      {turns.length > 0 && <CopyButton text={transcriptText} />}
       {audioToo && <button type="button" className="db-gbtn" onClick={() => void downloadAudio()} disabled={savingAudio}><DownloadIcon size={20} />{savingAudio ? 'Saving…' : 'Audio'}</button>}
       {(hasData || wireLog.length > 0) && (
         <MoreMenu label="For developers">
@@ -202,39 +210,37 @@ export function ConversationView({ s: given, flowKey, showData, onShare, only, f
     : kind !== 'chat' && only?.recording !== false ? <p className="db-muted">No recording yet. It can take a minute after the call ends.</p>
     : null
 
-  const side = (s.variables && Object.keys(s.variables).length > 0) || (kind === 'browser' && steps.length > 0) || actions.length > 0
+  const side = (kind === 'browser' && steps.length > 0) || actions.length > 0
 
   const who = kind === 'phone' && (s.from || s.to) ? ` ${s.from ? `from ${s.from}` : `to ${s.to}`}` : ''
-  const ended = s.status && s.status !== 'completed' ? ` It ended as “${s.status}”.` : ''
+  const ended = s.status === 'in-progress' ? ' Still open: saved up to the last message.' : s.status && s.status !== 'completed' ? ` ${ENDED[s.status] ?? 'It was cut short.'}` : ''
 
   return (
     <article className="db-convo">
       <header className="db-convo-head">
         <div>
           {title && <h2 className="db-h2">{title}</h2>}
-          <p className="db-muted">{CHANNEL[kind].title}{who}, {fmtDate(s.startTime)}.{ended}</p>
+          <p className="db-muted">{CHANNEL[kind].title}{who}, <When at={s.startTime} />.{ended}</p>
         </div>
         {tools}
       </header>
       {result && <ResultCard result={result} />}
-      {media && <section className="db-convo-media">{media}</section>}
+      {media && <section className="db-convo-media" ref={mediaRef}>{media}</section>}
+      {s.variables && Object.keys(s.variables).length > 0 && <Recorded vars={s.variables} start={s.startTime} seekRef={media ? seekRef : undefined} />}
       <div className={`db-convo-body${side ? '' : ' is-one'}`}>
         {turns.length > 0 ? (
           <div className="db-turns" ref={listRef}>
             {turns.map((t, i) => (
               <div key={i} className={`db-turn is-${t.ai ? 'ai' : 'user'}${t.data ? ' is-data' : ''}${i === current ? ' is-now' : ''}`}>
                 {t.data ? <pre>{t.text}</pre> : <p><span className="db-vh">{t.ai ? 'Agent' : them}: </span><Marked text={t.text} find={find} /></p>}
-                {t.at != null && (seekRef.current
-                  ? <button type="button" className="db-turn-time" onClick={() => seekRef.current?.(t.at!)} title="Play from here">{clock(t.at)}</button>
-                  : <time className="db-turn-time">{clock(t.at)}</time>)}
+                {t.at != null && <PlayFrom sec={t.at} seekRef={media ? seekRef : undefined} />}
               </div>
             ))}
           </div>
         ) : only?.chat !== false && <p className="db-muted">Nothing was written down for this one.</p>}
         {side && (
           <aside className="db-convo-side">
-            {s.variables && Object.keys(s.variables).length > 0 && <Recorded vars={s.variables!} start={s.startTime} />}
-            {kind === 'browser' && steps.length > 0 && <Story events={steps} turns={allTurns} seekRef={seekRef} now={now} them={them} />}
+            {kind === 'browser' && steps.length > 0 && <Story events={steps} turns={allTurns} seekRef={media ? seekRef : undefined} now={now} them={them} />}
             {actions.length > 0 && (
               <section className="db-live-actions db-replay-actions">
                 <span className="db-flabel">What it did on your website</span>
@@ -260,7 +266,7 @@ function Recording({ src, camera, name, onTime, seekRef }: {
   camera?: string
   name: string
   onTime: (sec: number) => void
-  seekRef: React.MutableRefObject<((sec: number) => void) | null>
+  seekRef: Seek
 }) {
   const known = /\.(mp3|wav|m4a|ogg|opus|aac)(\?|$)/i.test(src) || src.startsWith('/api/sample-recording')
   const [kind, setKind] = useState<'audio' | 'video' | null>(known ? 'audio' : null)
@@ -274,15 +280,24 @@ function Recording({ src, camera, name, onTime, seekRef }: {
     v.src = src
     return () => { v.onloadedmetadata = v.onerror = null; v.removeAttribute('src'); v.load() }
   }, [src, known])
-  if (!kind) return <Loading label="Loading recording" />
-  return kind === 'audio' ? <AudioPlayer src={src} name={name} onTime={onTime} seekRef={seekRef} /> : <DualVideo agent={src} client={camera} />
+  if (!kind) return <div className="db-recwait"><Loading label="Loading recording" /></div>
+  return kind === 'audio' ? <AudioPlayer src={src} name={name} onTime={onTime} seekRef={seekRef} /> : <DualVideo agent={src} client={camera} onTime={onTime} seekRef={seekRef} />
 }
 
 // ------------------------------------------------------------------ video
 
 /** Agent video beside the caller's camera; the caller's follows the agent's play, pause and seek. */
-function DualVideo({ agent, client }: { agent: string; client?: string }) {
+function DualVideo({ agent, client, onTime, seekRef }: { agent: string; client?: string; onTime: (sec: number) => void; seekRef: Seek }) {
   const a = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    seekRef.current = (sec) => {
+      const v = a.current
+      if (!v) return
+      v.currentTime = Math.min(sec, Number.isFinite(v.duration) ? v.duration : sec)
+      void v.play().catch(() => {})
+    }
+    return () => { seekRef.current = null }
+  }, [seekRef])
   const b = useRef<HTMLVideoElement>(null)
   const sync = () => {
     if (!a.current || !b.current) return
@@ -293,8 +308,8 @@ function DualVideo({ agent, client }: { agent: string; client?: string }) {
   return (
     <div className={`db-dualvideo${client ? '' : ' is-single'}`}>
       <figure>
-        <VideoPlayer src={agent} name="session" autoPlay videoRef={a} videoProps={{ onPlay: sync, onPause: sync, onSeeked: sync }} />
-        <figcaption><span className="db-livedot" />Agent</figcaption>
+        <VideoPlayer src={agent} name="session" autoPlay videoRef={a} videoProps={{ onTimeUpdate: (e) => onTime(e.currentTarget.currentTime), onPlay: sync, onPause: sync, onSeeked: sync }} />
+        {client && <figcaption><span className="db-livedot" />Agent</figcaption>}
       </figure>
       {client ? (
         <figure>
@@ -316,29 +331,39 @@ const STATUS: Record<WebActionEvent['status'], { label: string; cls: string }> =
   no_channel: { label: 'Page not connected', cls: 'is-err' },
 }
 
-/** What the agent recorded on this call: each field's final value, and when it was found or changed (turn, time into the call). */
-function Recorded({ vars, start }: { vars: NonNullable<Session['variables']>; start: string }) {
-  const show = (v: unknown) => (v === true ? 'yes' : v === false ? 'no' : v === null || v === '' ? 'cleared' : typeof v === 'object' ? JSON.stringify(v) : String(v))
-  const into = (at?: string) => {
-    const s = at ? Math.round((new Date(at).getTime() - new Date(start).getTime()) / 1000) : NaN
-    return Number.isFinite(s) && s >= 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : ''
-  }
+type Seek = React.MutableRefObject<((sec: number) => void) | null>
+
+/** A moment of the call: plays from there when there is a recording. */
+function PlayFrom({ sec, seekRef, className = 'db-turn-time' }: { sec: number; seekRef?: Seek; className?: string }) {
+  return seekRef
+    ? <button type="button" className={className} onClick={() => seekRef.current?.(sec)} title="Play from here">{clock(sec)}</button>
+    : <time className={className}>{clock(sec)}</time>
+}
+
+/** What the agent wrote down on this call: each thing's final value, when it was heard, and what it was before if it changed. */
+function Recorded({ vars, start, seekRef }: { vars: NonNullable<Session['variables']>; start: string; seekRef?: Seek }) {
+  const show = (v: unknown) => (v === true ? 'Yes' : v === false ? 'No' : v === null || v === undefined || v === '' ? 'Empty' : typeof v === 'object' ? JSON.stringify(v) : String(v))
+  const name = (k: string) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
+  const into = (at?: string) => (at ? Math.round((Date.parse(at) - Date.parse(start)) / 1000) : NaN)
+  // In the order it was heard; what it never got comes last.
+  const heard = Object.entries(vars).map(([k, v]) => [k, v, into(v.history?.at(-1)?.at)] as const)
+    .sort((a, b) => (Number.isNaN(a[2]) ? Infinity : a[2]) - (Number.isNaN(b[2]) ? Infinity : b[2]) || 0)
   return (
     <section className="db-recorded">
-      <span className="db-flabel">What it recorded</span>
-      <ul>
-        {Object.entries(vars).map(([name, v]) => (
-          <li key={name}>
-            <span className="db-recorded-name">{name.replace(/_/g, ' ')}</span>
-            <strong>{show(v.value)}</strong>
-            {(v.history?.length ?? 0) > 0 && (
-              <span className="db-recorded-hist">
-                {v.history!.map((h, k) => <span key={k}>{v.history!.length > 1 ? `${show(h.value)} ` : ''}{h.turn != null ? `turn ${h.turn}` : ''}{into(h.at) ? ` · ${into(h.at)}` : ''}</span>)}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <h3>What it wrote down</h3>
+      <dl>
+        {heard.map(([k, v, sec]) => {
+          const past = v.history ?? []
+          const was = past.slice(0, -1).map((h) => show(h.value)).filter((x, i, all) => x !== show(v.value) && x !== all[i - 1])
+          return (
+            <div key={k}>
+              <dt>{name(k)}</dt>
+              <dd><b>{show(v.value)}</b>{was.length > 0 && <small>Before: {was.join(', then ')}</small>}</dd>
+              {sec >= 0 && <PlayFrom sec={sec} seekRef={seekRef} />}
+            </div>
+          )
+        })}
+      </dl>
     </section>
   )
 }
@@ -357,7 +382,7 @@ const verb = (t: string) => VERB[t] ?? t.replace(/_/g, ' ').replace(/^./, (c) =>
 function Story({ events, turns, seekRef, now, them }: {
   events: WebActionEvent[]
   turns: { ai: boolean; text: string; at?: number; data?: boolean }[]
-  seekRef: React.MutableRefObject<((sec: number) => void) | null>
+  seekRef?: Seek
   now: number | null
   them: string
 }) {
@@ -371,9 +396,7 @@ function Story({ events, turns, seekRef, now, them }: {
     else groups.push({ q: q ? { text: q.text, at: q.at! } : undefined, steps: [e] })
   }
   const current = now == null ? -1 : events.reduce((at, e, i) => (e.at <= now + 0.25 ? i : at), -1)
-  const time = (sec: number) => seekRef.current
-    ? <button type="button" className="db-tl-time is-seek" onClick={() => seekRef.current?.(sec)} title="Play from here">{clock(sec)}</button>
-    : <span className="db-tl-time">{clock(sec)}</span>
+  const time = (sec: number) => <PlayFrom sec={sec} seekRef={seekRef} className="db-tl-time" />
   const done = events.filter((e) => e.status === 'ok').length
   let n = -1
   return (

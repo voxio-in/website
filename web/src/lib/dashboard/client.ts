@@ -9,21 +9,6 @@ export function unwire<T>(s: string): Result<T> {
   }
 }
 
-export const fmtDate = (iso?: string) =>
-  iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
-
-export const fmtDur = (s: number) => {
-  s = Math.round(s || 0)
-  const m = Math.floor(s / 60)
-  return m ? `${m}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`
-}
-
-/** A talking time as a player shows it: 2:38. */
-export const fmtLength = (seconds: number) => {
-  const t = Math.round(seconds || 0)
-  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
-}
-
 export const maskKey = (k: string) => (k.length > 12 ? `${k.slice(0, 6)}…${k.slice(-4)}` : k)
 
 /** Billed minutes for one session: whole minutes, rounded up (1 s → 1, 59 s → 1, 61 s → 2). */
@@ -81,8 +66,6 @@ export function channelOf(type: string | undefined): Channel {
   if (type === 'phone' || type === 'avatar' || type === 'chat') return type
   return 'browser'
 }
-
-export const fmtMin = (m: number) => `${m.toLocaleString()} min`
 
 // A flow name shows on one row: past NAME_MAX characters it is cut at the last whole word.
 // CSS still ellipsizes, for narrow screens.

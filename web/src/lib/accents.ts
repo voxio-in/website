@@ -12,12 +12,14 @@ export type AccentId = 'indian' | 'singaporean' | 'american' | 'english' | 'japa
 /** The voice that answers — passed through as the session's tts_id. */
 export type AccentTts =
   | { service: 'deepgram'; model: string }
-  | { service: 'elevenlabs'; model: string; voice: string }
+  | { service: 'elevenlabs'; model: string; voice: string; language: string }
 
 /* ElevenLabs renders the accents Deepgram has no voice for. eleven_v3 is the
    model; the voice id picks the speaker. */
-function elevenlabs(voice: string): AccentTts {
-  return { service: 'elevenlabs', model: 'eleven_v3', voice }
+/** `language` is sent empty on purpose: these settings are laid over the flow's own voice, and a language left from
+ *  there (`en-IN`) makes ElevenLabs refuse every sentence. The person is then silent. */
+export function elevenlabs(voice: string): AccentTts {
+  return { service: 'elevenlabs', model: 'eleven_v3', voice, language: '' }
 }
 
 function deepgram(model: string): AccentTts {

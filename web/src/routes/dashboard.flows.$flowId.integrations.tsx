@@ -1,13 +1,13 @@
+import { When } from '#/components/dashboard/When'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { Card, Empty, Mock, Page, SaveBar, useDraft, useFlow } from '#/components/dashboard/ui'
-import { fmtDate, unwire } from '#/lib/dashboard/client'
+import { unwire } from '#/lib/dashboard/client'
 import type { Account } from '#/lib/dashboard/types'
 import { getAccount } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/flows/$flowId/integrations')({
   staleTime: 30_000,
-  pendingMs: 800,
   loader: async () => unwire<Account>(await getAccount()),
   component: IntegrationsTab,
 })
@@ -30,7 +30,7 @@ function IntegrationsTab() {
             {all.map((i) => (
               <label key={i.id} className={`db-check${on.has(i.id) ? ' is-on' : ''}`}>
                 <input type="checkbox" checked={on.has(i.id)} onChange={(e) => set('integrations', e.target.checked ? [...on, i.id] : [...on].filter((x) => x !== i.id))} />
-                <span><b>{i.name}</b><span className="db-muted">Shopify · connected {fmtDate(i.connected_at)}</span></span>
+                <span><b>{i.name}</b><span className="db-muted">Shopify · connected <When day at={i.connected_at} /></span></span>
               </label>
             ))}
           </div>

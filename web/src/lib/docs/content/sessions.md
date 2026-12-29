@@ -40,7 +40,7 @@ The sound plays by itself. You only draw what people see.
 Give these to `createSession`. They also work on every widget.
 
 @set flowKey | Which agent | your flow key | required | See [Your keys](authentication).
-@set environment | Which Voxio servers | `"gpu"` or `"standard"` | `"standard"` | See [Environments](environments).
+@set environment | Which VoxioAgents servers | `"gpu"` or `"standard"` | `"standard"` | See [Environments](environments).
 @set endpoints | Your own addresses | names with addresses | from the environment | See [Environments](environments).
 @set customs | Changes for this call | names with values | none | Give it the visitor’s name, or another voice. See [Change the agent for one call](customs).
 @set sessionId | Carry on a conversation | a session’s id | a new one | For example one that started as a [chat](chat#from-typing-to-talking).

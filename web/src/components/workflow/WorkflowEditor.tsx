@@ -1,6 +1,7 @@
 // The n8n-style workflow editor: palette · canvas · settings. Holds React Flow
 // state; everything it saves goes through convert.toWorkflow, so the engine
 // JSON is the single format on disk.
+import { CopyButton } from '#/components/dashboard/kit/ExpandButton'
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Background,
@@ -21,7 +22,6 @@ import {
 } from '@xyflow/react'
 
 import '@xyflow/react/dist/style.css'
-import { vavoSaved } from '#/lib/vavo/say'
 
 import {
   NEXT_HANDLE,
@@ -43,12 +43,15 @@ import {
   type Workflow,
 } from '#/lib/workflow/convert'
 import { NODE_H, NODE_W, layout } from '#/lib/workflow/layout'
-import { GROUPS, NODE_SPECS, prettyName, setKnowledgeNames, specFor } from '#/lib/workflow/registry'
+import { GROUPS, NODE_SPECS, setKnowledgeNames, specFor, stepTitle } from '#/lib/workflow/registry'
 import { issuesByNode, validate } from '#/lib/workflow/validate'
 import { OFFERED_TEMPLATES } from '#/lib/workflow/templates'
 import { LISTEN, LISTEN_STEPS, MOVES, SILENT_AI, moveById, type Move } from '#/lib/workflow/recipes'
-import { ChevronDownIcon, ChevronsLeftIcon, ChevronsRightIcon } from 'lucide-react'
-import Icon, { type IconName } from '#/components/dashboard/Icon'
+import { ChevronDownIcon, ChevronsLeftIcon, ChevronsRightIcon, CodeXmlIcon, DownloadIcon, Grid3x3Icon, LayoutTemplateIcon, NetworkIcon, PlayIcon, Redo2Icon, SplineIcon, TriangleAlertIcon, Undo2Icon, UploadIcon, WrenchIcon } from 'lucide-react'
+import Icon from '#/components/dashboard/Icon'
+import { MenuButton, MoreMenu } from '#/components/dashboard/MoreMenu'
+import { SegmentTabs } from '#/components/dashboard/kit/SegmentTabs'
+import { plural } from '#/lib/dashboard/format'
 import { toast } from '#/components/ui/halo-toast'
 import { Dialog, Notice, ThemeCtx } from '#/components/dashboard/ui'
 import { ScriptView } from './ScriptView'
@@ -72,6 +75,8 @@ type Props = {
 
 const EDGE = { type: 'vx', markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 } }
 const edgeTypes = { vx: VxEdge }
+
+const VIEWS = [{ value: 'script' as const, label: 'Script' }, { value: 'canvas' as const, label: 'Map' }]
 
 type Snap = { nodes: CardNode[]; edges: Edge[] }
 
@@ -221,8 +226,8 @@ function Editor(props: Props) {
   }
   useEffect(() => { try { setDevState(localStorage.getItem(DEV_KEY) === '1') } catch { /* private window */ } }, [])
   const [xfer, setXfer] = useState<'export' | 'import' | 'template' | null>(null)
-  // The canvas first fits the opening steps at a readable size, not every step tiny.
-  const opening = useMemo(() => [...first.nodes].sort((a, b) => a.position.x - b.position.x).slice(0, 6).map((n) => ({ id: n.id })), [first])
+  // The map opens on the first steps, large enough to read; the rest is one zoom out away.
+  const opening = useMemo(() => [...first.nodes].sort((a, b) => a.position.x - b.position.x).slice(0, typeof window !== 'undefined' && window.innerWidth < 720 ? 1 : 3).map((n) => ({ id: n.id })), [first])
   const [grid, setGrid] = useState(false)
   // Right-angle lines unless this workflow was saved with curves.
   const [edgeStyle, setEdgeStyle] = useState<EdgeStyle>(() => toGraph(initial).edgeStyle ?? 'step')
@@ -266,16 +271,23 @@ function Editor(props: Props) {
   const [savedLines, setSavedLines] = useState(lineKey)
   const dirty = JSON.stringify(toWorkflow(graph, { withUi: false })) !== savedJson || lineKey !== savedLines
 
+  const kinds = nodes.map((n) => `${n.id}\u0000${n.data.type}`).join('\u0001')
+  /** A step's name on screen, by its id. */
+  const titleOf = useMemo(() => {
+    const type = new Map(kinds.split('\u0001').map((k) => k.split('\u0000') as [string, string]))
+    return (id: string) => stepTitle(id, type.get(id) ?? '')
+  }, [kinds])
+
   // Where each connector leads, so a card can say "goes to …".
   const routes = useMemo(() => {
     const m = new Map<string, Record<string, string[]>>()
     for (const e of edges) {
       const r = m.get(e.source) ?? {}
-      ;(r[handleRoute(e.sourceHandle)] ??= []).push(prettyName(e.target))
+      ;(r[handleRoute(e.sourceHandle)] ??= []).push(titleOf(e.target))
       m.set(e.source, r)
     }
     return m
-  }, [edges])
+  }, [edges, titleOf])
 
   // The same, by step id, for the settings panel (Branch shows and opens where each path goes).
   const idRoutes = useMemo(() => {
@@ -555,7 +567,7 @@ function Editor(props: Props) {
   }
 
   const remove = (id: string) => {
-    toast.success(`Deleted “${prettyName(id)}”`, 'Undo (Ctrl+Z) brings it back.')
+    toast.success(`Deleted “${titleOf(id)}”`, 'Undo (Ctrl+Z) brings it back.')
     commit()
     setNodes((ns) => ns.filter((n) => n.id !== id))
     setEdges((es) => es.filter((e) => e.source !== id && e.target !== id))
@@ -637,7 +649,7 @@ function Editor(props: Props) {
 
   /** Resolves true when the workflow is saved. */
   async function save(): Promise<boolean> {
-    if (errors) { setShowIssues(true); setStatus({ kind: 'err' }); toast.error(`Fix ${errors} error${errors > 1 ? 's' : ''} first.`, 'The highlighted steps need attention before saving.'); return false }
+    if (errors) { setShowIssues(true); setStatus({ kind: 'err' }); toast.error(`Fix ${plural(errors, 'problem')} first.`, 'The highlighted steps need attention before saving.'); return false }
     setStatus({ kind: 'saving' })
     const res = await onSave(workflow)
     if (res.ok) {
@@ -645,7 +657,6 @@ function Editor(props: Props) {
       setSavedLines(lineKey)
       setStatus({ kind: 'ok' })
       toast.success('Saved', res.reason ?? undefined)
-      vavoSaved()
     } else { setStatus({ kind: 'err' }); toast.error('Couldn’t save', res.reason ?? undefined) }
     return res.ok
   }
@@ -656,7 +667,13 @@ function Editor(props: Props) {
   }
 
   const sel = nodes.find((n) => n.id === selected) ?? null
-  /** Open a step on the canvas, from Script or a check. */
+  /** From a check: the step where the person is, in the script or on the map. */
+  const goToIssue = (id: string) => {
+    if (mode !== 'script') return showStep(id)
+    setShowIssues(false)
+    document.getElementById(`step-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }
+  /** Open a step on the map, with its settings. */
   const showStep = (id: string) => {
     setMode('canvas')
     setSelected(id)
@@ -664,60 +681,70 @@ function Editor(props: Props) {
   }
 
   return (
-    <div className="wf">
-      <header className="wf-bar">
-        <div className="wf-title">
-          <strong>What it says</strong>
-          {dev && <span className="wf-devbadge">Developer mode</span>}
-          <span className={`wf-state${dirty ? ' is-dirty' : ''}`}>{dirty ? 'Unsaved changes' : 'All changes saved'}</span>
-        </div>
-        {/* Script: the words; Map: the boxes and lines. */}
-        <div className="db-pills wf-modes" role="tablist" aria-label="View">
-          <button role="tab" aria-selected={mode === 'script'} className={mode === 'script' ? 'is-on' : ''} onClick={() => setMode('script')}>Script</button>
-          <button role="tab" aria-selected={mode !== 'script'} className={mode !== 'script' ? 'is-on' : ''} onClick={() => setMode('canvas')}>Map</button>
-        </div>
-        <div className="wf-tools">
-          {/* Every tool as an icon in one combination; hovering one opens its label. */}
-          <div className="wf-combo-bar" role="toolbar" aria-label="Workflow tools">
-            <ToolBtn icon="back" iconClass="wf-undo" label="Undo" hint="Ctrl+Z" onClick={undo} disabled={!past.current.length} />
-            <ToolBtn icon="back" iconClass="wf-redo" label="Redo" hint="Ctrl+Y" onClick={redo} disabled={!future.current.length} />
-            <ToolBtn icon="list" label="Start from a template" onClick={() => setXfer('template')} />
-            <ToolBtn icon="sliders" label="Tidy up the boxes" onClick={() => { setMode('canvas'); setTimeout(relayout, 0) }} />
-            <ToolBtn icon="flows" label={edgeStyle === 'step' ? 'Curved lines' : 'Right-angle lines'} on={edgeStyle === 'curve'} onClick={() => setEdgeStyle(edgeStyle === 'step' ? 'curve' : 'step')} />
-            <ToolBtn icon="grid" label={grid ? 'Hide the grid' : 'Show the grid'} on={grid} onClick={() => setGrid(!grid)} />
-            <ToolBtn icon="code" label={mode === 'json' ? 'Back to the boxes' : 'View as code'} on={mode === 'json'} onClick={() => setMode(mode === 'json' ? 'canvas' : 'json')} />
-            <ToolBtn icon="settings" label="Developer mode" on={dev} onClick={() => setDev(!dev)} />
-            <ToolBtn icon="plus" label="Import" onClick={() => setXfer('import')} />
-            <ToolBtn icon="copy" label="Export" onClick={() => setXfer('export')} />
-          </div>
-          <button className={`wf-health${errors ? ' is-err' : issues.length ? ' is-warn' : ''}`} onClick={() => setShowIssues(!showIssues)} aria-expanded={showIssues}>
-            <Icon name={errors ? 'close' : 'check'} size={16} />
-            {errors ? `${errors} to fix` : issues.length ? `${issues.length} tip${issues.length > 1 ? 's' : ''}` : 'All good'}
+    <div className={`wf ${mode === 'script' ? 'is-script' : 'is-map'}`}>
+      {mode === 'script' && (
+        <header className="wf-head">
+          <h1 className="db-h1">What it says</h1>
+          <p className="db-sub">A conversation with your agent, from the first word to the last. Change any of it here.</p>
+        </header>
+      )}
+      <div className="wf-bar">
+        {/* Script: the words, in order. Map: the same steps as boxes and lines. */}
+        <SegmentTabs label="View" value={mode === 'script' ? 'script' : 'canvas'} options={VIEWS} onChange={setMode} />
+        {mode === 'json' && <button type="button" className="db-btn" onClick={() => setMode('canvas')}>Back to the map</button>}
+        {dev && mode === 'canvas' && <span className="wf-devbadge">Developer mode</span>}
+        {issues.length > 0 && (
+          <button type="button" className={`db-btn wf-health${errors ? ' is-err' : ''}`} onClick={() => setShowIssues(!showIssues)} aria-expanded={showIssues}>
+            <TriangleAlertIcon size={20} />{errors ? `${errors} to fix` : plural(issues.length, 'tip')}
           </button>
-          {/* Test and Save, joined: both run the workflow as it is now. */}
-          <div className="wf-combo-bar is-actions">
-            {onTest && (
-              <button className="wf-combo-act" onClick={test} disabled={status.kind === 'saving'}>
-                <Icon name="play" size={17} />{dirty ? 'Save and test' : 'Test'}
-              </button>
-            )}
-            <button className="wf-combo-act is-primary" onClick={save} disabled={status.kind === 'saving' || (!dirty && status.kind !== 'err')} aria-busy={status.kind === 'saving'}>
-              {status.kind === 'saving' ? <><span className="db-spin" aria-hidden />Saving…</> : 'Save'}
+        )}
+        <div className="wf-tools">
+          <span className={`wf-state${dirty ? ' is-dirty' : ''}`} role="status">{dirty ? 'Not saved yet' : ''}</span>
+          <div className="db-btngroup" role="toolbar" aria-label="Edit">
+            <button type="button" className="db-gbtn is-icon" onClick={undo} disabled={!past.current.length} aria-label="Undo" title="Undo (Ctrl+Z)"><Undo2Icon size={20} /></button>
+            <button type="button" className="db-gbtn is-icon" onClick={redo} disabled={!future.current.length} aria-label="Redo" title="Redo (Ctrl+Y)"><Redo2Icon size={20} /></button>
+            <MoreMenu label="More tools">
+              <MenuButton icon={<LayoutTemplateIcon size={20} />} onClick={() => setXfer('template')}>Start from a template</MenuButton>
+              {mode === 'canvas' && <>
+                <MenuButton icon={<NetworkIcon size={20} />} onClick={relayout}>Tidy up the boxes</MenuButton>
+                <MenuButton icon={<SplineIcon size={20} />} onClick={() => setEdgeStyle(edgeStyle === 'step' ? 'curve' : 'step')}>{edgeStyle === 'step' ? 'Use curved lines' : 'Use straight lines'}</MenuButton>
+                <MenuButton icon={<Grid3x3Icon size={20} />} onClick={() => setGrid(!grid)}>{grid ? 'Hide the grid' : 'Show the grid'}</MenuButton>
+                <MenuButton icon={<WrenchIcon size={20} />} onClick={() => setDev(!dev)}>{dev ? 'Leave developer mode' : 'Developer mode'}</MenuButton>
+              </>}
+              {mode !== 'json' && <MenuButton icon={<CodeXmlIcon size={20} />} onClick={() => setMode('json')}>See it as code</MenuButton>}
+              <MenuButton icon={<UploadIcon size={20} />} onClick={() => setXfer('import')}>Import</MenuButton>
+              <MenuButton icon={<DownloadIcon size={20} />} onClick={() => setXfer('export')}>Export</MenuButton>
+            </MoreMenu>
+          </div>
+          {/* Test and Save, joined: both use the steps as they are now. */}
+          <div className="db-btngroup" role="group" aria-label="Test and save">
+            {onTest && <button type="button" className="db-gbtn" onClick={test} disabled={status.kind === 'saving'}><PlayIcon size={20} />{dirty ? 'Save and test' : 'Test'}</button>}
+            <button type="button" className="db-gbtn is-lead" onClick={save} disabled={status.kind === 'saving' || (!dirty && status.kind !== 'err')} aria-busy={status.kind === 'saving'}>
+              {status.kind === 'saving' ? <><span className="db-spin" aria-hidden />Saving…</> : dirty || status.kind === 'err' ? 'Save' : 'Saved'}
             </button>
           </div>
         </div>
-      </header>
+        {showIssues && issues.length > 0 && (
+          <div className="wf-issues">
+            {issues.map((i, k) => (
+              <button key={k} type="button" className={`wf-issue is-${i.level}`} onClick={() => i.node && goToIssue(i.node)}>
+                <b>{i.node ? titleOf(i.node) : 'Workflow'}</b> {i.message}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       <EdgeLook.Provider value={edgeLook}>
       <FieldOptions.Provider value={{ dev, knowledge, variables, routes: selected ? idRoutes.get(selected) : undefined, stepId: selected ?? undefined, memories,
         goTo: (t) => { setSelected(t); rf.fitView({ nodes: [{ id: t }], duration: 300, maxZoom: 1.2 }) } }}>
       <CardActions.Provider value={cardActions}>
       <div className="wf-body">
-        {mode !== 'script' && <Palette onAdd={(t) => addNode(t)} onMove={addMove} />}
+        {mode === 'canvas' && <Palette onAdd={(t) => addNode(t)} onMove={addMove} />}
 
         <div className="wf-canvas" ref={canvasRef} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
           {mode === 'script' ? (
-            <ScriptView nodes={nodes} edges={edges} issues={byNode} onParams={updateParams} onShow={showStep} />
+            <ScriptView nodes={nodes} edges={edges} issues={byNode} onParams={updateParams} onShow={showStep} onAdd={() => setMode('canvas')} titleOf={titleOf} />
           ) : mode === 'canvas' ? (
             <ReactFlow
               nodes={shown}
@@ -758,7 +785,7 @@ function Editor(props: Props) {
               <Controls showInteractive={false} position="bottom-right" />
             </ReactFlow>
           ) : null}
-          {mode === 'canvas' && !nodes.length && (
+          {mode !== 'json' && !nodes.length && (
             <div className="wf-empty">
               <b>Start your agent</b>
               <span>A greeting, then an AI that answers and listens again. Change the words after.</span>
@@ -770,15 +797,6 @@ function Editor(props: Props) {
             <JsonMode workflow={workflow} onApply={load} />
           ) : null}
 
-          {showIssues && issues.length > 0 && (
-            <div className="wf-issues">
-              {issues.map((i, k) => (
-                <button key={k} className={`wf-issue is-${i.level}`} onClick={() => i.node && showStep(i.node)}>
-                  <b>{i.node ? prettyName(i.node) : 'Workflow'}</b> {i.message}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {sel && mode === 'canvas' && (
@@ -903,23 +921,6 @@ function TemplateDialog({ hasSteps, onPick, onClose }: { hasSteps: boolean; onPi
   )
 }
 
-/** The editor's less-used tools, one level deeper. */
-/**
- * One tool in the toolbar's combination: an icon whose label opens beside it on hover
- * or keyboard focus and tucks away after. `on` marks a tool that is currently switched on.
- */
-function ToolBtn({ icon, iconClass, label, hint, on, disabled, onClick }: {
-  icon: IconName; iconClass?: string; label: string; hint?: string; on?: boolean; disabled?: boolean; onClick: () => void
-}) {
-  return (
-    <button type="button" className={`wf-tool${on ? ' is-on' : ''}`} onClick={onClick} disabled={disabled}
-      aria-label={label} aria-pressed={on === undefined ? undefined : on} title={hint ? `${label} (${hint})` : label}>
-      <Icon name={icon} size={19} className={iconClass} />
-      <span className="wf-tool-label" aria-hidden>{label}</span>
-    </button>
-  )
-}
-
 function JsonMode({ workflow, onApply }: { workflow: Workflow; onApply: (wf: Workflow) => void }) {
   const [text, setText] = useState(() => JSON.stringify(workflow, null, 2))
   const [err, setErr] = useState<string | null>(null)
@@ -934,8 +935,8 @@ function JsonMode({ workflow, onApply }: { workflow: Workflow; onApply: (wf: Wor
   return (
     <div className="wf-jsonmode">
       <div className="wf-jsonbar">
-        <span>The workflow as code. Paste one here to replace the canvas.</span>
-        <button className="db-btn" onClick={() => navigator.clipboard?.writeText(text)}>Copy</button>
+        <span>The workflow as code. Paste one here to replace what is on the map.</span>
+        <CopyButton solo text={text} />
         <button className="db-btn db-primary" onClick={apply}>Apply</button>
       </div>
       {err && <div className="wf-jsonerr">{err}</div>}

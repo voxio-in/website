@@ -1,4 +1,4 @@
-Claude is made by Anthropic. Voxio runs it on Amazon’s servers, in a service called Bedrock. It is strong at following many rules at once.
+Claude is made by Anthropic. VoxioAgents runs it on Amazon’s servers, in a service called Bedrock. It is strong at following many rules at once.
 
 ## Models
 

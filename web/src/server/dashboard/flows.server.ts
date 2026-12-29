@@ -28,7 +28,7 @@ export const accountClient = async (me: AuthUser, timeoutMs?: number) => new Vox
  * the sessions table. Null when this user may not see the flow, or the row
  * isn't there (yet): recordings are uploaded a little after the call ends.
  */
-export async function sessionRecordOf(me: AuthUser, flowKey: string, sessionId: string): Promise<{ recordingUrl?: string; cameraUrl?: string; transcript: { role: string; content: string }[] } | null> {
+export async function sessionRecordOf(me: AuthUser, flowKey: string, sessionId: string): Promise<{ recordingUrl?: string; cameraUrl?: string; transcript: { role: string; content: string; at?: number }[] } | null> {
   const access = await flowAccess(me, flowKey)
   if (!access) return null
   const r = await withDb(() => db.callSession.findFirst({
@@ -39,7 +39,7 @@ export async function sessionRecordOf(me: AuthUser, flowKey: string, sessionId: 
   const turns = Array.isArray(r.transcription) ? (r.transcription as Record<string, unknown>[]) : []
   const transcript = turns
     .filter((t) => t && typeof t === 'object' && !(t as { data?: boolean }).data)
-    .map((t) => ({ role: /assist|agent|bot|ai/i.test(String(t.role)) ? 'assistant' : 'user', content: String(t.content ?? t.text ?? '').trim() }))
+    .map((t) => ({ role: /assist|agent|bot|ai/i.test(String(t.role)) ? 'assistant' : 'user', content: String(t.content ?? t.text ?? '').trim(), at: [t.at, t.offset].find((x) => typeof x === 'number') as number | undefined }))
     .filter((t) => t.content)
   const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined)
   const extra = (r.extra ?? {}) as Record<string, unknown>

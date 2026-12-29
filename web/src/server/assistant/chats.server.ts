@@ -1,4 +1,4 @@
-// Ask Voxio's saved conversations (assistant_chats / assistant_messages).
+// Ask VAvo's saved conversations (assistant_chats / assistant_messages).
 // The reply loop saves both sides of every turn here as it runs: the question
 // before the model starts, the answer (text, every tool call with its input and
 // result, change cards) when the turn ends, however it ends. Change cards keep

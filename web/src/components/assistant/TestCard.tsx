@@ -1,5 +1,5 @@
-// A test of a flow inside an Ask Voxio answer. It runs the Test tab's own
-// components (ChatTest, BrowserTest), so it goes through the same Voxio SDK and
+// A test of a flow inside an Ask VAvo answer. It runs the Test tab's own
+// components (ChatTest, BrowserTest), so it goes through the same VoxioAgents SDK and
 // widget, the same setup (getTestSetup) and is kept in Sessions the same way.
 
 import { Link } from '@tanstack/react-router'
@@ -24,7 +24,6 @@ export default function TestCard({ test }: { test: TestSpec }) {
   const wire = useWire()
   const [setup, setSetup] = useState<TestSetup | null>(null)
   const [err, setErr] = useState('')
-  const [run, setRun] = useState(0)
   const [saved, setSaved] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
@@ -40,10 +39,10 @@ export default function TestCard({ test }: { test: TestSpec }) {
     return () => { live = false }
   }, [test.flow, test.how])
 
-  // Kept in Sessions like a test from the Test tab, with its message log.
+  // Kept in Conversations like a test from the Test tab, with its message log.
   const onDone = useCallback(async (r: BrowserResult | ChatResult) => {
     const s = unwire(await saveTestSession({ data: { key: test.flow, session: JSON.stringify({ ...r, wire: wire.entries }) } }))
-    setSaved(s.ok ? { ok: true, text: 'Kept in Sessions.' } : { ok: false, text: `Couldn’t keep it in Sessions: ${s.reason}` })
+    setSaved(s.ok ? { ok: true, text: 'Kept in Conversations.' } : { ok: false, text: `Couldn’t keep it: ${s.reason}` })
   }, [test.flow, wire.entries])
 
   return (
@@ -57,15 +56,14 @@ export default function TestCard({ test }: { test: TestSpec }) {
         : (
           <Suspense fallback={<Loading inline label="Getting ready" />}>
             {test.how === 'chat'
-              ? <ChatTest key={run} flowKey={setup.flowKey!} chatUrl={setup.chatUrl} log={wire.log} onLive={() => {}} onDone={onDone} />
-              : <BrowserTest key={run} flowKey={setup.flowKey!} setup={setup} video={false} camera={false} log={wire.log} onLive={() => {}} onDone={onDone} />}
+              ? <ChatTest flowKey={setup.flowKey!} chatUrl={setup.chatUrl} who={{ name: test.name, id: test.flow }} log={wire.log} onLive={() => {}} onDone={onDone} />
+              : <BrowserTest flowKey={setup.flowKey!} setup={setup} who={{ name: test.name, id: test.flow }} video={false} camera={false} log={wire.log} onLive={() => {}} onDone={onDone} />}
           </Suspense>
         )}
       {saved && (
         <div className="as-test-foot">
           <span className={saved.ok ? 'db-muted' : 'as-err'}>{saved.text}</span>
           <Link to="/dashboard/flows/$flowId" params={{ flowId: test.flow }} className="db-textlink">Open the agent</Link>
-          <button type="button" className="db-btn db-btn-sm db-btn-icon" onClick={() => { setSaved(null); wire.clear(); setRun(run + 1) }}><Icon name="rotate" size={15} />Test again</button>
         </div>
       )}
     </div>

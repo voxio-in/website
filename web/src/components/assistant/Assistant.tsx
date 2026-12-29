@@ -52,7 +52,7 @@ const load = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* full or private */ } }
 
 /** The Assistant's name, everywhere it shows. */
-export const NAME = 'Ask Voxio'
+export const NAME = 'Ask VAvo'
 
 /**
  * variant "panel": the sheet over any page (top bar, Ctrl/⌘+K), with a button to the full view.
@@ -124,7 +124,7 @@ export function Assistant({ open, onClose, ctx, variant = 'panel', chat: chatPro
     window.dispatchEvent(new CustomEvent('vx-assistant-sync', { detail: { from: variant } }))
     if (variant === 'page' && chatProp) void router0.navigate({ to: '/dashboard/assistant' })
   }
-  // Clicking Ask Voxio (top bar, a VAD's menu) starts a new conversation; old ones stay in the sidebar.
+  // Clicking Ask VAvo (top bar, a VAD's menu) starts a new conversation; old ones stay in the sidebar.
   useEffect(() => {
     const onNew = () => { if (!abort.current) newChat() }
     window.addEventListener('vx-assistant-new', onNew)
@@ -394,7 +394,7 @@ export function Assistant({ open, onClose, ctx, variant = 'panel', chat: chatPro
                   : <button type="button" className="as-send" disabled={(!text.trim() && !files.length) || !models.length} onClick={() => void send()} aria-label="Send"><ArrowUpIcon size={18} /></button>}
               </div>
             </div>
-            {!models.length && <p className="as-note">Ask Voxio isn’t set up yet: add OPENROUTER_API_KEY to the server’s .env and restart it.</p>}
+            {!models.length && <p className="as-note">Ask VAvo isn’t set up yet: add OPENROUTER_API_KEY to the server’s .env and restart it.</p>}
           </div>
         </Shell>
         </OpenRef.Provider>

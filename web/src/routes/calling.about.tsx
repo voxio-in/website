@@ -4,6 +4,6 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/calling/about')({
   beforeLoad: () => {
-    throw redirect({ to: '/calling', hash: 'questions', statusCode: 301 })
+    throw redirect({ to: '/calling', hash: 'how', statusCode: 301 })
   },
 })

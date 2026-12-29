@@ -1,6 +1,7 @@
-// Agents: the ones waiting for the person first, then the ones working, each with the one step
-// that moves it on. Everything else an agent can do is behind its ⋯ or on its own pages.
+// Agents: the ones working, the ones nobody has tried and the ones gone quiet, each with the one
+// step that moves it on. Everything else an agent can do is behind its ⋯ or on its own pages.
 
+import { num, plural } from '#/lib/dashboard/format'
 import { Link, createFileRoute, getRouteApi, useNavigate, useRouter } from '@tanstack/react-router'
 import { CheckIcon, CopyIcon, CopyPlusIcon, DownloadIcon, ListChecksIcon, MicIcon, PlusIcon, Share2Icon, Trash2Icon, UploadIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -9,8 +10,9 @@ import { AgentPic } from '#/components/dashboard/AgentPic'
 import { Spark } from '#/components/dashboard/Bars'
 import Icon from '#/components/dashboard/Icon'
 import { MenuButton, MenuCopy, MoreMenu } from '#/components/dashboard/MoreMenu'
+import { MoreList } from '#/components/dashboard/MoreList'
 import { TableFilter, TableSearch } from '#/components/dashboard/TableCard'
-import { Dialog, EmptyState, Notice, rowLink } from '#/components/dashboard/ui'
+import { Dialog, DialogActions, EmptyState, Notice, rowLink } from '#/components/dashboard/ui'
 import { ShareAgent } from '#/components/dashboard/ShareAgent'
 import { DeleteFlowDialog } from '#/components/dashboard/kit/DeleteFlowDialog'
 import { toast, undoToast } from '#/components/ui/halo-toast'
@@ -25,7 +27,6 @@ import { createFlow, deleteFlow, duplicateFlow, getFlow, listFlows } from '#/ser
 export const Route = createFileRoute('/dashboard/flows/')({
   validateSearch: (s: Record<string, unknown>): { new?: number } => (s.new ? { new: 1 } : {}),
   staleTime: 30_000,
-  pendingMs: 800,
   loader: async () => unwire<FlowSummary[]>(await listFlows()),
   component: Agents,
 })
@@ -115,8 +116,9 @@ function Agents() {
       .sort(SORT_BY[sort])
   }, [flows, q, link, activity, sort])
   const groups = [
-    { title: 'Waiting for you', list: shown.filter((f) => statusOf(f).id !== 'live') },
     { title: 'Working now', list: shown.filter((f) => statusOf(f).id === 'live') },
+    { title: 'Not tried yet', list: shown.filter((f) => statusOf(f).id === 'new') },
+    { title: 'Quiet', list: shown.filter((f) => statusOf(f).id === 'quiet') },
   ].filter((g) => g.list.length)
 
   // Creating takes a few seconds on the backend; a second press would make a second flow.
@@ -215,7 +217,7 @@ function Agents() {
   const askDeletePicked = () => (pickedFlows.some(inUse) ? setBulkDel(true) : deleteWithUndo(pickedFlows))
   const confirming = flows.find((f) => f.key === confirm)
 
-  const live = flows.filter((f) => statusOf(f).id === 'live').length
+  const count = (id: FlowStatusId) => flows.filter((f) => statusOf(f).id === id).length
   const row = (f: FlowSummary) => {
     const st = statusOf(f)
     const step = nextStepOf(f)
@@ -227,7 +229,7 @@ function Agents() {
           ? <label className="db-agentrow-tick"><input type="checkbox" checked={on} onChange={() => toggle(f.key)} aria-label={`Choose ${f.name}`} /><AgentPic id={f.key} face={f.face} />{on && <span aria-hidden><CheckIcon size={24} /></span>}</label>
           : <AgentPic id={f.key} face={f.face} />}
         <span className="db-agentrow-name">
-          <Link to="/dashboard/flows/$flowId" params={{ flowId: f.key }} title={f.name}>{f.name}</Link>
+          <Link to="/dashboard/flows/$flowId" params={{ flowId: f.key }} className="db-name" title={f.name}>{f.name}</Link>
           <small className={f.error ? 'is-err' : undefined}>{f.error ?? `${KIND_LABEL[f.kind]}${f.owner ? `, ${f.owner}’s` : ''}`}</small>
         </span>
         <span className="db-agentrow-state"><span className={`db-state is-${st.id}`}>{st.label}</span><small suppressHydrationWarning>{st.why}</small></span>
@@ -254,7 +256,7 @@ function Agents() {
       <header className="db-pagehead">
         <div>
           <h1 className="db-h1">Agents</h1>
-          {res.ok && everything.length > 0 && <p className="db-sub">{live} live, {flows.length - live} waiting for you</p>}
+          {res.ok && everything.length > 0 && <p className="db-sub">{num(count('live'))} live, {num(count('new'))} not tried yet, {num(count('quiet'))} quiet</p>}
         </div>
       </header>
 
@@ -278,7 +280,7 @@ function Agents() {
       ) : (
         <>
           <div className="db-finder" role="group" aria-label="Find and add agents">
-            <TableSearch value={q} onChange={setQ} placeholder={`Search ${flows.length} agent${flows.length === 1 ? '' : 's'}`} />
+            <TableSearch value={q} onChange={setQ} placeholder={`Search ${plural(flows.length, 'agent')}`} />
             {hasOthers && <TableFilter label="Whose agents" sort value={scope} options={SCOPES} onChange={setScope} />}
             <span className="db-finder-set" role="group" aria-label="State">
               {STATES.map((x) => <button key={x.value} type="button" className={`db-gbtn${activity === x.value ? ' is-sel' : ''}`} aria-pressed={activity === x.value} onClick={() => setActivity(x.value)}>{x.label}</button>)}
@@ -296,7 +298,12 @@ function Agents() {
               <button type="button" className="db-btn" onClick={() => { setQ(''); setLink('all'); setActivity('all') }}>Clear the filters</button>
             </EmptyState>
           )}
-          {groups.map((g) => <Group key={g.title} title={g.title} list={g.list} row={row} />)}
+          {groups.map((g) => (
+            <section key={g.title}>
+              <h2 className="db-h2 db-grouptitle">{g.title}</h2>
+              <MoreList items={g.list}>{row}</MoreList>
+            </section>
+          ))}
         </>
       )}
 
@@ -327,10 +334,7 @@ function Agents() {
       {bulkDel && (
         <Dialog title={`Delete ${pickedFlows.length} agent${pickedFlows.length === 1 ? '' : 's'}?`} sub="Their keys stop working right away. This can’t be undone." onClose={() => setBulkDel(false)}>
           <ul className="db-bulklist">{pickedFlows.map((f) => <li key={f.key}>{f.name}</li>)}</ul>
-          <div className="db-btngroup db-dialog-split is-two" role="group">
-            <button type="button" className="db-gbtn" onClick={() => setBulkDel(false)}>Keep them</button>
-            <button type="button" className="db-gbtn is-danger" onClick={deletePicked}>Delete {pickedFlows.length}</button>
-          </div>
+          <DialogActions danger cancel="Keep them" onCancel={() => setBulkDel(false)} onAction={deletePicked} action={`Delete ${pickedFlows.length}`} />
         </Dialog>
       )}
 
@@ -356,28 +360,14 @@ function Agents() {
             <p className="db-importnote">Starting from the file you imported: {Object.keys(imported.nodes ?? {}).length} steps. Pick a template above to use that instead.</p>
           )}
           {/* One joined row: Import 25%, Cancel 25%, Create 50%. The finishing action is the widest and last. */}
-          <div className="db-btngroup db-dialog-split" role="group">
+          <DialogActions onCancel={() => setCreating(false)} busy={busy} onAction={create} action={busy ? 'Creating…' : 'Create agent'} aside={
             <button type="button" className={`db-gbtn${template === IMPORT ? ' is-on' : ''}`} disabled={busy} onClick={() => setImporting(true)}>
               <UploadIcon size={18} />{imported ? 'Replace file' : 'Import one'}
             </button>
-            <button type="button" className="db-gbtn" disabled={busy} onClick={() => setCreating(false)}>Cancel</button>
-            <button type="button" className="db-gbtn is-lead" disabled={busy} onClick={create}>{busy ? 'Creating…' : 'Create agent'}</button>
-          </div>
+          } />
         </Dialog>
       )}
     </div>
-  )
-}
-
-/** Agents in one state. Long lists show the first dozen and say how many there are. */
-function Group({ title, list, row }: { title: string; list: FlowSummary[]; row: (f: FlowSummary) => React.ReactNode }) {
-  const [n, setN] = useState(12)
-  return (
-    <section>
-      <h2 className="db-h2 db-grouptitle">{title}</h2>
-      <ul className="db-rows">{list.slice(0, n).map(row)}</ul>
-      {list.length > n && <button type="button" className="db-btn db-rows-more" onClick={() => setN(n + 24)}>Show {Math.min(24, list.length - n)} more of {list.length}</button>}
-    </section>
   )
 }
 

@@ -30,7 +30,7 @@ export const SAVE: Record<string, Script> = {
     k.watch(n); await k.arc(n, 197, 84, 24, 300); await k.nod(1); await k.wait(200)
   },
   undo: async (k) => {
-    await k.pop('text', 120, 46, { t: '↶', h: 44, c: C.TEAL }, 120)
+    const ar = k.draw(120, 42, () => p('M-16 -2H8a11 11 0 0 1 0 22H-4M-7 -12L-17 -2L-7 8', 'none', C.TEAL, 5)); await k.fade(ar, 1, 120)
     for (let i = 0; i < 3; i++) { await k.to(k.a, { x: k.a.x - 18, y: G - 5, lx: 0.8, r: 4 }, 110, 'out'); await k.to(k.a, { y: G, r: 0 }, 90, 'in') }
     await k.wait(200)
   },
@@ -47,13 +47,13 @@ export const SAVE: Record<string, Script> = {
     for (let i = 0; i < 2; i++) { await k.to(s, { v: 0.2 }, 90); await k.to(s, { v: 1 }, 90) }
     await k.to(s, { v: 0 }, 80); await k.to(r, { v: 1 }, 200, 'in')
     await k.all(k.to(r, { y: 190 }, 420, 'in'), k.to(s, { o: 0 }, 160))
-    for (let i = 0; i < 18; i++) { const c = k.put('box3', 120, 60, { w: 6, h: 6, c: i % 2 ? C.GOLD : C.TEAL, z: -1 }); void k.arc(c, k.rnd(10, 230), 170, k.rnd(30, 70), k.rnd(700, 1100), k.rnd(-400, 400)).catch(() => {}) }
+    for (let i = 0; i < 18; i++) { const c = k.put('rod', 120, 60, { w: 8, h: 4.5, c: i % 2 ? C.GOLD : C.TEAL, z: -1 }); void k.arc(c, k.rnd(10, 230), 170, k.rnd(30, 70), k.rnd(700, 1100), k.rnd(-400, 400)).catch(() => {}) }
     await glad(k, 2)
   },
   'flag-on-the-hill': async (k) => {
     const h = k.put('hill', 176, 132, { h: 64, s: 0.6, z: -2 }), f = k.put('flag', 168, 106, { c: C.SOFT, z: -3 })
     await k.all(k.fade(h, 1, 160), k.fade(f, 1, 160), k.walk(64, 140)); await k.look(180, 56)
-    await k.to(f, { y: 170 }, 300, 'in'); f.c = C.GOLD; await k.to(f, { y: 106 }, 460, 'back'); await k.nod(1); await k.wait(300)
+    await k.to(f, { s: 0 }, 300, 'in'); f.c = C.GOLD; await k.to(f, { s: 1 }, 460, 'back'); await k.nod(1); await k.wait(300)
   },
   'take-off': async (k) => {
     const run = k.draw(120, G + 4, () => p('M-130 0H130', 'none', C.INK, 2.4) + Array.from({ length: 8 }, (_, j) => p(`M${-120 + j * 34} 8h16`, 'none', C.GOLD, 3)).join(''), { z: -4 })

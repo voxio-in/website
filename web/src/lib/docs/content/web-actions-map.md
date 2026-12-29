@@ -17,7 +17,7 @@ Agent: That’s in your account, under Delivery. Shall I open it?
 
 ## Map the whole site at once
 
-With `explore: "map"`, the agent doesn’t wait for visitors. Voxio reads your public pages first, which takes two or three minutes. Meanwhile the agent helps with the page that is open. This only works for domains listed in [`site-domains`](web-actions#site-domains).
+With `explore: "map"`, the agent doesn’t wait for visitors. VoxioAgents reads your public pages first, which takes two or three minutes. Meanwhile the agent helps with the page that is open. This only works for domains listed in [`site-domains`](web-actions#site-domains).
 
 How it behaves if something isn’t on the map is set with [`explore`](web-actions#explore).
 
@@ -45,6 +45,6 @@ These are exported from `voxioagent/client`, to see what would be noted or to se
 | `mapPageKey(url)` | The name under which a page is kept, without ids |
 | `navIndex(document)` | The links in its menus |
 | `optedOut(document)` | Has this page asked to be left out? |
-| `SiteMapReporter` | Sends notes to Voxio |
+| `SiteMapReporter` | Sends notes to VoxioAgents |
 | `MapChangeWatcher` | Notices when a page changes while it is open |
 | `siteMapUrl(…)` | The address notes are sent to |

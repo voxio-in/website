@@ -10,7 +10,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const OFF = 'Testing is turned off: the Voxio SDK isn’t installed in this build.'
+const OFF = 'Testing is turned off: the VoxioAgents SDK isn’t installed in this build.'
 const off = (): never => { throw new Error(OFF) }
 
 export class VoxioServerError extends Error {
@@ -18,6 +18,7 @@ export class VoxioServerError extends Error {
   code?: string
 }
 
+export const VoxioAgents: any = class { constructor() { off() } }
 export const Voxio: any = class { constructor() { off() } }
 export type Voxio = any
 export const ChatbotLogic: any = class { constructor() { off() } }

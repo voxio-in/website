@@ -1,4 +1,4 @@
-Voxio runs in more than one place. Each place is an **environment** with its own addresses. Your agents live in one of them, and your code has to know which.
+VoxioAgents runs in more than one place. Each place is an **environment** with its own addresses. Your agents live in one of them, and your code has to know which.
 
 ## Which one is mine?
 
@@ -23,7 +23,7 @@ In a script tag: `data-environment="gpu"`.
 
 ## An address of your own
 
-If we run Voxio for you at a separate address, set it for each service:
+If we run VoxioAgents for you at a separate address, set it for each service:
 
 ```js
 endpoints: { voice: "https://clinic.voice.voxio.in" }

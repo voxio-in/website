@@ -17,7 +17,7 @@ const n = (v: number) => Math.round(v * 100) / 100
 export const p = (d: string, fill = 'none', stroke = INK, w = 2.2) => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
 export const box = (x: number, y: number, w: number, h: number, rx = 3, fill = PAPER, stroke = INK, sw = 2.2) => `<rect x="${n(x)}" y="${n(y)}" width="${n(Math.max(0, w))}" height="${n(Math.max(0, h))}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
 export const dot = (x: number, y: number, r: number, fill = INK, stroke = 'none', sw = 2.2) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(Math.max(0, r))}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
-export const word = (t: string, x: number, y: number, size = 10, fill = INK) => `<text x="${n(x)}" y="${n(y)}" font-size="${size}" font-weight="700" text-anchor="middle" fill="${fill}" stroke="none" font-family="inherit">${t.replace(/[<&>]/g, '')}</text>`
+export const word = (t: string, x: number, y: number, size = 10, fill = INK) => `<text x="${n(x)}" y="${n(y)}" font-size="${size}" font-weight="700" text-anchor="middle" fill="${fill}" stroke="none" font-family="inherit">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</text>`
 export const at = (x: number, y: number, inner: string, r = 0, s = 1) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(r)}) scale(${n(s)})">${inner}</g>`
 const lines = (count: number, x: number, y: number, w: number, gap = 5, color = TEAL) => Array.from({ length: 6 }, (_, i) => {
   const f = Math.max(0, Math.min(1, count - i))
@@ -26,6 +26,9 @@ const lines = (count: number, x: number, y: number, w: number, gap = 5, color = 
 export const gold = (fill = GOLD, s = 1) => `<g transform="scale(${s})"><path d="${DART}" fill="${fill}" stroke="#03191d" stroke-width="1.6" stroke-linejoin="round"/></g>`
 export const star = (r: number, fill = GOLD) => `<path d="M0 ${-r}L${n(r * 0.28)} ${n(-r * 0.28)}L${r} 0L${n(r * 0.28)} ${n(r * 0.28)}L0 ${r}L${n(-r * 0.28)} ${n(r * 0.28)}L${-r} 0L${n(-r * 0.28)} ${n(-r * 0.28)}z" fill="${fill}"/>`
 const cloth = (i: Item, fallback: string) => i.c || fallback
+export const isDark = (hex: string) => [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0) < 384
+/** Words on a fixed colour stay readable in both themes. */
+const over = (i: Item) => (/^#[0-9a-f]{6}$/i.test(i.c) ? (isDark(i.c) ? '#fff' : '#062a30') : INK)
 /** A voice: `h` is how loud, `v` moves it along. */
 const wave = (w: number, h: number, phase: number, color: string, sw = 2.6) => {
   let d = ''
@@ -39,8 +42,8 @@ const wave = (w: number, h: number, phase: number, color: string, sw = 2.6) => {
 const draw = {
   // ---- paper and work
   eye: (i) => gold(i.c || GOLD, 1.25),
-  card: (i) => { const w = i.w || 34, h = i.h || 24; return box(-w / 2, -h / 2, w, h, 4, cloth(i, PAPER)) + (i.t ? word(i.t, 0, 4, Math.min(11, (w / i.t.length) * 1.5)) : lines(i.v || 2, -w / 2 + 6, -h / 2 + 8, w - 12, 6)) },
-  page: (i) => box(-15, -20, 30, 40, 2.5, cloth(i, PAPER)) + (i.t ? word(i.t, 0, 4, 10) : lines(i.v, -9, -12, 18, 5)),
+  card: (i) => { const w = i.w || 34, h = i.h || 24; return box(-w / 2, -h / 2, w, h, 4, cloth(i, PAPER)) + (i.t ? word(i.t, 0, 4, Math.min(11, (w / i.t.length) * 1.5), over(i)) : lines(i.v || 2, -w / 2 + 6, -h / 2 + 8, w - 12, 6)) },
+  page: (i) => box(-15, -20, 30, 40, 2.5, cloth(i, PAPER)) + (i.t ? word(i.t, 0, 4, Math.min(10, 41 / i.t.length)) : lines(i.v, -9, -12, 18, 5)),
   sheet: (i) => p('M-20 -6L0 -14L20 -6L0 4z', cloth(i, PAPER)),
   stack: (i) => Array.from({ length: Math.max(1, Math.round(i.v || 5)) }, (_, j) => box(-18 + (j % 2) * 2, -5 - j * 5, 36, 5, 1.5, j % 3 === 1 ? SOFT : PAPER, INK, 1.8)).join(''),
   node: (i) => box(-(i.w || 40) / 2, -11, i.w || 40, 22, 7, cloth(i, PAPER)) + (i.t ? word(i.t, 0, 3.6, 9.5) : lines(1, -(i.w || 40) / 2 + 8, 0, (i.w || 40) - 16)),
@@ -57,11 +60,11 @@ const draw = {
   shelf: (i) => box(-(i.w || 90) / 2, 0, i.w || 90, 4, 1, TEAL, INK, 1.8),
   drawer: (i) => box(-26, -18, 52, 36, 3, SOFT) + box(-22 - i.v * 3, -10 + i.v * 10, 44 + i.v * 6, 22, 2) + box(-6, i.v * 10 - 1, 12, 4, 2, INK),
   easel: (i) => p('M-16 0L-4 -56M16 0L4 -56M0 -50L0 -4', 'none', TEAL, 3) + box(-22, -52, 44, 34, 2) + lines(i.v, -15, -44, 30, 7),
-  board: (i) => box(-(i.w || 60) / 2, -(i.h || 40) / 2, i.w || 60, i.h || 40, 4, cloth(i, PAPER)) + (i.t ? word(i.t, 0, 5, 13) : ''),
+  board: (i) => box(-(i.w || 60) / 2, -(i.h || 40) / 2, i.w || 60, i.h || 40, 4, cloth(i, PAPER)) + (i.t ? word(i.t, 0, 5, 13, over(i)) : ''),
   pin: () => dot(0, -8, 5, GOLD, INK, 1.8) + p('M0 -3v9'),
   mappin: () => p('M0 0Q-9 -11 -9 -17A9 9 0 1 1 9 -17Q9 -11 0 0z', GOLD) + dot(0, -17, 3, INK),
   stamp: () => p('M-9 8h18v5h-18zM-4 8V0h8v8', TEAL) + dot(0, -5, 6, TEAL, INK),
-  key: () => dot(-10, 0, 7, GOLD, INK) + dot(-10, 0, 2, INK) + p('M-3 0h18v6M9 0v5', 'none', INK, 3.4),
+  key: (i) => dot(-10, 0, 7, cloth(i, GOLD), INK) + dot(-10, 0, 2, INK) + p('M-3 0h18v6M9 0v5', 'none', INK, 3.4),
   lock: (i) => p(`M-8 -2v${n(-7 - i.v * 5)}a8 8 0 0 1 16 0v${n(7 + (i.v > 0.5 ? -3 : 0))}`, 'none', INK, 3.2) + box(-13, -3, 26, 20, 4, GOLD) + dot(0, 6, 3, INK),
   link: (i) => box(-18, -6, 20, 12, 6, 'none', cloth(i, TEAL), 4) + box(-2, -6, 20, 12, 6, 'none', cloth(i, TEAL), 4),
   letter: (i) => box(-17, -11, 34, 22, 2) + (i.v > 0.5 ? p('M-17 -11L0 -24L17 -11') : p('M-17 -11L0 3L17 -11')),
@@ -92,7 +95,7 @@ const draw = {
   beads: (i) => box(-34, -22, 68, 44, 3, 'none', INK, 3) + [0, 1, 2].map((r) => p(`M-34 ${-12 + r * 12}h68`, 'none', INK, 1.4) + [0, 1, 2, 3].map((b) => dot(i.v > r * 4 + b ? 26 - b * 10 : -26 + (3 - b) * 10 - 0, -12 + r * 12, 4.6, r === 1 ? GOLD : TEAL, INK, 1.4)).join('')).join(''),
   coin: () => dot(0, 0, 8, GOLD, INK) + p('M0 -3.5v7', 'none', INK, 2.2),
   scale: (i) => p('M0 24V-20M-12 24h24', 'none', INK, 3) + at(0, -20, p('M-26 0H26', 'none', INK, 3) + p('M-34 12Q-26 22 -18 12zM18 12Q26 22 34 12zM-26 0v12M26 0v12', SOFT), i.v * 14),
-  map: (i) => box(-(i.w || 110) / 2, -(i.h || 62) / 2, i.w || 110, i.h || 62, 4, SOFT) + p('M-44 -14Q-32 -24 -20 -14T-6 -8Q-14 6 -26 4T-44 -14zM6 -18Q24 -26 42 -14Q46 0 30 4T14 16Q2 4 6 -18z', TEAL, 'none') + p('M-18 12q8 -4 10 4t-8 6z', TEAL, 'none'),
+  map: (i) => box(-(i.w || 110) / 2, -(i.h || 62) / 2, i.w || 110, i.h || 62, 4, SOFT) + at(0, 0, p('M-44 -14Q-32 -24 -20 -14T-6 -8Q-14 6 -26 4T-44 -14zM6 -18Q24 -26 42 -14Q46 0 30 4T14 16Q2 4 6 -18z', TEAL, 'none') + p('M-18 12q8 -4 10 4t-8 6z', TEAL, 'none'), 0, Math.min(1, (i.w || 110) / 110)),
   telescope: () => box(-24, -6, 20, 12, 2, TEAL) + box(-4, -8, 24, 16, 2, TEAL) + p('M0 8L-10 30M0 8L10 30', 'none', INK, 3),
   sieve: () => p('M-24 -8h48l-5 14h-38z', SOFT) + p('M-12 -2v5M-4 -2v5M4 -2v5M12 -2v5', 'none', INK, 1.6),
   calendar: (i) => box(-16, -15, 32, 32, 3) + box(-16, -15, 32, 9, 3, TEAL) + word(i.t || '1', 0, 11, 14),
@@ -101,8 +104,8 @@ const draw = {
 
   // ---- doors, rooms, outdoors
   door: (i) => box(-18, -62, 36, 62, 2, i.v > 0.05 ? NIGHT : SOFT) + box(-18, -62, Math.max(5, 36 * (1 - i.v * 0.8)), 62, 2, cloth(i, TEAL)) + dot(-18 + Math.max(5, 36 * (1 - i.v * 0.8)) - 5, -30, 2.4, GOLD) + (i.t ? word(i.t, 0, -46, 9, '#fff') : ''),
-  sign: (i) => p('M0 0V-34', 'none', INK, 3.4) + box(-(i.w || 44) / 2, -52, i.w || 44, 20, 3, cloth(i, PAPER)) + word(i.t, 0, -38, 10),
-  hang: (i) => p('M-10 -16L0 -26L10 -16', 'none', INK, 1.8) + box(-(i.w || 48) / 2, -16, i.w || 48, 24, 4, cloth(i, PAPER)) + word(i.t, 0, 1, 12),
+  sign: (i) => p('M0 0V-34', 'none', INK, 3.4) + box(-(i.w || 44) / 2, -52, i.w || 44, 20, 3, cloth(i, PAPER)) + word(i.t, 0, -38, 10, over(i)),
+  hang: (i) => p('M-10 -16L0 -26L10 -16', 'none', INK, 1.8) + box(-(i.w || 48) / 2, -16, i.w || 48, 24, 4, cloth(i, PAPER)) + word(i.t, 0, 1, 12, over(i)),
   arrow: (i) => p('M-22 -8H12L24 0L12 8H-22z', cloth(i, GOLD)) + (i.t ? word(i.t, -3, 3.5, 9) : ''),
   flag: (i, t) => p('M0 0V-54', 'none', INK, 3.2) + p(`M0 -54Q12 ${n(-60 + Math.sin(t * 5) * 3)} 22 -53T40 -52V-34Q30 ${n(-30 + Math.sin(t * 5) * 3)} 20 -36T0 -35z`, cloth(i, GOLD)),
   tri: (i) => [['#e98a1c', -54], ['#fff', -47], ['#1d7a45', -40]].map(([c, y]) => box(0, (y as number) * 1, 42, 7, 0, c as string, 'none')).join('') + dot(21, -43.5, 2.6, 'none', '#1d3a7a', 1.2) + p('M0 0V-58', 'none', INK, 3.2) + (i.v ? '' : ''),

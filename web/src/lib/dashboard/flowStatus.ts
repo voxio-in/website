@@ -1,6 +1,7 @@
 // One answer to "is this agent working?", shared by Home, the Agents list and an agent's Overview
 // (mindsets/voxio-users.md).
 
+import { ago } from './format'
 import type { Connection, FlowDoc } from './types'
 
 const DAY = 86_400_000
@@ -10,17 +11,6 @@ export type FlowStatusId = 'live' | 'quiet' | 'new'
 export type FlowStatus = { id: FlowStatusId; label: string; why: string }
 /** What the status is read from: real sessions and tests counted apart, and where it is connected. */
 export type StatusInput = { sessions: number; lastAt?: string; connections: Connection[] }
-
-/** "3 hours ago", "12 days ago": when something was, at a glance. */
-export function ago(iso: string) {
-  const ms = Date.now() - Date.parse(iso)
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
-  if (ms < 3_600_000) return rtf.format(-Math.max(1, Math.round(ms / 60_000)), 'minute')
-  if (ms < DAY) return rtf.format(-Math.round(ms / 3_600_000), 'hour')
-  if (ms < 30 * DAY) return rtf.format(-Math.round(ms / DAY), 'day')
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
 
 const daysSince = (iso: string) => Math.floor((Date.now() - Date.parse(iso)) / DAY)
 

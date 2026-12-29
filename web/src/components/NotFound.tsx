@@ -8,18 +8,20 @@ import { Button } from '#/components/site/Button'
 import { Page } from '#/components/site/Page'
 import Scene from '#/components/site/Scene'
 import SiteLink from '#/components/site/SiteLink'
+import { PRICES_SHOWN } from '#/lib/price'
 
 const PLACES = [
-  { to: '/avatar', name: 'Avatars', words: 'avatar avatars training train practice practise patient role roleplay staff student trainer 3d face learn interview interviewer receptionist' },
+  { to: '/avatar', name: '3D avatars', words: 'avatar avatars training train practice practise patient role roleplay staff student trainer 3d face learn interview interviewer receptionist' },
   { to: '/work', name: 'Customers', words: 'work customer customers client clients story stories testimonial testimonials case sit msf ribbon collaboration collaborations' },
-  { to: '/pricing', name: 'Pricing', words: 'price pricing prices cost costs much quote rupee pay fees money budget' },
+  ...(PRICES_SHOWN ? [{ to: '/pricing', name: 'Pricing', words: 'price pricing prices cost costs much quote rupee pay fees money budget' } as const] : []),
   { to: '/calling', name: 'Phone agent', words: 'call calls calling phone ring voice answer number hindi telephone caller recording' },
   { to: '/webnav', name: 'Website helper', words: 'website site web form forms fill book booking navigation navigate button page widget chatbot helper' },
   { to: '/docs', name: 'Docs', words: 'docs documentation developer api sdk code script install npm webhook' },
   { to: '/about', name: 'About', words: 'about who team founder company people voxio singapore india echobotics' },
-  { to: '/login', name: 'Log in', words: 'login log sign signin account dashboard password' },
+  { to: '/login', name: 'Log in', words: 'login log sign signin account dashboard' },
+  { to: '/access', name: 'Password or account', words: 'password forgot forgotten reset locked access invite invitation signup register' },
   { to: '/privacy', name: 'Privacy', words: 'privacy data delete recording gdpr' },
-  { to: '/contact', name: 'Contact', words: 'contact email help support demo talk human person message' },
+  { to: '/contact', name: 'Contact', words: 'contact email help support demo talk human person message price prices cost quote' },
 ] as const
 
 const score = (text: string, words: string) => {
@@ -45,7 +47,7 @@ export default function NotFound() {
             }}
           >
             <div className="vx-search">
-              <input name="q" aria-label="Where were you going?" placeholder="For example: prices" autoComplete="off" maxLength={200} />
+              <input name="q" aria-label="Where were you going?" placeholder="For example: avatars" autoComplete="off" maxLength={200} />
               <Button type="submit" small>Go</Button>
             </div>
             <p role="status">{missed ? 'No page matches that. These are the main ones.' : 'Or pick one of these.'}</p>

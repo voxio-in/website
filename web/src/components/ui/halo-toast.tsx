@@ -1,7 +1,7 @@
 // Toasts after Cult UI's Halo Toast, on Sonner: a frosted card with a slow
 // gradient rim (default, success or error), a light trail that runs round the
 // border on hover, and a title and description that fade in letter by letter.
-// Ported without shadcn tokens or styled-jsx; colours are Voxio's, in
+// Ported without shadcn tokens or styled-jsx; colours are VoxioAgents', in
 // styles/halo-toast.css. Mount <PolishedToaster /> once; call showToast().
 
 import { X } from 'lucide-react'

@@ -1,0 +1,13 @@
+/* G2 corners. A plain border-radius is a circle arc: the edge goes from straight to fully bent in one
+   step (G1), which shows as a faint kink on big rounded shapes. A superellipse corner starts with zero
+   bend and eases into the turn (G2). superellipse(1.3) keeps each corner close to the size its
+   border-radius already gives, so no radius needs changing. Browsers without corner-shape keep round
+   corners. Circles, pills, chips and dots stay true circles: G2 would make them look squarish, and on
+   small radii the difference cannot be seen (UI/UX research, craft section). */
+@supports (corner-shape: superellipse(2)) {
+  *, *::before, *::after { corner-shape: superellipse(1.3); }
+  :where(.rounded-full, [class*="dot"], [class*="pill"], [class*="chip"], [class*="badge"], [class*="avatar"],
+    [class*="switch"], [class*="toggle"], [class*="knob"], [class*="thumb"], [class*="spinner"], .as-send,
+    input[type="radio"], input[type="range"]) { corner-shape: round; }
+  .fr-review li::before, .msg-dots i { corner-shape: round; }
+}

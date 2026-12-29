@@ -53,7 +53,7 @@ function Talk({ code, agent, live, onLive }: { code: string; agent: SharedAgent;
       )}
       <ClientOnly fallback={<Loading inline label="Getting ready" />}><Suspense fallback={<Loading inline label="Getting ready" />}>
         {/* The SDK needs some key to start; the relay drops it and adds the real one. */}
-        <BrowserTest key={String(camera)} flowKey={`shared-${code}`} setup={setup} video={facesOn(participants)} camera={camera} participants={participants} showData={agent.showData} log={noLog} onLive={onLive} onDone={nothing} />
+        <BrowserTest key={String(camera)} flowKey={`shared-${code}`} setup={setup} video={facesOn(participants)} camera={camera} participants={participants} showData={agent.showData} who={agent} log={noLog} onLive={onLive} onDone={nothing} />
       </Suspense></ClientOnly>
     </>
   )

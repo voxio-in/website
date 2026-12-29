@@ -1,6 +1,7 @@
-// A VAD opened from Ask Voxio, beside the chat (like an artifact): the real dashboard, live.
+// A VAD opened from Ask VAvo, beside the chat (like an artifact): the real dashboard, live.
 // Opened with window.dispatchEvent(new CustomEvent('vx-canvas', { detail: { id } })); detail null closes it.
 
+import { ExpandButton } from '#/components/dashboard/kit/ExpandButton'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ExternalLinkIcon, Maximize2Icon, Minimize2Icon, XIcon } from 'lucide-react'
@@ -47,12 +48,8 @@ export function Canvas() {
           <header className="as-canvas-head">
             <b>{spec?.title ?? 'VAD'}</b>
             <span className="db-btngroup is-icons" role="group" aria-label="VAD">
-              <button type="button" className="db-gbtn" aria-pressed={big} onClick={() => setBig(!big)}>
-                {big ? <Minimize2Icon size={17} /> : <Maximize2Icon size={17} />}<span className="db-gbtn-label">{big ? 'Smaller' : 'Enlarge'}</span>
-              </button>
-              <a className="db-gbtn" href={`/dashboard/dashboards/${encodeURIComponent(id)}`} target="_blank" rel="noreferrer">
-                <ExternalLinkIcon size={17} /><span className="db-gbtn-label">Open</span>
-              </a>
+              <ExpandButton icon={big ? <Minimize2Icon size={17} /> : <Maximize2Icon size={17} />} label={big ? 'Smaller' : 'Enlarge'} aria-pressed={big} onClick={() => setBig(!big)} />
+              <ExpandButton href={`/dashboard/dashboards/${encodeURIComponent(id)}`} icon={<ExternalLinkIcon size={17} />} label="Open" />
             </span>
             <button type="button" className="db-iconbtn" title="Close" aria-label="Close" onClick={() => setId(null)}><XIcon size={18} /></button>
           </header>

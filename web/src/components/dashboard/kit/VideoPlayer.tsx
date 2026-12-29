@@ -3,8 +3,10 @@
 // Controls fade out while playing and the pointer is still; keys work too
 // (space or k to play, ← → to skip, m to mute, f for full screen).
 
-import { Download, Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Volume1, Volume2, VolumeX } from 'lucide-react'
+import { Download, Maximize, Minimize, Pause, Play, Volume1, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+
+import { SkipIcon } from './SkipIcon'
 
 const SKIP = 10
 const IDLE_MS = 2200
@@ -121,7 +123,7 @@ export function VideoPlayer({ src, name = 'video', autoPlay, loop, muted: startM
         onPlay={(e) => { setPlaying(true); wake(); videoProps?.onPlay?.(e) }}
         onPause={(e) => { setPlaying(false); setIdle(false); videoProps?.onPause?.(e) }}
         onTimeUpdate={(e) => { setT(e.currentTarget.currentTime); videoProps?.onTimeUpdate?.(e) }}
-        onLoadedMetadata={(e) => { setDur(e.currentTarget.duration); videoProps?.onLoadedMetadata?.(e) }} />
+        onDurationChange={(e) => { if (Number.isFinite(e.currentTarget.duration)) setDur(e.currentTarget.duration); videoProps?.onDurationChange?.(e) }} />
 
       {!playing && (
         <button type="button" className="db-vplayer-big" onClick={toggle} aria-label="Play"><Play size={30} fill="currentColor" /></button>
@@ -138,11 +140,11 @@ export function VideoPlayer({ src, name = 'video', autoPlay, loop, muted: startM
           <button type="button" className="db-vplayer-btn" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
             {playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
           </button>
-          <button type="button" className="db-vplayer-btn is-skip" onClick={() => skip(-SKIP)} aria-label="Back 10 seconds">
-            <RotateCcw size={20} /><span>10</span>
+          <button type="button" className="db-vplayer-btn" onClick={() => skip(-SKIP)} aria-label="Back 10 seconds">
+            <SkipIcon back />
           </button>
-          <button type="button" className="db-vplayer-btn is-skip" onClick={() => skip(SKIP)} aria-label="Forward 10 seconds">
-            <RotateCw size={20} /><span>10</span>
+          <button type="button" className="db-vplayer-btn" onClick={() => skip(SKIP)} aria-label="Forward 10 seconds">
+            <SkipIcon />
           </button>
           <span className="db-vplayer-time">{clock(t)} <small>/ {clock(dur)}</small></span>
           <span className="db-vplayer-gap" />

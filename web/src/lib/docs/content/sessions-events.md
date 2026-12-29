@@ -28,7 +28,7 @@ Add a [Say](steps-say) step with `"variables": ["user_input"]` beside the AI ste
 session.on("agent", (data) => { if (data.stage === "booked") showConfetti(); });
 ```
 @set inputRequest | It waits for something | gives you a `key` | – | The name to use in [sendAgentInput](sessions-control#send-data-to-the-agent).
-@set usage | How much AI was used | gives you numbers | – | Voxio now keeps these on the server, so you will rarely see this event. Use [Minutes and tokens used](sessions-usage).
+@set usage | How much AI was used | gives you numbers | – | VoxioAgents now keeps these on the server, so you will rarely see this event. Use [Minutes and tokens used](sessions-usage).
 @set message | Any message at all | gives you the raw message | – | For things we haven’t made an event for.
 
 ## Sound and picture

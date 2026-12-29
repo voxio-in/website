@@ -26,7 +26,7 @@ You normally never write one. The agent does. But you will see them in events an
 @set value | What to fill in | text | needed for `fill_field` | The text to type, or the choice to make.
 @set selector | Find it in code | a CSS selector | not used | Only if the words aren’t enough.
 @set url | Which page | an address | needed for `navigate` | On your own site, or one you [allowed](web-actions#allowedorigins).
-@set timeout | How long the agent waits for it | seconds | set by Voxio | After this the agent goes on without an answer.
+@set timeout | How long the agent waits for it | seconds | set by VoxioAgents | After this the agent goes on without an answer.
 @set actions | The steps in a group | a list of actions | needed for `group` | Add `parallel: true` to do them all at once.
 
 ## When it can’t

@@ -1,11 +1,15 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { TableSearch } from '#/components/dashboard/TableCard'
+import { MoreList, matching, SEARCH_FROM } from '#/components/dashboard/MoreList'
+import { When } from '#/components/dashboard/When'
+import { plural } from '#/lib/dashboard/format'
+import { createFileRoute, useHydrated, useRouter } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
 import { Dropdown, Label } from '#/components/dashboard/controls'
 import Icon from '#/components/dashboard/Icon'
 import { Notice, useFlow } from '#/components/dashboard/ui'
 import { DEFAULT_XML } from '#/lib/dashboard/callXml'
-import { fmtDate, unwire } from '#/lib/dashboard/client'
+import { unwire } from '#/lib/dashboard/client'
 import type { OwnedNumber } from '#/lib/dashboard/types'
 import { getNumbers, placeCall, setFlowNumber } from '#/server/dashboard/api'
 import { ActionEditor } from '#/components/dashboard/RoutingEditor'
@@ -16,7 +20,6 @@ type Owned = OwnedNumber & { flow: { key: string; name: string } | null }
 
 export const Route = createFileRoute('/dashboard/flows/$flowId/numbers')({
   staleTime: 10_000,
-  pendingMs: 800,
   loader: async () => unwire<Owned[]>(await getNumbers()),
   component: Numbers,
 })
@@ -31,9 +34,9 @@ function toCallTime(local: string, tz: string) {
 }
 
 
-/** Null when it parses as XML, else the parser's complaint. */
+/** Null when it parses as XML, else the parser's complaint. Only the browser has a parser; the page checks once it is there. */
 function xmlError(text: string): string | null {
-  if (!text.trim()) return null
+  if (!text.trim() || typeof DOMParser === 'undefined') return null
   const doc = new DOMParser().parseFromString(text, 'application/xml')
   const err = doc.querySelector('parsererror')
   return err ? (err.textContent ?? 'Not valid XML.').split(/\r?\n/)[0] : null
@@ -45,7 +48,8 @@ function CallXml() {
   const [text, setText] = useState(saved || DEFAULT_XML)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
-  const bad = xmlError(text)
+  const hydrated = useHydrated()
+  const bad = hydrated ? xmlError(text) : null
   const dirty = text.trim() !== saved.trim()
 
   const store = async (value: string) => {
@@ -60,7 +64,7 @@ function CallXml() {
       <div className="db-setcard-head">
         <div>
           <h2 className="db-h2">Call XML</h2>
-          <p className="db-setcard-sub">What the carrier is told to do when a call to this agent’s numbers connects: record it, and stream audio to the agent. </p>
+          <p className="db-setcard-sub">What the phone company is told to do when a call connects: record it, and pass the sound to the agent.</p>
         </div>
       </div>
       {!saved && <Notice kind="err">This agent has no call XML saved, so calls to its numbers fail. Check the XML below and save it.</Notice>}
@@ -179,7 +183,7 @@ function Handoffs() {
 
   const store = async () => {
     setBusy(true)
-    const err = await save(build())
+    const err = await save(build()).then(() => null, (e: Error) => e.message)
     setBusy(false)
     setMsg(err ? { kind: 'err', text: err } : { kind: 'ok', text: 'Saved. The next call uses these hand-offs.' })
   }
@@ -228,6 +232,11 @@ function Numbers() {
   const mine = owned.filter((n) => n.flow?.key === flow.key)
   const others = owned.filter((n) => n.flow?.key !== flow.key)
   const [pick, setPick] = useState('')
+  const [q, setQ] = useState('')
+  const found = matching(mine, q.replace(/[\s-]/g, ''), (n) => n.phone_number.replace(/[\s-]/g, ''))
+  // One number's routing is open at a time.
+  const [route, setRoute] = useState('')
+  const routed = mine.some((n) => n.phone_number === route) ? route : mine[0]?.phone_number
   const [to, setTo] = useState('')
   const [from, setFrom] = useState('')
   const [later, setLater] = useState(false)
@@ -265,17 +274,17 @@ function Numbers() {
       <section className="db-setcard">
         <div className="db-setcard-head"><h2 className="db-h2">Phone numbers</h2></div>
         {mine.length ? (
-          <div className="db-numlist">
-            {mine.map((n) => (
+          <>
+            {mine.length > SEARCH_FROM && <div className="db-finder db-numfind"><TableSearch value={q} onChange={setQ} placeholder={`Search ${plural(mine.length, 'number')}`} /></div>}
+            {!found.length && <p className="db-muted">No number matches.</p>}
+            <MoreList items={found} as="div" className="db-numlist" first={6}>{(n) => (
               <div key={n.phone_number} className="db-numrow">
                 <span className="db-numicon"><Icon name="phone" size={18} /></span>
-                <span className="db-numtext"><b>{n.phone_number}</b><span>Answering since {fmtDate(n.added_at)}</span></span>
-                <button className="db-iconbtn is-danger" title="Detach from this agent" aria-label={`Detach ${n.phone_number}`} onClick={() => change(n.phone_number, false)}>
-                  <Icon name="close" size={18} />
-                </button>
+                <span className="db-numtext"><b>{n.phone_number}</b><span>Answering since <When day at={n.added_at} /></span></span>
+                <button className="db-btn db-btn-sm" aria-label={`Detach ${n.phone_number}`} onClick={() => change(n.phone_number, false)}>Detach</button>
               </div>
-            ))}
-          </div>
+            )}</MoreList>
+          </>
         ) : (
           <p className="db-muted">No number on this agent yet.</p>
         )}
@@ -291,7 +300,7 @@ function Numbers() {
           </div>
         )}
         {!owned.length && <p className="db-muted">Your account has no phone numbers yet.</p>}
-        <p className="db-fhelp db-getnumber"><Icon name="phone" size={15} /> Numbers are provided by Voxio. Ask the Voxio team for one and it’ll appear here.</p>
+        <p className="db-fhelp db-getnumber"><Icon name="phone" size={15} /> Numbers are provided by VoxioAgents. Ask the VoxioAgents team for one and it’ll appear here.</p>
       </section>
 
       <section className="db-setcard">
@@ -336,17 +345,23 @@ function Numbers() {
         </div>
       </section>
 
-      {mine.map((n) => (
-        <section key={`route-${n.phone_number}`} className="db-setcard">
+      {routed && (
+        <section className="db-setcard">
           <div className="db-setcard-head">
             <div>
-              <h2 className="db-h2">Calls to {n.phone_number}</h2>
+              <h2 className="db-h2">{mine.length > 1 ? 'What each number does' : `Calls to ${routed}`}</h2>
               <p className="db-setcard-sub">Answer with this agent, or put a key-press menu first. Each key can go to an AI agent or ring a person, and you choose what happens if nobody picks up.</p>
             </div>
           </div>
-          <NumberRouting number={n.phone_number} flowKey={flow.key} />
+          {mine.length > 1 && (
+            <div className="db-field db-routepick">
+              <Label>Number</Label>
+              <Dropdown value={routed} onChange={setRoute} aria-label="Number" options={mine.map((n) => ({ value: n.phone_number, label: n.phone_number }))} />
+            </div>
+          )}
+          <NumberRouting key={routed} number={routed} flowKey={flow.key} />
         </section>
-      ))}
+      )}
 
       <Handoffs />
 

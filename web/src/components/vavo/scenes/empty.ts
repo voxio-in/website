@@ -62,7 +62,7 @@ export const EMPTY: Record<string, Script> = {
     await k.to(c, { y: -60, o: 0 }, 300); k.drop(c); await k.wait(200); await point(k)
   },
   tumbleweed: async (k) => {
-    const t = k.draw(-30, G - 12, (i) => `<g transform="rotate(${i.v})">${p('M-12 0a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M-8 -6l16 12M-8 6l16 -12M0 -12v24', 'none', C.TEAL, 1.8)}</g>`)
+    const t = k.draw(-30, G - 12, (i) => `<g transform="rotate(${i.v})">${p('M-12 0a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M-8 -6l16 12M-8 6l16 -12M0 -12v24', 'none', C.TEAL, 1.8)}</g>`, { z: -1 })
     k.watch(t)
     await k.during(2600, (tt) => { t.x = -30 + tt * 300; t.v = tt * 900; t.y = G - 12 - Math.abs(Math.sin(tt * 12)) * 10 })
     k.drop(t); await k.gaze(0, 0); await k.blink(); await point(k)
@@ -79,9 +79,9 @@ export const EMPTY: Record<string, Script> = {
     const sea = k.put('water', 190, 116, { s: 0.7, z: 2 })
     await k.all(k.fade(sea, 1, 200), k.walk(50, 120))
     const b = await k.pop('bottle', 66, 84, { s: 0.8, v: 1 })
-    await k.arc(b, 200, 116, 40, 600, 300); await k.to(b, { x: 280, o: 0 }, 800); k.drop(b)
+    await k.arc(b, 200, 108, 40, 600, 270); await k.to(b, { x: 280, o: 0 }, 800); k.drop(b)
     await k.wait(500)
-    const back = k.put('bottle', 260, 116, { s: 0.8, v: 1, r: 90 }); k.watch(back)
+    const back = k.put('bottle', 260, 108, { s: 0.8, v: 1, r: 90 }); k.watch(back)
     await k.to(back, { x: 140 }, 1200, 'out')
     await k.to(k.a, { wide: 1.2 }, 120); await glad(k)
   },

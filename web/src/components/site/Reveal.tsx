@@ -17,7 +17,9 @@ const observer = () =>
         shared?.unobserve(e.target)
       }
     },
-    { rootMargin: '0px 0px -8% 0px' },
+    // Start a little before the block reaches the screen, so people never read half-faded text. Everything
+    // above the screen counts as seen too: a jump down the page must not leave parts it skipped invisible.
+    { rootMargin: '100000px 0px 15% 0px' },
   ))
 
 type Tag = 'div' | 'ul' | 'ol' | 'dl'

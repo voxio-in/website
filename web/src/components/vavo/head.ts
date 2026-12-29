@@ -18,11 +18,13 @@ export type HeadPose = {
 
 export function head(p: HeadPose): string {
   const line = (d: string) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>`
+  // A pupil that travels past the edge of its eye is out of sight, not on his cheek.
+  const far = Math.max(0, Math.min(1, (2.2 - Math.abs(p.ly)) / 0.6))
   const eye = (x: number, rot: number, fill: string, shut: number, gone: boolean) => {
     const open = Math.max(0.06, (1 - p.blink) * (1 - Math.max(0, shut)))
     return (
       `<ellipse cx="${x}" cy="-2" rx="${9.4 * p.wide}" ry="${10.4 * p.wide * open}" fill="${gone ? '#0b1d21' : '#fff'}"${gone ? ' stroke="#7fa3a6"' : ''}/>` +
-      (gone ? '' : `<g transform="translate(${(x + p.lx * 2.6).toFixed(2)} ${(-2 + p.ly * 2.8).toFixed(2)}) scale(.7 ${(0.7 * open).toFixed(3)}) rotate(${rot.toFixed(1)})"><path d="${DART}" fill="${fill}" stroke="#03191d" stroke-width="1.9" stroke-linejoin="round"/></g>`)
+      (gone ? '' : `<g${far < 1 ? ` opacity="${far.toFixed(2)}"` : ''} transform="translate(${(x + p.lx * 2.6).toFixed(2)} ${(-2 + p.ly * 2.8).toFixed(2)}) scale(.7 ${(0.7 * open).toFixed(3)}) rotate(${rot.toFixed(1)})"><path d="${DART}" fill="${fill}" stroke="#03191d" stroke-width="1.9" stroke-linejoin="round"/></g>`)
     )
   }
   const face =

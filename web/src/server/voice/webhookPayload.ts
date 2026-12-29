@@ -184,6 +184,8 @@ export type SceneBeat = {
   actions?: string[];
   /** Running judgement, STATUS_VALUE form, e.g. "retry_5". cheryl/vps only. */
   score?: string;
+  /** The review the flow writes once the talk reaches its end, as markdown. cheryl/vps only. */
+  summary?: string;
 };
 
 /** The beats carried by one post, in order, ready to append. */
@@ -201,16 +203,19 @@ export function sceneBeats(body: Payload, from: number): SceneBeat[] {
     const actions = Array.isArray(out.actions)
       ? out.actions.filter((a): a is string => typeof a === "string" && !!a)
       : undefined;
+    // Kept as written: its line breaks separate the parts lib/review.ts reads.
+    const summary = typeof out.summary === "string" && out.summary.trim() ? out.summary.trim() : undefined;
 
     // `hold_frame` re-emits the face on its own to keep the avatar on it. That
     // is not a beat — appending it would replay the same face change forever.
-    if (!frame && !score && !actions?.length) continue;
+    if (!frame && !score && !actions?.length && !summary) continue;
 
     beats.push({
       n: ++n,
       ...(frame ? { frame } : {}),
       ...(actions?.length ? { actions } : {}),
       ...(score ? { score } : {}),
+      ...(summary ? { summary } : {}),
     });
   }
 

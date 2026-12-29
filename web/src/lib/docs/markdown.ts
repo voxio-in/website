@@ -60,8 +60,8 @@ export function llmsTxt(): string {
   const list = (pages: DocPage[], depth = 0): string[] =>
     pages.flatMap((p) => [`${'  '.repeat(depth)}- [${p.title}](${mdUrl(p.slug)}): ${p.summary}`, ...list(p.pages, depth + 1)])
   return [
-    '# Voxio',
-    `> Voxio runs voice agents: on phone numbers, and on websites as a button, a talking face or a chat. The npm package is voxioagent (${SDK_VERSION}).`,
+    '# VoxioAgents',
+    `> VoxioAgents runs voice agents: on phone numbers, and on websites as a button, a talking face or a chat. The npm package is voxioagent (${SDK_VERSION}).`,
     `Browser code uses the flow key (\`flowKey\`). Server code uses the account key (\`secretKey\`), which must never be in a browser. Every page is plain Markdown, and all of them are in one file at ${DOCS_URL}/llms-full.txt.`,
     ...TREE.map(({ area, pages }) => `## ${area.title}\n\n${list(pages).join('\n')}`),
   ].join('\n\n') + '\n'

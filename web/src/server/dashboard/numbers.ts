@@ -1,4 +1,4 @@
-// The Voxio team's Numbers screen: every number Voxio rents, who owns it and
+// The VoxioAgents team's Numbers screen: every number VoxioAgents rents, who owns it and
 // which flow answers it. Admins only. Ownership is written through Prisma in
 // one transaction that also removes the number's attachment (its `numbers`
 // row) whenever the owner changes, as the database service's
@@ -25,7 +25,7 @@ export type AdminNumber = {
   added_at: string
 }
 
-/** A `numbers` row for a number Voxio doesn't list as rented: attached before ownership existed. */
+/** A `numbers` row for a number VoxioAgents doesn't list as rented: attached before ownership existed. */
 export type LegacyAttachment = { phone_number: string; flow: { key: string; name: string } | null; userEmail: string }
 
 export type NumberAdmin = {
@@ -48,7 +48,7 @@ async function admin() {
 }
 
 export const getNumberAdmin = createServerFn({ method: 'GET' }).handler(async (): Promise<string> => {
-  if (!(await admin())) return fail('Only the Voxio team can see this page.')
+  if (!(await admin())) return fail('Only the VoxioAgents team can see this page.')
   const [owned, attached, users] = await withDb(() => Promise.all([
     db.ownedNumber.findMany({ orderBy: { phoneNumber: 'asc' }, include: { assignedUser: { select: { id: true, email: true, name: true } } } }),
     db.phoneNumber.findMany({ select: { phoneNumber: true, flow: { select: { apiKey: true, flowName: true } }, user: { select: { email: true } } } }),
@@ -79,11 +79,11 @@ export const getNumberAdmin = createServerFn({ method: 'GET' }).handler(async ()
   })
 })
 
-/** Adds a number Voxio rents, optionally owned by a user straight away. */
+/** Adds a number VoxioAgents rents, optionally owned by a user straight away. */
 export const addNumber = createServerFn({ method: 'POST' })
   .inputValidator((d: { phone: string; provider?: string; userId?: string | null }) => d)
   .handler(async ({ data }): Promise<string> => {
-    if (!(await admin())) return fail('Only the Voxio team can add numbers.')
+    if (!(await admin())) return fail('Only the VoxioAgents team can add numbers.')
     const phone = cleanNumber(data.phone)
     if (!phone) return fail('Enter the number with its country code, e.g. +91 80 4567 8901.')
     const exists = await withDb(() => db.ownedNumber.findUnique({ where: { phoneNumber: phone } }))
@@ -101,7 +101,7 @@ export const addNumber = createServerFn({ method: 'POST' })
 export const setNumberOwner = createServerFn({ method: 'POST' })
   .inputValidator((d: { phone: string; userId: string | null }) => d)
   .handler(async ({ data }): Promise<string> => {
-    if (!(await admin())) return fail('Only the Voxio team can change who owns a number.')
+    if (!(await admin())) return fail('Only the VoxioAgents team can change who owns a number.')
     const row = await withDb(() => db.ownedNumber.findUnique({ where: { phoneNumber: data.phone } }))
     if (!row) return fail('That number isn’t on the list.')
     if ((row.assignedUserId ?? null) === (data.userId ?? null)) return wire({ ok: true, data: null })
@@ -114,11 +114,11 @@ export const setNumberOwner = createServerFn({ method: 'POST' })
     return wire({ ok: true, data: null, note: detached ? 'It was detached from its agent.' : undefined })
   })
 
-/** Removes a number from the list entirely (Voxio no longer rents it), with its attachment. */
+/** Removes a number from the list entirely (VoxioAgents no longer rents it), with its attachment. */
 export const removeNumber = createServerFn({ method: 'POST' })
   .inputValidator((d: { phone: string }) => d)
   .handler(async ({ data }): Promise<string> => {
-    if (!(await admin())) return fail('Only the Voxio team can remove numbers.')
+    if (!(await admin())) return fail('Only the VoxioAgents team can remove numbers.')
     await withDb(() => db.$transaction([
       db.phoneNumber.deleteMany({ where: { phoneNumber: data.phone } }),
       db.ownedNumber.deleteMany({ where: { phoneNumber: data.phone } }),
@@ -127,11 +127,11 @@ export const removeNumber = createServerFn({ method: 'POST' })
     return wire({ ok: true, data: null })
   })
 
-/** Detaches a legacy attachment (a number Voxio doesn't list), after review. */
+/** Detaches a legacy attachment (a number VoxioAgents doesn't list), after review. */
 export const removeLegacyAttachment = createServerFn({ method: 'POST' })
   .inputValidator((d: { phone: string }) => d)
   .handler(async ({ data }): Promise<string> => {
-    if (!(await admin())) return fail('Only the Voxio team can do this.')
+    if (!(await admin())) return fail('Only the VoxioAgents team can do this.')
     const rented = await withDb(() => db.ownedNumber.findUnique({ where: { phoneNumber: data.phone } }))
     if (rented) return fail('That number is on the list now; change its owner instead.')
     await withDb(() => db.phoneNumber.deleteMany({ where: { phoneNumber: data.phone } }))

@@ -41,9 +41,9 @@ export default function Brand({ onFollow }: { onFollow?: () => void }) {
 
   return (
     <div className="vx-brand" ref={box}>
-      <SiteLink to="/" aria-label="Voxio, home" onClick={onFollow} onContextMenu={(e) => { e.preventDefault(); setFiles(true) }}>
+      <SiteLink to="/" aria-label="VoxioAgents, home" onClick={onFollow} onContextMenu={(e) => { e.preventDefault(); setFiles(true) }}>
         <Mark />
-        <span>voxio</span>
+        <span>voxioagents</span>
       </SiteLink>
       {files ? (
         <div className="vx-brand-files">

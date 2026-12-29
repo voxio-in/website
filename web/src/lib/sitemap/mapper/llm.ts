@@ -27,7 +27,7 @@ export function openRouter(opts: { key?: string; model?: string; fetch?: typeof 
       const t = Date.now()
       const res = await f('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}`, 'x-title': 'Voxio site map' },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}`, 'x-title': 'VoxioAgents site map' },
         body: JSON.stringify({
           model,
           temperature: 0,

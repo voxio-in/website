@@ -1,10 +1,11 @@
 // Export and import a workflow as JSON. Export: copy it or download a .json file.
 // Import: drop or pick a file, or paste JSON; it replaces the canvas (Undo brings it back).
 
+import { CopyButton } from '#/components/dashboard/kit/ExpandButton'
 import { useRef, useState } from 'react'
 import { DownloadIcon, UploadIcon } from 'lucide-react'
 import { extractWorkflow, type Workflow } from '#/lib/workflow/convert'
-import { Dialog } from '#/components/dashboard/ui'
+import { Dialog, DialogActions } from '#/components/dashboard/ui'
 import { toast } from '#/components/ui/halo-toast'
 import Icon from '#/components/dashboard/Icon'
 import './workflow.css'
@@ -14,12 +15,6 @@ const fileName = (title: string) => `${title.trim().replace(/[^\w-]+/g, '-').rep
 /** Export one workflow, or (with `data`) anything else, e.g. several flows as a list multi-import reads back. */
 export function ExportDialog({ workflow, data, title, onClose }: { workflow?: Workflow; data?: unknown; title: string; onClose: () => void }) {
   const text = JSON.stringify(data ?? workflow, null, 2)
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    await navigator.clipboard?.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }
   const download = () => {
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
     const a = Object.assign(document.createElement('a'), { href: url, download: fileName(title) })
@@ -31,7 +26,7 @@ export function ExportDialog({ workflow, data, title, onClose }: { workflow?: Wo
     <Dialog title="Export workflow" sub="Copy the JSON, or download it as a file." onClose={onClose} wide>
       <div className="wf-xfer">
         <div className="wf-xfer-acts">
-          <button className="db-btn db-btn-icon" onClick={copy}><Icon name={copied ? 'check' : 'copy'} size={15} />{copied ? 'Copied' : 'Copy JSON'}</button>
+          <CopyButton solo text={text} label="Copy JSON" />
           <button className="db-btn db-primary db-btn-icon" onClick={download}><DownloadIcon size={15} />Download .json</button>
         </div>
         <textarea className="db-in wf-xfer-area" readOnly spellCheck={false} value={text} onFocus={(e) => e.currentTarget.select()} />
@@ -171,12 +166,8 @@ export function MultiImportDialog({ onCreate, onClose, onDone }: {
             ))}
           </ul>
         </div>
-        <div className="db-btngroup db-dialog-split is-two" role="group">
-          <button type="button" className="db-gbtn" disabled={running} onClick={onClose}>{rows.some((r) => r.state === 'done') ? 'Close' : 'Cancel'}</button>
-          <button type="button" className="db-gbtn is-lead" disabled={running} onClick={run}>
-            {running ? 'Creating…' : left && chosen.length === left ? `Retry ${left}` : chosen.length ? `Create ${chosen.length} agent${chosen.length === 1 ? '' : 's'}` : 'Create agents'}
-          </button>
-        </div>
+        <DialogActions cancel={rows.some((r) => r.state === 'done') ? 'Close' : 'Cancel'} onCancel={onClose} busy={running} onAction={run}
+          action={running ? 'Creating…' : left && chosen.length === left ? `Retry ${left}` : chosen.length ? `Create ${chosen.length} agent${chosen.length === 1 ? '' : 's'}` : 'Create agents'} />
       </div>
     </Dialog>
   )
@@ -240,10 +231,7 @@ export function ImportDialog({ onImport, onClose, sub = 'Replaces the canvas. No
             <button type="button" className="db-iconbtn" onClick={clear} aria-label={`Remove ${file}`} title="Remove"><Icon name="trash" size={18} /></button>
           )}
         </div>
-        <div className="db-btngroup db-dialog-split is-two" role="group">
-          <button type="button" className="db-gbtn" onClick={onClose}>Cancel</button>
-          <button type="button" className="db-gbtn is-lead" onClick={finish}>Import</button>
-        </div>
+        <DialogActions onCancel={onClose} onAction={finish} action="Import" />
       </div>
     </Dialog>
   )

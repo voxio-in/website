@@ -4,7 +4,7 @@ import { Label } from '#/components/dashboard/controls'
 import { CopySettingsMenu } from '#/components/dashboard/kit/CopySettingsMenu'
 import Icon from '#/components/dashboard/Icon'
 import type { NodeData } from '#/lib/workflow/convert'
-import { prettyName, specFor, type Field } from '#/lib/workflow/registry'
+import { specFor, stepTitle, type Field } from '#/lib/workflow/registry'
 import type { Issue } from '#/lib/workflow/validate'
 import { DevSettings } from './DevSettings'
 import { FieldInput } from './Fields'
@@ -93,7 +93,8 @@ export default function SettingsPanel({ id, data, isStart, issues, onParams, onR
   const [width, startDrag] = usePanelWidth()
   // Every step opens on its main settings: what decides the step (Say's words or the AI's reply, what an AI decides) is there.
   const [tab, setTab] = useState<'setup' | 'more'>('setup')
-  const [name, setName] = useState(prettyName(id))
+  const title = stepTitle(id, data.type)
+  const [name, setName] = useState(title)
   const p = data.parameters
 
   const set = (key: string, v: unknown) => {
@@ -120,7 +121,7 @@ export default function SettingsPanel({ id, data, isStart, issues, onParams, onR
         <span className="wf-tile is-lg"><Icon name={spec.icon} size={20} /></span>
         <div className="wf-panel-titles">
           <input className="wf-name" value={name} aria-label="Step name" onChange={(e) => setName(e.target.value)}
-            onBlur={() => { if (!onRename(toId(name) || id)) setName(prettyName(id)) }}
+            onBlur={() => { if (name.trim() === title || !onRename(toId(name) || id)) setName(title) }}
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
           <span className="wf-panel-kind">{spec.label}{isStart && <em> · first step</em>}</span>
         </div>
@@ -137,7 +138,7 @@ export default function SettingsPanel({ id, data, isStart, issues, onParams, onR
       {hasMore && !dev && (
         <div className="db-pills wf-panel-tabs">
           <button className={tab === 'setup' ? 'is-on' : ''} onClick={() => setTab('setup')}>Main settings</button>
-          <button className={tab === 'more' ? 'is-on' : ''} onClick={() => setTab('more')}>Developer settings</button>
+          <button className={tab === 'more' ? 'is-on' : ''} onClick={() => setTab('more')}>More settings</button>
         </div>
       )}
 

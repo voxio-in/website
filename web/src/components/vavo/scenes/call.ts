@@ -127,7 +127,7 @@ export const CALL: Record<string, Script> = {
     const l = k.put('thread', 62, 56, { c: C.GOLD, w: 3, v: -50 }), d = k.put('ball', 62, 56, { w: 4 })
     k.watch(d)
     await k.during(1300, (t) => { l.x2 = 116 * t; l.y2 = 6 * t; l.v = -50 * t; d.x = 62 + 116 * t; d.y = 56 + 6 * t - Math.sin(Math.PI * t) * 25 * t })
-    await k.hop(8); await k.hop(8); await k.wait(200)
+    await k.hop(8); await k.hop(8); await k.wait(200); await k.to(night, { o: 0 }, 160); k.drop(night)
   },
   'language-change': async (k) => {
     await k.walk(52, 140)

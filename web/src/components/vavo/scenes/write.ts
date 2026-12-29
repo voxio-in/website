@@ -75,7 +75,7 @@ export const WRITE: Record<string, Script> = {
     await k.wait(250)
     await k.reach(176, G - 60); await k.all(k.to(wall, { v: 1 }, 420), k.reach(176, G - 6, 420)); await k.back()
     wall.z = -1
-    await k.walk(218, 130); await glad(k)
+    await k.walk(211, 130); await glad(k)
   },
   'puppet-strings': async (k) => {
     await k.to(k.a, { y: 46, x: 120 }, 360)

@@ -1,26 +1,18 @@
-// Every VAvo scene, by tier, for the Voxio team. Open one to play it.
+// VAvo's scenes, by tier. Each person sees the ones they have found; the VoxioAgents team sees all.
 
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 
+import { Page } from '#/components/dashboard/ui'
 import { Collection } from '#/components/vavo/Collection'
+import { SCENES } from '#/lib/vavo/catalog'
 
-export const Route = createFileRoute('/dashboard/vavo')({
-  beforeLoad: ({ context }) => {
-    if (!context.admin) throw redirect({ to: '/dashboard' })
-  },
-  component: VavoLibrary,
-})
+export const Route = createFileRoute('/dashboard/vavo')({ component: VavoLibrary })
 
 function VavoLibrary() {
+  const { admin } = Route.useRouteContext()
   return (
-    <div className="db-page">
-      <header className="db-pagehead">
-        <div>
-          <h1 className="db-h1">VAvo scenes</h1>
-          <p className="db-sub">All 363, as people meet them: open one to play it. Each run is different.</p>
-        </div>
-      </header>
-      <Collection all />
-    </div>
+    <Page title="VAvo’s scenes" sub={admin ? `All ${SCENES.length}, as people meet them. Open one to play it; each run is different.` : 'The little scenes VAvo plays while you wait. Open one to play it again.'}>
+      <Collection all={admin} />
+    </Page>
   )
 }

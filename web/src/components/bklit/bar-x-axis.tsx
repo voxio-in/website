@@ -93,8 +93,15 @@ const BarXAxisInner = memo(function BarXAxisInner({
   maxLabels = 12,
   container,
 }: BarXAxisProps & { container: HTMLDivElement }) {
-  const { margin, tooltipData, barScale, bandWidth, barXAccessor, data } =
-    useChart();
+  const {
+    margin,
+    tooltipData,
+    barScale,
+    bandWidth,
+    barXAccessor,
+    data,
+    innerWidth,
+  } = useChart();
 
   // Generate labels for each bar
   const labelsToShow = useMemo(() => {
@@ -111,12 +118,23 @@ const BarXAxisInner = memo(function BarXAxisInner({
     });
 
     // If showAllLabels is true or we have fewer than maxLabels, show all
-    if (showAllLabels || allLabels.length <= maxLabels) {
+    // As many as fit side by side at this width.
+    const longest = Math.max(0, ...allLabels.map((l) => l.label.length));
+    const fit = Math.max(
+      1,
+      Math.min(maxLabels, Math.floor(innerWidth / (longest * 8.5 + 14)))
+    );
+    const together = allLabels.reduce((a, l) => a + l.label.length * 7.5 + 8, 0);
+    if (
+      showAllLabels ||
+      allLabels.length <= fit ||
+      (allLabels.length <= maxLabels && together <= innerWidth)
+    ) {
       return allLabels;
     }
 
     // Otherwise, skip some labels to avoid crowding
-    const step = Math.ceil(allLabels.length / maxLabels);
+    const step = Math.ceil(allLabels.length / fit);
     return allLabels.filter((_, i) => i % step === 0);
   }, [
     barScale,
@@ -124,6 +142,7 @@ const BarXAxisInner = memo(function BarXAxisInner({
     barXAccessor,
     data,
     margin.left,
+    innerWidth,
     showAllLabels,
     maxLabels,
   ]);

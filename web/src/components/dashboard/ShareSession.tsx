@@ -13,10 +13,10 @@ import { createSessionLink, listSessionLinks, type Parts } from '#/server/share/
 export function ShareSession({ flowKey, s, onClose }: { flowKey: string; s: Session; onClose: () => void }) {
   // Only what this conversation has. Details start off: they can hold a phone number or a name.
   const { turns, result } = takeResult(transcript(s))
-  const rows: { part: keyof Parts; name: string; note: string }[] = [
-    ...(channelOf(s.type) !== 'chat' ? [{ part: 'recording' as const, name: 'Recording', note: 'The sound, and the video if there is one' }] : []),
-    ...(turns.some((t) => !t.data) || channelOf(s.type) !== 'chat' ? [{ part: 'chat' as const, name: 'Chat', note: 'Everything that was said' }] : []),
-    ...(result ? [{ part: 'result' as const, name: 'Score and feedback', note: 'How it went' }] : []),
+  const rows: { part: keyof Parts; name: string; note?: string }[] = [
+    ...(channelOf(s.type) !== 'chat' ? [{ part: 'recording' as const, name: 'Recording' }] : []),
+    ...(turns.some((t) => !t.data) || channelOf(s.type) !== 'chat' ? [{ part: 'chat' as const, name: 'Chat' }] : []),
+    ...(result ? [{ part: 'result' as const, name: 'Score and feedback' }] : []),
     ...(s.from || s.to || Object.keys(s.variables ?? {}).length || s.webActions?.length || s.actions?.length
       ? [{ part: 'details' as const, name: 'Other details', note: 'Phone number, what the agent noted down, what it did on the website' }] : []),
   ]
@@ -26,7 +26,6 @@ export function ShareSession({ flowKey, s, onClose }: { flowKey: string; s: Sess
 
   return (
     <ShareLinks id={s.sessionId} title="Share this conversation"
-      sub="Anyone with the link can open it, without an account. They see only what you choose here."
       list={() => listSessionLinks({ data: { key: flowKey, id: s.sessionId } })}
       make={(ttlMinutes) => createSessionLink({ data: { key: flowKey, id: s.sessionId, parts, ttlMinutes } })}
       ready={Object.values(parts).some(Boolean)} onClose={onClose}>
@@ -34,8 +33,8 @@ export function ShareSession({ flowKey, s, onClose }: { flowKey: string; s: Sess
       <ul className="db-shareparts">
         {rows.map((r) => (
           <li key={r.part}>
+            <span>{r.name}{r.note && <small>{r.note}</small>}</span>
             <Toggle on={on[r.part]} onChange={(v) => setOn({ ...on, [r.part]: v })} name={r.name} />
-            <span>{r.name}<small>{r.note}</small></span>
           </li>
         ))}
       </ul>

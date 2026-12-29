@@ -7,11 +7,11 @@ import ButtonGroup from '#/components/site/ButtonGroup'
 import { DOCS_URL, TREE } from '#/lib/docs/nav'
 import { photo } from '#/lib/photos'
 
-const ABOUT = 'How to make a voice agent with Voxio, put it on a phone number or a website, and change every setting it has.'
+const ABOUT = 'How to make a voice agent with VoxioAgents, put it on a phone number or a website, and change every setting it has.'
 
 export const Route = createFileRoute('/docs/')({
   head: () => ({
-    meta: [{ title: 'Voxio Docs' }, { name: 'description', content: ABOUT }],
+    meta: [{ title: 'VoxioAgents Docs' }, { name: 'description', content: ABOUT }],
     links: [{ rel: 'canonical', href: DOCS_URL }, { rel: 'describedby', href: '/docs/llms.txt' }],
   }),
   component: DocsHome,

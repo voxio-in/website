@@ -9,11 +9,11 @@ import { Page, PlainTop } from '#/components/site/Page'
 export const Route = createFileRoute('/privacy')({
   head: () => ({
     meta: [
-      { title: 'Privacy Policy | Voxio Agents' },
+      { title: 'Privacy Policy | VoxioAgents' },
       {
         name: 'description',
         content:
-          'What Voxio Agents collects when you use this site or one of the live demos, why we keep it, how long for, and how to have it deleted.',
+          'What VoxioAgents collects when you use this site or one of the live demos, why we keep it, how long for, and how to have it deleted.',
       },
     ],
     links: [{ rel: 'canonical', href: 'https://voxio.in/privacy' }],
@@ -28,7 +28,7 @@ function Privacy() {
           <p className="vx-fine">Last updated 16 December 2026.</p>
 
           <p>
-            Voxio Agents (&ldquo;we&rdquo;, &ldquo;us&rdquo;) builds voice and conversational
+            VoxioAgents (&ldquo;we&rdquo;, &ldquo;us&rdquo;) builds voice and conversational
             agents. This policy covers <strong>voxio.in</strong> and the demos on it. It does
             not cover agents we have built and deployed for a customer, when you speak
             to one of those, the customer operating it is the controller of that conversation
@@ -49,7 +49,7 @@ function Privacy() {
               <tbody>
                 <tr>
                   <td>Name, work email, phone number if you give it, organisation, what you need, and your message</td>
-                  <td>You submit the contact form</td>
+                  <td>You submit the contact form, or ask us for a password or an account</td>
                   <td>To reply to you</td>
                 </tr>
                 <tr>

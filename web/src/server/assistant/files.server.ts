@@ -1,4 +1,4 @@
-// Files attached to an Ask Voxio message: PDF, images and Word (.docx).
+// Files attached to an Ask VAvo message: PDF, images and Word (.docx).
 // Images and PDFs go to the model as they are (Gemini and Claude read both); a Word file
 // is turned into text here first, since no model reads .docx. Files ride on the message
 // they were attached to only: later turns keep just their names, so a big PDF isn't paid

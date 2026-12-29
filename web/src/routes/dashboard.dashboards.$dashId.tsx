@@ -1,4 +1,4 @@
-// One VAD, for its owner. Its sections (Dashboard, Users, Settings) and Ask Voxio are in the
+// One VAD, for its owner. Its sections (Dashboard, Users, Settings) and Ask VAvo are in the
 // menu beside it, like an agent's; the open one is ?tab.
 
 import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
@@ -30,7 +30,7 @@ const TABS = [
 ] as const
 
 const SUB: Record<Tab, string> = {
-  dashboard: 'Ask Voxio adds widgets for you, or press Edit to add, drag and resize them.',
+  dashboard: 'Ask VAvo adds widgets for you, or press Edit to add, drag and resize them.',
   users: 'Who can sign in to this VAD’s page.',
   settings: 'Sharing, and how its page looks.',
 }
@@ -51,7 +51,7 @@ function DashboardPage() {
     })
     .catch(() => setErr('Couldn’t load the VAD.'))
   useEffect(() => { setSpec(null); void load() }, [dashId])
-  // A change applied from Ask Voxio (a new widget, a rename) shows straight away.
+  // A change applied from Ask VAvo (a new widget, a rename) shows straight away.
   useEffect(() => {
     const on = () => void load()
     window.addEventListener('vx-applied', on)
@@ -74,7 +74,7 @@ function DashboardPage() {
             <Link key={t.id} to="/dashboard/dashboards/$dashId" params={{ dashId }} search={t.id === 'dashboard' ? {} : { tab: t.id }}
               className={`db-side-item${tab === t.id ? ' is-active' : ''}`} aria-current={tab === t.id ? 'page' : undefined}><t.Icon size={20} /><span>{t.label}</span></Link>
           )),
-          ...(ASSISTANT_ON ? [<button key="ask" type="button" className="db-side-item" onClick={askVoxio}><SparklesIcon size={20} /><span>Ask Voxio</span></button>] : []),
+          ...(ASSISTANT_ON ? [<button key="ask" type="button" className="db-side-item" onClick={askVoxio}><SparklesIcon size={20} /><span>Ask VAvo</span></button>] : []),
         ],
       }]} />
       <div className="db-agent-page">

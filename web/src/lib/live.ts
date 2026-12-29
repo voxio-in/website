@@ -8,9 +8,9 @@ export type LiveAgent = 'avatar' | 'site' | 'call'
 let holder: { who: LiveAgent; stop: () => void } | null = null
 
 export function claim(who: LiveAgent, stop: () => void) {
-  const before = holder
+  // Two talks with a face can be open on one page (the chair and the doors), so those stop each other too.
+  if (holder && (holder.who !== who || who === 'avatar')) holder.stop()
   holder = { who, stop }
-  if (before && before.who !== who) before.stop()
 }
 
 export function release(who: LiveAgent) {

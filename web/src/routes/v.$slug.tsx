@@ -1,6 +1,6 @@
-// A shared dashboard, outside the Voxio dashboard, in the owner's brand (logo, name, colour, theme).
+// A shared dashboard, outside the VoxioAgents dashboard, in the owner's brand (logo, name, colour, theme).
 // Public: the dashboard. Sign-in on: the sign-in page (and Create account, if the owner turned
-// sign up on), then the dashboard. Read-only: settings and users are the owner's, inside Voxio.
+// sign up on), then the dashboard. Read-only: settings and users are the owner's, inside VoxioAgents.
 
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState, type CSSProperties } from 'react'

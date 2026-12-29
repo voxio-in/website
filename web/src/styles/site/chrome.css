@@ -2,8 +2,10 @@
 
 .vx-menu {
   position: fixed; inset: 0 0 auto; z-index: 60; display: flex; align-items: center; justify-content: space-between; height: 76px; padding: 0 40px;
-  font-size: 17px; transition: background-color 0.3s var(--ease), color 0.3s var(--ease), height 0.3s var(--ease);
+  font-size: 17px; transition: background-color 0.3s var(--ease), color 0.3s var(--ease), height 0.3s var(--ease), opacity 0.4s var(--ease), transform 0.55s cubic-bezier(0.32, 0.72, 0, 1);
 }
+/* Out of the way while reading on. Never while its list is open, nor in the docs, whose own bar sits under it. */
+html:not(:has(.docs)) .vx-menu[data-away]:not([data-open], :has([aria-expanded="true"])) { transform: translateY(-102%); }
 /* On a dark opening photo, until the page moves or the list opens. */
 html:has(.vx-scene--top[data-tone="dark"]) .vx-menu:not([data-moved], [data-open]), html:has(.docs) .vx-menu:not([data-open]) { color: var(--ivory); --head: #2f7d84; }
 .vx-menu[data-moved] { height: 66px; background: var(--ivory); }
@@ -27,12 +29,11 @@ body.wa-open .vx-menu { display: none; }
 .vx-products > button { gap: 9px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .vx-products > button::before { content: ""; order: 2; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.25s var(--ease), margin 0.25s var(--ease); }
 .vx-products > button[aria-expanded="true"]::before { margin-top: 4px; transform: rotate(225deg); }
-.vx-products > div { position: absolute; top: calc(100% + 8px); left: 0; display: grid; gap: 3px; width: 330px; border-radius: 26px; background: var(--line); animation: vx-rise 0.22s var(--ease) both; }
+.vx-products > div { position: absolute; top: calc(100% + 8px); left: 0; display: grid; gap: 2px; width: 330px; padding: 8px; border: 1px solid var(--line); border-radius: 24px; background: var(--paper); box-shadow: 0 18px 40px -18px rgba(10, 49, 56, 0.35); animation: vx-rise 0.22s var(--ease) both; }
 .vx-products > div[hidden] { display: none; }
-.vx-products > div a { display: grid; gap: 1px; padding: 15px 22px; border-radius: 10px; background: var(--paper); color: var(--ink); transition: background-color 0.2s var(--ease), border-radius 0.25s var(--ease); }
-.vx-products > div a:first-child { border-start-start-radius: 26px; border-start-end-radius: 26px; }
-.vx-products > div a:last-child { border-end-start-radius: 26px; border-end-end-radius: 26px; }
-.vx-products > div a:is(:hover, :focus-visible, [aria-current]) { border-radius: 26px; background: var(--pale); }
+/* One solid panel: items are rows inside it, the hover is a tint, never a separate card. */
+.vx-products > div a { display: grid; gap: 1px; padding: 13px 16px; border-radius: 16px; color: var(--ink); transition: background-color 0.2s var(--ease); }
+.vx-products > div a:is(:hover, :focus-visible, [aria-current]) { background: var(--pale); }
 .vx-products b { font-weight: 400; font-size: 19px; letter-spacing: -0.02em; }
 .vx-products span { font-size: 16px; color: var(--soft); }
 
@@ -65,7 +66,8 @@ html:has(.vx-scene--top[data-tone="dark"]) .vx-menu:not([data-moved], [data-open
 }
 
 /* On a phone the two buttons are inside the list. */
-@media (max-width: 640px) { .vx-menu > .vx-account { display: none; } }
+/* Wherever there is a Menu button, the account buttons live inside the menu, not beside it. */
+@media (max-width: 959px) { .vx-menu > .vx-account { display: none; } .vx-menu-toggle { margin-left: auto; } }
 
 .vx-foot { padding: 56px 24px 40px; border-top: 1px solid var(--line); text-align: center; font-size: 17px; }
 .vx-foot nav > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; }
@@ -76,3 +78,6 @@ html:has(.vx-scene--top[data-tone="dark"]) .vx-menu:not([data-moved], [data-open
 .vx-foot p span { display: block; text-wrap: balance; }
 .vx-scene .vx-foot { position: relative; width: 100%; margin-top: auto; border: 0; }
 .vx-scene[data-tone="dark"] .vx-foot p { color: #c4d3cf; }
+/* While the products menu is open, the page behind it steps back, so the menu reads as a layer on top. */
+.vx-site main { transition: opacity 0.2s var(--ease); }
+html:has(.vx-products > div:not([hidden])) .vx-site main { opacity: 0.45; }

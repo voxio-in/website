@@ -1,9 +1,10 @@
-// A VAD's Users and Settings, for its owner inside Voxio, built from the dashboard's own parts
+// A VAD's Users and Settings, for its owner inside VoxioAgents, built from the dashboard's own parts
 // (setting cards, toggles, connected groups, icon groups). VAD users never see these: they only
 // sign in and read the dashboard at /v/<slug>.
 
 import { useState } from 'react'
 
+import { fmtDate } from '#/lib/dashboard/format'
 import Icon from '#/components/dashboard/Icon'
 import { Label } from '#/components/dashboard/controls'
 import { LinkField } from '#/components/dashboard/kit/LinkField'
@@ -25,7 +26,7 @@ const call = (t: Target) => ({
   remove: (v: string) => post({ removeViewer: { id: t.owner, viewer: v } }),
 })
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Never')
+const when = (iso: string | null) => (iso ? fmtDate(iso) : 'Never')
 
 /** Share, Public and Sign up as toggles, then the link with Copy and Open. */
 export function AccessSection({ target, state, onChange }: { target: Target; state: ShareState; onChange: (s: ShareState) => void }) {
@@ -45,12 +46,12 @@ export function AccessSection({ target, state, onChange }: { target: Target; sta
       <div className="db-setcard-head">
         <div>
           <h2 className="db-h2">Access</h2>
-          <p className="db-setcard-sub">Who can open this VAD outside Voxio.</p>
+          <p className="db-setcard-sub">Who can open this VAD outside VoxioAgents.</p>
         </div>
       </div>
       <div className="db-knobs">
         <div className="db-knob-row">
-          <Label info="Gives the VAD its own link outside Voxio. Off: only you, inside Voxio.">Share this VAD</Label>
+          <Label info="Gives the VAD its own link outside VoxioAgents. Off: only you, inside VoxioAgents.">Share this VAD</Label>
           <div className="db-knob-ctl"><Toggle on={shared} disabled={busy} onChange={(v) => void set({ access: v ? 'login' : 'private' })} /></div>
         </div>
         <div className="db-knob-row">
@@ -94,7 +95,7 @@ export function UsersSection({ target, state, onChange }: { target: Target; stat
       <div className="db-setcard-head">
         <div>
           <h2 className="db-h2">Users</h2>
-          <p className="db-setcard-sub">People who can sign in to this VAD. They can’t sign in to Voxio.</p>
+          <p className="db-setcard-sub">People who can sign in to this VAD. They can’t sign in to VoxioAgents.</p>
         </div>
       </div>
       <form className="db-btngroup db-lookgroup" onSubmit={(e) => { e.preventDefault(); void add() }}>

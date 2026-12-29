@@ -630,7 +630,7 @@ export const getAgentHome = createServerFn({ method: 'GET' })
 
 /**
  * Attach one of the account's numbers to a flow (taking it off any other flow),
- * or detach it. Numbers are provisioned by Voxio, never added here.
+ * or detach it. Numbers are provisioned by VoxioAgents, never added here.
  */
 export const setFlowNumber = createServerFn({ method: 'POST' })
   .inputValidator((d: { key: string; number: string; attach: boolean }) => d)
@@ -706,7 +706,7 @@ export const duplicateFlow = createServerFn({ method: 'POST' })
 
 // ---------------------------------------------------------------- test
 
-// Everything the Test tab does goes through the Voxio SDK (test.server.ts on
+// Everything the Test tab does goes through the VoxioAgents SDK (test.server.ts on
 // this side, @voxio/client in the browser). Only flows the voice servers can
 // run are testable: live ones, imported ones, and ones created or duplicated
 // here (flows.server.ts creates those on the backend).

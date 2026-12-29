@@ -20,7 +20,7 @@ Read this once. Every word is used the same way on every page.
 |---|---|
 | **Speech to text (STT)** | Turns a voice into written words. The dashboard calls it **Listening**. |
 | **Text to speech (TTS)** | Turns written words into a voice. The dashboard calls it **Speaking**. |
-| **Provider** | The company that does one of these jobs, such as Deepgram or Sarvam. Voxio connects to them for you. |
+| **Provider** | The company that does one of these jobs, such as Deepgram or Sarvam. VoxioAgents connects to them for you. |
 | **Interruption** | The caller talks while the agent is talking. |
 | **Lip sync** | Moving a face’s mouth to match the voice. |
 
@@ -34,7 +34,7 @@ You can skip these until you need them.
 | **SDK** | Code we wrote so yours can be short. Ours is called `voxioagent`. |
 | **Widget** | A ready-made piece for your website: the button, the face window or the chat. |
 | **JSON** | A way to write settings as text that programs can read: names and values inside curly brackets. |
-| **Webhook** | A message Voxio sends to your server when something happens on a call. |
+| **Webhook** | A message VoxioAgents sends to your server when something happens on a call. |
 | **HTTP** | How programs talk to each other over the internet. |
 
 ## Where things are in the dashboard

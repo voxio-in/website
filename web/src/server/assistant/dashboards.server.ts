@@ -1,4 +1,4 @@
-// Ask Voxio's VAD tools (docs §9–10). The model never writes a spec: it picks
+// Ask VAvo's VAD tools (docs §9–10). The model never writes a spec: it picks
 // widgets from a fixed menu of built-in call data (spec.ts MENU) by id, and the
 // server builds, lays out and checks the dashboard. Every id is an enum in the
 // tool schema, so an invalid request can't be made, and nothing needs retrying.

@@ -5,7 +5,7 @@ import Icon, { type IconName } from '#/components/dashboard/Icon'
 import { AiGlow } from '#/components/dashboard/ui'
 import { NEXT_HANDLE, SIDES, inHandle, mapHandle, sideHandle, type NodeData, type Side } from '#/lib/workflow/convert'
 import { MOVES, moveById, suggestionsAfter } from '#/lib/workflow/recipes'
-import { NODE_SPECS, friendlyVar, prettyName, specFor } from '#/lib/workflow/registry'
+import { NODE_SPECS, friendlyVar, prettyName, specFor, stepTitle } from '#/lib/workflow/registry'
 import type { Issue } from '#/lib/workflow/validate'
 
 export type CardData = NodeData & { issues: Issue[]; start: boolean; /** handle → names of the steps it leads to */ routes?: Record<string, string[]> }
@@ -46,7 +46,7 @@ function QuickAdd({ from, handle, type, onPath, className }: { from: string; han
     </button>
   )
   const itemRow = (x: AddItem, i: number) => {
-    if (x.kind === 'loop') return row(x, `loop${i}`, 'back', 'var(--chart-5)', `Back to ${prettyName(back!)}`)
+    if (x.kind === 'loop') return row(x, `loop${i}`, 'back', 'var(--step-hear)', `Back to ${prettyName(back!)}`)
     if (x.kind === 'move') { const m = moveById(x.id)!; return row(x, m.id, m.icon, m.color, m.label) }
     const s = specFor(x.type)
     return row(x, s.type, s.icon, s.color, s.label)
@@ -72,6 +72,7 @@ function QuickAdd({ from, handle, type, onPath, className }: { from: string; han
 
 function NodeCard({ id, data, selected }: NodeProps<CardNode>) {
   const spec = specFor(data.type)
+  const title = stepTitle(id, data.type)
   const errors = data.issues.filter((i) => i.level === 'error').length
   const warns = data.issues.length - errors
   const paths = spec.out === 'mappings' ? Object.keys((data.parameters.mappings as object) ?? {}) : []
@@ -93,8 +94,8 @@ function NodeCard({ id, data, selected }: NodeProps<CardNode>) {
       <div className="wf-node-head">
         <span className="wf-tile"><Icon name={spec.icon} size={18} /></span>
         <span className="wf-node-titles">
-          <span className="wf-node-name">{prettyName(id)}</span>
-          <span className="wf-node-kind">{spec.label}</span>
+          <span className="wf-node-name" title={title}>{title}</span>
+          {!title.startsWith(spec.label) && <span className="wf-node-kind">{spec.label}</span>}
         </span>
       </div>
       <p className="wf-node-sum">{spec.summary(data.parameters)}</p>

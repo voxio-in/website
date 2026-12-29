@@ -1,4 +1,8 @@
+import { TableSearch } from '#/components/dashboard/TableCard'
+import { useMore, matching, SEARCH_FROM } from '#/components/dashboard/MoreList'
+import { plural } from '#/lib/dashboard/format'
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
 
 import Icon from '#/components/dashboard/Icon'
 import { SaveBar, Toggle, useDraft, useFlow } from '#/components/dashboard/ui'
@@ -8,7 +12,6 @@ import { getAccount } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/flows/$flowId/knowledge')({
   staleTime: 30_000,
-  pendingMs: 800,
   loader: async () => unwire<Account>(await getAccount()),
   component: KnowledgeTab,
 })
@@ -19,6 +22,11 @@ function KnowledgeTab() {
   const { flow } = useFlow()
   const { draft, set, dirty, commit, reset, status } = useDraft(['kbs'])
   const on = new Set(draft.kbs)
+  const [q, setQ] = useState('')
+  // The ones this agent already uses first, as they were when the page opened.
+  const [used] = useState(() => new Set(flow.kbs ?? []))
+  const found = matching([...kbs].sort((a, b) => Number(used.has(b.id)) - Number(used.has(a.id))), q, (k) => k.name)
+  const { shown, more } = useMore(found)
   const ragNodes = Object.entries(flow.workflow.nodes).filter(([, n]) => n.type === 'rag' || n.type === 'rag_shopify')
   const unknown = draft.kbs.filter((id) => !kbs.some((k) => k.id === id))
 
@@ -33,12 +41,14 @@ function KnowledgeTab() {
 
       <section className="db-setcard">
         {!kbs.length && !unknown.length && <p className="db-muted">No knowledge bases yet.</p>}
+        {kbs.length > SEARCH_FROM && <div className="db-finder"><TableSearch value={q} onChange={setQ} placeholder={`Search ${plural(kbs.length, 'knowledge base')}`} /></div>}
+        {q && !found.length && <p className="db-muted">Nothing matches.</p>}
         <div className="db-knobs">
-          {kbs.map((k) => (
+          {shown.map((k) => (
             <div key={k.id} className="db-knob-row">
               <span className="db-kbrow">
                 <span className="db-source-icon"><Icon name="book" size={17} /></span>
-                <span className="db-source-text"><b>{k.name}</b><span>{k.documents.length ? `${k.documents.length} document${k.documents.length > 1 ? 's' : ''}` : 'Empty'}{on.has(k.id) && !k.documents.some((d) => d.status === 'ready') ? ' · no ready documents yet, so searches come back empty' : ''}</span></span>
+                <span className="db-source-text"><b className="db-name" title={k.name}>{k.name}</b><span>{k.documents.length ? plural(k.documents.length, 'PDF') : 'Empty'}{on.has(k.id) && !k.documents.some((d) => d.status === 'ready') ? '. Nothing in it is ready yet, so it finds nothing' : ''}</span></span>
               </span>
               <div className="db-knob-ctl"><Toggle on={on.has(k.id)} onChange={(v) => set('kbs', v ? [...draft.kbs, k.id] : draft.kbs.filter((x) => x !== k.id))} /></div>
             </div>
@@ -47,16 +57,17 @@ function KnowledgeTab() {
             <div key={id} className="db-knob-row">
               <span className="db-kbrow">
                 <span className="db-source-icon"><Icon name="book" size={17} /></span>
-                <span className="db-source-text"><b>{id}</b><span>Set up by the Voxio team</span></span>
+                <span className="db-source-text"><b>{id}</b><span>Set up by the VoxioAgents team</span></span>
               </span>
               <div className="db-knob-ctl"><Toggle on onChange={() => set('kbs', draft.kbs.filter((x) => x !== id))} /></div>
             </div>
           ))}
         </div>
+        {more}
         <p className="db-fhelp db-kbnote">
           <Icon name="flows" size={15} />
           {ragNodes.length
-            ? `It looks things up in ${ragNodes.length} step${ragNodes.length > 1 ? 's' : ''}.`
+            ? `It looks things up in ${plural(ragNodes.length, 'step')}.`
             : <>It doesn’t look anything up yet. Add a Look up knowledge step in <Link to="/dashboard/flows/$flowId/workflow" params={{ flowId: flow.key }} className="db-textlink">What it says</Link>.</>}
         </p>
       </section>

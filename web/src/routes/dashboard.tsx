@@ -11,7 +11,9 @@ import { VavoHost } from '#/components/vavo/Host'
 import { ThemeCtx } from '#/components/dashboard/ui'
 import { PolishedToaster } from '#/components/ui/halo-toast'
 import type { FlowDoc, Result } from '#/lib/dashboard/types'
-import { viewer } from '#/lib/dashboard/viewer'
+import { oldPagePictured, usePageSlide } from '#/lib/dashboard/slide'
+import { watchMessages } from '#/lib/dashboard/newMessages'
+import { keepViewer, viewer } from '#/lib/dashboard/viewer'
 import { ASSISTANT_ON } from '#/lib/features'
 
 import '#/styles/bklit.css'
@@ -21,12 +23,13 @@ import '#/styles/assistant.css'
 export const Route = createFileRoute('/dashboard')({
   head: () => ({
     meta: [
-      { title: 'Dashboard · Voxio' },
+      { title: 'Dashboard · VoxioAgents' },
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
   // Signed-out visitors go to the login page, and come back here after.
   beforeLoad: async ({ location }) => {
+    await oldPagePictured()
     const who = await viewer()
     if (!who) throw redirect({ to: '/login', search: { next: location.href } })
     return who
@@ -38,17 +41,20 @@ export const Route = createFileRoute('/dashboard')({
 
 function DashboardLayout() {
   const user = Route.useLoaderData()
-  const { admin, labs } = Route.useRouteContext()
+  const who = Route.useRouteContext()
+  const { admin, labs } = who
+  // Only as the page opens: after signing out or a change, it is asked for again.
+  useEffect(() => keepViewer(who), []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => (admin ? watchMessages() : undefined), [admin])
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const [theme, toggleTheme] = useTheme()
   const flow = useOpenFlow()
   const session = useRouterState({ select: (s) => { const q = s.location.search as { session?: string; id?: string }; return q.session ?? q.id } })
 
-  // A new page starts at its top: the page scrolls inside the frame, not the window.
   const main = useRef<HTMLElement>(null)
-  useEffect(() => { main.current?.scrollTo(0, 0) }, [pathname])
+  const shown = usePageSlide(main)
 
-  // Ask Voxio: the button or Ctrl/⌘+K, from anywhere. On its own page the panel isn't needed.
+  // Ask VAvo: the button or Ctrl/⌘+K, from anywhere. On its own page the panel isn't needed.
   const onAssistant = pathname === '/dashboard/assistant'
   const [asking, setAsking] = useState(false)
   useEffect(() => {
@@ -66,7 +72,7 @@ function DashboardLayout() {
       <TopBar {...menu} asking={asking && !onAssistant} />
       <main className="db-main" ref={main}>
         <ThemeCtx.Provider value={theme}>
-          <LibraryTabs admin={admin} />
+          <LibraryTabs admin={admin} path={shown} />
           <Outlet />
         </ThemeCtx.Provider>
       </main>

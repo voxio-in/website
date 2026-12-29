@@ -1,14 +1,14 @@
+import { When } from '#/components/dashboard/When'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { Card, Empty, Mock, Notice, Page } from '#/components/dashboard/ui'
-import { fmtDate, unwire } from '#/lib/dashboard/client'
+import { unwire } from '#/lib/dashboard/client'
 import type { Account } from '#/lib/dashboard/types'
 import { accountOp, getAccount } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/integrations')({
   staleTime: 30_000,
-  pendingMs: 800,
   loader: async () => unwire<Account>(await getAccount()),
   component: Integrations,
 })
@@ -50,7 +50,7 @@ function Integrations() {
               <div key={i.id} className="db-knob-row db-store">
                 <b>{i.name}</b>
                 <span className={`db-status ${i.status === 'connected' ? 'is-ok' : 'is-err'}`}>{i.status === 'connected' ? 'Connected' : i.status}</span>
-                <span className="db-muted">since {fmtDate(i.connected_at)}</span>
+                <span className="db-muted">since <When day at={i.connected_at} /></span>
                 <button className="db-btn db-danger" onClick={() => run({ op: 'integration.disconnect', id: i.id })}>Disconnect</button>
               </div>
             ))}

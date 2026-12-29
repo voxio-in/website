@@ -16,8 +16,8 @@ session.on("error", (error) => {
 | `insecure-context` | The page doesn’t use `https://` | Open it through `https://` or `localhost` |
 | `unsupported` | The browser is too old | Ask for a newer one. Offer a chat |
 | `auth` | The flow key is wrong, or was changed | Copy it again. Check the [environment](environments) |
-| `rejected` | Voxio refused the call. `detail` says why | Often a wrong [custom](customs) or a missing setting |
-| `network` | Voxio couldn’t be reached | Check the connection, and that nothing blocks `voxio.in` |
+| `rejected` | VoxioAgents refused the call. `detail` says why | Often a wrong [custom](customs) or a missing setting |
+| `network` | VoxioAgents couldn’t be reached | Check the connection, and that nothing blocks `voxio.in` |
 | `connection-lost` | The call broke off and couldn’t be repaired | Let them start again. It [continues](sessions-resume) if they are quick |
 
 ## What an error has

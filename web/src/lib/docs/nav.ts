@@ -10,12 +10,12 @@ type Area = { title: string; summary: string; photo: TileName; pages: Entry[] }
 
 export const AREAS: Area[] = [
   { title: 'Start here', summary: 'What a voice agent is, and how to make your first one.', photo: 'docsstart', pages: [
-    ['introduction', 'What Voxio is', 'A voice agent is software people can talk to. Voxio lets you make one and put it on a phone number or a website.'],
+    ['introduction', 'What VoxioAgents is', 'A voice agent is software people can talk to. VoxioAgents lets you make one and put it on a phone number or a website.'],
     ['concepts', 'Words you will meet', 'The few words these docs use again and again, each explained in a sentence or two.'],
     ['quickstart-phone', 'Make your first agent', 'Make an agent, change what it says and talk to it. All in the dashboard, with no code.'],
     ['quickstart', 'Put it on a website', 'Copy one line into your page, and visitors can talk to your agent.'],
     ['first-phone-call', 'Make your first phone call', 'Give the agent a phone number, call it, and have it call you.'],
-    ['authentication', 'Your keys', 'A key tells Voxio who is asking. You have two kinds, and only one of them may go in a web page.'],
+    ['authentication', 'Your keys', 'A key tells VoxioAgents who is asking. You have two kinds, and only one of them may go in a web page.'],
   ] },
   { title: 'Build the agent', summary: 'What it says, how it hears and speaks, and how it behaves.', photo: 'docsbuild', pages: [
     ['workflows', 'Workflow', 'The plan your agent follows on every call: what it says, when it listens and what it does next.', [
@@ -144,8 +144,8 @@ export const AREAS: Area[] = [
     ['server', 'Server SDK', 'Create agents, place calls and read results from your own code.', [
       ['flows', 'Create, read, change and delete agents', 'Everything you can do to an agent from code.'],
     ]],
-    ['environments', 'Servers and addresses', 'Which Voxio servers your code talks to.'],
-    ['http', 'Without the SDK', 'Use Voxio from any language with plain HTTP requests.', [
+    ['environments', 'Servers and addresses', 'Which VoxioAgents servers your code talks to.'],
+    ['http', 'Without the SDK', 'Use VoxioAgents from any language with plain HTTP requests.', [
       ['http-flows', 'Agents over HTTP', 'Every address for agents, keys, numbers, faces and documents.'],
       ['http-text', 'Text conversations over HTTP', 'Talk to an agent by text from any program.'],
       ['http-voice', 'The voice connection', 'How a browser or app connects for a live call.'],

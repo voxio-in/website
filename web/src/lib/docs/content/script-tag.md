@@ -38,14 +38,14 @@ Each setting is an attribute that starts with `data-`. This one shows a face win
 @set data-push-to-talk | Hold to talk | `true` or `toggle` | the agent’s own setting | `toggle` means press once to start and once to stop. See [Hold to talk](push-to-talk).
 @set data-talk-key | Key to hold | a key’s name, or `none` | `Space` | Such as `KeyT` for the letter T.
 @set data-split | Show it to some visitors | `0` to `100` | everyone | `50` shows it to half. See [Measure the difference](split-test).
-@set data-environment | Which Voxio servers | `gpu` or `standard` | the usual one | Only if our team told you. See [Environments](environments).
+@set data-environment | Which VoxioAgents servers | `gpu` or `standard` | the usual one | Only if our team told you. See [Environments](environments).
 @set data-voice-url | Your own voice address | a `voxio.in` address | from the environment | Only if our team gave you one.
 @set data-chat-url | Your own chat address | a `voxio.in` address | from the environment | Only if our team gave you one.
 @set data-debug | Show what is happening | `true` or `false` | `false` | Writes details in the browser’s console. Useful when something doesn’t work.
 
 ## Change it from your own code
 
-After the script has loaded, `window.Voxio` has everything from the widget package:
+After the script has loaded, `window.VoxioAgents` has everything from the widget package:
 
 ```html
 <script>

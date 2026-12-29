@@ -1,10 +1,13 @@
+import { CopyButton } from '#/components/dashboard/kit/ExpandButton'
+import { useMore } from '#/components/dashboard/MoreList'
+import { initial } from '#/lib/dashboard/format'
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { Maximize2, Star } from 'lucide-react'
 import { useState } from 'react'
 import type { ParticipantsGraph } from 'voxioagent/client'
 import { facesOn, withFace } from '#/lib/dashboard/participants'
 
-import { CopyJson, Dropdown, Label } from '#/components/dashboard/controls'
+import { Dropdown, Label } from '#/components/dashboard/controls'
 import Icon from '#/components/dashboard/Icon'
 import { Dialog, SaveBar, Toggle, useDraft } from '#/components/dashboard/ui'
 import { unwire } from '#/lib/dashboard/client'
@@ -16,7 +19,6 @@ import { getAvatars } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/flows/$flowId/avatar')({
   staleTime: 30_000,
-  pendingMs: 800,
   // Only the faces: loading the whole account (every flow's sessions) made this page slow.
   loader: async () => unwire<Account['avatars']>(await getAvatars()),
   component: AvatarTab,
@@ -42,10 +44,9 @@ function AvatarTab() {
   }
   // Previews of faces uploaded in this visit, by face ID.
   const [shots, setShots] = useState<Record<string, { src: string; type: 'image' | 'video' }>>({})
-  // The look playing in the bigger view, and which face ID was just copied.
+  // The look playing in the bigger view.
   const [playing, setPlaying] = useState<{ src: string; type: 'image' | 'video'; label: string } | null>(null)
-  const [copied, setCopied] = useState<string | null>(null)
-  const copyId = (uuid: string) => { void navigator.clipboard?.writeText(uuid); setCopied(uuid); setTimeout(() => setCopied((c) => (c === uuid ? null : c)), 1200) }
+  const { shown: shownLooks, more: moreLooks } = useMore(faces.expressions)
   const labels = faces.expressions.map((e) => e.label).filter(Boolean).map((l) => ({ value: l, label: l }))
 
   return (
@@ -72,7 +73,7 @@ function AvatarTab() {
       <section className="db-setcard">
         <div className="db-setcard-head">
           <h2 className="db-h2"><Label info="Different looks for the same face. The first one is used unless a step asks for another.">Looks</Label></h2>
-          <CopyJson value={faces} />
+          <CopyButton solo text={() => JSON.stringify(faces, null, 2)} label="Copy JSON" />
         </div>
         {!faces.expressions.length && !adding && (
           <div className="db-lookempty">
@@ -83,7 +84,7 @@ function AvatarTab() {
         )}
         {faces.expressions.length > 0 && (
           <div className="db-exprs">
-            {faces.expressions.map((e, i) => {
+            {shownLooks.map((e, i) => {
               const upd = (patch: Partial<typeof e>) => setFaces({ expressions: faces.expressions.map((x, j) => (j === i ? { ...x, ...patch } : x)) })
               const saved = avatars.find((a) => a.uuid === e.uuid)
               const preview = shots[e.uuid] ?? (saved?.preview ? { src: saved.preview, type: saved.previewType } : null)
@@ -91,7 +92,7 @@ function AvatarTab() {
                 <div className={`db-lookrow${i === 0 ? ' is-default' : ''}`} key={i}>
                   <button type="button" className="db-lookrow-thumb" disabled={!preview} aria-label={`Play ${e.label || 'look'}`}
                     onClick={() => preview && setPlaying({ ...preview, label: e.label || 'Look' })}>
-                    {preview ? <FaceMedia src={preview.src} type={preview.type} /> : (e.label || '?').slice(0, 1).toUpperCase()}
+                    {preview ? <FaceMedia src={preview.src} type={preview.type} /> : initial(e.label)}
                     {preview && <span className="db-lookrow-play" aria-hidden><Icon name="play" size={18} /></span>}
                   </button>
                   {/* One connected group: name, when to use it, face ID, then the actions. */}
@@ -104,10 +105,7 @@ function AvatarTab() {
                       <span className="db-look-cap">When to use it</span>
                       <input className="db-in" placeholder="e.g. when the caller agrees" value={e.usage ?? ''} onChange={(ev) => upd({ usage: ev.target.value })} />
                     </label>
-                    <button type="button" className="db-gbtn db-gbtn-tall" title="Copy face ID" onClick={() => copyId(e.uuid)}>
-                      <span className="db-gbtn-stack"><span className="db-look-cap">Face ID</span><code>{copied === e.uuid ? 'Copied' : `${e.uuid.slice(0, 8)}…`}</code></span>
-                      <Icon name={copied === e.uuid ? 'check' : 'copy'} size={18} />
-                    </button>
+                    <CopyButton text={e.uuid} label="Copy face ID" title={e.uuid} className="db-gbtn-tall" />
                     <button type="button" className={`db-gbtn db-gbtn-tall${i === 0 ? ' is-on' : ''}`} disabled={i === 0}
                       title={i === 0 ? 'Used unless the workflow asks for another' : 'Use this look unless the workflow asks for another'}
                       onClick={() => setFaces(makeDefault(faces, i))}>
@@ -127,6 +125,7 @@ function AvatarTab() {
             })}
           </div>
         )}
+        {moreLooks}
         {adding
           ? <FaceUpload looks first={!faces.expressions.length} onCancel={() => setAdding(false)} onAdded={(looks, shot, close) => {
               setShots((x) => ({ ...x, ...shot }))
@@ -255,7 +254,7 @@ function ChooseLooks({ avatars, used, onChoose, onCancel }: {
               <button className={`db-choosecard${on ? ' is-on' : ''}`} disabled={inUse} aria-pressed={on} onClick={() => toggle(a.uuid)}
                 title={inUse ? 'Already a look on this agent' : a.label}>
                 <span className="db-choosecard-thumb">
-                  {a.preview ? <FaceMedia src={a.preview} type={a.previewType} /> : a.label.slice(0, 1).toUpperCase()}
+                  {a.preview ? <FaceMedia src={a.preview} type={a.previewType} /> : initial(a.label)}
                   {on && <span className="db-choosecard-tick"><Icon name="check" size={14} /></span>}
                 </span>
                 <span className="db-choosecard-name">{a.label}</span>

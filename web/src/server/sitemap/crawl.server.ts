@@ -65,7 +65,7 @@ async function propose(url: string, title: string, blocks: string[]): Promise<{ 
   const page = blocks.join('\n').slice(0, 24_000)
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}`, 'x-title': 'Voxio site map' },
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}`, 'x-title': 'VoxioAgents site map' },
     body: JSON.stringify({
       model: EXTRACT_MODEL,
       temperature: 0,

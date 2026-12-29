@@ -205,7 +205,7 @@ export type Integration = { id: string; kind: 'shopify'; name: string; status: '
 export type OwnedNumber = { phone_number: string; label?: string; added_at: string }
 
 export type Account = {
-  /** Numbers Voxio has provisioned for this account. */
+  /** Numbers VoxioAgents has provisioned for this account. */
   numbers?: OwnedNumber[]
   name: string
   email: string

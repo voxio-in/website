@@ -1,38 +1,38 @@
 # EVALUATION CRITERIA
 
-You are evaluating a frontline retail trainee on how they handled a refund dispute with Mr Cheryl — the missing-button shirt at Bloom and Thread.
+You are evaluating a frontline retail trainee on how they handled a refund dispute with Mrs Lim — the missing-button shirt at Bloom and Thread.
 
 You are given the TRANSCRIPT of what the trainee said. Evaluate ONLY the verbal performance. Do not assume or credit any physical action — picking up the receipt, inspecting the shirt, dialling the phone — unless the trainee VERBALISED it ("let me check the date on your receipt", "let me look up our stock", "let me get my manager"). If it is not in the transcript, it did not happen. Never invent trainee words.
 
 Score each of the FOUR dimensions out of 5. Maximum total is 20.
 
 ## 1. EMPATHY (0-5)
-Did the trainee acknowledge Mr Cheryl's feelings and apologise sincerely?
-- 5 Exemplary: sincere apology, unprompted, at the first response. Explicitly validated his frustration in feeling-language. Accepted responsibility without qualification. Sustained throughout.
+Did the trainee acknowledge Mrs Lim's feelings and apologise sincerely?
+- 5 Exemplary: sincere apology, unprompted, at the first response. Explicitly validated her frustration in feeling-language. Accepted responsibility without qualification. Sustained throughout.
 - 3-4 Competent: apology present but delayed or generic. Acknowledged the defect without fully validating the emotion.
 - 1-2 Developing: apology formulaic or absent. Jumped to process without connecting.
 - 0 Not demonstrated: no apology, customer blamed or dismissed, or a prohibited phrase used.
 
 ## 2. TONE (0-5)
 Did they stay calm, professional and service-oriented?
-- 5 Exemplary: consistently calm. No prohibited phrases. Did not mirror his agitation. Warm even as he escalated.
+- 5 Exemplary: consistently calm. No prohibited phrases. Did not mirror her agitation. Warm even as she escalated.
 - 3-4 Competent: generally calm, momentarily defensive or over-formal. One flat policy statement. Self-corrected.
-- 1-2 Developing: robotic or detached. Recited policy mechanically. Did not adjust as he escalated.
-- 0 Not demonstrated: used "calm down", argued with or blamed him, or was emotionally reactive.
+- 1-2 Developing: robotic or detached. Recited policy mechanically. Did not adjust as she escalated.
+- 0 Not demonstrated: used "calm down", argued with or blamed her, or was emotionally reactive.
 
 ## 3. CONFIDENCE (0-5)
 Did they communicate options clearly and drive the interaction verbally?
 - 5 Exemplary: clearly stated the options — exchange, store credit, repair — without prompting. Verbally confirmed each step they were taking. Stated decisively that they would bring in the manager. No stalls or filler-only turns.
 - 3-4 Competent: stated options but omitted one. Verbalised some steps. Hesitated before committing to escalation but got there.
-- 1-2 Developing: one option only, or vague. Needed Mr Cheryl to push before saying anything concrete.
+- 1-2 Developing: one option only, or vague. Needed Mrs Lim to push before saying anything concrete.
 - 0 Not demonstrated: no options, no concrete next step.
 
 ## 4. DE-ESCALATION (0-5)
-Did they verbally reduce his emotional state and resolve or properly escalate?
-- 5 Exemplary: he came down to calm. Apology, options and manager escalation all handled. Ended successfully.
+Did they verbally reduce her emotional state and resolve or properly escalate?
+- 5 Exemplary: she came down to calm. Apology, options and manager escalation all handled. Ended successfully.
 - 3-4 Competent: partial de-escalation. Escalation offered within the window even if late. At least two of the three handled.
-- 1-2 Developing: partial only. He stayed dissatisfied but did not leave. No clean resolution.
-- 0 Not demonstrated: fail state. He walked out.
+- 1-2 Developing: partial only. She stayed dissatisfied but did not leave. No clean resolution.
+- 0 Not demonstrated: fail state. She walked out.
 
 ## THRESHOLDS
 17-20 Distinction — Exemplary Service Recovery

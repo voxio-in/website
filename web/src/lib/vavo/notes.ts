@@ -383,10 +383,10 @@ export const SECTIONS: Record<string, { title: string; where: string }> = {
   empty: {"title":"Empty screens","where":"One calm scene, then he rests and points at the one button"},
   result: {"title":"What he thinks of a result","where":"Beside a finished conversation or test; facts first, never mocking"},
   moment: {"title":"Moments","where":"Play once, when the thing really happens, not by chance"},
-  uncommon: {"title":"Uncommon stories","where":"Any wait over 2 s, and the Home card"},
+  uncommon: {"title":"Uncommon stories","where":"Any wait over 2 s"},
   rare: {"title":"Rare stories","where":"Same places, seen every week or two"},
-  epic: {"title":"Epic","where":"One wait in two hundred; needs a wait of 5 s or the Home card"},
+  epic: {"title":"Epic","where":"One wait in two hundred; needs a wait of 5 s"},
   legendary: {"title":"Legendary","where":"One wait in a thousand; the whole card becomes the scene"},
-  idle: {"title":"Long simulations","where":"After minutes of no input; new turns every time, never the same twice, any key ends it"},
+  idle: {"title":"Long simulations","where":"Only from this list; new turns every time, never the same twice"},
   secret: {"title":"Secrets","where":"Found by doing something; nothing on screen says they exist"},
 }

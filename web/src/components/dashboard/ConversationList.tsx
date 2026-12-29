@@ -5,8 +5,9 @@
 import { PlayIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
-import { channelOf, fmtLength, isEstimated, sessionMinutes, unwire, type Channel } from '#/lib/dashboard/client'
-import { ago } from '#/lib/dashboard/flowStatus'
+import { When } from '#/components/dashboard/When'
+import { num, fmtLength } from '#/lib/dashboard/format'
+import { channelOf, isEstimated, sessionMinutes, unwire, type Channel } from '#/lib/dashboard/client'
 import type { SessionEnding, SessionRow } from '#/lib/dashboard/types'
 import { findConversations, type Convo, type Find, type Found } from '#/server/dashboard/api'
 import { AgentPic } from './AgentPic'
@@ -119,7 +120,7 @@ export function useFinder(first: Found, { flow, agent = 'all' }: { flow?: string
   const bar = (
     <>
       <div className="db-finder" role="group" aria-label="Find a conversation" aria-busy={loading}>
-        <TableSearch value={filters.q} onChange={set('q')} placeholder="Search what was said" count={!narrowed ? undefined : loading ? 'Searching' : `${shown.found.toLocaleString()} of ${shown.total.toLocaleString()}`} />
+        <TableSearch value={filters.q} onChange={set('q')} placeholder="Search what was said" count={!narrowed ? undefined : loading ? 'Searching' : `${num(shown.found)} of ${num(shown.total)}`} />
         {agents.length > 1 && <TableFilter label="Agent" value={filters.agent} options={[{ value: 'all', label: 'All agents' }, ...agents]} onChange={set('agent')} />}
         <TableFilter label="Where" value={filters.channel} options={CHANNELS} onChange={set('channel')} />
         <TableFilter label="When" value={filters.period} options={PERIODS} onChange={set('period')} />
@@ -168,10 +169,10 @@ export function ConvoRow({ c, withAgent, find, onOpen }: { c: Convo; withAgent?:
     <li>
       <button type="button" className={`db-convorow${withAgent ? ' has-agent' : ''}`} onClick={onOpen}>
         {withAgent && <AgentPic id={agent.key} face={agent.face} />}
-        {withAgent && <b className="db-convorow-who">{agent.name}{agent.deleted && <small>Deleted</small>}</b>}
+        {withAgent && <b className="db-convorow-who"><span className="db-name" title={agent.name}>{agent.name}</span>{agent.deleted && <small>Deleted</small>}</b>}
         <span className="db-convorow-said">{s.said ? <>“<Marked text={s.said} find={find} />”</> : <span className="db-muted">Nothing was said</span>}</span>
         <span className="db-convorow-where">{CHANNEL[channelOf(s.type)].short}</span>
-        <time className="db-convorow-when" dateTime={s.startTime} title={new Date(s.startTime).toLocaleString()} suppressHydrationWarning>{ago(s.startTime)}</time>
+        <When relative className="db-convorow-when" at={s.startTime} />
         <span className="db-convorow-long">{lengthOf(s)}</span>
         <span className="db-convorow-go" aria-hidden><PlayIcon size={20} /></span>
       </button>

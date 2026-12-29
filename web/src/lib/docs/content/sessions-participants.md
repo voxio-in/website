@@ -1,4 +1,4 @@
-Most calls have one visitor and one agent, and you don’t need this page. Voxio works it out from what you turned on. Use `participants` when you want to say it exactly.
+Most calls have one visitor and one agent, and you don’t need this page. VoxioAgents works it out from what you turned on. Use `participants` when you want to say it exactly.
 
 ## What it describes
 

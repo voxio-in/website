@@ -42,7 +42,7 @@ Run it with `node server.mjs`, and you see the names of your agents. Where to fi
 
 @set secretKey | Account key | text | needed for most things | Never in a web page. See [Your keys](authentication).
 @set flowKey | The usual agent | a flow key | none | Used when you don’t name an agent in a request.
-@set environment | Which Voxio servers | `"gpu"` or `"standard"` | `"standard"` | Use `"gpu"`.
+@set environment | Which VoxioAgents servers | `"gpu"` or `"standard"` | `"standard"` | Use `"gpu"`.
 @set endpoints | Your own addresses | names with addresses | from the environment | See [Environments](environments).
 @set timeoutMs | How long to wait | milliseconds | `15000` | For one request. Uploads have their own, longer limit.
 @set maxRetries | Try again | a number | `2` | Only when reading. Something that changes data is never sent twice by itself.

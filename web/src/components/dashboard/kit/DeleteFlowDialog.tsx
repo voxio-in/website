@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 
-import { Dialog } from '#/components/dashboard/ui'
+import { Dialog, DialogActions } from '#/components/dashboard/ui'
 
 export function DeleteFlowDialog({ name, open, onOpenChange, onDelete }: {
   name: string
@@ -32,10 +32,7 @@ export function DeleteFlowDialog({ name, open, onOpenChange, onDelete }: {
         <input type="checkbox" checked={sure} disabled={busy} onChange={(e) => setSure(e.target.checked)} />
         I understand this can’t be undone
       </label>
-      <div className="db-btngroup db-dialog-split is-two">
-        <button type="button" className="db-gbtn" disabled={busy} onClick={close}>Keep it</button>
-        <button type="button" className="db-gbtn is-danger" disabled={!sure || busy} onClick={() => void confirm()}>{busy ? 'Deleting…' : 'Delete'}</button>
-      </div>
+      <DialogActions danger cancel="Keep it" onCancel={close} busy={busy} disabled={!sure} onAction={() => void confirm()} action={busy ? 'Deleting…' : 'Delete'} />
     </Dialog>
   )
 }

@@ -152,7 +152,7 @@ export function Dashboard({ id, spec: saved, onSaved, view }: { id: string; spec
               ? DATA.map((d) => tile(d.label, d.hint, d.make))
               : SERIES.filter((s) => kind === 'bar' || s.time).map((s) => tile(s.label, `${CHARTS.find((c) => c.kind === kind)!.label} chart`, chartOf(kind, s)))}
           </div>
-          {shelf === 'charts' && <p className="db-fhelp">For what the agent records on calls (course, outcome…), ask Ask Voxio: it charts any recorded field.</p>}
+          {shelf === 'charts' && <p className="db-fhelp">For what the agent records on calls (course, outcome…), ask Ask VAvo: it charts any recorded field.</p>}
         </section>
       )}
 
@@ -191,7 +191,7 @@ export function Dashboard({ id, spec: saved, onSaved, view }: { id: string; spec
             ))}
           </GridLayout>
         ))}
-        {!spec.widgets.length && <p className="vad-empty">{view ? 'Nothing here yet.' : 'No widgets yet. Ask Voxio to add some, or press Edit and drag them in.'}</p>}
+        {!spec.widgets.length && <p className="vad-empty">{view ? 'Nothing here yet.' : 'No widgets yet. Ask VAvo to add some, or press Edit and drag them in.'}</p>}
       </div>
     </div>
   )

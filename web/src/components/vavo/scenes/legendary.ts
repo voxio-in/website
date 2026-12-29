@@ -62,7 +62,7 @@ export const LEGENDARY: Record<string, Script> = {
       await k.all(k.to(card, { y: -80 }, 700, 'line'), k.to(k.a, { y: 70, r: k.rnd(-40, 40) }, 700))
       k.drop(card)
     }
-    const chair = k.put('chair', 120, G, {}); await k.fade(chair, 1, 160)
+    const chair = k.put('chair', 120, G, { z: -1 }); await k.fade(chair, 1, 160)
     await k.to(k.a, { y: G - 12, r: 0 }, 400, 'in'); await k.squash(0.75); await k.wait(400); await k.gone(chair); await k.to(k.a, { y: G }, 200)
   },
   comet: async (k) => {

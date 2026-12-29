@@ -43,27 +43,27 @@ export type SceneProp = {
 }
 
 export const SCENE_PROPS: Record<string, SceneProp> = {
-  /* --- pr: Mr Cheryl, returning a shirt --- */
+  /* --- pr: Mrs Lim, returning a shirt --- */
   receipt: {
-    label: 'His receipt',
+    label: 'Her receipt',
     kind: 'receipt',
-    note: 'He put it on the counter when you asked for proof of purchase.',
+    note: 'She put it on the counter when you asked for proof of purchase.',
   },
   shirt: {
     label: 'The shirt',
     kind: 'image',
     src: asset('/assets/scene-shirt.webp'),
-    note: 'He passed it over when you asked to see the defect.',
+    note: 'She passed it over when you asked to see the defect.',
   },
   phone: {
-    label: 'His phone',
+    label: 'Her phone',
     kind: 'recording',
-    note: 'He is recording. You have pushed him to the top of his range.',
+    note: 'She is recording. You have pushed her to the top of her range.',
   },
   'get-details': {
     label: 'Escalation form',
     kind: 'form',
-    note: 'You offered to raise it. He is waiting to hear that you did.',
+    note: 'You offered to raise it. She is waiting to hear that you did.',
   },
 
   /* --- vps: Mr Nair, elderly diabetic ---

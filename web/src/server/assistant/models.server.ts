@@ -36,7 +36,7 @@ const ALL: ModelInfo[] = [
   { id: 'groq-oss', label: 'GPT-OSS 120B (Groq)', provider: 'groq', model: 'openai/gpt-oss-120b', note: 'Fastest' },
 ]
 
-/** Ask Voxio always runs on Gemini 3.1 Flash Lite; there is no picker. The others stay listed for scripts. */
+/** Ask VAvo always runs on Gemini 3.1 Flash Lite; there is no picker. The others stay listed for scripts. */
 const FIXED = ALL.find((m) => m.id === 'or-gemini-lite')!
 export const availableModels = () => (KEYS[FIXED.provider] ? [FIXED] : [])
 export const modelById = (_id?: string) => FIXED
@@ -112,7 +112,7 @@ async function openaiLike(m: ModelInfo, system: string, msgs: Msg[], tools: Tool
   const provider = m.provider as 'openrouter' | 'groq'
   const res = await fetch(BASE[provider], {
     method: 'POST', signal,
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${KEYS[provider]}`, ...(provider === 'openrouter' ? { 'X-Title': 'Voxio Assistant' } : {}) },
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${KEYS[provider]}`, ...(provider === 'openrouter' ? { 'X-Title': 'VoxioAgents Assistant' } : {}) },
     body: JSON.stringify({
       model: m.model, max_tokens: MAX_OUT, messages,
       tools: tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input } })),

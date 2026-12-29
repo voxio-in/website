@@ -1,4 +1,4 @@
-// The browser half of the Test tab: a real voice session through the Voxio
+// The browser half of the Test tab: a real voice session through the VoxioAgents
 // SDK. The only module that imports @voxio/react (and so @voxio/client); the
 // Test page loads it with React.lazy so nothing WebRTC runs on the server.
 //
@@ -7,13 +7,13 @@
 
 import { useVoxioSession } from 'voxioagent/react'
 import type { ParticipantsGraph } from 'voxioagent/client'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import Icon from '../Icon'
 import type { TestSetup, TestTurn } from '#/lib/dashboard/types'
 import { extraOf } from '#/lib/dashboard/result'
 import { testErrorText } from './errors'
-import LivePanel, { type Line, type LiveState, type PageAction } from './LivePanel'
+import LivePanel, { type Line, type LiveState, type PageAction, type Who } from './LivePanel'
 import { loggingFetch, type WireLog } from './wire'
 
 export type BrowserResult = {
@@ -51,7 +51,7 @@ function spoken(out: unknown): string {
 /** Words only, to compare two copies of a line: no voice tags like [relieved], case or punctuation. */
 const bare = (text: string) => text.replace(/\[[^\]]*\]/g, '').toLowerCase().replace(/[\s\p{P}]+/gu, '')
 
-export default function BrowserTest({ flowKey, setup, video, camera, customs, participants, showData, log, onLive, onDone }: {
+export default function BrowserTest({ flowKey, setup, video, camera, customs, participants, showData, who, autoStart, after, log, onLive, onDone }: {
   flowKey: string
   /** Show the agent's extra data bubbles. */
   showData?: boolean
@@ -64,6 +64,12 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
   customs?: Record<string, unknown>
   /** Who sees and hears whom; the SDK's default when left out. */
   participants?: ParticipantsGraph
+  /** Who the call is with, for the call screen. */
+  who?: Who
+  /** Starts as it opens: the button that opened it was the start. */
+  autoStart?: boolean
+  /** Buttons beside Talk again once it is over. */
+  after?: ReactNode
   /** Records what is sent and received, for the code view. */
   log: WireLog
   onLive: (live: boolean) => void
@@ -153,6 +159,7 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
   const turnNo = useRef(0)
   const level = useRef(0)
   level.current = v.level.user
+  const userLevel = useCallback(() => level.current, [])
   const began = useRef<string>('')
   const done = useRef(onDone)
   done.current = onDone
@@ -289,31 +296,40 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', release) }
   }, [talk, onTalk])
 
-  const state: LiveState = v.state
+  const start = () => { log('out', 'start session', { ...options, flowKey }); void v.start() }
+  // Once for each session, so ending the call never starts another.
+  const startedFor = useRef<unknown>(null)
+  useEffect(() => {
+    if (!autoStart || !v.session || startedFor.current === v.session) return
+    startedFor.current = v.session
+    start()
+  }, [autoStart, v.session]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // From the click on, it is connecting: the SDK's own word comes a moment later.
+  const state: LiveState = autoStart && v.state === 'idle' ? 'connecting' : v.state
+  const over = v.state === 'ended' || v.state === 'error'
   const err = testErrorText(v.error)
+  const startButton = (
+    <button type="button" className={over ? 'db-gbtn is-lead' : 'db-btn db-primary db-btn-icon db-btn-lg'} disabled={!v.session} onClick={start}>
+      <Icon name="voice" size={20} />{v.state === 'error' && !startedAt ? 'Try again' : over && startedAt ? 'Talk again' : 'Start talking'}
+    </button>
+  )
 
   return (
     <>
-      <div className="db-test-go">
-        {!live && (
-          <button className="db-btn db-primary db-btn-icon db-btn-lg" disabled={!v.session}
-            onClick={() => { log('out', 'start session', { ...options, flowKey }); void v.start() }}>
-            <Icon name="voice" size={18} />{v.state === 'ended' || v.state === 'error' ? 'Talk again' : 'Start talking'}
-          </button>
-        )}
-        {err && <span className="db-err-text">{err}</span>}
-      </div>
-      {(live || lines.length > 0) && (
+      {state === 'idle' && <div className="db-test-go">{startButton}</div>}
+      {state !== 'idle' && (
         <LivePanel
           showData={showData}
           state={state}
           startedAt={startedAt}
           lines={lines}
           actions={actions}
-          userLevel={() => level.current}
+          userLevel={userLevel}
           agentStream={v.agentStream}
           selfStream={camera ? v.session?.localStream ?? null : null}
           voice
+          who={who}
           talk={talk ?? undefined}
           onTalk={onTalk}
           muted={v.muted}
@@ -322,6 +338,8 @@ export default function BrowserTest({ flowKey, setup, video, camera, customs, pa
           onAgentVolume={setAgentVolume}
           onEnd={() => { log('out', 'stop session'); void v.stop() }}
           onSend={send}
+          error={err}
+          after={<span className="db-btngroup" role="group" aria-label="What next">{lines.length > 0 && after}{startButton}</span>}
         />
       )}
     </>

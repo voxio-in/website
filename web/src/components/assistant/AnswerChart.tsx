@@ -12,17 +12,10 @@
 
 import { Component, type ReactNode } from 'react'
 
-import { AreaChart, Area } from '#/components/bklit/area-chart'
-import { BarChart } from '#/components/bklit/bar-chart'
-import { Bar } from '#/components/bklit/bar'
-import { BarXAxis } from '#/components/bklit/bar-x-axis'
-import { Grid } from '#/components/bklit/grid'
-import { XAxis } from '#/components/bklit/x-axis'
-import { ChartTooltip } from '#/components/bklit/tooltip/chart-tooltip'
+import { SeriesChart } from '#/components/dashboard/kit/DashCharts'
+import { fmtDay, num } from '#/lib/dashboard/format'
 
 type Spec = { type?: 'bar' | 'stacked' | 'area'; title?: string; unit?: string; data: Record<string, unknown>[]; series?: { key: string; label?: string }[] }
-
-const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)']
 
 function parse(src: string): Spec | null {
   try {
@@ -43,7 +36,7 @@ export function AnswerChart({ src }: { src: string }) {
   const spec = parse(src)
   if (!spec) return <p className="as-chart-bad">Couldn’t read this chart.</p>
   const series = spec.series!
-  const fmt = (v: unknown) => `${Number(v).toLocaleString()}${spec.unit ? ` ${spec.unit}` : ''}`
+  const fmt = (v: number) => `${num(v)}${spec.unit ? ` ${spec.unit}` : ''}`
   const area = spec.type === 'area' && spec.data.every((d) => !Number.isNaN(Date.parse(String(d.label))))
   const total = series.length === 1 ? spec.data.reduce((a, d) => a + Number(d[series[0].key] ?? 0), 0) : null
 
@@ -55,25 +48,10 @@ export function AnswerChart({ src }: { src: string }) {
           {total !== null && <span>{fmt(total)} total</span>}
         </figcaption>
       )}
-      {series.length > 1 && (
-        <div className="as-chart-legend">{series.map((s, i) => <span key={s.key}><i style={{ background: COLORS[i] }} />{s.label ?? s.key}</span>)}</div>
-      )}
       <Guard>
-        {area ? (
-          <AreaChart data={spec.data.map((d) => ({ ...d, date: new Date(String(d.label)) }))} aspectRatio="2.2 / 1" animationDuration={500}>
-            <Grid horizontal />
-            {series.map((s, i) => <Area key={s.key} dataKey={s.key} fill={COLORS[i]} />)}
-            <XAxis />
-            <ChartTooltip rows={(p) => series.map((s, i) => ({ color: COLORS[i], label: s.label ?? s.key, value: fmt((p as Record<string, unknown>)[s.key]) }))} />
-          </AreaChart>
-        ) : (
-          <BarChart data={spec.data} xDataKey="label" aspectRatio="2.2 / 1" stacked={spec.type === 'stacked'} animationDuration={600}>
-            <Grid horizontal />
-            {series.map((s, i) => <Bar key={s.key} dataKey={s.key} fill={COLORS[i]} />)}
-            <BarXAxis showAllLabels={spec.data.length <= 10} />
-            <ChartTooltip rows={(p) => series.map((s, i) => ({ color: COLORS[i], label: s.label ?? s.key, value: fmt((p as Record<string, unknown>)[s.key]) }))} />
-          </BarChart>
-        )}
+        <SeriesChart kind={area ? 'area' : 'bar'} aspectRatio="2.2 / 1" stacked={spec.type === 'stacked'} format={fmt} tick={num} labels={10}
+          series={series.map((s) => ({ key: s.key, label: s.label ?? s.key }))}
+          rows={spec.data.map((d) => (area ? { ...d, date: new Date(String(d.label)), label: fmtDay(new Date(String(d.label))) } : { ...d, label: String(d.label) }))} />
       </Guard>
     </figure>
   )

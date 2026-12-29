@@ -1,32 +1,33 @@
 // Home answers three questions in order: what happened since I last looked, what needs me, and
 // how it is going. One gold button: the next thing worth doing.
 
+import { num, plural, fmtLength } from '#/lib/dashboard/format'
 import { Link, createFileRoute, getRouteApi, useHydrated } from '@tanstack/react-router'
-import { MicIcon, PlayIcon, PlusIcon } from 'lucide-react'
+import { MailIcon, MicIcon, PlayIcon, PlusIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
-import { Scene } from '#/components/vavo/Scene'
 import { AgentPic } from '#/components/dashboard/AgentPic'
 import { DaysCard } from '#/components/dashboard/Bars'
 import { ConversationDialog, type ConvoAgent } from '#/components/dashboard/Conversation'
 import { ConvoRow } from '#/components/dashboard/ConversationList'
+import { VavoHome } from '#/components/vavo/VavoHome'
 import { EmptyState, Notice, inRange, totals } from '#/components/dashboard/ui'
-import { fmtLength, unwire } from '#/lib/dashboard/client'
+import { unwire } from '#/lib/dashboard/client'
 import { statusOf } from '#/lib/dashboard/flowStatus'
 import { unpackPoints } from '#/lib/dashboard/points'
 import type { Point } from '#/lib/dashboard/types'
+import { useNewMessages } from '#/lib/dashboard/newMessages'
+import { known } from '#/lib/vavo/known'
 import { getHome, type HomeAgent, type HomeData } from '#/server/dashboard/api'
 import { asset } from '#/lib/asset'
 
 export const Route = createFileRoute('/dashboard/')({
   staleTime: 30_000,
-  pendingMs: 800,
   loader: async () => unwire<HomeData>(await getHome()),
   component: Home,
 })
 
 const DAY = 86_400_000
-const plural = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`
 
 function Home() {
   const me = getRouteApi('/dashboard').useLoaderData()
@@ -38,8 +39,18 @@ function Home() {
   const agents = useMemo(() => (home?.agents ?? []).filter((f) => !f.deleted).map((f) => ({ f, status: statusOf(f) })), [home])
   const recent = useMemo(() => (home ? unpackPoints(home.recent) : []), [home])
 
+  // VAvo's scenes about this person show their real agents and week.
+  useEffect(() => {
+    known.names = agents.map((a) => a.f.name)
+    const today = new Date().setHours(0, 0, 0, 0)
+    const week = Array<number>(7).fill(0)
+    for (const p of recent) { const d = Math.round((today - new Date(p.startTime).setHours(0, 0, 0, 0)) / DAY); if (d >= 0 && d < 7) week[6 - d]!++ }
+    known.week = week
+  }, [agents, recent])
+
   return (
     <div className="db-page db-home">
+      <NewMessages />
       {!res.ok && <Notice kind="err">{res.reason}</Notice>}
       {home && (
         <section className="db-bento" aria-label="Today">
@@ -56,7 +67,7 @@ function Home() {
           <section>
             <header className="db-sechead">
               <h2 className="db-h2">Latest conversations</h2>
-              <Link to="/dashboard/conversations" className="db-btn">See all {home.total.toLocaleString()}</Link>
+              <Link to="/dashboard/conversations" className="db-btn">See all {num(home.total)}</Link>
             </header>
             <ul className="db-rows">
               {home.latest.map((c) => <ConvoRow key={c.s.sessionId} c={c} withAgent onOpen={() => setOpen({ agent: c.agent, id: c.s.sessionId })} />)}
@@ -70,6 +81,19 @@ function Home() {
       )}
       {open && <ConversationDialog c={open} onClose={() => setOpen(null)} />}
     </div>
+  )
+}
+
+/** For the VoxioAgents team: somebody wrote to us from the website. */
+function NewMessages() {
+  const { count, stuck } = useNewMessages()
+  if (!count) return null
+  return (
+    <Link to="/dashboard/messages" className="db-newmail">
+      <MailIcon size={22} />
+      <span><b>{plural(count, 'new message')} from the website</b>{stuck > 0 && <small>{stuck === 1 ? 'One person' : `${num(stuck)} people`} can’t log in</small>}</span>
+      <span>Read</span>
+    </Link>
   )
 }
 
@@ -115,7 +139,7 @@ function Next({ agents, onOpen }: { agents: Agent[]; onOpen: (c: Opened) => void
   const last = quiet && lastOf(quiet.f)
   return (
     <section className="db-next" aria-label="Next">
-      <Scene className="db-next-vavo" place="home" delay={0} names={agents.map((a) => a.f.name)} label="VAvo" />
+      <VavoHome />
       {!agents.length ? (
         <>
           <div><h2>Make your first agent</h2><p>Start from an example, talk to it, and change what it says.</p></div>
@@ -158,21 +182,23 @@ function Month({ recent, agents }: { recent: Point[]; agents: HomeAgent[] }) {
   const busiest = top && { name: agents.find((a) => a.key === top[0])?.name, n: top[1] }
   return (
     <dl className="db-nums">
-      <div><dt>Conversations in 30 days</dt><dd suppressHydrationWarning>{t.sessions.toLocaleString()}</dd><dd suppressHydrationWarning>{!b.sessions ? 'None in the 30 days before' : more === 0 ? 'Same as the 30 days before' : `${Math.abs(more).toLocaleString()} ${more > 0 ? 'more' : 'fewer'} than the 30 days before`}</dd></div>
-      <div><dt>Minutes</dt><dd suppressHydrationWarning>{t.minutes.toLocaleString()}</dd><dd suppressHydrationWarning>About {Math.round(t.minutes / 30).toLocaleString()} a day</dd></div>
+      <div><dt>Conversations in 30 days</dt><dd suppressHydrationWarning>{num(t.sessions)}</dd><dd suppressHydrationWarning>{!b.sessions ? 'None in the 30 days before' : more === 0 ? 'Same as the 30 days before' : `${num(Math.abs(more))} ${more > 0 ? 'more' : 'fewer'} than the 30 days before`}</dd></div>
+      <div><dt>Minutes</dt><dd suppressHydrationWarning>{num(t.minutes)}</dd><dd suppressHydrationWarning>About {num(Math.round(t.minutes / 30))} a day</dd></div>
       <div><dt>Average length</dt><dd suppressHydrationWarning>{t.avg ? fmtLength(t.avg) : 'None'}</dd><dd suppressHydrationWarning>{b.avg ? `${fmtLength(b.avg)} the 30 days before` : 'Minutes and seconds'}</dd></div>
-      <div className="is-words"><dt>Busiest agent</dt><dd suppressHydrationWarning>{busiest?.name ?? 'None yet'}</dd><dd suppressHydrationWarning>{busiest ? plural(busiest.n, 'conversation') : 'No conversations in 30 days'}</dd></div>
+      <div className="is-words"><dt>Busiest agent</dt><dd suppressHydrationWarning title={busiest?.name}>{busiest?.name ?? 'None yet'}</dd><dd suppressHydrationWarning>{busiest ? plural(busiest.n, 'conversation') : 'No conversations in 30 days'}</dd></div>
     </dl>
   )
 }
 
 /** Agents that wait for the person, each with the step that moves it on. */
 function Waiting({ agents, onOpen }: { agents: Agent[]; onOpen: (c: Opened) => void }) {
-  const list = agents.filter((a) => a.status.id !== 'live')
+  // Never tried, or gone quiet in the last month. An agent unused for longer is only old: it is on the Agents page.
+  const list = agents.filter(({ f, status }) => status.id === 'new' || (status.id === 'quiet' && !!f.lastAt && Date.now() - Date.parse(f.lastAt) < 30 * DAY))
+    .sort((a, b) => Number(b.status.id === 'new') - Number(a.status.id === 'new') || (b.f.lastAt ?? '').localeCompare(a.f.lastAt ?? ''))
   return (
     <section className="db-waiting" aria-labelledby="waiting">
       <h2 className="db-h2" id="waiting">Needs you</h2>
-      {!list.length ? <p className="db-waiting-none">Nothing right now. Every agent was used this week.</p> : (
+      {!list.length ? <p className="db-waiting-none">Nothing right now.</p> : (
         <ul>
           {list.slice(0, 4).map(({ f, status }) => {
             const last = status.id === 'quiet' ? lastOf(f) : undefined
@@ -185,7 +211,7 @@ function Waiting({ agents, onOpen }: { agents: Agent[]; onOpen: (c: Opened) => v
               </li>
             )
           })}
-          {list.length > 4 && <li><Link to="/dashboard/flows" className="db-textlink">See all {list.length}</Link></li>}
+          {list.length > 4 && <li><Link to="/dashboard/flows" className="db-textlink">See all {num(list.length)}</Link></li>}
         </ul>
       )}
     </section>

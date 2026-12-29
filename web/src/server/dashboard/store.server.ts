@@ -110,7 +110,7 @@ function toStore(u: UserRow): Store {
     ({ id: r.id, name: r.name ?? r.service, kind, config: provider(r)!, used_by: [] })
   const account: Account = {
     name: u.name, email: u.email, apiKey: u.apiKey, apiKeyRotatedAt: iso(u.apiKeyRotatedAt),
-    // The account's numbers are the ones it OWNS (owned_numbers , set only by the Voxio team) , not the
+    // The account's numbers are the ones it OWNS (owned_numbers , set only by the VoxioAgents team) , not the
     // `numbers` rows : those only record which flow a number is attached to.
     numbers: u.ownedNumbers.map((o) => {
       const row = u.numbers.find((n) => n.phoneNumber === o.phoneNumber)

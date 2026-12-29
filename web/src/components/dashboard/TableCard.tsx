@@ -1,8 +1,8 @@
 // Every dashboard table sits in one of these, after internal-shortlisting's
 // tables: a card with a header bar (title and count on the left; search,
-// filters and actions on the right), the table, and a "Page X of Y" footer.
+// filters and actions on the right) and the table.
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { ArrowUpDownIcon, CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react'
 
@@ -13,7 +13,7 @@ import Icon from './Icon'
  * A list, laid out like Echobotics' ListToolbar: a section heading, then one
  * connected toolbar (search cell with "x of y" inside it, then each filter as its
  * own cell, 2px apart, round outer ends), the page's actions at its right end,
- * the table in a bordered box, and the pager under it.
+ * the table in a bordered box, and what comes under it.
  */
 export function TableCard({ title, description, search, filters, actions, footer, children, className }: {
   title: ReactNode
@@ -109,16 +109,3 @@ export function TableFilter({ value, options, onChange, label, sort }: {
   )
 }
 
-/** Splits rows into pages; goes back to page 1 when the rows change length. */
-/** One page of `rows`; the person can change how many rows a page shows. */
-export function usePaged<T>(rows: T[], initialPerPage = 10) {
-  const [page, setPage] = useState(1)
-  const [perPage, setPerPageState] = useState(initialPerPage)
-  const pages = Math.max(1, Math.ceil(rows.length / perPage))
-  useEffect(() => { if (page > pages) setPage(1) }, [page, pages])
-  const shown = useMemo(() => rows.slice((page - 1) * perPage, page * perPage), [rows, page, perPage])
-  const setPerPage = (n: number) => { setPerPageState(n); setPage(1) }
-  return { page, pages, setPage, perPage, setPerPage, shown, from: rows.length ? (page - 1) * perPage + 1 : 0, to: Math.min(rows.length, page * perPage), total: rows.length }
-}
-
-export { Pager } from './kit/Pager'

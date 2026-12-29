@@ -14,9 +14,9 @@ export const Route = createFileRoute('/docs/$slug')({
   },
   head: ({ params }) => {
     const page = pageBySlug(params.slug)
-    if (!page) return { meta: [{ title: 'Not found · Voxio Docs' }] }
+    if (!page) return { meta: [{ title: 'Not found · VoxioAgents Docs' }] }
     return {
-      meta: [{ title: `${page.title} · Voxio Docs` }, { name: 'description', content: page.summary }],
+      meta: [{ title: `${page.title} · VoxioAgents Docs` }, { name: 'description', content: page.summary }],
       links: [
         { rel: 'canonical', href: `${DOCS_URL}/${page.slug}` },
         { rel: 'alternate', type: 'text/markdown', href: `/docs/${page.slug}.md` },

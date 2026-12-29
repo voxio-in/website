@@ -10,7 +10,7 @@ mountVoiceButton({ flowKey: "YOUR_FLOW_KEY", colors: { primary: "#072a31" } });
 
 @set theme | Light or dark | `"auto"`, `"light"` or `"dark"` | `"auto"` | `auto` follows the visitor’s device.
 If your site is always light, choose `"light"`. Otherwise people with a dark phone get a dark widget on a light page.
-@set colors | Colours | names with colours | Voxio’s own | Change one or all of these.
+@set colors | Colours | names with colours | the VoxioAgents defaults | Change one or all of these.
 
 | Name | Where you see it |
 |---|---|

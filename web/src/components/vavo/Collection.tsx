@@ -1,7 +1,8 @@
-// The scenes collection. In Settings each person sees the scenes they have found; the rest are
-// "?" with no name. The admin library shows all of them. Open one to play it.
+// The scenes collection: the scenes a person has found, and how many are left in each tier.
+// The VoxioAgents team sees all of them. Open one to play it.
 
-import { useEffect, useMemo, useState } from 'react'
+import { num } from '#/lib/dashboard/format'
+import { useEffect, useState } from 'react'
 
 import { Dialog } from '#/components/dashboard/ui'
 import { Scene } from './Scene'
@@ -16,10 +17,12 @@ const TIERS: { tier: Tier[]; name: string; odds: string }[] = [
   { tier: ['R'], name: 'Rare', odds: 'About 1 in 50' },
   { tier: ['E'], name: 'Epic', odds: 'About 1 in 200' },
   { tier: ['L'], name: 'Legendary', odds: 'About 1 in 1,000' },
-  { tier: ['M'], name: 'Moments', odds: 'Once, when it really happens' },
-  { tier: ['LO', 'LX'], name: 'Long', odds: 'After some minutes away' },
+  { tier: ['M'], name: 'Moments', odds: 'Only when it is true' },
+  { tier: ['LO', 'LX'], name: 'Long', odds: 'Only from this list' },
   { tier: ['S'], name: 'Secrets', odds: 'Found by doing something' },
 ]
+
+const GROUPS = TIERS.map((t) => ({ ...t, rows: SCENES.filter((s) => t.tier.includes(s.tier)) }))
 
 export function Collection({ all = false }: { all?: boolean }) {
   const [seen, setSeen] = useState<Set<string> | null>(all ? new Set() : null)
@@ -38,23 +41,21 @@ export function Collection({ all = false }: { all?: boolean }) {
     if (all || open) void import('#/lib/vavo/notes').then((m) => setNotes(m.NOTES))
   }, [all, open])
 
-  const groups = useMemo(() => TIERS.map((t) => ({ ...t, rows: SCENES.filter((s) => t.tier.includes(s.tier)) })), [])
   if (!seen) return <p className="db-muted">Loading…</p>
   const found = (s: SceneRow) => all || seen.has(s.id)
-  const total = all ? SCENES.length : SCENES.filter(found).length
+  const total = SCENES.filter(found).length
 
   return (
     <div className="vv-collection">
       {!all && <p className="db-muted">You have found {total} of {SCENES.length}. Each one counts after you have watched it for a second.</p>}
-      {groups.map((g) => {
+      {GROUPS.map((g) => {
         const have = g.rows.filter(found).length
         return (
           <section key={g.name} className="vv-tier">
             <h3><span>{g.name}</span><small>{have} of {g.rows.length} · {g.odds}</small></h3>
             <div className="vv-grid">
-              {g.rows.map((s) => found(s)
-                ? <button key={s.id} type="button" className="vv-tile" onClick={() => setOpen(s)} title={notes[s.id]}>{s.name}</button>
-                : <span key={s.id} className="vv-tile is-hidden" aria-label="Not found yet">?</span>)}
+              {g.rows.filter(found).map((s) => <button key={s.id} type="button" className="vv-tile" onClick={() => setOpen(s)} title={notes[s.id]}>{s.name}</button>)}
+              {have < g.rows.length && <span className="vv-tile is-hidden">{num(g.rows.length - have)} still to find</span>}
             </div>
           </section>
         )

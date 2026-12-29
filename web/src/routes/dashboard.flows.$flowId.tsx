@@ -15,7 +15,6 @@ import { getFlow, patchFlow } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/flows/$flowId')({
   staleTime: 30_000,
-  pendingMs: 800,
   loader: async ({ params }) => unwire<FlowDoc>(await getFlow({ data: { key: params.flowId } })),
   component: FlowLayout,
 })
@@ -82,12 +81,11 @@ function OpenFlow() {
     )
   }
 
-  const canvas = section === 'workflow'
   const f = ctx.flow
   const st = statusOf({ sessions: f.lastAt ? 1 : 0, lastAt: f.lastAt, connections: connectionsOf(f) })
   return (
     <FlowContext.Provider value={ctx}>
-      <div className={`db-agent${canvas ? ' is-canvas' : ''}`}>
+      <div className={"db-agent"}>
         <div className="db-agent-top">
           <Link to="/dashboard/flows" className="db-crumb" aria-label="All agents"><ArrowLeftIcon size={20} />{!section && 'Agents'}</Link>
           {/* The Overview has the same picture and name, large. */}
@@ -98,11 +96,11 @@ function OpenFlow() {
             </Link>
           )}
         </div>
-        <SideMenu label={`${f.flow_name}: pages`} mini={canvas} at={section} groups={SECTIONS.map((g) => ({
+        <SideMenu label={`${f.flow_name}: pages`} at={section} groups={SECTIONS.map((g) => ({
           title: g.title,
           items: g.items.map((it) => (
             <Link key={it.path} to={`/dashboard/flows/$flowId/${it.path}` as '/dashboard/flows/$flowId'} params={{ flowId }}
-              className="db-side-item" title={canvas ? it.label : undefined} activeOptions={{ exact: true, includeSearch: false }} activeProps={{ className: 'is-active' }}>
+              className="db-side-item" title={it.label} activeOptions={{ exact: true, includeSearch: false }} activeProps={{ className: 'is-active' }}>
               <it.Icon size={20} /><span>{it.label}</span>
             </Link>
           )),

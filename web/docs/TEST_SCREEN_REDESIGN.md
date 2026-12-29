@@ -1,5 +1,7 @@
 # Test screen redesign (parked)
 
+> Superseded on 2026-12-27: the test screen was rebuilt. See `changes.md` of that day and `src/components/dashboard/test/LivePanel.tsx`.
+
 Built on 2026-10-25, then reverted the same day: testers are using the current Test screen, so it stays as it is for now. Everything needed to bring the redesign back is below: the design, what changed, and the exact code.
 
 ## How to bring it back

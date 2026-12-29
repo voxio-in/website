@@ -573,13 +573,15 @@ export function XAxis(props: XAxisProps) {
 }
 
 const XAxisInner = memo(function XAxisInner({
-  numTicks = 5,
+  numTicks: wanted = 5,
   tickerHalfWidth = 50,
   tickMode = "data",
   container,
 }: XAxisProps & { container: HTMLDivElement }) {
-  const { xScale, margin, tooltipData, data, xAccessor, dateLabels, xDomain } =
+  const { xScale, margin, innerWidth, tooltipData, data, xAccessor, dateLabels, xDomain } =
     useChart();
+  // Never more dates than fit side by side.
+  const numTicks = Math.min(wanted, Math.max(2, Math.floor(innerWidth / 72)));
 
   const labelsToShow = useMemo(() => {
     const projectionExtendsScale =

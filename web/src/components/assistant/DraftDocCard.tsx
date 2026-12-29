@@ -1,4 +1,4 @@
-// A fill-in document from Ask Voxio (draft_kb_doc): the questions callers ask, with a box
+// A fill-in document from Ask VAvo (draft_kb_doc): the questions callers ask, with a box
 // for each answer. "Save as PDF" opens the browser's print dialog on a clean page (the
 // browser's own fonts handle Hindi and every other script); the user then uploads that
 // PDF on the Knowledge page. Answers are kept in this browser while they type.

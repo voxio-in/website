@@ -2,6 +2,7 @@
 // someone. The links that still work are listed below, and each can be ended early.
 // What is shared is the caller's: an agent (ShareAgent) or one conversation (ShareSession).
 
+import { ExpandButton } from '#/components/dashboard/kit/ExpandButton'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import Icon from '#/components/dashboard/Icon'
@@ -17,7 +18,7 @@ export function ShareLinks({ id, title, sub, list, make, ready = true, onClose, 
   /** Which thing this is: the list is fetched again when it changes. */
   id: string
   title: string
-  sub: string
+  sub?: string
   list: () => Promise<Res<ShareLink[]>>
   make: (ttlMinutes: number) => Promise<Res<ShareLink>>
   /** False while the choices in `children` don't make a link yet. */
@@ -56,7 +57,7 @@ export function ShareLinks({ id, title, sub, list, make, ready = true, onClose, 
   }
 
   return (
-    <Dialog wide title={title} sub={sub} onClose={onClose}>
+    <Dialog title={title} sub={sub} onClose={onClose}>
       <div className="db-share">
         {children}
         <h3>How long should the link work?</h3>
@@ -71,9 +72,7 @@ export function ShareLinks({ id, title, sub, list, make, ready = true, onClose, 
             <h3>Links that work now</h3>
             {links.map((l) => (
               <LinkField key={l.code} url={l.url} label={timeLeft(l.expiresAt)}>
-                <button type="button" className="db-gbtn db-gbtn-tall is-danger" aria-label="End this link now" onClick={() => void end(l.code)}>
-                  <Icon name="close" size={18} /><span className="db-gbtn-label">End</span>
-                </button>
+                <ExpandButton icon={<Icon name="close" size={20} />} label="End" className="db-gbtn-tall is-danger" aria-label="End this link now" onClick={() => void end(l.code)} />
               </LinkField>
             ))}
           </>

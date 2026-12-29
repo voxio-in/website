@@ -1,4 +1,4 @@
-// The saved Ask Voxio chats, beside the open one on the full page.
+// The saved Ask VAvo chats, beside the open one on the full page.
 // Newest first; click one to open it in the full view. Delete asks once more
 // on the same button. Refreshes when a chat starts (CHATS_EVENT).
 
@@ -34,7 +34,7 @@ export function ChatList() {
 
   if (!chats.length) return null
   return (
-    <nav className="as-chats" aria-label="Ask Voxio chats">
+    <nav className="as-chats" aria-label="Ask VAvo chats">
         <button type="button" className="db-btn"
           onClick={() => {
             try { localStorage.setItem('vx-assistant-chat', 'null') } catch { /* private mode */ }

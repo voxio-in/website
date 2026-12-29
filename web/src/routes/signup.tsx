@@ -24,7 +24,7 @@ export const Route = createFileRoute('/signup')({
   },
   loaderDeps: ({ search }) => ({ invite: search.invite }),
   loader: async ({ deps }) => ({ invited: deps.invite ? await checkInvite({ data: { invite: deps.invite } }) : false }),
-  head: () => privateHead('Create your account | Voxio'),
+  head: () => privateHead('Create your account | VoxioAgents'),
   component: SignupPage,
 })
 
@@ -41,7 +41,7 @@ function ByInvitation() {
       lead={invite ? 'This invite link no longer works. Ask us for a new one.' : 'Tell us what you need and we will set up your account with you.'}
     >
       <ButtonGroup label="Get in">
-        <ButtonLink tone="gold" to="/contact">Ask for access</ButtonLink>
+        <ButtonLink tone="gold" to="/access" search={{ need: 'account' }}>Ask for access</ButtonLink>
         <ButtonLink tone="soft" to="/login" search={{ next }}>Log in</ButtonLink>
       </ButtonGroup>
     </AuthPage>

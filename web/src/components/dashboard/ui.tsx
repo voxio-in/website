@@ -1,13 +1,14 @@
 // Shared dashboard building blocks.
 
+import { calm } from '#/lib/motion'
 import { BorderBeam } from 'border-beam'
 import { motion, useReducedMotion } from 'motion/react'
 import { useId, createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { fmtDay, num } from '#/lib/dashboard/format'
 import { useRouterState } from '@tanstack/react-router'
 import { Scene } from '#/components/vavo/Scene'
 import { placeOf, type Place } from '#/lib/vavo/place'
-import { vavoSaved } from '#/lib/vavo/say'
 
 import type { FlowDoc, Point } from '#/lib/dashboard/types'
 import { toast } from '#/components/ui/halo-toast'
@@ -100,7 +101,7 @@ export function SaveBar({ dirty, status, onSave, onReset, what = 'You have chang
 }) {
   // The result of a save is announced as a toast; a failure keeps the bar, so nothing typed is lost.
   useEffect(() => {
-    if (status.kind === 'ok') { toast.success(status.text && status.text !== 'Saved' ? 'Saved' : 'Changes saved', status.text && status.text !== 'Saved' ? status.text : undefined); vavoSaved() }
+    if (status.kind === 'ok') toast.success(status.text && status.text !== 'Saved' ? 'Saved' : 'Changes saved', status.text && status.text !== 'Saved' ? status.text : undefined)
     if (status.kind === 'err') toast.error('Couldn’t save', status.text)
   }, [status])
   const saving = status.kind === 'saving'
@@ -199,6 +200,28 @@ export function rowLink(go: () => void) {
 /** A centred modal. Esc or a click on the backdrop closes it. */
 const openDialogs: string[] = []
 
+/** Eases a box from its old height to its new one when what is in it changes (a link appears, "Advanced" opens). */
+function useSizeTween() {
+  const [el, setEl] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!el || calm()) return
+    let last = 0
+    let run: Animation | null = null
+    const ro = new ResizeObserver(() => {
+      // The easing itself resizes the box; those frames aren't new content.
+      if (run) return
+      const from = last
+      last = el.offsetHeight
+      if (!from || Math.abs(last - from) < 3) return
+      run = el.animate([{ height: `${from}px` }, { height: `${last}px` }], { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+      run.onfinish = run.oncancel = () => { run = null; last = el.offsetHeight }
+    })
+    ro.observe(el)
+    return () => { ro.disconnect(); run?.cancel() }
+  }, [el])
+  return setEl
+}
+
 export function Dialog({ title, sub, onClose, children, wide, big, actions, layoutId }: {
   title: string
   sub?: React.ReactNode
@@ -233,6 +256,7 @@ export function Dialog({ title, sub, onClose, children, wide, big, actions, layo
   // backdrop would stop short of the screen's edges (a hard line at the top).
   const [root, setRoot] = useState<HTMLElement | null>(null)
   useEffect(() => { setRoot(document.querySelector<HTMLElement>('.db') ?? document.body) }, [])
+  const setBox = useSizeTween()
   if (!root) return null
   if (layoutId) {
     return createPortal(
@@ -252,12 +276,27 @@ export function Dialog({ title, sub, onClose, children, wide, big, actions, layo
   }
   return createPortal(
     <div className="db-dialog-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={cls} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={setBox} className={cls} role="dialog" aria-modal="true" aria-label={title}>
         <DialogHead title={title} sub={sub} actions={actions} onClose={onClose} />
         {children}
       </div>
     </div>,
     root,
+  )
+}
+
+/** The decision at the bottom of a dialog: the way out, then the answer, joined. `aside` is a third button before them. */
+export function DialogActions({ cancel = 'Cancel', onCancel, action, onAction, busy, disabled, danger, aside }: {
+  cancel?: string; onCancel: () => void
+  action: React.ReactNode; onAction: () => void
+  busy?: boolean; disabled?: boolean; danger?: boolean; aside?: React.ReactNode
+}) {
+  return (
+    <div className="db-btngroup db-dialog-foot" role="group">
+      {aside}
+      <button type="button" className="db-gbtn" disabled={busy} onClick={onCancel}>{cancel}</button>
+      <button type="button" className={`db-gbtn ${danger ? 'is-danger' : 'is-lead'}`} disabled={busy || disabled} aria-busy={busy} onClick={onAction}>{action}</button>
+    </div>
   )
 }
 
@@ -292,15 +331,6 @@ export function EmptyState({ title, text, children }: { title: string; text: str
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="db-empty"><p>{children}</p></div>
-}
-
-export function Copy({ text, label = 'Copy' }: { text: string; label?: string }) {
-  const [done, setDone] = useState(false)
-  return (
-    <button className="db-btn" type="button" onClick={() => { navigator.clipboard?.writeText(text); setDone(true); setTimeout(() => setDone(false), 1200) }}>
-      {done ? 'Copied' : label}
-    </button>
-  )
 }
 
 export function Notice({ kind = 'info', children }: { kind?: 'info' | 'ok' | 'err'; children: React.ReactNode }) {
@@ -376,7 +406,6 @@ export function totals(sessions: Point[]) {
   }
 }
 
-const shortDay = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 
 /** Table view of the same buckets, for screen readers and exact numbers. */
 export function DayTable({ data }: { data: DayBucket[] }) {
@@ -387,7 +416,7 @@ export function DayTable({ data }: { data: DayBucket[] }) {
         <thead><tr><th>Day</th><th>Conversations</th><th>Minutes</th></tr></thead>
         <tbody>
           {data.filter((d) => d.sessions).reverse().map((d) => (
-            <tr key={d.day}><td>{shortDay(d.day)}</td><td>{d.sessions}</td><td>{Math.round(d.minutes)}</td></tr>
+            <tr key={d.day}><td>{fmtDay(`${d.day}T00:00:00`)}</td><td>{num(d.sessions)}</td><td>{num(Math.round(d.minutes))}</td></tr>
           ))}
         </tbody>
       </table>

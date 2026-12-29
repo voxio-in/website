@@ -8,7 +8,9 @@ import { ahead, play, type Script } from './engine'
 import { RESTING } from './head'
 import { loadGroup } from './load'
 import { BY_ID, type Group } from '#/lib/vavo/catalog'
-import { pickScene, type Place } from '#/lib/vavo/pick'
+import { loadFacts } from '#/lib/vavo/facts'
+import { drawsHidden, pickHidden, pickScene, type Place } from '#/lib/vavo/pick'
+import { isTrue } from '#/lib/vavo/when'
 import { markSeen } from '#/lib/vavo/seen'
 import { calm } from '#/lib/motion'
 
@@ -24,8 +26,6 @@ type Props = {
   face?: boolean
   /** Counts towards the person's collection. Off on share links and in the library. */
   count?: boolean
-  /** Agent names, for the scenes that show them. */
-  names?: string[]
   level?: () => number
   onDone?: () => void
   className?: string
@@ -37,6 +37,9 @@ type Props = {
   /** One scene from the pool, then done. */
   once?: boolean
 }
+
+/** Stands for one of the hidden scenes until the person's facts are in. */
+const HIDDEN = '?'
 
 // The whole stage, or just the head standing at home.
 const STAGE = '0 0 240 150'
@@ -50,7 +53,7 @@ const scriptOf = (id: string): Script => async (k) => {
   await book[id]?.(k)
 }
 
-export function VavoScene({ place = 'page', id, loop, delay = 400, face, count = true, names, level, onDone, className, label = 'Loading', every, still, once }: Props) {
+export function VavoScene({ place = 'page', id, loop, delay = 400, face, count = true, level, onDone, className, label = 'Loading', every, still, once }: Props) {
   const g = useRef<SVGGElement>(null)
   const [shown, setShown] = useState(delay <= 0)
   const done = useRef(onDone)
@@ -70,16 +73,24 @@ export function VavoScene({ place = 'page', id, loop, delay = 400, face, count =
     let last: string | undefined
     const choose = (): string | null => {
       if (id) return id
+      if (!face && drawsHidden()) return HIDDEN
       return pickScene(place, (performance.now() - start) / 1000, last)?.id ?? null
     }
     const begin = (sid: string): Script => {
       last = sid
-      const run = scriptOf(sid)
       return async (k) => {
         if (every) await k.wait(1000 * (every[0] + Math.random() * (every[1] - every[0])))
         clearTimeout(markT)
-        if (count) markT = setTimeout(() => markSeen(sid), 900)
-        await run(k)
+        let now: string | undefined = sid
+        if (sid === HIDDEN) {
+          const facts = await loadFacts()
+          now = (facts && pickHidden(place, (x) => isTrue(x, facts, new Date()))?.id) ?? pickScene(place, 0)?.id
+        }
+        if (!now) return
+        last = now
+        const it = now
+        if (count) markT = setTimeout(() => markSeen(it), 900)
+        await scriptOf(it)(k)
       }
     }
 
@@ -101,7 +112,6 @@ export function VavoScene({ place = 'page', id, loop, delay = 400, face, count =
         return n ? begin(n) : null
       },
       level,
-      names,
       done: () => done.current?.(),
     })
     return () => { halt(); clearTimeout(markT) }

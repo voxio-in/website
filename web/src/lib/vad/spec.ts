@@ -1,6 +1,6 @@
-// VAD (Voxio Agents Dashboard) spec v1: types, sizes and validation.
+// VAD (VoxioAgents Dashboard) spec v1: types, sizes and validation.
 // See docs/AI_ASSISTANT_AND_VAD_PLAN.md §10. A spec is data only: nothing in it
-// runs. normalize() is the one gate every save goes through (user or Ask Voxio).
+// runs. normalize() is the one gate every save goes through (user or Ask VAvo).
 
 export type Range = 'today' | '7d' | '30d' | '90d' | 'month'
 export type Metric = 'count' | 'share' | 'avg' | 'sum' | 'min' | 'max' | 'distinct'
@@ -180,7 +180,7 @@ export function normalize(input: unknown): { ok: true; spec: Spec } | { ok: fals
 }
 
 // ------------------------------------------------------------------ the widget menu
-// Ready-made widgets on built-in fields. Ask Voxio picks from these by id and the
+// Ready-made widgets on built-in fields. Ask VAvo picks from these by id and the
 // server builds the spec, so the model never writes a spec (or gets one wrong).
 
 export const MENU = {
@@ -229,7 +229,7 @@ export function arrange(widgets: Widget[]): LayoutItem[] {
 }
 
 // Widgets on a flow's recorded fields (extra.variables, saved per call by the agent service;
-// docs/VARIABLE_HISTORY_SPEC.md). The server builds them; Ask Voxio only names field + show.
+// docs/VARIABLE_HISTORY_SPEC.md). The server builds them; Ask VAvo only names field + show.
 export const FIELD_SHOWS = ['breakdown', 'over_time', 'share', 'known', 'turn_known', 'time_known', 'average', 'cross', 'table'] as const
 export type FieldShow = (typeof FIELD_SHOWS)[number]
 export const FIELD_SHOW_TEXT = 'breakdown (calls per value, bars), over_time (values per day, stacked), share (yes/no fields: % yes), known (% of calls where it got a value), turn_known (average turn it was first known), time_known (average time into the call it was first known), average (number fields), cross (values split by another field: give "with"), table (latest calls with these fields as columns)'

@@ -1,21 +1,28 @@
-// Website helper: a form that fills itself from one request, then the same thing live.
+// Website helper: the working form demo stands on a desk like a screen, then the one key it leaves to
+// the person, then the same thing live.
 
 import { useRef } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 
 import FormDemo, { type DemoHandle } from '#/components/FormDemo'
-import ButtonGroup from '#/components/site/ButtonGroup'
+import WebActionRoom from '#/components/WebActionRoom'
+import PriceAnchor from '#/components/site/Anchor'
 import BigScreen from '#/components/site/BigScreen'
-import { Faq } from '#/components/site/Accordion'
+import ButtonGroup from '#/components/site/ButtonGroup'
 import { Button, ButtonAnchor, ButtonLink } from '#/components/site/Button'
-import { pageHead } from '#/components/site/head'
-import { Page } from '#/components/site/Page'
-import { Columns } from '#/components/site/Rows'
-import Scene from '#/components/site/Scene'
-import Section from '#/components/site/Section'
+import Ending from '#/components/site/Ending'
+import Opening from '#/components/site/Opening'
+import Fit, { type FitItem } from '#/components/site/Fit'
+import Moments, { type Moment } from '#/components/site/Moments'
+import Steps from '#/components/site/Steps'
 import SiteLink from '#/components/site/SiteLink'
 import Stage from '#/components/site/Stage'
-import WebActionRoom from '#/components/WebActionRoom'
+import TryIt from '#/components/site/TryIt'
+import { pageHead } from '#/components/site/head'
+import { ACTION } from '#/components/site/places'
+import { asset } from '#/lib/asset'
+import { draft } from '#/lib/draft'
+import { WEBNAV_FROM } from '#/lib/price'
 import { WEBSITE_VIDEO } from '#/lib/recordings'
 import { NEW_PATIENT, NEW_PATIENTS } from '#/lib/samples'
 import { useDemo } from '#/lib/useDemo'
@@ -30,8 +37,7 @@ export const Route = createFileRoute('/webnav')({
   head: () =>
     pageHead({
       path: '/webnav',
-      bar: '#071f24',
-      title: 'AI Website Helper That Fills Forms: Voxio',
+      title: 'AI Website Helper That Fills Forms: VoxioAgents',
       description: 'People say or type what they need. It finds the page, fills the form while they watch and stops before sending. They press the last button.',
     }),
   component: Webnav,
@@ -46,49 +52,75 @@ const LIVE = {
 }
 
 const LIMITS = [
-  { photo: 'forestroad', title: 'You choose the pages', text: 'It uses only the pages and buttons you allow.' },
-  { photo: 'smallflower', title: 'It stops before sending', text: 'The person checks the form and presses the last button.' },
-  { photo: 'river', title: 'It leaves secrets alone', text: 'Passwords and one-time codes are for the person to type.' },
+  { title: 'You choose the pages', text: 'It uses only the pages and buttons you allow.' },
+  { title: 'It stops before sending', text: 'The person checks the form and presses the last button.' },
+  { title: 'It leaves secrets alone', text: 'Passwords and one-time codes are for the person to type.' },
 ] as const
 
-const FAQ = [
-  { q: 'Which pages is it good for?', a: 'Long forms, pages people can’t find in the menu, and jobs your staff do twice a year and forget how to do.' },
-  { q: 'Do people have to talk to it?', a: 'No. They can type or talk.' },
-  { q: 'How do we add it?', a: 'Your developer adds one script tag and your pages stay as they are. Then we set up the steps with you.' },
+/** What else can happen (docs: web-actions-map, steps-guide-on-website, web-actions-safety). */
+const MOMENTS: Moment[] = [
+  { title: 'They can’t find a page', said: [{ who: 'me', text: 'Where do I change my address?' }, { who: 'them', text: 'In your account, under Delivery. Shall I open it?' }] },
+  { title: 'Something is missing', said: [{ who: 'me', text: 'Book me a cleaning on Monday.' }, { who: 'them', text: 'I’ve chosen Cleaning and Monday. What is your name?' }] },
+  { title: 'It needs a password', said: [{ who: 'them', text: 'Please type your password yourself. I’ll wait.' }, { who: 'me', text: 'Done.' }] },
 ]
+
+const FIT: FitItem[] = [
+  { file: 'daughter', said: 'Families give up halfway through our form', answer: 'They say it once, and it fills the form.', alt: 'A woman sits at a laptop with her mother standing behind her' },
+  { file: 'colleague', said: 'Our staff do it twice a year and forget how', answer: 'It does the steps with them.', alt: 'A man in a work jacket stands beside a desk with an open laptop' },
+  { file: 'visitor', said: 'Older visitors can’t find the right page', answer: 'They ask, and it opens the page.', alt: 'An older man in an armchair holds a tablet on his knees' },
+]
+
+const STEPS = [
+  { who: 'You', title: 'Show us where they get stuck', text: 'A long form, a hidden page, or a job nobody remembers.' },
+  { who: 'Your developer', title: 'Adds one line', text: 'Your pages stay as they are.' },
+  { who: 'We', title: 'Set it up with you', text: 'And try it on your own pages before anyone else does.' },
+  { who: 'Your visitors', title: 'Say what they need', text: 'They can talk or type.' },
+] as const
 
 function Webnav() {
   const live = useDemo('site')
   const demo = useRef<DemoHandle>(null)
   return (
-    <Page
-      top={
-        <Scene top place="milkyway" title={<>People say what they need. <br />Your website does it.</>}>
-          <ButtonGroup>
-            <Button tone="gold" onClick={() => demo.current?.start()}>Watch it fill a form</Button>
-            {live ? <ButtonAnchor tone="soft" href="#live">Try it</ButtonAnchor> : <ButtonLink tone="soft" to="/contact">Ask for yours</ButtonLink>}
-          </ButtonGroup>
-        </Scene>
-      }
-      closing={{ place: 'darkridge', title: 'Where do people get stuck on your site?', button: 'Show us the page' }}
-    >
-      <Section title="One request fills nine boxes">
-        <BigScreen><FormDemo ref={demo} form={NEW_PATIENT} samples={NEW_PATIENTS} tried="I watched it fill the long form on the sample hospital website." /></BigScreen>
-      </Section>
+    <div className="vx-site">
+      <main>
+        <Opening
+          title={<>People say what they need. <br />Your website does it.</>}
+          lead="Nine boxes from one request, filled while they watch. It stops before sending."
+          go={
+            <ButtonGroup>
+              <Button tone="gold" onClick={() => demo.current?.start()}>Watch it fill a form</Button>
+              {live ? <ButtonAnchor tone="soft" href="#live">Try it</ButtonAnchor> : <ButtonLink tone="soft" to="/contact">{ACTION.talk}</ButtonLink>}
+            </ButtonGroup>
+          }
+        >
+          <div className="wn-screen">
+            <BigScreen><FormDemo ref={demo} form={NEW_PATIENT} samples={NEW_PATIENTS} tried="I watched it fill the long form on the sample hospital website." /></BigScreen>
+          </div>
+        </Opening>
 
-      {live ? (
-        <Section id="live" title="Try it with your own words" lead="Type what you need, the way you’d say it.">
-          <BigScreen><div className="vx-live"><WebActionRoom fixed={LIVE} /></div></BigScreen>
-        </Section>
-      ) : null}
-      {WEBSITE_VIDEO ? <Section title="Watch it on a real website"><Stage video={WEBSITE_VIDEO} soon="The helper on a real website" /></Section> : null}
+        <section className="fr wn-key">
+          <img src={asset('/assets/products/last-button.webp')} width={2000} height={1116} alt="A young woman smiles and presses the one big gold button on the table in front of her." loading="lazy" />
+          <h2>They press the last button</h2>
+          <ul className="trio">{LIMITS.map((x) => <li key={x.title}><h3>{x.title}</h3><p>{x.text}</p></li>)}</ul>
+        </section>
 
-      <Section title="What it can touch"><Columns items={LIMITS} /></Section>
+        <Moments title="What else can they ask?" items={MOMENTS} />
 
-      <Section id="questions" title="Common questions">
-        <Faq items={FAQ} />
-        <SiteLink className="vx-link" to="/docs">See how a developer adds it</SiteLink>
-      </Section>
-    </Page>
+        {live ? (
+          <TryIt id="live" title="Try it with your own words" lead="Type what you need, the way you’d say it.">
+            <WebActionRoom fixed={LIVE} />
+          </TryIt>
+        ) : null}
+        {WEBSITE_VIDEO || draft ? <section className="fr"><h2>Watch it on a real website</h2><Stage video={WEBSITE_VIDEO} soon="Placeholder: the helper filling a form on a real website" /></section> : null}
+
+        <Fit items={FIT} />
+
+        <Steps title="One line on your site, and it helps" items={STEPS}>
+          <PriceAnchor text={WEBNAV_FROM} what="the Website helper" />
+          <SiteLink className="vx-link" to="/docs">See how a developer adds it</SiteLink>
+        </Steps>
+      </main>
+      <Ending scene="web" title="Where do people get stuck on your site?" button={ACTION.talk} />
+    </div>
   )
 }

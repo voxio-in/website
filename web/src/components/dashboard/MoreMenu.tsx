@@ -1,6 +1,7 @@
 // The one menu behind a button: "More" on a row, the signed-in person, filters that need a list.
 // It opens inside the dashboard root, so it keeps the dashboard's colours.
 
+import { useCopy } from '#/lib/dashboard/copy'
 import { Link } from '@tanstack/react-router'
 import { EllipsisIcon } from 'lucide-react'
 import { createContext, useContext, useState, type ReactNode } from 'react'
@@ -49,15 +50,13 @@ export function MenuButton({ icon, children, onClick, danger, disabled, stay }: 
 
 /** Copies `text` and says so before the menu closes. */
 export function MenuCopy({ icon, text, children }: { icon?: ReactNode; text: string | (() => string); children: ReactNode }) {
+  const { copied, copy } = useCopy()
   const close = useContext(Close)
-  const [done, setDone] = useState(false)
   return (
     <button type="button" className="db-menu-item" onClick={() => {
-      void navigator.clipboard?.writeText(typeof text === 'string' ? text : text())
-      setDone(true)
-      setTimeout(() => { setDone(false); close() }, 900)
+      void copy(typeof text === 'string' ? text : text()).then((ok) => { if (ok) setTimeout(close, 900) })
     }}>
-      {icon}<span>{done ? 'Copied' : children}</span>
+      {icon}<span>{copied ? 'Copied' : children}</span>
     </button>
   )
 }

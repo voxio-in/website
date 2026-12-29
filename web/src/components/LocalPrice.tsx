@@ -28,5 +28,6 @@ export default function LocalPrice({ minutes = 1 }: { minutes?: number }) {
     maximumFractionDigits: price.perMinute * minutes < 10 ? 2 : 0,
   }).format(price.perMinute * minutes)
 
-  return <span className="local-price"> (about {amount})</span>
+  // Rupees are the price; this is a guide, and says so where it stands.
+  return <span className="local-price"> (about {amount} at today’s rate)</span>
 }

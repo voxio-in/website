@@ -2,8 +2,9 @@
 // A script is a story told with awaits (walk, look, throw, wait). Waits and moves vary a little on
 // every run, and `run` always brings the world back to its first frame before the next one starts.
 
+import { known } from '#/lib/vavo/known'
 import { DART, head, type HeadPose } from './head'
-import { PROPS, type PropName } from './props'
+import { isDark, PROPS, type PropName } from './props'
 
 export const W = 240
 export const H = 150
@@ -59,7 +60,7 @@ export class Kit {
   /** 0 to 1, how loud it is. Real sound when the page gives one, a made-up voice otherwise. */
   level: () => number
   /** The account's own agent names, for scenes that show them. */
-  names: string[] = ['Your agent']
+  names: string[] = known.names.length ? known.names : ['Your agent']
   private tasks = new Set<Task>()
   private eyes = new Map<Actor, { x: number; y: number }>()
   private voice = 0
@@ -142,8 +143,9 @@ export class Kit {
   /** Things are put away; with none named, everything is. */
   async gone(...list: Item[]) {
     const out = list.length ? list : [...this.items]
-    const wide = (i: Item) => i.k === 'sky' || i.k === 'floor' || i.k === 'line' || i.k === 'draw'
-    await this.all(...out.map((i) => this.to(i, wide(i) ? { o: 0 } : { s: 0, o: 0 }, wide(i) ? 420 : 220)))
+    const behind = (i: Item) => i.k === 'sky' || i.k === 'floor'
+    const wide = (i: Item) => behind(i) || i.k === 'line' || i.k === 'draw'
+    await this.all(...out.map((i) => this.to(i, wide(i) ? { o: 0 } : { s: 0, o: 0 }, behind(i) ? 420 : 220)))
     this.drop(...out)
   }
   /** Thrown: goes to a point over an arc. */
@@ -295,12 +297,16 @@ export class Kit {
     const order = [...this.items].sort((a, b) => a.z - b.z)
     const all = order.filter((i) => i.z < 0).map(thing).join('') + this.others.map(him).join('') + him(this.a) + order.filter((i) => i.z >= 0).map(thing).join('')
     // At night his dark head and the ink would vanish, so both go light.
-    const dark = this.items.some((i) => i.k === 'sky' && i.o > 0.5 && !i.c.startsWith('var'))
-    return dark ? `<g style="--vavo-head:#2f7d84;--vs-ink:#d5e6e3;--vs-paper:#0d3a41;--vs-soft:#1d565d;--vs-teal:#4fb3a9">${all}</g>` : all
+    // A light sky keeps him dark in both themes.
+    const sky = order.filter((i) => i.k === 'sky' && i.z < 0 && i.o > 0.5 && !i.c.startsWith('var')).pop()
+    if (!sky) return all
+    return isDark(sky.c || C_NIGHT) ? `<g style="--vavo-head:#2f7d84;--vs-ink:#d5e6e3;--vs-paper:#0d3a41;--vs-soft:#1d565d;--vs-teal:#4fb3a9">${all}</g>`
+      : `<g style="--vavo-head:#062a30;--vs-ink:#062a30;--vs-paper:#ffffff;--vs-soft:#c9dedd;--vs-teal:#2f7d84">${all}</g>`
   }
 }
 
 const n = (v: number) => Math.round(v * 100) / 100
+const C_NIGHT = '#041f25'
 
 /** Tells the story once and returns to the first frame. */
 export async function once(k: Kit, script: Script) {
@@ -309,9 +315,8 @@ export async function once(k: Kit, script: Script) {
 }
 
 /** Plays on a group in the page. `next` gives the story to tell after each one; none ends it. */
-export function play(g: SVGGElement, first: Script, { next, level, done, names }: { next?: () => Script | null; level?: () => number; done?: () => void; names?: string[] } = {}): () => void {
+export function play(g: SVGGElement, first: Script, { next, level, done }: { next?: () => Script | null; level?: () => number; done?: () => void } = {}): () => void {
   const k = new Kit(level)
-  if (names?.length) k.names = names
   let raf = 0
   let last = performance.now()
   let on = true

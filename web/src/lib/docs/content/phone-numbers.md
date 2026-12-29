@@ -2,7 +2,7 @@ A phone number is how people reach your agent without a website. You connect a n
 
 ## Get a number
 
-The Voxio team adds numbers to your account. [Ask us for one](/contact).
+The VoxioAgents team adds numbers to your account. [Ask us for one](/contact).
 
 ## Connect it
 

@@ -10,7 +10,7 @@ import { ConversationById, DeletedNote, Marked } from '#/components/dashboard/Co
 import { ConvoRows, useConvo, useFinder } from '#/components/dashboard/ConversationList'
 import { EmptyState, Loading, Notice, Page } from '#/components/dashboard/ui'
 import { unwire } from '#/lib/dashboard/client'
-import { ago } from '#/lib/dashboard/flowStatus'
+import { ago } from '#/lib/dashboard/format'
 import { findConversations, type Convo, type Found } from '#/server/dashboard/api'
 
 type Search = { id?: string; agent?: string; find?: boolean }
@@ -23,7 +23,6 @@ export const Route = createFileRoute('/dashboard/conversations')({
     ...(s.find ? { find: true } : {}),
   }),
   staleTime: 30_000,
-  pendingMs: 800,
   loaderDeps: ({ search }) => ({ agent: search.agent }),
   loader: async ({ deps }) => unwire<Found>(await findConversations({ data: { agent: deps.agent } })),
   component: Conversations,
@@ -33,7 +32,7 @@ function Conversations() {
   const res = Route.useLoaderData()
   const { agent } = Route.useSearch()
   return (
-    <Page title="Conversations" sub="Everything your agents heard and said">
+    <Page title="Conversations">
       {!res.ok ? <Notice kind="err">{res.reason}</Notice> : !res.data.total ? (
         <EmptyState title="No conversations yet" text="Talk to one of your agents and it shows up here, word for word.">
           <Link to="/dashboard/flows" className="db-btn db-primary">Go to your agents</Link>
@@ -54,6 +53,9 @@ function Browse({ first }: { first: Found }) {
   // Wide screens always show one; a phone starts with the list.
   const { convo: chosen, loading } = useConvo(id, rows)
   const shown = chosen ?? (loading ? undefined : rows[0])
+  // The open one is in view in the list, also when a link opened it.
+  const list = useRef<HTMLDivElement>(null)
+  useEffect(() => { list.current?.querySelector('.is-on')?.scrollIntoView({ block: 'nearest' }) }, [shown?.s.sessionId])
   const at = shown ? rows.findIndex((c) => c.s.sessionId === shown.s.sessionId) : -1
   const open = (c?: Convo) => navigate({ search: (p) => ({ ...p, find: undefined, id: c?.s.sessionId }), replace: true, resetScroll: false })
   // The next one down may still be on the server.
@@ -70,14 +72,14 @@ function Browse({ first }: { first: Found }) {
 
   return (
     <>
-      <div ref={box}>{bar}</div>
+      <div ref={box} className="db-split-bar">{bar}</div>
       {!rows.length && !finder.loading ? (
         <EmptyState title="Nothing matches" text="No conversation has those words with these filters.">
           {narrowed && <button type="button" className="db-btn" onClick={clear}>Clear the search</button>}
         </EmptyState>
       ) : (
         <div className={`db-split${id && (chosen || loading) ? ' has-open' : ''}`}>
-          <div className="db-split-list">
+          <div className="db-split-list" ref={list}>
             <ConvoRows finder={finder}>
               {(c) => (
                 <li key={c.s.sessionId}>
@@ -93,7 +95,7 @@ function Browse({ first }: { first: Found }) {
             </ConvoRows>
           </div>
           {(shown || loading) && (
-            <section className="db-card db-split-open" aria-label="Conversation">
+            <section key={shown?.s.sessionId ?? id} className="db-card db-split-open" aria-label="Conversation">
               <button type="button" className="db-btn db-split-back" onClick={() => open(undefined)}><ArrowLeftIcon size={20} />All conversations</button>
               {!shown ? <Loading label="Opening the conversation" /> : shown.agent.deleted
                 ? <DeletedNote name={shown.agent.name} />

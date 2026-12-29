@@ -1,3 +1,4 @@
+import { When } from '#/components/dashboard/When'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 
@@ -5,14 +6,13 @@ import CodeBlock from '#/components/CodeBlock'
 import { CopyRow } from '#/components/ui/copy-row'
 import { Card, Notice, Page } from '#/components/dashboard/ui'
 import { SDK_VERSION } from '#/lib/docs/version'
-import { fmtDate, unwire } from '#/lib/dashboard/client'
+import { unwire } from '#/lib/dashboard/client'
 import type { Account } from '#/lib/dashboard/types'
 import { accountOp, getAccount } from '#/server/dashboard/api'
 import KeyChip from '#/components/dashboard/KeyChip'
 
 export const Route = createFileRoute('/dashboard/developers')({
   staleTime: 30_000,
-  pendingMs: 800,
   loader: async () => unwire<Account & { liveUserKey: boolean }>(await getAccount()),
   component: Developers,
 })
@@ -118,7 +118,7 @@ function Developers() {
       {err && <Notice kind="err">{err}</Notice>}
       <Card title="Account API key">
         <KeyChip value={a.apiKey} label="Account key" onRotate={rotate} />
-        {a.apiKeyRotatedAt && <p className="db-fhelp">Last rotated {fmtDate(a.apiKeyRotatedAt)}</p>}
+        {a.apiKeyRotatedAt && <p className="db-fhelp">Last changed <When at={a.apiKeyRotatedAt} /></p>}
       </Card>
 
       <Card title="SDK">

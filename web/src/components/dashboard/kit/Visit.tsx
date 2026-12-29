@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 
+import { When } from '#/components/dashboard/When'
 import { AgentPic } from '#/components/dashboard/AgentPic'
 import type { AgentFace } from '#/lib/dashboard/types'
 
@@ -16,7 +17,7 @@ export function Visit({ of, about, children }: { of: { name: string; face?: Agen
             <p className="db-muted">{about}</p>
           </div>
           {children}
-          <p className="db-muted" suppressHydrationWarning>This link works until {new Date(of.expiresAt).toLocaleString(undefined, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</p>
+          <p className="db-muted">This link works until <When at={of.expiresAt} />.</p>
         </>
       ) : (
         <>

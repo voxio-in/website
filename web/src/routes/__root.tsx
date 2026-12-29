@@ -31,11 +31,11 @@ const LD = {
     {
       '@type': 'Organization',
       '@id': `${SITE}/#org`,
-      name: 'Voxio Agents',
+      name: 'VoxioAgents',
       /* The domain is short and two testimonials quote customers saying just
-         "Voxio", so a machine reading this page sees both forms. alternateName
+         "VoxioAgents", so a machine reading this page sees both forms. alternateName
          is what tells it they are one company rather than two. */
-      alternateName: ['Voxio', 'Voxio AI'],
+      alternateName: ['VoxioAgents', 'VoxioAgents AI'],
       url: SITE,
       logo: `${SITE}/apple-touch-icon.png`,
       description:
@@ -46,8 +46,8 @@ const LD = {
       '@type': 'WebSite',
       '@id': `${SITE}/#site`,
       url: SITE,
-      name: 'Voxio Agents',
-      alternateName: 'Voxio',
+      name: 'VoxioAgents',
+      alternateName: 'VoxioAgents',
       publisher: { '@id': `${SITE}/#org` },
     },
   ],
@@ -65,7 +65,7 @@ export const Route = createRootRoute({
          the category is what anyone is searching for and the products are what
          separates us once they are looking. Kept under sixty characters so it
          survives a search result without being cut mid-word. */
-      { title: 'Voxio: 3D Avatars People Can Talk To' },
+      { title: 'VoxioAgents: 3D Avatars People Can Talk To' },
       {
         name: 'description',
         content:
@@ -74,12 +74,12 @@ export const Route = createRootRoute({
 
       /* Open Graph and Twitter, which the site had none of. Without them Slack,
          WhatsApp, LinkedIn and X have nothing to read and fall back to whatever
-         they scraped years ago — which is why the old "Voxio AI · Intelligent
+         they scraped years ago — which is why the old "VoxioAgents AI · Intelligent
          Chat & Voice Bots" line kept reappearing in previews long after it had
          left the code. Absolute URL on the image because every one of those
          scrapers fetches it out of context. */
       { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: 'Voxio Agents' },
+      { property: 'og:site_name', content: 'VoxioAgents' },
       { property: 'og:title', content: '3D avatars that can be anyone you need' },
       {
         property: 'og:description',
@@ -89,7 +89,7 @@ export const Route = createRootRoute({
       { property: 'og:image', content: `${SITE}/assets/og-card.png` },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
-      { property: 'og:image:alt', content: 'Voxio: 3D avatars that can be anyone you need' },
+      { property: 'og:image:alt', content: 'VoxioAgents: 3D avatars that can be anyone you need' },
       { property: 'og:url', content: SITE },
 
       { name: 'twitter:card', content: 'summary_large_image' },

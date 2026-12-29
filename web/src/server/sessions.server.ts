@@ -1,5 +1,5 @@
 // Sessions: the one place the website reads them, and the one set of rules for what a
-// session counts as. Every page, figure and Ask Voxio tool goes through here, so a
+// session counts as. Every page, figure and Ask VAvo tool goes through here, so a
 // session lasts N billed minutes and is completed or not the same way everywhere.
 // Every session counts: there is no test / real split.
 //
@@ -41,8 +41,8 @@ const SAID = Prisma.sql`CASE jsonb_typeof(s.transcription)
 
 const ENDING: Record<SessionEnding, Prisma.Sql> = {
   completed: Prisma.sql`s.status = 'completed'`,
-  unknown: Prisma.sql`coalesce(s.status, '') = ''`,
-  other: Prisma.sql`coalesce(s.status, '') NOT IN ('', 'completed')`,
+  unknown: Prisma.sql`coalesce(s.status, '') IN ('', 'in-progress')`,
+  other: Prisma.sql`coalesce(s.status, '') NOT IN ('', 'completed', 'in-progress')`,
 }
 
 /** What the person is looking for. `named`: flows whose own name has the words. */

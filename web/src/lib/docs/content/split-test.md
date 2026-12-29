@@ -26,7 +26,7 @@ The group is passed to whatever you already use:
 |---|---|
 | Google Analytics or Tag Manager | An event called `voxio_group` in the `dataLayer` |
 | Your forms | A hidden field named `voxio_group` is filled in for you |
-| Your own code | `window.Voxio.group`, or the event `voxio:group` on the document |
+| Your own code | `window.VoxioAgents.group`, or the event `voxio:group` on the document |
 
 ```html
 <form>

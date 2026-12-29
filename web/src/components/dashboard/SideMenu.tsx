@@ -1,15 +1,13 @@
 // The menu down the side of one agent (or one VAD): joined groups, the open page filled in.
-// On a phone it becomes one row that scrolls sideways.
+// On a phone it becomes one row that scrolls sideways; beside the map it folds to icons (shell.css).
 
 import { useEffect, useRef, type ReactNode } from 'react'
 
 export type SideGroup = { title?: string; items: ReactNode[] }
 
-export function SideMenu({ label, groups, mini, at }: {
+export function SideMenu({ label, groups, at }: {
   label: string
   groups: SideGroup[]
-  /** Icons only, with the name on hover: beside the canvas, which needs the width. */
-  mini?: boolean
   /** The open page; when it changes the phone's row scrolls to it. */
   at: string
 }) {
@@ -21,7 +19,7 @@ export function SideMenu({ label, groups, mini, at }: {
     if (box && on && box.scrollWidth > box.clientWidth) box.scrollTo({ left: on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2 })
   }, [at])
   return (
-    <nav ref={ref} className={`db-side${mini ? ' is-mini' : ''}`} aria-label={label}>
+    <nav ref={ref} className={"db-side"} aria-label={label}>
       {groups.map((g, i) => (
         <div key={g.title ?? i} className="db-side-group" role="group" aria-label={g.title}>
           {g.title && <span className="db-side-title">{g.title}</span>}

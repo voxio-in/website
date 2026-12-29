@@ -309,7 +309,7 @@ const aiEmotion: DevGroup = { id: 'emotion', title: 'emotion', lead: 'emotion', 
 
 export const NODE_SPECS: NodeSpec[] = [
   {
-    type: 'out', label: 'Say', base: 'say', group: 'Conversation', icon: 'voice', color: 'var(--chart-1)', hue: 165, glyph: '❝',
+    type: 'out', label: 'Say', base: 'say', group: 'Conversation', icon: 'voice', color: 'var(--step-talk)', hue: 165, glyph: '❝',
     blurb: 'Speaks a line you write: greetings, confirmations, goodbyes. Can also speak the reply of an AI that thinks silently.',
     out: 'single',
     fields: [
@@ -349,7 +349,7 @@ export const NODE_SPECS: NodeSpec[] = [
     },
   },
   {
-    type: 'input', label: 'Listen', base: 'listen', group: 'Conversation', icon: 'phone', color: 'var(--chart-5)', hue: 215, glyph: '◉',
+    type: 'input', label: 'Listen', base: 'listen', group: 'Conversation', icon: 'phone', color: 'var(--step-hear)', hue: 215, glyph: '◉',
     blurb: 'Waits until the caller finishes talking, then saves their words for the next step.',
     out: 'single',
     setupNote: 'Waits for the caller to finish, then passes their words on. Nothing to set here. What it does when the caller goes quiet is on the Behaviour tab.',
@@ -369,7 +369,7 @@ export const NODE_SPECS: NodeSpec[] = [
     },
   },
   {
-    type: 'random-speak-out', label: 'Filler', base: 'filler', group: 'Conversation', icon: 'list', color: 'var(--chart-1)', hue: 200, glyph: '≈',
+    type: 'random-speak-out', label: 'Filler', base: 'filler', group: 'Conversation', icon: 'list', color: 'var(--step-talk)', hue: 200, glyph: '≈',
     blurb: 'Plays a short “one moment…” so the caller isn’t left in silence while a slow step works.',
     out: 'single',
     fields: [
@@ -383,7 +383,7 @@ export const NODE_SPECS: NodeSpec[] = [
     },
   },
   {
-    type: 'llm-streaming', label: 'AI answers (out loud)', base: 'ai_answers', group: 'AI', icon: 'bolt', color: 'var(--chart-3)', hue: 270, glyph: '✦',
+    type: 'llm-streaming', label: 'AI answers (out loud)', base: 'ai_answers', group: 'AI', icon: 'bolt', color: 'var(--step-think)', hue: 270, glyph: '✦',
     blurb: 'The AI answers out loud, word by word, so the caller hears it sooner. Best for normal chat.',
     out: 'single',
     fields: [...brain, canEnd, interrupt, ...memory,
@@ -393,7 +393,7 @@ export const NODE_SPECS: NodeSpec[] = [
     summary: (p) => (String(p.system_prompt ?? '').trim() ? `${modelName(p)} · ${clip(p.system_prompt, 52)}` : `${modelName(p)} · no instructions yet`),
   },
   {
-    type: 'llm', label: 'AI thinks (silent)', base: 'ai_thinks', group: 'AI', icon: 'check', color: 'var(--chart-3)', hue: 285, glyph: '✧',
+    type: 'llm', label: 'AI thinks (silent)', base: 'ai_thinks', group: 'AI', icon: 'check', color: 'var(--step-think)', hue: 285, glyph: '✧',
     blurb: 'The AI decides things (a reply, “end the call”…) without speaking. Comes with a Say that speaks its reply.',
     out: 'single',
     fields: [...brain, decides, ...emotion, ...memory],
@@ -402,7 +402,7 @@ export const NODE_SPECS: NodeSpec[] = [
     summary: (p) => (String(p.system_prompt ?? '').trim() ? `${modelName(p)} · ${clip(p.system_prompt, 52)}` : `${modelName(p)} · no instructions yet`),
   },
   {
-    type: 'llm_webnavigation', label: 'Guide on website', group: 'AI', icon: 'cursor', color: 'var(--chart-4)', hue: 320, glyph: '⌖',
+    type: 'llm_webnavigation', label: 'Guide on website', group: 'AI', icon: 'cursor', color: 'var(--step-think)', hue: 320, glyph: '⌖',
     blurb: 'Talks the caller through your website while scrolling and clicking it for them.',
     out: 'single',
     fields: [...brain.filter((f) => f.key !== 'llm_return_type'), ...emotion, ...memory],
@@ -411,7 +411,7 @@ export const NODE_SPECS: NodeSpec[] = [
     unsupported: 'This step can’t run on calls yet. Remove it, or use AI answers instead.',
   },
   {
-    type: 'conditional', label: 'Branch', base: 'branch', group: 'Logic', icon: 'flows', color: 'var(--chart-2)', hue: 38, glyph: '⑂',
+    type: 'conditional', label: 'Branch', base: 'branch', group: 'Logic', icon: 'flows', color: 'var(--step-choose)', hue: 38, glyph: '⑂',
     blurb: 'Sends the call down a different path based on a value, like the AI’s yes or no on ending the call.',
     out: 'mappings',
     fields: [
@@ -431,7 +431,7 @@ export const NODE_SPECS: NodeSpec[] = [
     },
   },
   {
-    type: 'rag', label: 'Look up knowledge', group: 'Knowledge', icon: 'book', color: 'var(--chart-6)', hue: 145, glyph: '▤',
+    type: 'rag', label: 'Look up knowledge', group: 'Knowledge', icon: 'book', color: 'var(--step-know)', hue: 145, glyph: '▤',
     blurb: 'Searches your documents or website and hands what it finds to the next AI step.',
     out: 'single',
     fields: kbLookup,
@@ -456,7 +456,7 @@ export const NODE_SPECS: NodeSpec[] = [
     summary: (p) => (p.kb ? `Searches ${knowledgeName(String(p.kb))}` : 'Pick a knowledge base'),
   },
   {
-    type: 'rag_shopify', label: 'Search catalog', group: 'Shopify', icon: 'search', color: 'var(--chart-6)', hue: 95, glyph: '⛁',
+    type: 'rag_shopify', label: 'Search catalog', group: 'Shopify', icon: 'search', color: 'var(--step-know)', hue: 95, glyph: '⛁',
     blurb: 'Searches your Shopify products so the next AI step can answer about them.',
     out: 'single',
     fields: [
@@ -468,7 +468,7 @@ export const NODE_SPECS: NodeSpec[] = [
     hidden: true,
   },
   {
-    type: 'llm_shopify', label: 'Product reply', group: 'Shopify', icon: 'plug', color: 'var(--chart-6)', hue: 80, glyph: '⛃',
+    type: 'llm_shopify', label: 'Product reply', group: 'Shopify', icon: 'plug', color: 'var(--step-know)', hue: 80, glyph: '⛃',
     blurb: 'Answer with product cards.',
     out: 'single',
     aliases: ['shopify_llm'],
@@ -507,4 +507,14 @@ export const GROUPS: NodeGroup[] = ['Conversation', 'AI', 'Logic', 'Knowledge', 
 export const prettyName = (id: string) => {
   const s = id.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
   return s ? s[0].toUpperCase() + s.slice(1) : id
+}
+
+// Names the engine or an import gave a step ("prev_llm", "out_2"): they say nothing to a person.
+const MACHINE = /^(?:(?:prev|next|new|first|last|main|user|my|the|ask|for|to|show|get|set|pass|step|node|llm|ai|out|output|in|input|stream|streaming|conditional|condition|branch|rag|random|speak|response|reply|transcription|transcript|quick|filler|say|listen|answers|thinks|copy|think|answer|message|text|\d+)(?:_|-|$))+$/i
+
+/** What a step is called on screen: the name a person gave it, or what kind of step it is. */
+export const stepTitle = (id: string, type: string) => {
+  if (!MACHINE.test(id)) return prettyName(id)
+  const n = /(\d+)$/.exec(id)?.[1]
+  return `${specFor(type).label}${n ? ` ${n}` : ''}`
 }

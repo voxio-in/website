@@ -1,4 +1,4 @@
-// Epic stories: one wait in two hundred, only when the wait is long or on the Home card.
+// Epic stories: one wait in two hundred, only when the wait is long.
 
 import { G, HOME, type Item, type Script } from '../engine'
 import { each, glad, sky, stars } from '../moves'
@@ -75,10 +75,10 @@ export const EPIC: Record<string, Script> = {
   'moon-walk': async (k) => {
     await sky(k); stars(k, 20, 60)
     const ground = k.put('hill', 120, G + 10, { h: 30, c: '#cfd6d6', z: -2 }); await k.fade(ground, 1, 300)
-    const earth = k.put('globe', 200, 30, { s: 0.7 }); await k.fade(earth, 1, 300)
+    const earth = k.draw(200, 32, () => dot(0, 0, 18, '#2f7d84', C.INK, 2.4) + p('M-13 -7Q-6 -15 2 -10T4 -1Q-3 4 -8 1zM4 5Q10 1 14 5Q11 13 5 13z', '#9fd3c7', 'none')); await k.fade(earth, 1, 300)
     for (const x of [80, 40, 90]) await k.arc(k.a, x, G, 40, 1200, 0)
     const e = await k.reach(110, G - 4, 400); await k.to(e, { y: G + 2 }, 200)
-    const r = k.put('rings', 200, 30, { s: 0.6 }); await k.to(r, { v: 1 }, 700); k.drop(r)
+    const r = k.put('rings', 200, 32, { s: 0.8 }); await k.to(r, { v: 1 }, 700); k.drop(r)
     await k.look(200, 30); await k.wait(500); await k.back()
   },
   'trains-at-night': async (k) => {
@@ -139,7 +139,7 @@ export const EPIC: Record<string, Script> = {
     const darts = Array.from({ length: 22 }, (_, i) => k.put('eye', 16 + (i % 11) * 21, 108 + Math.floor(i / 11) * 14, { s: 0.55 }))
     await each(k, darts, 30, (d) => k.fade(d, 1, 120))
     await k.to(k.a, { x: 120, y: 60 }, 400)
-    const sun = k.put('sun', -20, 40, {})
+    const sun = k.put('sun', -20, 40, { z: -1 })
     await k.during(4000, (t) => { sun.x = -20 + t * 280; sun.y = 40 - Math.sin(t * Math.PI) * 26; darts.forEach((d) => { d.r = Math.atan2(sun.y - d.y, sun.x - d.x) * 57 + 90 }); k.a.lx = (sun.x - 120) / 120 })
     k.drop(sun); await k.to(k.a, { y: G }, 400)
   },
@@ -147,7 +147,7 @@ export const EPIC: Record<string, Script> = {
     await sky(k, '#071d22', 400)
     const names = [...k.names, 'VAvo'].slice(0, 8)
     await k.to(k.a, { y: G + 20, s: 0.7, x: 200 }, 300)
-    const lines = names.map((n, i) => k.put('text', 120, 170 + i * 24, { t: n, h: i === names.length - 1 ? 12 : 10, c: C.PAPER }))
+    const lines = names.map((n, i) => k.put('text', 120, 170 + i * 24, { t: n, h: i === names.length - 1 ? 12 : 10 }))
     const title = k.put('text', 120, 140, { t: 'Starring', h: 8, c: C.GOLD })
     await k.during(4400, (_, dt) => { title.y -= dt * 40; lines.forEach((l) => { l.y -= dt * 40 }) })
     await k.gone(...lines, title); await k.to(k.a, { y: G, s: 1, x: HOME }, 400)

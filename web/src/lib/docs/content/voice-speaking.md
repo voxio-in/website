@@ -29,7 +29,7 @@ await voxio.flows.update("YOUR_FLOW_KEY", {
 @set first-audio-retries | How many times to try again | a number | `1` | Tries for a sentence that never started.
 @set stall-timeout | If the voice stops halfway | seconds | `10` | How long a silence in the middle of a sentence may last before the agent gives up on that sentence.
 
-You never set the sound format. Voxio picks the right one for a phone or a browser.
+You never set the sound format. VoxioAgents picks the right one for a phone or a browser.
 
 ## Make it sound natural
 

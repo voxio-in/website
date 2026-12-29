@@ -1,4 +1,4 @@
-// Ask Voxio, full view: the same conversation as the panel, given the whole page, with the saved chats beside it.
+// Ask VAvo, full view: the same conversation as the panel, given the whole page, with the saved chats beside it.
 
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { ASSISTANT_ON } from '#/lib/features'

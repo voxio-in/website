@@ -1,8 +1,7 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { Label } from '#/components/dashboard/controls'
-import { Collection } from '#/components/vavo/Collection'
 import { Loading, Notice } from '#/components/dashboard/ui'
 import { forgetViewer } from '#/lib/dashboard/viewer'
 import { getMe, updateProfile } from '#/server/auth'
@@ -54,8 +53,13 @@ function Settings() {
       </section>
 
       <section className="db-setcard">
-        <div className="db-setcard-head"><h2 className="db-h2">VAvo</h2></div>
-        <Collection />
+        <div className="db-setrow">
+          <div>
+            <h2 className="db-h2">VAvo’s scenes</h2>
+            <p className="db-setcard-sub">VAvo plays little scenes while you wait. See the ones you have found.</p>
+          </div>
+          <Link to="/dashboard/vavo" className="db-btn">Open the collection</Link>
+        </div>
       </section>
     </div>
   )

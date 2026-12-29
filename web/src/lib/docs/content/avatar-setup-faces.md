@@ -15,7 +15,7 @@ A clip of five to ten seconds, with the person sitting still and breathing norma
 ## Upload it
 
 1. In **Avatars**, choose **Upload** and pick the file.
-2. Voxio looks for faces and draws a box around each. If it found more than one, click the right one.
+2. VoxioAgents looks for faces and draws a box around each. If it found more than one, click the right one.
 3. Wait while it gets ready. This happens once for each face.
 
 ## From code
@@ -42,7 +42,7 @@ const face = await voxio.faces.upload(file, { fileName: "asha.mp4", boxIndex: 0 
 |---|---|
 | `wav2lip` | `s3fd` |
 | `musetalk` | `dwpose` |
-@set fileName | The file’s name | text | none | Helps Voxio tell a photo from a video.
+@set fileName | The file’s name | text | none | Helps VoxioAgents tell a photo from a video.
 @set timeoutMs | How long to wait | milliseconds | 15 minutes | A long video takes time to get ready.
 
 Manage them with `voxio.faces.get`, `voxio.faces.list` and `voxio.faces.delete`. `voxio.faces.update(id, file)` puts a new clip in place of the old one, so agents that use the face don’t have to change.

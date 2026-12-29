@@ -1,6 +1,6 @@
 /* The SDK's two setup requests, sent to /api/rtc-proxy instead of the voice
    server, which adds the account key there. The placeholder key and its
-   headers never leave this site. Used by the avatar rooms (VoiceRoom, and
+   headers never leave this site. Used by the avatar rooms (lib/useRoom.ts, and
    WebActionRoom with a face). */
 export function proxyFetch(sessionId: string): typeof fetch {
   return (input, init) => {

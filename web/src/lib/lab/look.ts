@@ -3,10 +3,10 @@
 
 export const LOOK_KEY = 'vx-lab-look'
 
-/** Voxio mint, a cool periwinkle beside it for acting, a warm apricot opposite it for asking. */
+/** VoxioAgents mint, a cool periwinkle beside it for acting, a warm apricot opposite it for asking. */
 export const LOOK_COLOURS = { color: '#5ee6c8', cursorColor: '#5ee6c8', presentColor: '#5ee6c8', guidingColor: '#8b9cff', askingColor: '#ffb27a' }
 
-/** Colours the lab used before the Voxio mint set: a look still holding one is moved to the new default. */
+/** Colours the lab used before the VoxioAgents mint set: a look still holding one is moved to the new default. */
 const OLD_COLOURS: Record<string, string> = { color: '#6366f1', cursorColor: '#6366f1', presentColor: '#22c55e', guidingColor: '#6366f1', askingColor: '#f59e0b' }
 
 /** The stored look, with the old default colours dropped (so the new defaults apply). */
@@ -50,7 +50,7 @@ export function lookToWebActions(l: Record<string, string | number>, logo?: stri
     // The action gate: "helper" behaves like the extension on a site that hasn't signed up.
     // Site map (SITE_KNOWLEDGE_PLAN 1.2): this server's own route, so the lab's pages land in the local DB.
     ...(typeof window === 'undefined' ? {} : { siteMap: `${window.location.origin}/api/site-map` }),
-    // 5.2: what she does on a site she doesn't know; "Site data: none" hides what Voxio knows (the map is still recorded)
+    // 5.2: what she does on a site she doesn't know; "Site data: none" hides what VoxioAgents knows (the map is still recorded)
     ...(['together', 'narrate', 'quiet', 'off', 'map'].includes(String(l.explore)) ? { explore: l.explore as 'together' | 'narrate' | 'quiet' | 'off' | 'map' } : {}),
     ...(l.siteData === 'none' ? { siteKnowledge: false } : {}),
     gate: l.gate === 'helper' ? { mode: 'helper' as const } : l.gate === 'tap' ? { mode: 'native' as const, confirm: 'tap' as const } : { mode: 'native' as const },

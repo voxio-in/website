@@ -1,0 +1,25 @@
+/* slide.css: one thing slides out, the next slides in (lib/slide.ts). Everything else on the screen stays still.
+   What moves carries the name `slide`: a page of the dashboard (dash/shell.css), or a box under a row of choices. */
+.vx-slide[data-sliding] { view-transition-name: slide; }
+html:active-view-transition-type(slide-next, slide-back) {
+  /* Clicks still land while it moves. */
+  &::view-transition { pointer-events: none; }
+  &::view-transition-old(root) { display: none; }
+  &::view-transition-new(root) { animation: none; }
+  /* The two may differ in height: the box grows or shrinks with them and nothing sticks out of it. */
+  &::view-transition-group(slide) { overflow: clip; animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  &::view-transition-old(slide), &::view-transition-new(slide) { mix-blend-mode: normal; }
+}
+/* Each rule names its animation in full: without a name, the build shortens the rule to "none" and the time is lost. */
+html:active-view-transition-type(slide-next) {
+  &::view-transition-old(slide) { animation: slide-to-left 0.42s cubic-bezier(0.2, 0, 0, 1) both; }
+  &::view-transition-new(slide) { animation: slide-from-right 0.42s cubic-bezier(0.2, 0, 0, 1) both; }
+}
+html:active-view-transition-type(slide-back) {
+  &::view-transition-old(slide) { animation: slide-to-right 0.42s cubic-bezier(0.2, 0, 0, 1) both; }
+  &::view-transition-new(slide) { animation: slide-from-left 0.42s cubic-bezier(0.2, 0, 0, 1) both; }
+}
+@keyframes slide-to-left { to { transform: translateX(-100%); } }
+@keyframes slide-to-right { to { transform: translateX(100%); } }
+@keyframes slide-from-left { from { transform: translateX(-100%); } }
+@keyframes slide-from-right { from { transform: translateX(100%); } }

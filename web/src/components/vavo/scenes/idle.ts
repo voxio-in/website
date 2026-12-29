@@ -1,6 +1,7 @@
 // Long simulations: after minutes with no input. Each run takes new turns; any key ends it
 // (the host stops the kit and draws the first frame), and left alone each one still ends at home.
 
+import { known } from '#/lib/vavo/known'
 import { G, H, HOME, W, type Item, type Kit, type Script } from '../engine'
 import { each, glad, sky, stars } from '../moves'
 import { box, C, dot, p } from '../props'
@@ -14,7 +15,7 @@ const minutes = async (k: Kit, lo: number, hi: number, turn: (n: number) => Prom
 export const IDLE: Record<string, Script> = {
   'the-night-office': async (k) => {
     await sky(k)
-    const plant = k.put('plant', 40, G, { v: 0.5 }), lamp = k.put('lamp', 200, G, { v: 1 }), desk = k.put('table', 150, G, { w: 50 })
+    const plant = k.put('plant', 40, G, { v: 0.5 }), lamp = k.put('lamp', 200, G, { v: 1 }), desk = k.put('table', 150, G, { w: 50, z: -1 })
     await k.all(k.fade(plant, 1, 300), k.fade(lamp, 1, 300), k.fade(desk, 1, 300))
     const jobs = [
       async () => { const br = await k.pop('broom', 30, -2, { on: k.a, s: 0.7 }); for (const x of [k.rnd(40, 200), k.rnd(40, 200)]) await k.walk(x, 60); await k.gone(br) },
@@ -111,8 +112,8 @@ export const IDLE: Record<string, Script> = {
     await k.gone(...fish)
   },
   'lift-operator': async (k) => {
-    const shaft = k.draw(60, 70, () => [0, 1, 2, 3, 4].map((i) => p(`M-30 ${50 - i * 26}H30`, 'none', C.SOFT, 2)).join(''), { z: -2 }); await k.fade(shaft, 1, 200)
-    const floorY = (n: number) => 120 - n * 26
+    const shaft = k.draw(60, 70, () => [0, 1, 2, 3, 4].map((i) => p(`M-30 ${50 - i * 22}H30`, 'none', C.SOFT, 2)).join(''), { z: -2 }); await k.fade(shaft, 1, 200)
+    const floorY = (n: number) => 120 - n * 22
     await k.to(k.a, { x: 60, s: 0.6, y: floorY(0) }, 300)
     let at = 0
     await minutes(k, 180, 420, async () => {
@@ -126,7 +127,7 @@ export const IDLE: Record<string, Script> = {
     await k.gone(shaft); await k.to(k.a, { x: HOME, y: G, s: 1 }, 500)
   },
   'bakery-queue': async (k) => {
-    const counter = k.put('table', 170, G, { w: 70 }); await k.all(k.fade(counter, 1, 200), k.walk(190, 100))
+    const counter = k.put('table', 170, G, { w: 70, z: -1 }); await k.all(k.fade(counter, 1, 200), k.walk(190, 100))
     const learnt = new Map<string, number>()
     await minutes(k, 240, 480, async () => {
       const kinds = ['eyes', 'happy', 'sleep'] as const
@@ -288,7 +289,7 @@ export const IDLE: Record<string, Script> = {
     const insides: Item[] = []
     await minutes(k, 240, 480, async () => {
       insides.forEach((i) => k.drop(i)); insides.length = 0
-      frames.forEach((f) => insides.push(k.put(k.pick(['tree', 'sun', 'face', 'whale', 'house'] as const), 0, 6, { on: f, s: 0.5 })))
+      frames.forEach((f) => { const art = k.pick(['tree', 'sun', 'face', 'whale', 'house'] as const); insides.push(k.put(art, 0, art === 'tree' || art === 'house' ? 12 : 0, { on: f, s: art === 'whale' ? 0.28 : 0.5 })) })
       const f = k.pick(frames); await k.walk(f.x, 50); await k.look(f.x, 50); await k.wait(k.rnd(2000, 5000))
       const art = insides[frames.indexOf(f)]!
       if (art.k === 'face' && k.chance(0.6)) { await k.wait(400); art.t = 'happy'; await k.to(k.a, { wide: 1.2 }, 120); await k.wait(600); art.t = ''; await k.to(k.a, { wide: 1 }, 200) }
@@ -328,13 +329,13 @@ export const IDLE: Record<string, Script> = {
     await k.gone(grid)
   },
   'your-week': async (k) => {
-    const days = Array.from({ length: 7 }, () => k.int(0, 9))
+    const days = (known.week ?? []).map((n) => Math.min(n, 10))
     const street: Item[] = []
     await k.walk(20, 100)
     for (const [i, n] of days.entries()) {
       const hx = 40 + i * 30
       const h = k.put('box3', hx, G - 20, { w: 26, h: 40, c: C.PAPER, z: -1 }); street.push(h); await k.fade(h, 1, 300)
-      for (let j = 0; j < n; j++) { const w = k.put('card', hx - 6 + (j % 2) * 12, G - 34 + Math.floor(j / 2) * 7, { w: 5, h: 4, t: ' ', c: C.GOLD, z: 0 }); street.push(w); await k.wait(120) }
+      for (let j = 0; j < n; j++) { const w = k.put('card', hx - 6 + (j % 2) * 12, G - 34 + Math.floor(j / 2) * 7, { w: 5, h: 4, t: ' ', c: C.GOLD, z: -1 }); street.push(w); await k.wait(120) }
       await k.walk(hx, 50); await k.wait(k.rnd(10000, 30000))
     }
     await glad(k); await k.wait(20000); await k.gone(...street)
@@ -352,7 +353,7 @@ export const IDLE: Record<string, Script> = {
     const boat = k.put('boat', 120, 104, { s: 1.2, z: 1 }); await k.all(k.fade(sea, 1, 400), k.fade(boat, 1, 400)); await k.to(k.a, { y: 94, s: 0.6 }, 300)
     const harbour = k.put('tower', 400, G, { s: 1.4, z: -1 })
     const dark = k.put('sky', 120, 75, { c: C.NIGHT, o: 0, z: -20 })
-    await k.during(1200, (t) => { harbour.x = 400 - t * 220; dark.o = Math.max(0, Math.sin(t * 6.283 * 8)) * 0.8; boat.r = Math.sin(k.time * 1.3) * 5; k.a.r = boat.r; k.a.x = 120 + Math.sin(k.time * 0.3) * 6 })
+    await k.during(1_200_000, (t) => { harbour.x = 400 - t * 220; dark.o = Math.max(0, Math.sin(t * 6.283 * 8)) * 0.8; boat.r = Math.sin(k.time * 1.3) * 5; k.a.r = boat.r; k.a.x = 120 + Math.sin(k.time * 0.3) * 6 })
     await glad(k); await k.gone(harbour, boat, sea, dark); await k.to(k.a, { y: G, s: 1, r: 0 }, 400)
   },
   'eclipse-night': async (k) => {

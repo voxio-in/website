@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 
 import { Button } from '#/components/site/Button'
+import { asset } from '#/lib/asset'
 import { calm } from '#/lib/motion'
 import { LINKS, type Field, type Form, type Sample } from '#/lib/samples'
 import { noteTried } from '#/lib/tried'
@@ -214,14 +215,16 @@ export default function FormDemo({ ref, form, samples, tried }: {
 
   return (
     <div className="vx-demo" ref={root}>
-      <div className="vx-demo-say" ref={top}>
+      {/* Before it starts there is nothing to report: the request and the running line appear with the run. */}
+      <div className="vx-demo-say" ref={top} data-idle={phase === 'idle' || undefined}>
         <div>
-          <p className="vx-fine">You: {now.ask}</p>
-          <p className="vx-demo-line" ref={said} role="status" aria-live="polite">{line || 'Ready to fill the form below.'}</p>
+          {phase === 'idle' ? null : <p className="vx-demo-ask"><span>What the person said</span>&ldquo;{now.ask}&rdquo;</p>}
+          <p className="vx-demo-line" ref={said} role="status" aria-live="polite">{line}</p>
         </div>
         {phase === 'run'
           ? <Button tone="line" small onClick={stop}>Stop</Button>
-          : <Button tone={phase === 'idle' ? 'ink' : 'line'} small onClick={() => void start(now)}>{phase === 'idle' ? 'Start' : 'Show me again'}</Button>}
+          : phase === 'idle' ? null /* the page's own button starts it; one button per action */
+          : <Button tone="line" small onClick={() => void start(now)}>Show me again</Button>}
       </div>
 
       <div className="vx-demo-page">
@@ -231,7 +234,7 @@ export default function FormDemo({ ref, form, samples, tried }: {
             <h3>How can we help you today?</h3>
             <ul className="vx-demo-links">
               {LINKS.map((l) => (
-                <li key={l}><button type="button" data-at={l} data-hot={hot === l || undefined} onClick={() => openByHand(l)}>{l}</button></li>
+                <li key={l}><button type="button" data-at={l} data-hot={hot === l || undefined} data-start={(phase === 'idle' && l === form.title) || undefined} onClick={() => (phase === 'idle' && l === form.title ? void start(now) : openByHand(l))}>{l}</button></li>
               ))}
             </ul>
           </div>
@@ -259,7 +262,8 @@ export default function FormDemo({ ref, form, samples, tried }: {
         )}
       </div>
 
-      <p className="vx-fine">A prepared example on a made-up website. The real one can make mistakes. Undo any step. Nothing is sent until you confirm.</p>
+      {/* The page above is the screen; this is the desk it stands on. */}
+      <img className="vx-demo-desk" src={asset('/assets/products/stand.webp')} width={2200} height={1228} alt="" />
 
       {samples.length > 1 ? (
         <div className="vx-demo-more">

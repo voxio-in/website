@@ -464,7 +464,7 @@ export default function WebActionRoom({ fixed }: { fixed?: { surface: SurfaceId;
                 </g>
               </svg>
             </span>
-            <span className="wa-room-k">Voxio Agents is driving</span>
+            <span className="wa-room-k">VoxioAgents is driving</span>
             <span className="wa-room-site">{surface.site}</span>
             <span className="wa-room-right">
               {left !== null ? (

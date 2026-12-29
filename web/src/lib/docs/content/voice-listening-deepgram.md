@@ -36,7 +36,7 @@ The AI won’t see them either, so don’t use it if the agent needs the number.
 @set diarize | Tell speakers apart | `true` or `false` | `false` | Marks who is speaking when several people share one line.
 @set interim-results | Live partial results | `true` or `false` | `true` | Sends words while the person is still talking.
 Leave it on. Interruptions depend on it.
-@set vad-events | Speech-start events | `true` or `false` | `false` | Tells Voxio the moment speech begins. Leave it as it is.
+@set vad-events | Speech-start events | `true` or `false` | `false` | Tells VoxioAgents the moment speech begins. Leave it as it is.
 
 ## Common mistakes
 

@@ -29,7 +29,7 @@ await voxio.flows.update("YOUR_FLOW_KEY", {
 Deepgram Nova and Deepgram Flux share the service `deepgram-streaming`. The model decides which of the two you get.
 @set model | Which model | a model’s name | required | Pick one from the provider’s page.
 
-You never set the sound format. Voxio picks the right one for a phone or a browser.
+You never set the sound format. VoxioAgents picks the right one for a phone or a browser.
 
 ## Words it should never mishear
 

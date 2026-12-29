@@ -7,6 +7,7 @@ import { accentById, DEFAULT_ACCENT, type AccentId } from '#/lib/accents'
 import { demoById, type DemoId } from '#/lib/demos'
 import { db, withDb } from '#/server/db'
 import { demoOn } from '#/server/demos'
+import { avatarFlowKey, ownFlowCustoms, sessionDemo } from '#/server/voice/avatarFlows'
 import { completeNodes } from '#/server/voice/completeNodes'
 import { buildSampleSiteCustoms } from '#/server/voice/webActionCustoms'
 import { buildRoomCustoms } from '#/server/voice/roomCustoms'
@@ -16,9 +17,7 @@ import { participantsFor, webnavAvatarCustoms, webnavFaceDemo } from '#/server/v
 
 
 const FLOW_API_KEY = process.env.VX_FLOW_API_KEY || ''
-/* The avatar demos run on the account key. It stays on the server: the room
-   gets a placeholder, and /api/rtc-proxy signs its two setup requests. */
-const HAS_AVATAR_KEY = !!(process.env.VOXIO_USER_API_KEY && process.env.VX_FLOW_API_KEY)
+/* A talk with a face gets a placeholder key: /api/rtc-proxy signs its two setup requests. */
 const PROXIED = 'proxied'
 
 const MAX_PER_IP_PER_DAY = Number(process.env.ROOM_LIMIT_PER_IP_DAY) || 6
@@ -49,7 +48,7 @@ function clientIp(): string | null {
 
 
 export const startRoomSession = createServerFn({ method: 'POST' })
-  .inputValidator((data: { demo: string; accent?: string; avatar?: boolean; greet?: boolean }) => data)
+  .inputValidator((data: { demo: string; accent?: string; avatar?: boolean; greet?: boolean; house?: boolean }) => data)
   .handler(async ({ data }): Promise<RoomStart> => {
     const id = data.demo || ''
     // Round-tripped through accentById so an unknown id from the wire falls
@@ -64,7 +63,9 @@ export const startRoomSession = createServerFn({ method: 'POST' })
     const video = isPageDriver ? data.avatar === true : data.avatar !== false && (demo?.video ?? false)
     const server = video ? AVATAR_VOICEBOT : SERVERS.voicebot
 
-    if (!(video ? HAS_AVATAR_KEY : FLOW_API_KEY) || !server) {
+    const saved = demo ? sessionDemo(demo.id, video && data.house === true) : video ? webnavFaceDemo(id) : id
+
+    if (!(video ? avatarFlowKey(saved) : FLOW_API_KEY) || !server) {
       return {
         ok: false,
         reason: video
@@ -91,8 +92,8 @@ export const startRoomSession = createServerFn({ method: 'POST' })
     const row = await withDb(() =>
       db.roomSession.create({
         data: {
-          // `:face` marks a web-nav session the rtc proxy may sign with the avatar key
-          demo: isPageDriver ? (video ? webnavFaceDemo(id) : id) : demo!.id,
+          // `:face` marks a web-nav session the rtc proxy may sign with the avatar key, `:home` one on a flow of Home's house
+          demo: saved,
           ip,
           userAgent: getRequest().headers.get('user-agent'),
         },
@@ -100,6 +101,7 @@ export const startRoomSession = createServerFn({ method: 'POST' })
     )
 
     const base = process.env.PUBLIC_URL || ''
+    const own = video && !isPageDriver ? ownFlowCustoms(saved) : null
     const webhookUrl = base ? `${base.replace(/\/+$/, '')}/api/room-webhook` : ''
 
     return {
@@ -109,7 +111,7 @@ export const startRoomSession = createServerFn({ method: 'POST' })
       apiKey: video ? PROXIED : FLOW_API_KEY,
       proxy: video,
       customs: completeNodes({
-        ...withFace(
+        ...(own ?? withFace(
           opened(
             (id === 'wa-clinic' && data.avatar === false
               ? buildSampleSiteCustoms(webhookUrl)
@@ -117,7 +119,7 @@ export const startRoomSession = createServerFn({ method: 'POST' })
             data.greet !== false,
           ),
           isPageDriver && video,
-        ),
+        )),
         // The privacy page says demo audio isn't stored. The voice server records unless told not to.
         recording: false,
       }) as Json,

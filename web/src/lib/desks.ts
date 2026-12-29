@@ -1,6 +1,6 @@
 // The desks you can ring from the /calling page.
 
-export type DeskId = 'university' | 'school' | 'opd' | 'hotel' | 'nsdc' | 'lab'
+export type DeskId = 'university' | 'school' | 'opd' | 'hotel' | 'nsdc' | 'lab' | 'clinic'
 
 export type Desk = {
   id: DeskId
@@ -59,6 +59,17 @@ export const DESKS: Desk[] = [
       'Interrupt it — see what it does.',
       'Try to reassure it before you have the history.',
     ],
+  },
+  /* The one on the Phone agent page's first screen (components/site/PickUp). */
+  {
+    id: 'clinic',
+    label: 'Clinic',
+    role: 'Reception',
+    blurb: 'Answers for an eye clinic after hours: books a check-up, and writes down what it does not know for the team.',
+    orgLabel: 'Which clinic are you asking about?',
+    orgPlaceholder: 'Your clinic',
+    defaultBrand: 'the clinic',
+    asks: ['I need an eye check-up.', 'Kitna time lagega?', 'What are the fees?'],
   },
   {
     id: 'hotel',

@@ -25,5 +25,8 @@ export async function viewer(): Promise<Viewer | null> {
   return known
 }
 
+/** The page came with the answer from the server: the first click needn't ask for it again. */
+export const keepViewer = (viewer: Viewer) => { kept ??= { at: Date.now(), viewer } }
+
 /** After signing out, or when the person's details change. */
 export const forgetViewer = () => { kept = null }

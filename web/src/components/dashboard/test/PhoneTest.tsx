@@ -10,7 +10,7 @@ import Icon from '../Icon'
 import { showsData, unwire } from '#/lib/dashboard/client'
 import type { FlowDoc, TestCall, TestSetup, TestTurn } from '#/lib/dashboard/types'
 import { cancelTestCall, startTestCall, testCallStatus } from '#/server/dashboard/api'
-import LivePanel, { type LiveState } from './LivePanel'
+import LivePanel, { type LiveState, type Who } from './LivePanel'
 import type { WireLog } from './wire'
 
 export type PhoneResult = { sessionId: string; type: 'phone'; startTime: string; seconds: number; status: string; transcript: TestTurn[]; to: string }
@@ -30,12 +30,13 @@ const ENDED_TEXT: Partial<Record<TestCall['status'], string>> = {
 const liveState = (s: TestCall['status']): LiveState =>
   s === 'in-progress' ? 'in-call' : ENDED.has(s) ? 'ended' : 'ringing'
 
-export default function PhoneTest({ flow, setup, customs, blocked, log, onLive, onDone }: {
+export default function PhoneTest({ flow, setup, customs, blocked, who, log, onLive, onDone }: {
   flow: FlowDoc
   setup: TestSetup
   customs?: Record<string, unknown>
   /** The flow is missing something a call needs; the page says what. */
   blocked?: boolean
+  who?: Who
   /** Records what is sent and received, for the code view. */
   log: WireLog
   onLive: (live: boolean) => void
@@ -135,7 +136,7 @@ export default function PhoneTest({ flow, setup, customs, blocked, log, onLive, 
         </p>
       )}
 
-      <div className="db-knobs">
+      {!live && <><div className="db-knobs">
         <div className="db-knob-row">
           <Label>Your number</Label>
           <div className="db-knob-ctl">
@@ -159,11 +160,12 @@ export default function PhoneTest({ flow, setup, customs, blocked, log, onLive, 
         </button>
         {err && <span className="db-err-text">{err}</span>}
         {call && ENDED.has(call.status) && ENDED_TEXT[call.status] && <span className="db-muted">{ENDED_TEXT[call.status]}</span>}
-      </div>
+      </div></>}
 
       {call && (
         <LivePanel
           voice
+          who={who}
           showData={showsData(flow)}
           state={liveState(call.status)}
           startedAt={startedAt}

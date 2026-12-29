@@ -1,13 +1,13 @@
-// Ask Voxio's follow-up list and CSV download. Caller numbers come here straight from the
+// Ask VAvo's follow-up list and CSV download. Caller numbers come here straight from the
 // server; the model only sees counts and examples without them.
 
 import { useContext } from 'react'
 import { DownloadIcon, PhoneIcon } from 'lucide-react'
+import { fmtDate, fmtLength } from '#/lib/dashboard/format'
 import { OpenRef } from './Markdown'
 
 export type FollowUps = { title: string; total: number; calls: { call: string; when: string; caller: string; seconds: number; recorded: Record<string, unknown>; last_caller_line: string }[] }
 
-const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 const show = (v: unknown) => (v === true ? 'yes' : v === false ? 'no' : typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v ?? ''))
 
 export function FollowUpsCard({ data }: { data: FollowUps }) {
@@ -21,7 +21,7 @@ export function FollowUpsCard({ data }: { data: FollowUps }) {
           <li key={c.call}>
             <div className="as-leads-row">
               <strong>{c.caller || 'Unknown number'}</strong>
-              <span>{when(c.when)} · {Math.floor(c.seconds / 60)}:{String(c.seconds % 60).padStart(2, '0')}</span>
+              <span>{fmtDate(c.when)} · {fmtLength(c.seconds)}</span>
               <button type="button" className="db-btn db-btn-sm" onClick={() => open(c.call)}>Open call</button>
             </div>
             {Object.keys(c.recorded).length > 0 && <div className="as-leads-vals">{Object.entries(c.recorded).map(([k, v]) => <span key={k}>{k.replace(/_/g, ' ')}: <b>{show(v)}</b></span>)}</div>}

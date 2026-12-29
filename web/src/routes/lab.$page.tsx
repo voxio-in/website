@@ -1,4 +1,4 @@
-// The web-navigation test site, for the Voxio team. A small clinic website with
+// The web-navigation test site, for the VoxioAgents team. A small clinic website with
 // five pages. It runs the SDK's own web actions (matching, page snapshot,
 // results, resume), unlike /webnav and the Test tab, which use `webActions:
 // false`. Links between pages are plain <a href>, so each one is a full page

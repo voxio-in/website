@@ -1,11 +1,15 @@
+import { TableSearch } from '#/components/dashboard/TableCard'
+import { MoreList, matching, SEARCH_FROM } from '#/components/dashboard/MoreList'
+import { When } from '#/components/dashboard/When'
+import { plural, initial } from '#/lib/dashboard/format'
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { CopyIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 
 import Icon, { type IconName } from '#/components/dashboard/Icon'
-import { BusyFace, Dialog, Notice } from '#/components/dashboard/ui'
+import { BusyFace, Dialog, DialogActions, Notice } from '#/components/dashboard/ui'
 import { undoToast } from '#/components/ui/halo-toast'
-import { fmtDate, unwire } from '#/lib/dashboard/client'
+import { unwire } from '#/lib/dashboard/client'
 import type { Avatar } from '#/lib/dashboard/types'
 import { FaceMedia } from '#/components/dashboard/kit/FaceMedia'
 import { FaceUpload } from '#/components/dashboard/kit/FaceUpload'
@@ -16,7 +20,6 @@ import { getFaceLibrary, type FaceLibrary } from '#/server/dashboard/api'
 
 export const Route = createFileRoute('/dashboard/avatars')({
   staleTime: 30_000,
-  pendingMs: 800,
   // Faces and the flows that use them, in two small queries; not the whole account.
   loader: async () => unwire<FaceLibrary>(await getFaceLibrary({ data: { scope: 'all' } })),
   component: Avatars,
@@ -30,8 +33,6 @@ const TIPS: { icon: IconName; title: string; text: string }[] = [
 ]
 
 const SCOPES = [{ value: 'mine', label: 'Mine' }, { value: 'all', label: 'Everyone’s' }] as const
-// Past this many faces a search helps; below it, it's clutter.
-const SEARCH_FROM = 8
 
 type Group = { key: string | null; name: string; faces: Avatar[] }
 
@@ -94,8 +95,8 @@ function Avatars() {
 
   const mine = all.filter((a) => !a.owner)
   const inScope = (scope === 'all' ? all : mine).filter((a) => !gone.has(a.uuid))
-  const needle = q.trim().toLowerCase()
-  const shown = needle ? inScope.filter((a) => `${a.label} ${(a.usedBy ?? []).map((f) => f.name).join(' ')}`.toLowerCase().includes(needle)) : inScope
+  const needle = q.trim()
+  const shown = matching(inScope, q, (a) => `${a.label} ${(a.usedBy ?? []).map((f) => f.name).join(' ')}`)
   const groups = groupFaces(shown)
   const empty = !mine.length && !(scope === 'all' && all.length)
   const showUpload = adding || empty
@@ -103,7 +104,10 @@ function Avatars() {
   return (
     <div className="db-page db-avatars">
       <header className="db-pagehead">
-        <div><h1 className="db-h1">Faces</h1></div>
+        <div>
+          <h1 className="db-h1">Faces</h1>
+          <p className="db-sub">The people your agents look like on video calls.</p>
+        </div>
         {!empty && (
           <div className="db-pagehead-side">
             {admin && <SegmentTabs label="Whose faces" value={scope} options={SCOPES} onChange={setScope} />}
@@ -145,27 +149,22 @@ function Avatars() {
       {!empty && (
         <>
           {inScope.length > SEARCH_FROM && (
-            <label className="db-tsearch db-avatars-search">
-              <Icon name="search" size={18} />
-              <input placeholder="Search by face or agent" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search faces" />
-            </label>
+            <div className="db-finder"><TableSearch value={q} onChange={setQ} placeholder={`Search ${plural(inScope.length, 'face')} by name or agent`} /></div>
           )}
           {!shown.length && <p className="db-muted db-avatars-none">{needle ? 'No faces match. Try another name.' : 'No faces here yet.'}</p>}
-          {groups.map((g) => (
+          <MoreList key={scope} items={groups} as="div" className="db-stack">{(g) => (
             <section key={g.key ?? 'unused'} className="db-facegroup" aria-label={g.name}>
               <h2 className="db-facegroup-title">
                 {g.key ? (
-                  <Link to="/dashboard/flows/$flowId/avatar" params={{ flowId: g.key }}>{g.name}<Icon name="back" size={18} className="db-flip" /></Link>
+                  <Link to="/dashboard/flows/$flowId/avatar" params={{ flowId: g.key }}><span className="db-name" title={g.name}>{g.name}</span><Icon name="back" size={18} className="db-flip" /></Link>
                 ) : <span>{g.name}</span>}
-                <span className="db-muted">{g.faces.length} face{g.faces.length === 1 ? '' : 's'}</span>
+                <span className="db-muted db-whencell">{plural(g.faces.length, 'face')}</span>
               </h2>
-              <div className="db-facegrid">
-                {g.faces.map((a) => (
+              <MoreList items={g.faces} as="div" className="db-facegrid">{(a) => (
                   <FaceCard key={a.uuid} a={a} here={g.key} busy={deleting.has(a.uuid)} onPlay={() => setPlaying(a)} onDelete={() => remove(a)} />
-                ))}
-              </div>
+              )}</MoreList>
             </section>
-          ))}
+          )}</MoreList>
         </>
       )}
 
@@ -188,12 +187,7 @@ function Avatars() {
             {confirm.usedBy!.map((f) => <li key={f.key}><Link to="/dashboard/flows/$flowId/avatar" params={{ flowId: f.key }}>{f.name}</Link></li>)}
           </ul>
           <p className="db-confirm-text db-muted">Their video calls lose this face until you choose another on their Face page.</p>
-          <div className="db-dialog-split is-two">
-            <button type="button" className="db-gbtn" onClick={() => setConfirm(null)}>Keep it</button>
-            <button type="button" className="db-gbtn is-danger" onClick={() => { const a = confirm; setConfirm(null); remove(a, true) }}>
-              <Icon name="trash" size={18} />Delete anyway
-            </button>
-          </div>
+          <DialogActions danger cancel="Keep it" onCancel={() => setConfirm(null)} onAction={() => { const a = confirm; setConfirm(null); remove(a, true) }} action="Delete anyway" />
         </Dialog>
       )}
     </div>
@@ -206,16 +200,16 @@ function FaceCard({ a, here, busy, onPlay, onDelete }: { a: Avatar; here: string
   return (
     <div className={`db-facecard${busy ? ' is-deleting' : ''}`} aria-busy={busy}>
       <button type="button" className="db-facecard-media" disabled={!a.preview} onClick={onPlay} aria-label={`Play ${a.label || 'face'}`}>
-        {a.preview ? <FaceMedia src={a.preview} type={a.previewType} /> : <span>{(a.label || '?').slice(0, 1).toUpperCase()}</span>}
+        {a.preview ? <FaceMedia src={a.preview} type={a.previewType} /> : <span>{initial(a.label)}</span>}
         {a.preview && <span className="db-lookrow-play" aria-hidden><Icon name="play" size={20} /></span>}
       </button>
       <div className="db-facecard-body">
-        <b>{a.label || 'Unnamed'}</b>
+        <b className="db-name" title={a.label}>{a.label || 'Unnamed'}</b>
         <span className="db-muted">
           {a.owner ? `${a.owner}’s · ` : ''}
           {others.length ? <>Also on {others.map((f, i) => (
             <span key={f.key}>{i ? ', ' : ''}<Link to="/dashboard/flows/$flowId/avatar" params={{ flowId: f.key }} className="db-textlink">{f.name}</Link></span>
-          ))}</> : `Added ${fmtDate(a.created_at)}`}
+          ))}</> : <>Added <When day at={a.created_at} /></>}
         </span>
       </div>
       <div className="db-facecard-actions">

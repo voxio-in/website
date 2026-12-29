@@ -11,16 +11,18 @@ import {
   type MuthuFrame,
 } from "./muthuPrompt";
 
+// Both moods rest on the one clip: Home hands over to its first frame (components/site/Doors), and a
+// second clip would be a different picture of him.
 export const MUTHU_FACES: { uuid: string; label: MuthuFrame; usage: string }[] =
   [
     {
-      uuid: "11f6dbe7-797c-4a1b-8da1-12164c5dfeae",
+      uuid: "334c6184-8614-4e2b-9080-9ae931d60bbc",
       label: "main",
       usage:
         "default and idle — agitated, hostile, shouting. The session opens here.",
     },
     {
-      uuid: "de60e205-5aff-49e4-809d-bd51679ed65c",
+      uuid: "334c6184-8614-4e2b-9080-9ae931d60bbc",
       label: "normal",
       usage:
         "guarded but no longer shouting — only once the officer has de-escalated him, and revertible.",

@@ -1,3 +1,4 @@
+import { CopyButton, ExpandButton } from '#/components/dashboard/kit/ExpandButton'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 
@@ -22,7 +23,6 @@ const mask = (s: string) => `${s.slice(0, 8)}${'•'.repeat(16)}${s.slice(-4)}`
 function Webhook() {
   const { draft, set, dirty, commit, reset, status } = useDraft(['webhook-url', 'webhook-secret', 'webhook-events'])
   const [shown, setShown] = useState(false)
-  const [copied, setCopied] = useState(false)
   const url = (draft['webhook-url'] as string) ?? ''
   const secret = draft['webhook-secret'] as string | undefined
   const events = (draft['webhook-events'] as string[] | undefined) ?? EVENTS.map((e) => e.key)
@@ -51,21 +51,16 @@ function Webhook() {
           </div>
 
           <div className="db-knob-row">
-            <Label info="Check this signature on your server to be sure a request really came from Voxio.">Signing secret</Label>
+            <Label info="Check this signature on your server to be sure a request really came from VoxioAgents.">Signing secret</Label>
             <div className="db-knob-ctl">
               {secret ? (
                 <div className="db-keychip db-secretchip">
                   <code>{shown ? secret : mask(secret)}</code>
-                  <button className="db-iconbtn" onClick={() => setShown(!shown)} title={shown ? 'Hide' : 'Reveal'} aria-label={shown ? 'Hide secret' : 'Reveal secret'}>
-                    <Icon name={shown ? 'eyeOff' : 'eye'} size={18} />
-                  </button>
-                  <button className="db-iconbtn" title="Copy" aria-label="Copy secret"
-                    onClick={() => { navigator.clipboard?.writeText(secret); setCopied(true); setTimeout(() => setCopied(false), 1200) }}>
-                    <Icon name={copied ? 'check' : 'copy'} size={18} />
-                  </button>
-                  <button className="db-iconbtn" title="Make a new secret" aria-label="Make a new secret" onClick={() => set('webhook-secret', newSecret())}>
-                    <Icon name="rotate" size={18} />
-                  </button>
+                  <span className="db-btngroup" role="group" aria-label="Signing secret">
+                    <ExpandButton icon={<Icon name={shown ? 'eyeOff' : 'eye'} size={18} />} label={shown ? 'Hide' : 'Reveal'} onClick={() => setShown(!shown)} />
+                    <CopyButton text={secret} />
+                    <ExpandButton icon={<Icon name="rotate" size={18} />} label="Replace" title="Make a new secret" onClick={() => set('webhook-secret', newSecret())} />
+                  </span>
                 </div>
               ) : (
                 <button className="db-btn db-btn-icon" onClick={() => set('webhook-secret', newSecret())}><Icon name="bolt" size={16} />Create secret</button>

@@ -24,14 +24,19 @@ export type NimcCustomsOptions = {
   brand?: string;
   /** Overrides the call webhook; the browser room posts to its own. */
   webhookUrl?: string;
+  /** `caller`: answer in the language of the caller's last sentence, instead of Hinglish. */
+  language?: "hinglish" | "caller";
 };
 
 export function buildNimcCustoms({
   desk = "university",
   brand,
   webhookUrl = NIMC_WEBHOOK_URL,
+  language = "hinglish",
 }: NimcCustomsOptions = {}) {
   const org = brand || "";
+  const follow = language === "caller";
+  const inWords = follow ? "in the same language as the caller's last sentence (English for English, Hinglish for Hindi or a mix)" : "in Hinglish";
   return {
     "warmup-agent": true,
     "streaming-grace-ms": 2500,
@@ -75,7 +80,9 @@ export function buildNimcCustoms({
               },
               prompt_template: "base_llm",
               system_prompt:
-                "You are a quick acknowledgment assistant. Respond with ONLY 2-3 words max like: 'Okay', 'Got it', 'Sure', 'Bilkul', 'Theek hai'. Be brief and natural in Hinglish.",
+                follow
+                  ? "You are a quick acknowledgment assistant. Respond with ONLY 1-3 words. If the caller spoke English, use English only: 'Okay', 'Got it', 'Sure'. If they spoke Hindi or mixed Hindi and English: 'Bilkul', 'Theek hai', 'Ji haan'."
+                  : "You are a quick acknowledgment assistant. Respond with ONLY 2-3 words max like: 'Okay', 'Got it', 'Sure', 'Bilkul', 'Theek hai'. Be brief and natural in Hinglish.",
               service: "groq",
               model: "openai/gpt-oss-20b",
               history_key: "conversation_history_prev",
@@ -85,7 +92,7 @@ export function buildNimcCustoms({
               llm_return_type: {
                 speak: {
                   type: "str",
-                  description: "Brief 2-3 word acknowledgment in Hinglish.",
+                  description: `Brief 1-3 word acknowledgment ${inWords}.`,
                 },
                 hangup: {
                   type: "bool",
@@ -118,7 +125,7 @@ export function buildNimcCustoms({
                 speak: {
                   type: "str",
                   description:
-                    "The full conversational response in Hinglish that seamlessly follows the quick acknowledgment. Natural, warm, and logically complete.",
+                    `The conversational response ${inWords} that seamlessly follows the quick acknowledgment. Natural, warm, and logically complete.`,
                 },
                 hangup: {
                   type: "bool",

@@ -2,7 +2,7 @@ The agent can have a face that speaks with it. Visitors see a person who listens
 
 ## How it works
 
-You upload a photo or a short video of a face. When the agent speaks, Voxio moves the mouth to match the words. When it listens, the face stays alive and waits.
+You upload a photo or a short video of a face. When the agent speaks, VoxioAgents moves the mouth to match the words. When it listens, the face stays alive and waits.
 
 @path Upload a face > *Give it to the agent* > Put it on your site
 
