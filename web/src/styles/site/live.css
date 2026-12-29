@@ -90,34 +90,6 @@
 .vx-words { max-width: 26em; min-height: calc(2 * 1.45em + 26px); margin: 14px auto 0; padding: 13px 24px; border-radius: 18px; background: var(--ink); color: var(--on-ink); font-size: 19px; line-height: 1.45; text-wrap: balance; }
 .vx-words b { font-weight: 600; color: var(--gold); }
 
-.vx-talkbar { margin-top: 14px; }
-.vx-talkbar-turn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 16px; color: var(--soft); }
-.vx-talkbar-turn[hidden] { display: none; }
-.vx-talkbar-turn::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); }
-.vx-talkbar-turn:has([data-speaking])::before { background: var(--gold); }
-.vx-talkbar-clock { font-variant-numeric: tabular-nums; }
-.vx-talkbar-clock::before { content: "·"; margin-right: 8px; }
-.vx-talkbar-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
-.vx-talkbar-row button { min-height: 48px; padding: 0 20px; border: 1px solid var(--edge); border-radius: 99px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; cursor: pointer; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
-@media (hover: hover) { .vx-talkbar-row button:hover { background: var(--mist); } }
-.vx-talkbar-row button[aria-pressed="true"], .vx-talkbar-row .vx-talkbar-end { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
-@media (hover: hover) { .vx-talkbar-row .vx-talkbar-end:hover, .vx-talkbar-row button[aria-pressed="true"]:hover { background: #1b5059; } }
-
-.vx-say { display: flex; gap: 8px; max-width: 32em; margin: 12px auto 0; }
-.vx-say input { flex: 1; min-width: 0; min-height: 52px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 99px; background: var(--paper); color: var(--ink); font: inherit; font-size: 17px; }
-.vx-say button { flex: none; min-height: 52px; padding: 0 22px; border: 0; border-radius: 99px; background: var(--ink); color: var(--on-ink); font: inherit; font-size: 17px; cursor: pointer; }
-.vx-say button:disabled { opacity: 0.5; cursor: default; }
-
-.vx-after { max-width: 36em; margin: 12px auto 0; }
-.vx-after details { text-align: left; }
-.vx-after summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; text-decoration: underline 2px var(--gold); text-underline-offset: 6px; }
-.vx-after summary::-webkit-details-marker { display: none; }
-.vx-after h3 { margin-top: 14px; font-size: 20px; }
-.vx-after ul { margin: 8px 0 0; padding-left: 1.1em; list-style: disc; }
-.vx-after li + li { margin-top: 6px; }
-.vx-after-text { white-space: pre-line; }
-.vx-after-share { display: block; margin: 4px auto 0; }
-
 /* A whole session, for people who would rather watch than talk. */
 .vx-watch { margin-top: 38px; text-align: center; }
 .vx-watch .vx-stage { margin-top: 0; }
@@ -132,10 +104,3 @@
 .vx-live .vx-words { display: grid; place-content: center; max-width: none; margin: 0; background: rgba(255, 255, 255, 0.07); color: #fff; font-size: 17px; }
 .vx-live .room-actions { align-items: center; column-gap: 20px; }
 .vx-live .vx-words b { color: #f2bd4f; }
-.vx-live .vx-talkbar-turn { color: #d3dddd; }
-.vx-live .vx-talkbar-row button { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
-@media (hover: hover) { .vx-live .vx-talkbar-row button:hover { background: rgba(255, 255, 255, 0.1); } }
-.vx-live .vx-talkbar-row button[aria-pressed="true"], .vx-live .vx-talkbar-row .vx-talkbar-end { border-color: #f4f8f8; background: #f4f8f8; color: #07181c; }
-.vx-live .vx-say input { border-color: rgba(255, 255, 255, 0.28); background: #04161a; color: #fff; }
-.vx-live .vx-say button { background: #f4f8f8; color: #07181c; }
-.vx-live :is(.vx-after, .vx-after h3, .room-actions .vx-link) { color: #fff; }

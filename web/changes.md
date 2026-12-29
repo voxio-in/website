@@ -5017,3 +5017,11 @@ Measured, no guessing (no paid calls):
 - Admins see new messages: a number beside their name and on Messages, and a line on the dashboard's Home (`lib/dashboard/newMessages.ts`, asked once a minute, kept per browser). Email alerts: later.
 - Docs is in the public menu.
 - Only the person, the telephone or a room's name can be clicked on Home, /avatar and /calling. Before, the whole picture started a talk.
+
+## 2026-12-29: one minute, then send them on
+
+- A talk on the site lasts one minute (`SITE_SECONDS` in `lib/meet.ts`; `ROOM_MAX_SECONDS` in `.env` is no longer read). At zero the person finishes the sentence first.
+- After it: `AfterTalk`, one card for every talk. "Send her to a colleague" makes a link and copies a ready message in one press, with nothing to fill in; beside it one box to ask us. "Talk again" is gone.
+- The link opens `/meet/<code>`: only that person, five minutes, three talks, 30 days, and a click anywhere on the picture starts it. Then a form of its own, with an example that fits the person they met. The page never says why they get more time or that a colleague sent them. Links are `DemoLink` rows with `site = guest`; ten a day per visitor. Messages arrive as "After a talk" and "Sent by a colleague".
+- New talk controls (`TalkBar`): a gold line runs out with the time, the microphone is gold on your turn and glows when it hears you. Both sides show as message bubbles.
+- Pictures and films that fail to load from the asset host load from the site itself (`ASSET_GUARD` in `lib/asset.ts`).

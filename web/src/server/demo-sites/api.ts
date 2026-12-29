@@ -5,7 +5,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 import { currentUser } from '#/server/session.server'
 import { hasLabs } from '#/server/dashboard/store.server'
-import { AGENT, SESSION, createLink, endLink, liveLinks } from '#/server/links.server'
+import { AGENT, GUEST, SESSION, createLink, endLink, liveLinks } from '#/server/links.server'
 import { siteOrigin } from '#/server/origin.server'
 import { DEMO_SITES, isDemoSite, labFlowKey } from './sites.server'
 
@@ -27,7 +27,7 @@ export const listDemoSites = createServerFn({ method: 'GET' }).handler(async ():
   const me = await admin()
   if (!me) return { ok: false, reason: 'Only the VoxioAgents team can do this.' }
   const base = siteOrigin()
-  const rows = await liveLinks(me, { site: { notIn: [AGENT, SESSION] } })
+  const rows = await liveLinks(me, { site: { notIn: [AGENT, SESSION, GUEST] } })
   return { ok: true, data: { sites: DEMO_SITES.map(({ id, name, what }) => ({ id, name, what })), links: rows.map((r) => view(r, base)) } }
 })
 

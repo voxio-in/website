@@ -4,7 +4,7 @@
 
 import { useEffect, useRef } from 'react'
 
-import { asset } from '#/lib/asset'
+import { asset, loadImage } from '#/lib/asset'
 import { calm } from '#/lib/motion'
 
 const ANGLES = 40
@@ -36,12 +36,7 @@ export default function DoorLeaf({ door, to, near, wait = 0, onOpen }: {
 
   useEffect(() => {
     if (!near) return
-    angles.current ??= Promise.all(Array.from({ length: ANGLES }, async (_, n) => {
-      const i = new Image()
-      i.src = src(door, n)
-      await i.decode()
-      return i
-    }))
+    angles.current ??= Promise.all(Array.from({ length: ANGLES }, (_, n) => loadImage(src(door, n))))
     let frame = 0
     let gone = false
     const from = now.current

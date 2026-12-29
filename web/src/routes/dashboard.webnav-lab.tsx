@@ -3,7 +3,7 @@
 // actions, so this is where web navigation is tested end to end. Admins only
 // (the rail hides it and /lab checks again).
 
-import { copyText } from '#/lib/dashboard/copy'
+import { copyText } from '#/lib/copy'
 import { fmtDate, fmtTime } from '#/lib/dashboard/format'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'

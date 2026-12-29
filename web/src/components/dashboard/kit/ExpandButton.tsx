@@ -4,7 +4,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 import Icon from '#/components/dashboard/Icon'
-import { useCopy } from '#/lib/dashboard/copy'
+import { useCopy } from '#/lib/copy'
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
   icon: ReactNode

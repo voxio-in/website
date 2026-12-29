@@ -1,6 +1,6 @@
 // The document every route is drawn in, and the menu the public pages share.
 
-import { ASSETS_URL } from '#/lib/asset'
+import { ASSET_GUARD, ASSETS_URL } from '#/lib/asset'
 import { useEffect, useState } from 'react'
 import {
   HeadContent,
@@ -130,7 +130,7 @@ export const Route = createRootRoute({
 
 const app = (path: string) => path.startsWith('/dashboard') || path.startsWith('/v/') || path.startsWith('/talk/') || path.startsWith('/session/') || path.startsWith('/lab/')
 /** Pages without the public menu: the app, the docs, which have their own, and log in and sign up, which need only the logo. */
-const bare = (path: string) => app(path) || /^\/docs(\/|$)/.test(path) || path === '/login' || path === '/signup'
+const bare = (path: string) => app(path) || /^\/docs(\/|$)/.test(path) || path === '/login' || path === '/signup' || path.startsWith('/meet/')
 
 function SiteChrome() {
   const outside = useRouterState({ select: (st) => bare(st.location.pathname) })
@@ -152,6 +152,7 @@ function RootDocument() {
     <html lang="en">
       <head>
         <HeadContent />
+        {ASSET_GUARD ? <script dangerouslySetInnerHTML={{ __html: ASSET_GUARD }} /> : null}
         {/* Organization and WebSite, so a search engine has something to
             attach the name, the logo and the three products to rather than
             inferring them from the copy. Kept in the shell because a JSON-LD

@@ -7,14 +7,15 @@ import Messages from '#/components/Messages'
 import Call, { useRinging, useSample } from '#/components/site/Call'
 import { asset } from '#/lib/asset'
 import { noteTried } from '#/lib/tried'
+import type { Guest } from '#/lib/meet'
 import { useArrive } from '#/lib/useArrive'
 import { useRoom } from '#/lib/useRoom'
 
 const file = (part: string) => asset(`/assets/sit/phone-${part}`)
 
 /** `live`: talks through the browser are switched on for this site (server/demos.ts). */
-export default function PickUp({ live, title, lead }: { live: boolean; title: string; lead: string }) {
-  const room = useRoom('clinic')
+export default function PickUp({ live, title, lead, guest }: { live: boolean; title: string; lead: string; /** They came through a link a colleague sent. */ guest?: Guest }) {
+  const room = useRoom('clinic', { guest })
   const { place, clip, opener, panel, arrive, go, back } = useArrive(room.end)
   const there = place === 'there'
   const sample = useSample(place === 'waiting', 2)
@@ -39,6 +40,7 @@ export default function PickUp({ live, title, lead }: { live: boolean; title: st
       </div>
 
       {/* Only the telephone can be clicked, never the whole picture: a stray click must not start a talk.
+          (On /meet that is all they came for, so there it is the whole picture: styles/site/talk.css.)
           The button above does the same for the keyboard and screen readers. */}
       <div className="sd-shot">
         <img data-on={place === 'waiting' || undefined} src={file('wait.webp')} width={1920} height={1080} alt="A reception desk at night with nobody at it: a lamp, a telephone and an empty teal chair." fetchPriority="high" />
@@ -51,7 +53,7 @@ export default function PickUp({ live, title, lead }: { live: boolean; title: st
         <div className="sd-example"><Messages lines={sample.lines} next={sample.next} label="An example call to a clinic" /><p className="vx-fine">An example call to a clinic</p></div>
       ) : null}
 
-      {there ? <Call ref={panel} room={room} live={live} onLeave={back} /> : null}
+      {there ? <Call ref={panel} room={room} live={live} guest={guest} onLeave={back} /> : null}
     </header>
   )
 }

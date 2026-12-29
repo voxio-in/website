@@ -12,7 +12,9 @@ const { putObject } = await import('../src/server/r2.server.ts')
 
 const TYPE: Record<string, string> = { '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' }
 const root = join(import.meta.dirname, '../../public/assets')
-const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((f) => TYPE[extname(f)])
+// Logos of clients who have not agreed in writing to be shown. The bucket is for the public, so they stay out.
+const HELD = ['MSF.png', 'yellow-ribbon.png', 'agency-for-integrated-care.png', 'echobotics.svg', 'silver-wings-xr-logo.png', 'voxa.png', 'straits-interactive.png']
+const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((f) => TYPE[extname(f)] && !HELD.includes(f))
 let done = 0
 for (let i = 0; i < files.length; i += 8) {
   await Promise.all(files.slice(i, i + 8).map(async (f) => {

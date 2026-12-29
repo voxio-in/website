@@ -16,6 +16,7 @@ import WalkIn, { useWalkIn } from '#/components/site/WalkIn'
 import { ACTION } from '#/components/site/places'
 import { asset } from '#/lib/asset'
 import { characterById, type HouseId } from '#/lib/characters'
+import type { Guest } from '#/lib/meet'
 import { calm } from '#/lib/motion'
 import { useRoom } from '#/lib/useRoom'
 
@@ -51,6 +52,7 @@ const ROOMS: RoomFile[] = [...PEOPLE, PHONE, WEB, YOURS]
 const file = (r: RoomFile, part: string) => asset(`/assets/house/${r.file}${part}`)
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`
 const placed = ({ at: [x, y, w, h] }: RoomFile) => ({ left: pct(x / PHOTO.w), top: pct(y / PHOTO.h), width: pct(w / PHOTO.w), height: pct(h / PHOTO.h), '--ratio': w / h }) as CSSProperties
+const filled = ({ at: [, , w, h] }: RoomFile) => ({ inset: 0, '--ratio': w / h }) as CSSProperties
 /** The film's picture is 16:9. A room wider than that is seen a little from above and below. */
 const boxOf = (r: RoomFile) => ({ src: file(r, '.webp'), ratio: Math.min(r.at[2] / r.at[3], 16 / 9), from: r.from })
 
@@ -65,6 +67,8 @@ const Copy = () => (
     <div className="hs-list">{ROOMS.map((r) => <div key={r.file} className="hs-room" style={placed(r)}><div className="hs-box"><Front r={r} /></div></div>)}</div>
   </div>
 )
+
+const CopyOf = ({ r }: { r: RoomFile }) => <div className="hs-rooms hs-one"><div className="hs-room" style={filled(r)}><div className="hs-box"><Front r={r} /></div></div></div>
 
 /** Goes into a room from somewhere else on the page: the house comes into view first, then its door is pressed. */
 export function goIntoRoom(name: 'koga' | 'sarah' | 'muthu' | 'rahim' | 'yours') {
@@ -87,10 +91,12 @@ const SEATED = 2.87
 /** The house starts to move this far into the way back, so getting up and leaving are one motion. */
 const LEAVE = 0.66
 
-function RoomIn({ r, rest, early = false, onEnter, onLeave, face, panel }: {
+function RoomIn({ r, rest, alone = false, early = false, onEnter, onLeave, face, panel }: {
   r: RoomFile
   /** What stays once you have sat down: a loop of them waiting, or a picture. */
   rest: 'loop' | 'still'
+  /** This room by itself, without the house. */
+  alone?: boolean
   /** The panel is there while you sit down, so the brief can be read; otherwise it waits until you sit. */
   early?: boolean
   onEnter?: () => void
@@ -127,11 +133,11 @@ function RoomIn({ r, rest, early = false, onEnter, onLeave, face, panel }: {
     o.currentTime = met ? 0 : o.duration * Math.max(0, 1 - i.currentTime / (r.seated ?? SEATED))
   }
   return (
-    <li className="hs-room" style={placed(r)}>
+    <li className="hs-room" style={alone ? filled(r) : placed(r)}>
       <button ref={opening} type="button" id={`room-${r.file}`} className="hs-box" onClick={go} aria-label={`${r.name}. ${r.line}. Go in`}><Front r={r} /><span className="hs-hit" style={{ left: pct(r.chair), width: r.file === 'yours' ? '24%' : '42%' }} /></button>
       <WalkIn
         walk={{ ...walk, back }} around=".hs-rooms" seen={0.5} inside={r.chair} at={up ? r.chair : r.face} name={r.name} still={file(r, '.webp')} box={boxOf(r)} data-met={(met && !up) || undefined}
-        copy={<Copy />}
+        copy={alone ? <CopyOf r={r} /> : <Copy />}
         panel={(met || early) && !up ? panel(back) : null}
       >
         {rest === 'loop'
@@ -148,17 +154,23 @@ function RoomIn({ r, rest, early = false, onEnter, onLeave, face, panel }: {
   )
 }
 
-function Person({ p, live }: { p: (typeof PEOPLE)[number]; live: boolean }) {
+function Person({ p, live, guest }: { p: (typeof PEOPLE)[number]; live: boolean; /** They came through a link a colleague sent, which opens this room alone. */ guest?: Guest }) {
   const c = characterById(p.who)
-  const room = useRoom(p.who, { house: true })
+  const room = useRoom(p.who, { house: true, guest })
   return (
     <RoomIn
-      r={p} rest="loop" early
+      r={p} rest="loop" early alone={!!guest}
       onEnter={() => { if (live) void room.start() }} onLeave={room.end}
       face={(met) => live ? <LiveFace room={room} met={met} /> : null}
-      panel={(back) => <TalkPanel room={room} c={c} live={live} leave="Get up" onLeave={back} />}
+      panel={(back) => <TalkPanel room={room} c={c} live={live} house guest={guest} leave="Get up" onLeave={back} />}
     />
   )
+}
+
+/** One person's room, for somebody they were sent to. */
+export function OneRoom({ guest, live }: { guest: Guest; live: boolean }) {
+  const p = PEOPLE.find((x) => x.who === guest.who)
+  return p ? <ul className="hs-rooms hs-one"><Person p={p} live={live} guest={guest} /></ul> : null
 }
 
 function Phone({ live }: { live: boolean }) {

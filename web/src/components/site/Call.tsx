@@ -4,31 +4,32 @@
 
 import { useCallback, useEffect, useState, type Ref } from 'react'
 
-import { TalkBar } from '#/components/LiveRoom'
 import Messages from '#/components/Messages'
+import AfterTalk from '#/components/site/AfterTalk'
 import { Button, ButtonLink } from '#/components/site/Button'
+import TalkBar from '#/components/site/TalkBar'
 import { ACTION } from '#/components/site/places'
+import type { Guest } from '#/lib/meet'
 import { calm } from '#/lib/motion'
 import { SAMPLE_CALL } from '#/lib/sampleCall'
 import type { Room } from '#/lib/useRoom'
 
-const CLINIC = { name: 'The clinic' }
-
-export default function Call({ room, live, onLeave, ref }: { room: Room; /** Talks through the browser are switched on. */ live: boolean; onLeave: () => void; ref?: Ref<HTMLDivElement> }) {
+export default function Call({ room, live, guest, onLeave, ref }: { room: Room; /** They came through a link a colleague sent. */ guest?: Guest; /** Talks through the browser are switched on. */ live: boolean; onLeave: () => void; ref?: Ref<HTMLDivElement> }) {
   // A refused microphone is the visitor's to fix, so it is said and not covered by the example.
-  const example = !live || (room.phase === 'failed' && !room.micDenied)
+  const example = !live || (room.phase === 'failed' && !room.micDenied && !room.spent)
+  const over = live && (room.phase === 'ended' || room.spent)
   const sample = useSample(example, 0)
   const on = room.busy || room.live
   return (
     <>
-      <div className="sd-wall"><Messages lines={example ? sample.lines : room.lines} next={example ? sample.next : room.busy ? 'them' : null} label={example ? 'An example call' : 'Your call'} live={!example} /></div>
-      <div className="sd-panel vx-dark" ref={ref} tabIndex={-1} role="group" aria-label="Your call">
-        {on ? <TalkBar room={room} c={CLINIC} /> : (
+      <div className="sd-wall" hidden={over}><Messages lines={example ? sample.lines : room.lines} next={example ? sample.next : room.busy ? 'them' : null} label={example ? 'An example call' : 'Your call'} live={!example} /></div>
+      <div className="sd-panel vx-dark" data-over={over || undefined} ref={ref} tabIndex={-1} role="group" aria-label="Your call">
+        {over ? <AfterTalk room={room} who="clinic" guest={guest} leave="Put it down" onLeave={onLeave} /> : on ? <TalkBar room={room} name="the clinic" /> : (
           <>
-            <p>{example ? (live ? 'The line would not connect just now, so here is an example call to a clinic.' : 'An example call to a clinic.') : room.phase === 'failed' ? room.error : 'The call has ended.'}</p>
+            <p>{example ? (live ? 'The line would not connect just now, so here is an example call to a clinic.' : 'An example call to a clinic.') : room.error}</p>
             <div className="sd-row">
               <ButtonLink tone="gold" to="/contact">{ACTION.talk}</ButtonLink>
-              {live ? <Button tone="soft" onClick={() => void room.start()}>Ring again</Button> : <Button tone="soft" onClick={sample.again}>Play it again</Button>}
+              {live ? <Button tone="soft" onClick={() => void room.start()}>Try again</Button> : <Button tone="soft" onClick={sample.again}>Play it again</Button>}
               {room.micDenied ? <Button tone="soft" onClick={() => void room.start({ typed: true })}>Type instead</Button> : null}
               <Button tone="soft" onClick={onLeave}>Put it down</Button>
             </div>

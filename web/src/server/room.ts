@@ -5,9 +5,11 @@ import { getRequest } from '@tanstack/react-start/server'
 
 import { accentById, DEFAULT_ACCENT, type AccentId } from '#/lib/accents'
 import { demoById, type DemoId } from '#/lib/demos'
+import { GUEST_SECONDS, SITE_SECONDS } from '#/lib/meet'
 import { db, withDb } from '#/server/db'
 import { demoOn } from '#/server/demos'
-import { avatarFlowKey, ownFlowCustoms, sessionDemo } from '#/server/voice/avatarFlows'
+import { guestOf, takeGuestTalk } from '#/server/meet.server'
+import { avatarFlowKey, ownFlowCustoms, SENT, sessionDemo } from '#/server/voice/avatarFlows'
 import { completeNodes } from '#/server/voice/completeNodes'
 import { buildSampleSiteCustoms } from '#/server/voice/webActionCustoms'
 import { buildRoomCustoms } from '#/server/voice/roomCustoms'
@@ -21,7 +23,6 @@ const FLOW_API_KEY = process.env.VX_FLOW_API_KEY || ''
 const PROXIED = 'proxied'
 
 const MAX_PER_IP_PER_DAY = Number(process.env.ROOM_LIMIT_PER_IP_DAY) || 6
-export const ROOM_MAX_SECONDS = Number(process.env.ROOM_MAX_SECONDS) || 300
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json }
 
@@ -37,7 +38,8 @@ export type RoomStart =
       participants: Json
       maxSeconds: number
     }
-  | { ok: false; reason: string }
+  /** `spent`: they have had their talks, so trying again will not help. */
+  | { ok: false; reason: string; spent?: boolean }
 
 function clientIp(): string | null {
   const h = getRequest().headers
@@ -48,9 +50,12 @@ function clientIp(): string | null {
 
 
 export const startRoomSession = createServerFn({ method: 'POST' })
-  .inputValidator((data: { demo: string; accent?: string; avatar?: boolean; greet?: boolean; house?: boolean }) => data)
+  .inputValidator((data: { demo: string; accent?: string; avatar?: boolean; greet?: boolean; house?: boolean; /** The code of a link somebody sent them. */ guest?: string }) => data)
   .handler(async ({ data }): Promise<RoomStart> => {
-    const id = data.demo || ''
+    const guest = data.guest ? await guestOf(data.guest) : null
+    if (data.guest && !guest) return { ok: false, spent: true, reason: 'This link has ended.' }
+    // The link says who they meet, whatever the page asks for.
+    const id = guest?.who ?? (data.demo || '')
     // Round-tripped through accentById so an unknown id from the wire falls
     // back to the default rather than reaching the graph builders.
     const accent: AccentId = accentById(data.accent ?? DEFAULT_ACCENT).id
@@ -63,7 +68,7 @@ export const startRoomSession = createServerFn({ method: 'POST' })
     const video = isPageDriver ? data.avatar === true : data.avatar !== false && (demo?.video ?? false)
     const server = video ? AVATAR_VOICEBOT : SERVERS.voicebot
 
-    const saved = demo ? sessionDemo(demo.id, video && data.house === true) : video ? webnavFaceDemo(id) : id
+    const saved = demo ? sessionDemo(demo.id, video && (guest ? guest.house : data.house === true)) : video ? webnavFaceDemo(id) : id
 
     if (!(video ? avatarFlowKey(saved) : FLOW_API_KEY) || !server) {
       return {
@@ -76,24 +81,27 @@ export const startRoomSession = createServerFn({ method: 'POST' })
 
     const ip = clientIp()
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000)
-    const used = ip
+    const used = ip && !guest
       ? await withDb(() =>
-          db.roomSession.count({ where: { ip, createdAt: { gte: dayAgo } } }),
+          db.roomSession.count({ where: { ip, createdAt: { gte: dayAgo }, NOT: { demo: { endsWith: SENT } } } }),
         )
       : 0
 
     if (used >= MAX_PER_IP_PER_DAY) {
       return {
         ok: false,
-        reason: 'You have had a few goes today. Try again tomorrow, or book a real one.',
+        spent: true,
+        reason: 'You have had your talks for today.',
       }
     }
+    if (guest && !(await takeGuestTalk(guest))) return { ok: false, spent: true, reason: 'You have had all the talks on this link.' }
 
     const row = await withDb(() =>
       db.roomSession.create({
         data: {
           // `:face` marks a web-nav session the rtc proxy may sign with the avatar key, `:home` one on a flow of Home's house
-          demo: saved,
+          // `:sent` one that came through a link from a colleague.
+          demo: guest ? saved + SENT : saved,
           ip,
           userAgent: getRequest().headers.get('user-agent'),
         },
@@ -124,7 +132,7 @@ export const startRoomSession = createServerFn({ method: 'POST' })
         recording: false,
       }) as Json,
       participants: participantsFor(video) as Json,
-      maxSeconds: ROOM_MAX_SECONDS,
+      maxSeconds: guest ? GUEST_SECONDS : SITE_SECONDS,
     }
   })
 

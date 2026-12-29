@@ -15,10 +15,16 @@ export const NEEDS = [
   { id: 'account', name: 'I need an account', short: 'New account' },
 ] as const
 
+/** Asked for after a talk on the site, or after one that a colleague sent them. */
+export const TALKED = [
+  { id: 'talked', name: 'After a talk', short: 'After a talk' },
+  { id: 'invited', name: 'Sent by a colleague', short: 'Sent by a colleague' },
+] as const
+
 export type Topic = (typeof TOPICS)[number]['id']
 export type Need = (typeof NEEDS)[number]['id']
-export type About = Topic | Need
+export type About = Topic | Need | (typeof TALKED)[number]['id']
 
-const ALL: readonly { id: About; short: string }[] = [...TOPICS, ...NEEDS]
+const ALL: readonly { id: About; short: string }[] = [...TOPICS, ...NEEDS, ...TALKED]
 export const isAbout = (v: unknown): v is About => ALL.some((x) => x.id === v)
 export const aboutName = (v: About) => ALL.find((x) => x.id === v)!.short

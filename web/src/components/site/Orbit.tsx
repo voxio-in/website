@@ -6,6 +6,7 @@
 
 import { useEffect, useRef } from 'react'
 
+import { fetchAsset } from '#/lib/asset'
 import { follow } from '#/lib/look'
 import { calm } from '#/lib/motion'
 
@@ -38,7 +39,7 @@ export default function Orbit({ photo, clip, alt, at = [0.5, 0.5], className }: 
 
     const begin = async () => {
       // Held in memory, so going back and forth never asks the network.
-      const r = await fetch(source.current(window.matchMedia('(max-width: 700px)').matches))
+      const r = await fetchAsset(source.current(window.matchMedia('(max-width: 700px)').matches))
       if (!r.ok) return
       const data = await r.blob()
       if (gone) return

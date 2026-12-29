@@ -70,7 +70,7 @@ function Described() {
 function Avatar() {
   const live = useDemo('avatar')
   const [who, setWho] = useState<CharacterId>('mm')
-  // A link from a colleague names who to meet (Share in components/LiveRoom.tsx).
+  // Links sent before /meet existed name who to meet.
   useEffect(() => {
     const talk = new URLSearchParams(window.location.search).get('talk')
     if (isCharacter(talk)) setWho(talk)

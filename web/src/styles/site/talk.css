@@ -1,0 +1,152 @@
+/* talk.css: a live talk and what comes after it, wherever it happens: over a picture on Home, /avatar, /calling and
+   /meet, and in the dark panel on /avatar (components/site/TalkBar, AfterTalk). Joined shapes with tight inner
+   corners, gold for the moment that is yours. */
+
+/* ---- what is being said ---- */
+/* It grows upwards, so the controls under it never move. */
+.tk-lines { display: flex; flex-direction: column; justify-content: flex-end; width: min(100%, 560px); min-height: 118px; margin: 0 auto; padding-inline: 8px; }
+.tk-lines .msg p { font-size: 18px; }
+
+/* ---- the controls ---- */
+.tb { width: min(100%, 460px); margin: 16px auto 0; color: var(--ivory); }
+.tb-top { display: flex; justify-content: space-between; gap: 12px; min-height: 1.5em; padding-inline: 6px; font-size: 16px; line-height: 1.5; }
+.tb-clock { margin-left: auto; font-variant-numeric: tabular-nums; color: #a9c4c1; transition: color 0.3s var(--ease); }
+.tb[data-soon] .tb-clock { color: var(--gold); }
+.tb-time { height: 4px; margin: 6px 0 10px; border-radius: 9px; overflow: hidden; background: rgb(247 244 236 / 0.18); }
+.tb-time i { display: block; height: 100%; border-radius: inherit; background: var(--gold); transform: scaleX(var(--left)); transform-origin: 0 50%; transition: transform 1s linear; }
+.tb[data-turn="wait"] .tb-time i { width: 34%; transform: none; animation: tb-wait 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate; }
+@keyframes tb-wait { from { transform: translateX(-20%); } to { transform: translateX(214%); } }
+
+.tb-bar { display: flex; gap: 3px; animation: tb-in 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+@keyframes tb-in { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+.tb-bar :is(button, input) { min-width: 0; min-height: 60px; border: 0; border-radius: 10px; font: inherit; font-size: 17px; transition: background-color 0.3s var(--ease), color 0.3s var(--ease), box-shadow 0.3s var(--ease), border-radius 0.25s var(--ease), flex-grow 0.35s var(--ease); }
+.tb-bar button { display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; background: #184d56; color: var(--ivory); cursor: pointer; }
+.tb-bar svg { flex: none; width: 20px; height: 20px; stroke-width: 1.9; }
+.tb-bar > :first-child { border-start-start-radius: 30px; border-end-start-radius: 30px; }
+.tb-bar > :last-child { border-start-end-radius: 30px; border-end-end-radius: 30px; }
+.tb-bar button:active { border-radius: 30px; }
+@media (hover: hover) { .tb-bar button:hover { background: #22616c; } }
+/* Your turn: the microphone is the gold one, and it glows while it hears you. */
+.tb-bar .tb-mic { flex-grow: 1.5; }
+.tb[data-turn="me"] .tb-mic[aria-pressed="false"] { flex-grow: 1.9; background: var(--gold); color: #0a3138; }
+.tb-bar .tb-mic[aria-pressed="true"] { background: var(--ivory); color: #0a3138; }
+.tb-bar .tb-mic[data-hears] { box-shadow: 0 0 0 5px rgb(242 189 79 / 0.32), 0 0 34px rgb(242 189 79 / 0.5); z-index: 1; }
+
+.tb-say input { flex: 1 1 100%; padding: 0 20px; background: #fffaf0; color: #0a3138; }
+.tb-say button { flex: none; padding: 0 17px; }
+.tb-say .tb-send { background: var(--gold); color: #0a3138; }
+.tb-say .tb-send:disabled { background: #184d56; color: #a9c4c1; cursor: default; }
+@media (hover: hover) { .tb-say .tb-send:hover:enabled { background: #e3a83a; } }
+
+/* ---- after it ---- */
+.mt .vx-plain-top .vx-btn { margin-top: 26px; }
+.sd-panel[data-over] { overscroll-behavior: contain; padding-top: 60px; background: linear-gradient(transparent, rgb(5 22 26 / 0.3) 50px, rgb(5 22 26 / 0.78) 150px); }
+.sd-wall[hidden] { display: none; }
+.af { width: min(100%, 820px); margin: 0 auto; text-align: center; }
+.af-head { margin: 0 auto 20px; max-width: 22em !important; font-size: clamp(27px, 3vw, 42px) !important; color: var(--ivory); text-shadow: 0 2px 20px rgb(5 22 26 / 0.8); }
+.af-two { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.af :is(.af-send, .af-ask) { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 24px 24px; border-radius: 12px; text-align: center; }
+.af .af-send { background: #0d3b43; }
+.af .af-ask { background: var(--ivory); color: var(--ink); }
+.af-two > :first-child { border-start-start-radius: 40px; border-end-start-radius: 40px; }
+.af-two > :last-child { border-start-end-radius: 40px; border-end-end-radius: 40px; }
+.af h3 { font-size: 22px; }
+.af p { font-size: 17px; line-height: 1.4; }
+.af :is(.af-send, .af-ask) > p { margin-top: 5px; color: var(--soft); }
+.af-send > .vx-btn { width: 100%; min-height: 72px; margin-top: 18px; border-radius: 28px; font-size: 19px; }
+.af-ask form { width: 100%; margin-top: 18px; text-align: left; }
+.af-ask .vx-combo > .vx-combo-send:only-child { border-radius: 28px; }
+/* As tall as its example, which is cut off on a narrow phone otherwise. */
+.af textarea { field-sizing: content; min-height: 3.2em; resize: none; }
+.af .af-leave { margin-top: 8px; color: var(--ivory); }
+
+/* sending them on: copied already, and the message to see what was copied */
+.af[data-step="send"] { width: min(100%, 560px); }
+.af .af-write { gap: 16px; padding: 24px 26px 14px; border-radius: 40px; }
+.af-got { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 14px; text-align: left; }
+.af-got .af-tick { grid-row: 1 / 3; margin: 0; }
+.af-got p { color: var(--soft); }
+.af-write > ul { width: 100%; }
+.af-write .msg li { max-width: 100%; }
+.af-write .msg p { font-size: 16px; line-height: 1.4; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.af-write > .vx-btn { width: 100%; min-height: 62px; border-radius: 28px; }
+.af .af-write .vx-link { margin-top: -8px; }
+
+/* somebody who was sent here */
+.af[data-step="guest"] { width: min(100%, 560px); }
+.af .af-said { margin: 0 0 14px 8px; }
+.af[data-step="guest"] .af-ask { padding: 26px; border-radius: 44px; }
+.af .af-ask h2 { font-size: clamp(26px, 2.6vw, 34px); font-weight: 400; }
+
+.af-tick { flex: none; display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 12px; border-radius: 50%; corner-shape: round; background: var(--gold); color: #0a3138; animation: af-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.1s both; }
+@keyframes af-pop { from { transform: scale(0); } }
+
+.af-review { margin-top: 12px; color: var(--ivory); }
+.af-review summary { display: inline-block; min-height: 44px; padding: 8px; cursor: pointer; list-style: none; }
+.af-review summary::-webkit-details-marker { display: none; }
+.af-review[open] { padding: 10px 24px 24px; border-radius: 28px; background: rgb(5 22 26 / 0.8); text-align: left; }
+.af-review h3 { margin-top: 14px; }
+.af-review ul { margin-top: 6px; padding-left: 1.1em; list-style: disc; }
+.af-text { white-space: pre-line; }
+
+.af-write[data-state="busy"] .af-tick { background: var(--mist-2); animation: none; }
+.af-write[data-state="failed"] .af-tick { background: var(--mist-2); }
+
+/* The heading, then the shape comes up from below and its halves settle one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  .tk-lines .msg li, .af .msg li { animation: msg-in 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+  .af-head { animation: vx-rise 0.5s var(--ease) both; }
+  .af-two > :first-child, .af-write, .af[data-step="guest"] .af-ask { animation: af-up 0.6s cubic-bezier(0.2, 1.15, 0.35, 1) 0.1s both; }
+  .af-two > :last-child { animation: af-up 0.6s cubic-bezier(0.2, 1.15, 0.35, 1) 0.2s both; }
+  .af-leave { animation: vx-fade 0.4s linear 0.6s both; }
+  .af-send > .vx-btn--gold { animation: af-breathe 0.9s var(--ease) 1.1s; }
+}
+@keyframes af-up { from { opacity: 0; transform: translateY(70px) scale(0.95); } }
+@keyframes af-breathe { 45% { box-shadow: 0 0 0 7px rgb(242 189 79 / 0.3); } }
+
+/* in the dark panel on /avatar */
+.vx-live .tk-lines { min-height: 118px; }
+.vx-live .af { margin: 18px auto 0; }
+.vx-live .af-head { margin: 0 auto 16px !important; text-align: center; font: 400 26px/1.2 "Geologica", "Figtree", sans-serif !important; }
+
+/* ---- /meet: one person, waiting for one visitor ---- */
+/* The talk is all they came for, so a click anywhere on the picture starts it. */
+.mt .sd[data-who] .sd-spot { inset: -80% -40% 0; }
+.mt button.hs-box { pointer-events: auto; }
+.mt-brand { position: absolute; z-index: 5; top: 18px; left: 22px; }
+.mt:has(.sd:not([data-place="waiting"])) .mt-brand { visibility: hidden; }
+.mt .sd-words h1 { max-width: 22em; }
+.mt-room { display: flex; flex-direction: column; align-items: center; min-height: 100svh; margin: 0; padding: 92px 20px 34px; text-align: center; }
+.mt-room h1 { font-size: clamp(34px, min(5vw, 8.4svh), 60px); font-weight: 400; }
+.mt-room .vx-lead { max-width: 36em; margin-top: 14px; }
+.mt-room .sd-note { margin: 6px 0 16px; }
+.hs .hs-one.hs-one { width: min(100%, max(300px, 58svh)); aspect-ratio: 0.922; margin: 26px auto 0; list-style: none; border: 10px solid #dcc09a; border-radius: 6px; box-shadow: 0 40px 60px -40px rgb(60 36 10 / 0.55); }
+.hs-one .hs-room { position: absolute; }
+.hs-one .hs-box { height: 100%; aspect-ratio: auto; }
+.hs-one .hs-box > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hs-one .hs-sign { inset: 12% 4% auto; font-size: 17px; }
+
+@media (max-width: 720px) {
+  .tk-lines .msg p { font-size: 17px; }
+  .tb-bar button { padding: 0 12px; }
+  .sd-panel[data-over] { padding: 40px 12px 16px; max-height: 92svh; }
+  .af-head { margin-bottom: 14px; }
+  .af-two { grid-template-columns: minmax(0, 1fr); }
+  .af :is(.af-send, .af-ask) { padding: 18px 16px 16px; }
+  .af-two > :first-child { border-radius: 34px 34px 12px 12px; }
+  .af-two > :last-child { border-radius: 12px 12px 34px 34px; }
+  .af :is(.af-send > .vx-btn, .af-ask form) { margin-top: 12px; }
+  .af-send > .vx-btn { min-height: 62px; }
+  .af h3 { font-size: 20px; }
+  .af p { font-size: 16px; }
+  .af .af-write { gap: 12px; padding: 16px 14px 8px; border-radius: 34px; }
+  .af-write > .vx-btn { min-height: 58px; }
+  .af[data-step="guest"] .af-ask { padding: 18px 12px 12px; border-radius: 36px; }
+  .mt-brand { top: 12px; left: 14px; }
+  .mt-room { padding: 78px 16px 28px; }
+  /* The text above is longer than on Home, so the person sits lower. */
+  .mt .sd { padding-top: 72px; }
+  .mt .sd-words h1 { margin-bottom: 16px; font-size: 31px; }
+  .mt .sd-words .sd-note { margin-bottom: 14px; }
+  .mt .sd:is([data-who="pr"], [data-who="sr"])[data-place="waiting"] .sd-shot { transform: translate(-48%, 1%) scale(0.55); }
+}

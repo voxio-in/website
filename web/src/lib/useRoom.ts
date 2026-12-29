@@ -9,6 +9,7 @@ import type { Line } from '#/components/Messages'
 import { EMPTY_SCENE, type Scene } from '#/components/ScenePanel'
 import { DEFAULT_ACCENT, type AccentId } from '#/lib/accents'
 import { demoById, type DemoId } from '#/lib/demos'
+import type { Guest } from '#/lib/meet'
 import { onFirstPicture } from '#/lib/firstPicture'
 import { claim, release, silentMic, typeTo } from '#/lib/live'
 import { proxyFetch } from '#/lib/rtcProxy'
@@ -51,7 +52,7 @@ function wordsOnly(text: string, raw: string): string {
   return value && text.endsWith(value) ? text.slice(0, -value.length).trimEnd() : text
 }
 
-export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false }: { accent?: AccentId; /** They sit in Home's house (server/voice/avatarFlows). */ house?: boolean } = {}) {
+export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false, guest }: { accent?: AccentId; /** They came through a link a colleague sent. */ guest?: Guest; /** They sit in Home's house (server/voice/avatarFlows). */ house?: boolean } = {}) {
   const demo = demoById(demoId)
 
   const [phase, setPhase] = useState<RoomPhase>('idle')
@@ -65,6 +66,14 @@ export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false
   const [slow, setSlow] = useState(false)
   const [muted, setMuted] = useState(false)
   const [left, setLeft] = useState<number | null>(null)
+  /** How long this talk may last, in seconds. */
+  const [total, setTotal] = useState(0)
+  /** It ended because the time was up. */
+  const [timeUp, setTimeUp] = useState(false)
+  /** They have had their talks, so there is nothing to try again. */
+  const [spent, setSpent] = useState(false)
+  /** When the last words after the time is up must be over. */
+  const lastCall = useRef(0)
   const [voiceOnly, setVoiceOnly] = useState(false)
   /** The talk runs on typing: no microphone is asked for. */
   const [typed, setTyped] = useState(false)
@@ -166,6 +175,7 @@ export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false
           setLastId(config.sessionId)
           setPhase('live')
           setLeft(config.maxSeconds)
+          setTotal(config.maxSeconds)
         }
         setSpeaking(state === 'speaking')
       })
@@ -235,15 +245,19 @@ export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false
       setReview(null)
       setLastId(null)
       setLines([])
+      setTimeUp(false)
+      setSpent(false)
+      lastCall.current = 0
       beatRef.current = 0
       setTyped(asTyped)
       setVoiceOnly(voiceAlone)
       setPhase('connecting')
       claim('avatar', () => hangUp('ended'))
       try {
-        const config = await startRoomSession({ data: { demo: demoId, accent, house, ...(withFace ? {} : { avatar: false }) } })
+        const config = await startRoomSession({ data: { demo: demoId, accent, house, guest: guest?.code, ...(withFace ? {} : { avatar: false }) } })
         if (!config.ok) {
           setError(config.reason)
+          setSpent(!!config.spent)
           hangUp('failed')
           return
         }
@@ -253,7 +267,7 @@ export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false
         hangUp('failed')
       }
     },
-    [connect, hangUp, demoId, accent, house, demo.video, voiceOnly],
+    [connect, hangUp, demoId, accent, house, guest?.code, demo.video, voiceOnly],
   )
 
   const toggleMute = useCallback(() => {
@@ -273,6 +287,8 @@ export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false
   }, [])
 
   const end = useCallback(() => hangUp('ended'), [hangUp])
+  /** Back to the start, as if nobody had talked yet. */
+  const reset = useCallback(() => hangUp('idle'), [hangUp])
 
   const live = phase === 'live'
 
@@ -284,10 +300,15 @@ export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false
 
   useEffect(() => {
     if (!live || left === null) return
-    if (left <= 0) return hangUp('ended')
+    if (left <= 0) {
+      // Nobody is cut off in the middle of a sentence: they finish it, within reason.
+      lastCall.current ||= Date.now() + LAST_WORDS_MS
+      const t = setTimeout(() => { setTimeUp(true); hangUp('ended') }, speaking ? Math.max(0, lastCall.current - Date.now()) : 400)
+      return () => clearTimeout(t)
+    }
     const t = setTimeout(() => setLeft((s) => (s === null ? null : s - 1)), 1000)
     return () => clearTimeout(t)
-  }, [live, left, hangUp])
+  }, [live, left, speaking, hangUp])
 
   // Either side making a sound is the talk having started.
   useEffect(() => {
@@ -367,6 +388,9 @@ export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false
     slow,
     muted,
     left,
+    total,
+    timeUp,
+    spent,
     typed,
     video,
     faceReady,
@@ -380,6 +404,7 @@ export function useRoom(demoId: DemoId, { accent = DEFAULT_ACCENT, house = false
     faceRef,
     start,
     end,
+    reset,
     toggleMute,
     say,
   }

@@ -1,7 +1,7 @@
 // What every form that writes to us shares (/contact and /access): sending, what went wrong, and what we received.
 // If sending fails nothing typed is lost, and it can be copied.
 
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { Button } from '#/components/site/Button'
 import { Page, PlainTop } from '#/components/site/Page'
@@ -20,7 +20,6 @@ export function useSending(whole: () => ContactInput) {
       const res = await submitContact({ data: whole() })
       if (res.ok) {
         setPhase('sent')
-        window.scrollTo({ top: 0 })
         return
       }
       setProblem(res.reason)
@@ -52,6 +51,7 @@ function Failed({ why, whole }: { why: string; whole: () => ContactInput }) {
 
 /** The form turns into what we received, so a wrong number or email is noticed straight away. */
 export function Received({ lead, rows, onChange, children }: { lead?: string; rows: readonly (readonly [string, string])[]; onChange: () => void; children?: ReactNode }) {
+  useEffect(() => window.scrollTo({ top: 0 }), [])
   return (
     <Page
       top={

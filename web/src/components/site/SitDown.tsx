@@ -10,6 +10,7 @@ import { LiveFace } from '#/components/LiveRoom'
 import TalkPanel from '#/components/site/TalkPanel'
 import { asset } from '#/lib/asset'
 import { characterById } from '#/lib/characters'
+import type { Guest } from '#/lib/meet'
 import { useArrive } from '#/lib/useArrive'
 import { useRoom } from '#/lib/useRoom'
 
@@ -21,16 +22,18 @@ const ROOMS = {
 
 /** `live`: the talk is switched on for this site (server/demos.ts). Without it you still sit down,
  *  and are offered a talk with your own character instead. */
-export default function SitDown({ who, live, title, lead, note }: {
+export default function SitDown({ who, live, title, lead, note, guest }: {
   who: keyof typeof ROOMS
   live: boolean
   title: string
   lead?: string
   /** One quiet line under the heading, such as who already uses it. */
   note?: ReactNode
+  /** They came through a link a colleague sent. */
+  guest?: Guest
 }) {
   const c = characterById(who)
-  const room = useRoom(who)
+  const room = useRoom(who, { guest })
   const shot = ROOMS[who]
   const clipOf = (name: string) => asset(`/assets/${name}.mp4`)
   const { place, wait, clip, rest, opener, panel, arrive, go, back } = useArrive(room.end)
@@ -55,6 +58,7 @@ export default function SitDown({ who, live, title, lead, note }: {
       </div>
 
       {/* Only the person can be clicked, never the whole picture: a stray click must not start a talk.
+          (On /meet that is all they came for, so there it is the whole picture: styles/site/talk.css.)
           The button above does the same for the keyboard and screen readers. */}
       <div className="sd-shot">
         <video ref={wait} data-on={place === 'waiting' || undefined} src={clipOf(shot.wait)} poster={asset(`/assets/${shot.still}.webp`)} muted loop playsInline preload="auto" aria-label={shot.alt} />
@@ -64,7 +68,7 @@ export default function SitDown({ who, live, title, lead, note }: {
         {live && seated ? <LiveFace room={room} met /> : null}
       </div>
 
-      {seated ? <TalkPanel ref={panel} room={room} c={c} live={live} leave="Get up" onLeave={back} /> : null}
+      {seated ? <TalkPanel ref={panel} room={room} c={c} live={live} guest={guest} leave="Get up" onLeave={back} /> : null}
     </header>
   )
 }

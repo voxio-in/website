@@ -20,6 +20,9 @@ const HOME: Partial<Record<DemoId, string | undefined>> = {
   sv: process.env.VOXIO_FLOW_API_KEY_HOME_RAHIM,
 }
 const AT_HOME = ':home'
+/** Put behind a talk that came through a link somebody sent, so it doesn't use up the visitor's own. */
+export const SENT = ':sent'
+const unsent = (saved: string) => (saved.endsWith(SENT) ? saved.slice(0, -SENT.length) : saved)
 /** Without their own flow these have no other face or story to fall back on, so the talk is refused. */
 const HOUSE_ONLY: readonly string[] = ['kg'] satisfies DemoId[]
 
@@ -29,19 +32,22 @@ export function sessionDemo(demo: DemoId, house: boolean): string {
 }
 
 /** The character behind a saved session. */
-export function characterOf(saved: string): string {
+export function characterOf(row: string): string {
+  const saved = unsent(row)
   return saved.endsWith(AT_HOME) ? saved.slice(0, -AT_HOME.length) : saved
 }
 
 /** `saved`: what `sessionDemo` returned. */
-export function avatarFlowKey(saved: string): string {
+export function avatarFlowKey(row: string): string {
+  const saved = unsent(row)
   if (saved.endsWith(AT_HOME)) return HOME[characterOf(saved) as DemoId] || ''
   if (HOUSE_ONLY.includes(saved)) return ''
   return saved === 'pr' && MRS_LIM ? MRS_LIM : SHARED
 }
 
 /** What to lay over a character's own flow, or null when the website sends the whole graph. */
-export function ownFlowCustoms(saved: string): Record<string, unknown> | null {
+export function ownFlowCustoms(row: string): Record<string, unknown> | null {
+  const saved = unsent(row)
   // Everything they need is saved in the flow.
   if (saved.endsWith(AT_HOME)) return {}
   if (saved !== 'pr' || !MRS_LIM) return null

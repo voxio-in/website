@@ -1,6 +1,7 @@
 // Public links that end: one table (DemoLink), one set of rules. A link opens either a sample site
 // (/d/<code>, `site` is its id), one agent to talk to (/talk/<code>, `site` is AGENT) or one saved
-// conversation to read (/session/<code>, `site` is SESSION, `look` says which and what it shows).
+// conversation to read (/session/<code>, `site` is SESSION, `look` says which and what it shows), or one
+// person from the site that a visitor sent to a colleague (/meet/<code>, `site` is GUEST; server/meet.ts).
 // The code is the only thing a visitor holds. Calls go through relayVoice, which adds the keys here.
 
 import { randomInt } from 'node:crypto'
@@ -14,7 +15,10 @@ import type { AuthUser } from '#/server/session.server'
 export const AGENT = 'agent'
 /** `site` of a link that shows one saved conversation. */
 export const SESSION = 'session'
-const kindOf = (l: { site: string }) => (l.site === AGENT || l.site === SESSION ? l.site : 'site')
+/** `site` of a link that a visitor sent to a colleague. */
+export const GUEST = 'guest'
+const OWN: readonly string[] = [AGENT, SESSION, GUEST]
+const kindOf = (l: { site: string }) => (OWN.includes(l.site) ? l.site : 'site')
 export const MIN_TTL_MIN = 5
 export const MAX_TTL_MIN = 30 * 24 * 60
 
@@ -24,7 +28,7 @@ const CHARS = 'abcdefghijkmnpqrstuvwxyz23456789'
 const newCode = () => Array.from({ length: 16 }, () => CHARS[randomInt(CHARS.length)]).join('')
 
 /** The link, if it is of this kind and still live. */
-export async function liveLink(code: string, kind: 'site' | typeof AGENT | typeof SESSION): Promise<Link | null> {
+export async function liveLink(code: string, kind: 'site' | typeof AGENT | typeof SESSION | typeof GUEST): Promise<Link | null> {
   if (!/^[a-z0-9]{4,16}$/i.test(code)) return null
   const row = await withDb(() => db.demoLink.findUnique({ where: { code } }))
   if (!row || row.revokedAt || row.expiresAt.getTime() <= Date.now()) return null
@@ -37,7 +41,7 @@ export async function liveLinks(me: AuthUser, where: Prisma.DemoLinkWhereInput):
   return withDb(() => db.demoLink.findMany({ where: { ...where, ...mine, revokedAt: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: 'desc' }, take: 50 }))
 }
 
-export async function createLink(me: AuthUser, l: { site: string; flowKey: string; look?: Prisma.InputJsonValue; ttlMinutes: number }): Promise<{ ok: true; data: Link } | { ok: false; reason: string }> {
+export async function createLink(me: Pick<AuthUser, 'id'>, l: { site: string; flowKey: string; look?: Prisma.InputJsonValue; ttlMinutes: number }): Promise<{ ok: true; data: Link } | { ok: false; reason: string }> {
   const ttl = Math.round(Number(l.ttlMinutes))
   if (!(ttl >= MIN_TTL_MIN && ttl <= MAX_TTL_MIN)) return { ok: false, reason: 'The link can last from 5 minutes to 30 days.' }
   const data = { code: newCode(), site: l.site, flowKey: l.flowKey, look: l.look, createdById: me.id, expiresAt: new Date(Date.now() + ttl * 60_000) }

@@ -1,9 +1,10 @@
 /* base.css: colours, type and movement of the public pages. Everything the public pages use
    starts with vx-, so none of it can reach the dashboard. The docs use it too (styles/docs.css).
+   .vx-light brings these colours back inside a dark part (tone.css).
 
    Gold is where light falls, dark cyan is the shade, cream is most of every page. */
 
-:is(.vx-site, .vx-menu, .vx-broke) {
+:is(.vx-site, .vx-menu, .vx-broke, .vx-light) {
   --ink: #0a3138;    /* text, buttons */
   --cyan: #2f7d84;   /* small details, focus */
   --gold: #f2bd4f;   /* light, and buttons on dark */
@@ -27,9 +28,9 @@
   font: 400 18px/1.55 "Geologica", "Figtree", ui-sans-serif, sans-serif;
 }
 
-/* The menu marks a public page, so its ground is right before anything else loads. */
-html:has(.vx-menu) .boot { background: #f5ecda; }
-html:has(.vx-menu, .dx), html:has(.vx-menu, .dx) body { background: #f5ecda !important; color: #0a3138; }
+/* The menu marks a public page (/meet has none, so its own class does), so its ground is right before anything else loads. */
+html:has(.vx-menu, .mt) .boot { background: #f5ecda; }
+html:has(.vx-menu, .dx, .mt), html:has(.vx-menu, .dx, .mt) body { background: #f5ecda !important; color: #0a3138; }
 
 .vx-site { position: relative; interpolate-size: allow-keywords; overflow-x: clip; }
 .vx-site :is(h1, h2) { font-weight: 300; letter-spacing: -0.045em; line-height: 1.04; text-wrap: balance; }

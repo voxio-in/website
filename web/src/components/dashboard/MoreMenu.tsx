@@ -1,7 +1,7 @@
 // The one menu behind a button: "More" on a row, the signed-in person, filters that need a list.
 // It opens inside the dashboard root, so it keeps the dashboard's colours.
 
-import { useCopy } from '#/lib/dashboard/copy'
+import { useCopy } from '#/lib/copy'
 import { Link } from '@tanstack/react-router'
 import { EllipsisIcon } from 'lucide-react'
 import { createContext, useContext, useState, type ReactNode } from 'react'
